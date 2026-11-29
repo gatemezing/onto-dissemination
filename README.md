@@ -30,6 +30,7 @@ the same search live on request (see [Data snapshots](#data-snapshots)).
 | ERADIS Explorer (EC declarations and NoBo certificates, ERADIS search forms) | https://gatemezing.github.io/onto-dissemination/eradis.html |
 | ERATV Explorer (authorised vehicle types: one column per configuration, two types compared, the ERATV advanced-search fields; UAT ERATV-KG, with a snapshot) | https://gatemezing.github.io/onto-dissemination/eratv.html |
 | Primary Locations in RINF (every `era:PrimaryLocation` of a country as CSV, optionally narrowed to national lines) | https://gatemezing.github.io/onto-dissemination/plc-extraction.html |
+| Organisation and location codes (the Reference Data Portal's search and Excel download, live from OCR-KG and RINF, as an element any page can embed: `<era-reference-codes>`) | https://gatemezing.github.io/onto-dissemination/reference-codes/ |
 | Synthetic RINF and EVR Data (realistic synthetic Turtle from the UAT SHACL shapes with RDFGraphGen. RINF: tracks, sidings, platform edges and tunnels linked to their sections and stations with `era:hasPart`/`era:isPartOf`, on a map. EVR + ERATV: vehicles with valid EVNs, vehicle types with ERATV numbers, type authorisations with EINs, invented keepers, owners and ECMs, and the `vpa:` chain from type authorisation to registration; graph, checks and export) | https://gatemezing.github.io/onto-dissemination/synthetic.html |
 | SHACL Shape Viewer (ERA's PROD and UAT validation shapes, a PROD → UAT comparison, an OWL gap analysis of the UAT release candidate with the immediate actions to fix, or your own SHACL file, as a navigable diagram) | https://gatemezing.github.io/onto-dissemination/shapes.html |
 | Interoperable Europe reusability answers | https://gatemezing.github.io/onto-dissemination/interopable-eu-portal-answers.html |
@@ -341,6 +342,24 @@ exported. The rules, as implemented:
   `not applicable` instead (names and NUTS 3). Dates are ISO 8601; an open end
   reads `no data`. Text that a spreadsheet could run as a formula gets a leading
   apostrophe; numbers stay numbers.
+
+**[reference-codes/](reference-codes/)** — Organisation and location codes
+(published as `/reference-codes/`). It does what ERA's Reference Data Portal
+(teleref.era.europa.eu) does:
+- search organisation codes by name, acronym or code;
+- search primary location codes by name or code;
+- download the organisation codes as Excel, in the portal's two worksheets and columns.
+
+Everything is read live from OCR-KG and RINF, and the whole thing is one custom element,
+`<era-reference-codes>`, that any web page can embed with a single script tag. It also does what
+the portal does not:
+- accent-insensitive search, which also finds an organisation by a code it no longer holds;
+- organisation ↔ location cross-links;
+- a location Excel.
+
+[reference-codes/README.md](reference-codes/README.md) has the integration guide, a field-by-field
+comparison with the portal's workbook (what OCR-KG holds, what it lacks: e-mail, phone, code type,
+most revoked codes), the measured query times and the tests.
 
 **[era-shacl-viewer.html](scripts/assets/era-shacl-viewer.html)** — shows
 what a SHACL shapes graph asks of the data. Each node shape is a card listing

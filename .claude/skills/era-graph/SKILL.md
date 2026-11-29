@@ -528,6 +528,52 @@ in `graph/skos`. Send `infer=false`.
   it after a data reload, and rebuild the snapshot
   (`node scripts/build-eratv-snapshot.js`) when it reports a difference.
 
+## OCR-KG — the Organisation Codes Register, against the Reference Data Portal
+
+Measured 2026-11-29, code by code against the "Download Organisation Codes"
+workbook of teleref.era.europa.eu (5,666 codes in both):
+
+- **Model.** `era:Body` (also `org:Organization`) with `era:organisationCode`,
+  `foaf:name` (= `rdfs:label`), `foaf:nick` (the acronym, 4,213), and
+  `era:alternativeCode` (the "second code", 146). Then:
+  - `dcterms:issued` is the portal's **allocation date**. `created` and
+    `modified` are load timestamps.
+  - `org:hasSite/org:siteAddress` leads to a `locn:Address`: `thoroughfare`,
+    `postCode`, `postName`, and `adminUnitL1` (an EU country IRI, labelled in
+    `graph/countries`).
+  - Websites sit at `foaf:homepage/foaf:page`, normalised to a full URL.
+  - `gr:vatID` and `gr:legalNumber` are not in the portal.
+  - Roles are `era:OrganisationRole`s (`era:roleOf` → body,
+    `era:hasOrganisationRole` → a concept under `concepts/organisation-roles/`
+    with an English `skos:prefLabel`). Each label has a single row, so the join
+    cannot multiply.
+- **Identical to the portal:** name, acronym, second code, street, zip code,
+  city; allocation date for 5,665 (one `0001-01-01` placeholder).
+- **Different:**
+  - Domains of activity differ for 916 organisations: label wording ("National
+    safety authority" against "National Safety Authority (NSA)") and roles on
+    one side only.
+- **Absent:**
+  - e-mail and phone;
+  - "code details" (organisation or RICS code). Do not derive it from a
+    4-digit code: 2,022 mismatches.
+- **Revocations: one per organisation.** `era:changeActivity` holds a single
+  activity per body. 124 carry `era:revokedCode` and `prov:atTime`, against
+  the portal's 230 revoked codes; the 111 in both have identical dates. Some
+  "revoked codes" are `----` placeholders, so filter `^-+$`.
+- **Whole register in one query:** `GROUP BY ?code` with `SAMPLE` per field
+  and `GROUP_CONCAT` of the roles, 2 s, 1.2 MB as CSV.
+- **RINF → OCR-KG join:** `era:infrastructureManager` →
+  `era:organisationCode|era:roleOf/era:organisationCode`. SNCF Réseau (0087)
+  manages 8,036 primary-location codes, ÖBB-Infrastruktur (0081) 2,573. No
+  primary location names DB InfraGO (0080).
+- **Primary locations without a name.** 24,796 of 48,855 codes have no
+  `era:primaryLocationName`, and a label that is only the code; most are
+  DB InfraGO's. The `era:opName` of an operational point with
+  `era:primaryLocation` to the code names every one of them (Köln Hbf →
+  DE15705). Show it as the point's name, not the location's. Some `opName`s
+  are padded with runs of spaces.
+
 ## ERA's SHACL shapes — PROD and UAT
 
 | Environment | Where | How a browser reads it |
@@ -623,6 +669,7 @@ from the browser and share a dependency-free XLSX writer.
 | `era-eradis-explorer.html` | `/eradis.html` | ERADIS-KG EC declarations and NoBo certificates with the ERADIS search forms, multi-country/multi-organisation pickers (nothing picked = all), over a snapshot, every search also as SPARQL and runnable live |
 | `era-shacl-viewer.html` | `/shapes.html` | ERA's SHACL shapes as navigable node-shape cards: PROD (live), UAT (published file), a PROD → UAT comparison, or the OWL gap analysis of the UAT release (axioms vs shapes, immediate actions, Markdown/CSV export); also any SHACL file dropped in |
 | `era-plc-extraction.html` | `/plc-extraction.html` | every `era:PrimaryLocation` of a country as CSV (one row per code, window in force on a date, country from `era:inCountry` else code prefix), optionally narrowed to the PLs referenced by the OPs on chosen national lines; `/op-rcc.html` redirects to it |
+| `reference-codes/` | `/reference-codes/` | the Reference Data Portal's organisation-code and primary-location-code search and Excel download, live from OCR-KG and rinf-plus, as an embeddable custom element `<era-reference-codes>` (core: `era-reference-codes-core.js`) |
 | `era-eratv-explorer.html` | `/eratv.html` | UAT ERATV-KG vehicle types: one column per configuration in ERATV numbering, a second type compared (≠ marks, "only differences", `?type=&compare=`), and the ERATV advanced-search fields; opens on a snapshot (`scripts/build-eratv-snapshot.js`), values live when ERATV-KG answers, every search also as SPARQL and checked live |
 
 Verified query sets with measurements live in `scripts/assets/rcc/` and
