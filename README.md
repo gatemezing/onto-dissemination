@@ -29,7 +29,7 @@ the same search live on request (see [Data snapshots](#data-snapshots)).
 | Eurostat Exporter (sections of line / TEN-T flags as CSV or Excel) | https://gatemezing.github.io/onto-dissemination/eurostat.html |
 | ERADIS Explorer (EC declarations and NoBo certificates, ERADIS search forms) | https://gatemezing.github.io/onto-dissemination/eradis.html |
 | ERATV Explorer (authorised vehicle types: one column per configuration, two types compared, the ERATV advanced-search fields; UAT ERATV-KG, with a snapshot) | https://gatemezing.github.io/onto-dissemination/eratv.html |
-| Primary Locations in RINF (every `era:PrimaryLocation` of a country as CSV, optionally narrowed to national lines) | https://gatemezing.github.io/onto-dissemination/plc-extraction.html |
+| Primary Locations in RINF (every `era:PrimaryLocation` of the countries you pick, on a date, as CSV from one SPARQL query; or one country narrowed to national lines) | https://gatemezing.github.io/onto-dissemination/plc-extraction.html |
 | Synthetic RINF and EVR Data (realistic synthetic Turtle from the UAT SHACL shapes with RDFGraphGen. RINF: tracks, sidings, platform edges and tunnels linked to their sections and stations with `era:hasPart`/`era:isPartOf`, on a map. EVR + ERATV: vehicles with valid EVNs, vehicle types with ERATV numbers, type authorisations with EINs, invented keepers, owners and ECMs, and the `vpa:` chain from type authorisation to registration; graph, checks and export) | https://gatemezing.github.io/onto-dissemination/synthetic.html |
 | SHACL Shape Viewer (ERA's PROD and UAT validation shapes, a PROD → UAT comparison, an OWL gap analysis of the UAT release candidate with the immediate actions to fix, or your own SHACL file, as a navigable diagram) | https://gatemezing.github.io/onto-dissemination/shapes.html |
 | Interoperable Europe reusability answers | https://gatemezing.github.io/onto-dissemination/interopable-eu-portal-answers.html |
@@ -265,12 +265,39 @@ checks, from the snapshot alone and live, in both colour schemes).
 <a id="plc-extraction"></a>
 **[era-plc-extraction.html](scripts/assets/era-plc-extraction.html)** —
 Primary Locations in RINF (published as `/plc-extraction.html`; `/op-rcc.html`
-redirects to it). Pick a country and get a CSV of every TAF/TAP primary location
-(`era:PrimaryLocation`) that RINF publishes for it: code, name, infrastructure
+redirects to it). Get a CSV of the TAF/TAP primary locations
+(`era:PrimaryLocation`) that RINF publishes: code, name, infrastructure
 manager, the four TAF/TAP flags, validity, position, NUTS 3, operating language,
-the dataset it comes from and the operational points that point to it.
-Optionally pick national lines to narrow the extract. No RCC parameters are
-exported. The rules, as implemented:
+the dataset it comes from and the operational points that point to it. No RCC
+parameters are exported. The page has two tabs:
+
+- **Countries on a date** (the default). Pick a validity date (quick dates:
+  today, the start of the next working timetable, 1 January next year) and any
+  number of countries. Each country shows how many primary-location codes are
+  in force on that date, and how many are left out because they ended or are
+  not valid yet. One SPARQL query to rinf-plus then returns one row per country
+  and code. The page shows that query as the selection changes, with **Copy
+  query** and **Open in GraphDB** (the workbench opens with the query in a new
+  tab). It is the exact query sent. Validity here is strict: a resource counts
+  when the date falls inside its window, both ends included, or when it carries
+  no dated validity. On 2027-01-01, for example, 26 French codes have ended and
+  drop out, where the by-line tab would keep them flagged `ended`. Operational
+  points in `linked_op_*` are held to the same day. Infrastructure-manager names
+  are then looked up in OCR-KG, which RINF does not hold. Measured 2026-11-28:
+  every country takes 58–61 s in one query (48,752 rows), Germany 15–22 s,
+  Luxembourg 3 s; the counts take about 10 s. The answer is requested as CSV,
+  about a seventh of the JSON size. If the endpoint gives up on a multi-country
+  query (HTTP 503/504), the page offers to run one query per country instead.
+  The workbench refuses a link whose fully escaped address passes about 7,900
+  characters, so the query is written tight. Every country, one country or six
+  fit; a longer selection is offered as a copy only. Links:
+  `#m=f&c=FRA&c=DEU&d=2027-01-01`, or `c=all` for every country; add `&run=1`
+  to run on opening.
+- **One country, by national line**: the extract below, optionally narrowed
+  to the locations referenced by the points on chosen lines.
+
+Both tabs build each code's row with the same function, so a code reads the same
+whichever tab produced it. The rules, as implemented:
 
 - **What is exported.** Every resource typed `era:PrimaryLocation` in rinf-plus
   (52,331 on 2026-11-20, under 48,824 distinct codes). RINF links operational
@@ -317,7 +344,18 @@ exported. The rules, as implemented:
   nothing there.
 - **Shareable links** list the country, the date and every line as a repeated
   `l=` parameter (`#c=FRA&l=830000-1&d=2026-11-20&run=1`). Nothing picked means
-  the whole country; a link whose lines do not resolve does not run.
+  the whole country; a link whose lines do not resolve does not run. No date
+  means today, the local calendar day.
+- **Tests.** `npm install --no-save sparqljs@3.7.3 && node --test
+  scripts/tests/plc-extraction.test.js` parses every query the page can send,
+  and checks the validity and country rules, the CSV reader, the row a code
+  becomes and the workbench link. `python3 scripts/tests/plc_extraction_check.py`
+  checks against the live endpoint in a browser:
+  - the counts match the rows extracted and an independent count;
+  - the query sent is the query shown, and it opens in the workbench;
+  - the every-country run returns what the counts say;
+  - shareable links and the one-query-per-country fallback work;
+  - the by-line tab still runs.
 - **Columns.** `country`, `primary_location_code`, `country_rule`, `in_country`,
   `name` (`era:primaryLocationName`, English first; when none is published, the
   `rdfs:label` with the code stripped out, unless only the code is left),
