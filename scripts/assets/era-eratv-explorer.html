@@ -56,6 +56,15 @@
   .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none;}
   .dot.ok{background:var(--green);} .dot.bad{background:var(--danger);} .dot.wait{background:var(--orange);}
   #sourceBar .srcLabel{color:var(--muted);text-transform:uppercase;font-size:10.5px;letter-spacing:.5px;}
+  #sourceBar .src .btn.mini{margin-left:8px;}
+  .tstForm{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;}
+  .tstForm[hidden]{display:none;}
+  .tstHead{font-size:13px;margin-bottom:8px;}
+  .tstFields{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;}
+  .tstFields label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);}
+  .tstFields input{min-width:190px;}
+  .tstNote{font-size:11.5px;color:var(--muted);margin-top:8px;}
+  .tstErr{font-size:12.5px;color:var(--danger);margin-top:6px;min-height:1em;}
   #liveDiag{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.5;}
   #liveDiag:empty{display:none;}
 
@@ -70,7 +79,7 @@
   .inline{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12.5px;}
   .inline label{display:flex;align-items:center;gap:6px;cursor:pointer;}
   .inline .n{color:var(--muted);font-size:11px;}
-  input[type=text],input[type=date],select{width:100%;background:var(--tint);border:1px solid var(--line);
+  input[type=text],input[type=password],input[type=date],select{width:100%;background:var(--tint);border:1px solid var(--line);
     color:var(--paper);padding:8px 10px;border-radius:7px;font-size:13px;font-family:inherit;min-width:0;}
   input[type=text]:disabled{opacity:.55;cursor:not-allowed;}
   input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:1px;}
@@ -264,13 +273,27 @@
 <div id="app">
   <header>
     <h1>ERA ERATV Explorer</h1>
-    <p>Open an authorised vehicle type from ERA's ERATV knowledge graph (<code>ERATV-KG</code> on the UAT server) and read its values with one column per configuration, numbered as in ERATV, or put it next to a second type to see what differs. Find types with the fields of the ERATV advanced search: Type ID or name, authorisation document reference (EIN), category, manufacturer, conformity with TSI, Member State, status and dates. The page works from a snapshot when ERATV-KG cannot be read, and every query is written out as SPARQL, which you can read, copy, run live, or open in GraphDB.</p>
+    <p>Open an authorised vehicle type from ERA's ERATV knowledge graph (<code>ERATV-KG</code> on ERA's UAT server, or on TST once you sign in) and read its values with one column per configuration, numbered as in ERATV, or put it next to a second type to see what differs. Find types with the fields of the ERATV advanced search: Type ID or name, authorisation document reference (EIN), category, manufacturer, conformity with TSI, Member State, status and dates. The page works from a snapshot when ERATV-KG cannot be read, and every query is written out as SPARQL, which you can read, copy, run live, or open in GraphDB.</p>
   </header>
 
   <div id="sourceBar" class="panel">
     <div class="src"><span class="dot wait" id="idxDot"></span><span><span class="srcLabel">Index</span> <span id="idxText">loading the snapshot…</span></span></div>
     <div class="src"><span class="dot wait" id="liveDot"></span><span><span class="srcLabel">Live ERATV-KG</span> <span id="liveText">checking…</span></span></div>
+    <div class="src"><span class="dot ok" id="srvDot"></span><span><span class="srcLabel">Server</span> <span id="srvText">UAT — open to anyone</span>
+      <button type="button" class="btn mini" id="tstOpen">Sign in to TST (ERATV+)</button>
+      <button type="button" class="btn mini" id="tstOut" hidden>Sign out</button></span></div>
     <div id="liveDiag"></div>
+    <form id="tstForm" class="tstForm" hidden>
+      <div class="tstHead">ERA's TST server holds ERATV-KG in the ERATV+ layout and asks for a login.</div>
+      <div class="tstFields">
+        <label>User <input type="text" id="tstUser" name="username" autocomplete="username" value="eratv-app-user" required></label>
+        <label>Password <input type="password" id="tstPass" name="password" autocomplete="current-password" required></label>
+        <button type="submit" class="btn primary mini" id="tstGo">Sign in</button>
+        <button type="button" class="btn mini" id="tstCancel">Cancel</button>
+      </div>
+      <div class="tstNote">The login is kept in this browser tab only (until you close it or sign out), and sent only to <code>graph.tst.data.test-era.europa.eu</code>. Never in the address, never anywhere else.</div>
+      <div class="tstErr" id="tstErr" role="alert"></div>
+    </form>
   </div>
 
   <section id="typePanel" class="panel" aria-labelledby="typePanelTitle">
@@ -412,8 +435,10 @@
     vehicle type's values are queried live whenever ERATV-KG can be read, and come from the snapshot otherwise. Parameter names
     and ERATV numbers (<code>era:eratvIndex</code>) come from the ERA ontology release named in the source bar, then from
     ERATV-KG's <code>graph/ontology</code>; coded values from the release's SKOS, then <code>graph/skos</code>. The ERATV+ server
-    (<code>graph.tst.data.test-era.europa.eu</code>) asks for a login, so the page does not use it yet; the type query already
-    reads its graph layout and its <code>era:hasVehicleTypeConfiguration</code>. What the data does not say, the page does not invent:
+    (<code>graph.tst.data.test-era.europa.eu</code>) asks for a login: “Sign in to TST” in the source bar switches every live
+    query, the workbench and the resource links to it, for as long as the browser tab is open. Its <code>graph/eratv</code>
+    holds the same triples as UAT's, and the type query also reads its per-type graphs and its
+    <code>era:hasVehicleTypeConfiguration</code>. What the data does not say, the page does not invent:
     <ul>
       <li>no vehicle type carries a type name (<code>rdfs:label</code>, ERATV 1.1), and no authorisation holder resolves to an organisation;</li>
       <li>the category and subcategory concepts, and most of the coded technical values, have no <code>skos:prefLabel</code>, in ERATV-KG or in the ontology release: they are shown by the end of their URI;</li>
@@ -439,12 +464,20 @@
  * scripts/tests/eratv-explorer.test.js and scripts/tests/eratv-live-parity.js.
  * ================================================================== */
 const ERA = 'http://data.europa.eu/949/';
-const ENDPOINT  = 'https://graph.uat.data.test-era.europa.eu/repositories/ERATV-KG';
-const WORKBENCH = 'https://graph.uat.data.test-era.europa.eu/sparql';
-/* GraphDB's own view of a resource in ERATV-KG, the IRI written as the workbench writes it
+/* ERATV-KG on two of ERA's test servers. UAT answers anonymous queries; TST (the ERATV+ layout) asks for a login,
+   so the page uses it once someone signs in, and ENDPOINT switches then. Measured 2026-11-29 with the login: TST's
+   graph/eratv holds the same 856,176 triples as UAT's, and every search of scripts/tests/eratv-live-parity.js, and
+   the snapshot, agree with both. */
+const ENDPOINTS = {
+  uat: 'https://graph.uat.data.test-era.europa.eu/repositories/ERATV-KG',
+  tst: 'https://graph.tst.data.test-era.europa.eu/repositories/ERATV-KG',
+};
+let ENDPOINT = ENDPOINTS.uat;
+const serverName = () => ENDPOINT === ENDPOINTS.tst ? 'TST' : 'UAT';
+const serverOrigin = () => new URL(ENDPOINT).origin;
+/* GraphDB's own view of a resource in ERATV-KG, on the server in use, the IRI written as the workbench writes it
    (":" kept, everything else percent-encoded, so an IRI holding %20 keeps it) */
-const DESCRIBE = 'https://graph.uat.data.test-era.europa.eu/resource';
-const describeUrl = u => `${DESCRIBE}?uri=${encodeURIComponent(u).replace(/%3A/gi, ':')}&repositoryId=ERATV-KG&role=subject`;
+const describeUrl = u => `${serverOrigin()}/resource?uri=${encodeURIComponent(u).replace(/%3A/gi, ':')}&repositoryId=ERATV-KG&role=subject`;
 const GRAPH = ERA + 'graph/eratv';
 const ONTOLOGY_GRAPH = ERA + 'graph/ontology';
 const SKOS_GRAPH = ERA + 'graph/skos';
@@ -739,7 +772,7 @@ function matchSparql(f){
     `FILTER EXISTS { ${CURRENT_RECORD('mdCase', 'mdAuth')}\n  ?mdAuth dct:modified ?modified . FILTER(${dateRange('modified', f.modFrom, f.modTo)}) }`);
   return `${PREFIXES}
 
-# Vehicle types in ERATV-KG (UAT) matching the search form of era-eratv-explorer.html.
+# Vehicle types in ERATV-KG (${serverName()}) matching the search form of era-eratv-explorer.html.
 # Endpoint: ${ENDPOINT}
 # One result per vehicle type and Member State: ERATV-KG publishes each authorised
 # type once per Member State, as …/vehicleTypes/<Type ID>-<Member State>.
@@ -1014,7 +1047,7 @@ function parseTsv(text){
   return rows;
 }
 
-if(typeof module !== 'undefined') module.exports = {ENDPOINT, GRAPH, PREFIXES, INDEX_QUERIES, COMMENTS_QUERY, STATUSES, NO_STATUS,
+if(typeof module !== 'undefined') module.exports = {ENDPOINT, ENDPOINTS, GRAPH, PREFIXES, INDEX_QUERIES, COMMENTS_QUERY, STATUSES, NO_STATUS,
   msOf, msLabel, catKey, catLabel, subLabel, statusLabel, roleNumber, lit, writableIri, buildIndex, addComments, matches, matchSparql,
   validateForm, emptyForm, needsComments, ONTOLOGY_QUERY, conceptLabelQuery, compareIndex, csvCell, parseTsv,
   TSI_ROW, NOT_VALUES, typeValuesQuery, typeModels, encodeTypes, decodeType, typeColumns, matchColumns, typeRows, sectionTitle,
@@ -1067,6 +1100,8 @@ async function describeFetchError(err){
       503:['The endpoint is overloaded, or the query exceeded its time limit', 'Narrow the search, or run it again in a moment.'],
       504:['The endpoint took too long to respond', 'It may be under heavy load — try again.'],
     };
+    if((code === 401 || code === 403) && ENDPOINT === ENDPOINTS.tst)
+      return {title:'TST did not accept the login', message:'Sign in again, or sign out to go back to the UAT server.', detail:err.message};
     const known = KNOWN[code] || ['The endpoint returned an error', 'HTTP ' + code + ' — see technical detail below.'];
     return {title:known[0], message:known[1], detail:err.message};
   }
@@ -1078,7 +1113,7 @@ async function describeFetchError(err){
       detail:String((err && err.message) || err)};
   return {title:'Could not reach the server',
     message:(navigator.onLine === false) ? 'Your device appears to be offline — check your connection and try again.'
-      : 'The UAT server didn’t respond at all. It may be down for maintenance, or something on your network (firewall, VPN, ad-blocker) is blocking the request.',
+      : `The ${serverName()} server didn’t respond at all. It may be down for maintenance, or something on your network (firewall, VPN, ad-blocker) is blocking the request.`,
     detail:String((err && err.message) || err)};
 }
 function renderFetchError(el, diag, retry){
@@ -1087,21 +1122,23 @@ function renderFetchError(el, diag, retry){
     '<details><summary>Technical detail</summary><code class="tech">' + esc(diag.detail) + '</code></details></div>';
   if(retry){ const b = el.querySelector('.retryBtn'); if(b) b.addEventListener('click', retry); }
 }
-/* A form-encoded POST with a plain Accept header is a CORS "simple request".
+/* A form-encoded POST with a plain Accept header is a CORS "simple request" on UAT. Signed in to TST, the page
+   adds an Authorization header (TST's preflight allows it), sent to TST only; cookies are never sent anywhere.
    infer=false: only the statements ERATV-KG publishes, as in the workbench link. */
+let AUTH = null;   // 'Basic …' while signed in to TST
+const authHeader = () => AUTH && ENDPOINT === ENDPOINTS.tst ? {Authorization:AUTH} : {};
 async function sparql(query, timeoutMs, tsv){
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try{
-    // a form-encoded POST is a CORS "simple request"; no credentials are ever sent
     const res = await fetch(ENDPOINT, {method:'POST', signal:ctrl.signal, credentials:'omit',
-      headers:{'Content-Type':'application/x-www-form-urlencoded', 'Accept':tsv ? 'text/tab-separated-values' : 'application/sparql-results+json'},
+      headers:{'Content-Type':'application/x-www-form-urlencoded', 'Accept':tsv ? 'text/tab-separated-values' : 'application/sparql-results+json', ...authHeader()},
       body:'infer=false&query=' + encodeURIComponent(query)});
     if(!res.ok){ const body = await res.text().catch(() => ''); throw new Error(`HTTP ${res.status}${body ? ' — ' + body.slice(0, 200) : ''}`); }
     return tsv ? parseTsv(await res.text()) : await res.json();
   } finally { clearTimeout(timer); }
 }
-const workbenchUrl = q => WORKBENCH + '?repositoryId=ERATV-KG&infer=false&sameAs=false&query=' + encodeURIComponent(q);
+const workbenchUrl = q => serverOrigin() + '/sparql?repositoryId=ERATV-KG&infer=false&sameAs=false&query=' + encodeURIComponent(q);
 
 /* ------------------------------------------------------------------ *
  * Form controls */
@@ -1675,7 +1712,7 @@ function typeCard(t, res){
 function sourceNote(results){
   const live = results.filter(r => r.source === 'live'), snap = results.filter(r => r.source === 'snapshot');
   const parts = [];
-  if(live.length) parts.push(`Values queried live from ERATV-KG (UAT) at ${live[0].at}.`);
+  if(live.length) parts.push(`Values queried live from ERATV-KG (${serverName()}) at ${live[0].at}.`);
   if(snap.length){
     const which = live.length ? `the values of ${snap.map(r => localName(r.model.uri)).join(' and ')}` : 'the values';
     const why = snap.some(r => r.liveErr) ? 'ERATV-KG did not answer this query' : 'ERATV-KG cannot be read from this page';
@@ -1696,7 +1733,7 @@ function renderView(){
   const byLabel = m ? m.how.filter(h => h === 'label').length : 0;
   $('viewSource').className = 'viewSource' + (note.warn ? ' warn' : '');
   $('viewSource').textContent = note.text + (B ? ` ${fmt(rows)} properties, ${fmt(differing)} differ.` +
-    (byLabel ? ` ${byLabel} configuration column${byLabel === 1 ? ' is' : 's are'} paired by label: UAT mints a configuration IRI per parameter set, so two different types never share one.` : '') : ` ${fmt(rows)} properties.`);
+    (byLabel ? ` ${byLabel} configuration column${byLabel === 1 ? ' is' : 's are'} paired by label: ERATV-KG mints a configuration IRI per parameter set, so two different types never share one.` : '') : ` ${fmt(rows)} properties.`);
   $('vtWrap').replaceChildren(table);
   stickHeader();
   applyDiffFilter();
@@ -1849,8 +1886,59 @@ function setLive(ok, detail){
 }
 async function probeLive(){
   try{ await sparql('ASK { ?s ?p ?o }', 10000); setLive(true, ''); }
-  catch(err){ const d = await describeFetchError(err); setLive(false, `<b>${esc(d.title)}.</b> ${esc(d.message)}`); }
+  catch(err){
+    /* a saved TST login that is no longer accepted: forget it and go back to UAT, saying so */
+    if(ENDPOINT === ENDPOINTS.tst && /^HTTP 40[13]/.test((err && err.message) || '')){
+      signOutQuietly();
+      setLive(false, '<b>TST did not accept the saved login any more.</b> Back on the UAT server; sign in again to use TST.');
+      return probeLive();
+    }
+    const d = await describeFetchError(err); setLive(false, `<b>${esc(d.title)}.</b> ${esc(d.message)}`);
+  }
 }
+
+/* ------------------------------------------------------------------ *
+ * TST (ERATV+): a login, kept for this browser tab (sessionStorage), sent only to TST.
+ * Signing in or out reloads the page, which then starts on the chosen server. */
+const TST_KEY = 'era-eratv-explorer:tst';
+let tstUser = '';
+function restoreTst(){
+  let saved = null;
+  try{ saved = JSON.parse(sessionStorage.getItem(TST_KEY) || 'null'); }catch{ saved = null; }
+  if(saved && saved.auth){ AUTH = saved.auth; ENDPOINT = ENDPOINTS.tst; tstUser = saved.user || ''; }
+}
+function signOutQuietly(){
+  try{ sessionStorage.removeItem(TST_KEY); }catch{}
+  AUTH = null; ENDPOINT = ENDPOINTS.uat; tstUser = '';
+  renderServer();
+}
+function renderServer(){
+  const tst = ENDPOINT === ENDPOINTS.tst;
+  $('srvText').textContent = tst ? `TST (ERATV+), signed in as ${tstUser}` : 'UAT — open to anyone';
+  $('tstOpen').hidden = tst; $('tstOut').hidden = !tst;
+}
+async function signInTst(e){
+  e.preventDefault();
+  const user = $('tstUser').value.trim(), pass = $('tstPass').value;
+  const auth = 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(user + ':' + pass)));
+  $('tstErr').textContent = ''; $('tstGo').disabled = true; $('tstGo').textContent = 'Checking…';
+  try{
+    const res = await fetch(ENDPOINTS.tst, {method:'POST', credentials:'omit',
+      headers:{'Content-Type':'application/x-www-form-urlencoded', 'Accept':'application/sparql-results+json', Authorization:auth},
+      body:'infer=false&query=' + encodeURIComponent('ASK { ?s ?p ?o }')});
+    if(res.status === 401 || res.status === 403){ $('tstErr').textContent = 'TST did not accept this user name and password.'; return; }
+    if(!res.ok){ $('tstErr').textContent = `TST answered HTTP ${res.status}; try again in a moment.`; return; }
+    try{ sessionStorage.setItem(TST_KEY, JSON.stringify({user, auth})); }
+    catch{ $('tstErr').textContent = 'This browser does not let the page keep the login for the tab (private mode?).'; return; }
+    location.reload();
+  }catch(err){
+    $('tstErr').textContent = 'TST could not be reached from this page: ' + ((err && err.message) || err);
+  }finally{ $('tstGo').disabled = false; $('tstGo').textContent = 'Sign in'; $('tstPass').value = ''; }
+}
+$('tstOpen').addEventListener('click', () => { $('tstForm').hidden = false; $('tstPass').focus(); });
+$('tstCancel').addEventListener('click', () => { $('tstForm').hidden = true; $('tstErr').textContent = ''; $('tstPass').value = ''; });
+$('tstForm').addEventListener('submit', signInTst);
+$('tstOut').addEventListener('click', () => { signOutQuietly(); location.reload(); });
 function indexReady(){
   buildForm();
   fillTypeList();
@@ -1891,6 +1979,8 @@ async function loadIndex(){
     renderFetchError(el, await describeFetchError(err), loadIndex);
   }
 }
+restoreTst();
+renderServer();
 const liveProbe = probeLive();
 loadSnapshotIndex();
 })();
