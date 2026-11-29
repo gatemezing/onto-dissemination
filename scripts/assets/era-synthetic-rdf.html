@@ -2250,7 +2250,10 @@ function startEngine() {
     const t0 = performance.now();
     setEngine('busy', 'Loading the Python runtime (Pyodide ' + PYODIDE_VERSION + ', about 10 MB, cached afterwards)…');
     await loadScript(PYODIDE_BASE + 'pyodide.js', PYODIDE_SRI);
-    const py = await loadPyodide({ indexURL: PYODIDE_BASE });
+    /* RDFGraphGen draws coded values from Python sets of strings, whose order follows the string hashes; Python
+       randomises those per process, so the same seed gave different data on every page load. A fixed hash seed
+       makes "same seed, same settings, same data" true across loads. */
+    const py = await loadPyodide({ indexURL: PYODIDE_BASE, env: { PYTHONHASHSEED: '0' } });
     setEngine('busy', 'Installing RDFGraphGen 1.2.0 and rdflib 7.6.0 from PyPI…');
     await py.loadPackage(['micropip', 'setuptools', 'python-dateutil']);
     await py.pyimport('micropip').install(PY_PACKAGES);
@@ -2441,9 +2444,11 @@ async function generate() {
     const t1 = performance.now();
     const res = JSON.parse(S.py.globals.get('generate')(JSON.stringify(plan)));
     const genMs = performance.now() - t1;
-    const quads = new N3.Parser({ format: 'N-Triples' }).parse(res.nt);
+    let quads = new N3.Parser({ format: 'N-Triples' }).parse(res.nt);
+    const etcs = etcsCoherence(quads, res.main, plan.base);
+    if (etcs.dropped) { quads = etcs.quads; res.nt = new N3.Writer({ format: 'N-Triples' }).quadsToString(quads); res.triples = quads.length; }
     S.result = { ...res, quads, store: new N3.Store(quads), plan, meta, genMs, totalMs: performance.now() - t0, cls: S.model.cls, model: S.model, selected: new Set(S.selected),
-      shapesModified: S.shapesModified };
+      shapesModified: S.shapesModified, etcs };
     S.result.ttl = await writeTurtle(S.result);
     renderResult();
     setEngine('ok', `Done: ${res.triples.toLocaleString()} triples in ${(genMs / 1000).toFixed(2)} s (RDFGraphGen + layout).`);
@@ -2455,6 +2460,73 @@ async function generate() {
       : { title: 'Generation failed', message: 'RDFGraphGen or the layout step raised an error. Try fewer properties or another class.', detail: String((e && e.message) || e).slice(0, 1500) });
     if (S.py) setEngine('ok', 'Engine ready.');
   } finally { btn.disabled = false; btn.textContent = 'Generate'; }
+}
+
+/* ====================================================================== ETCS coherence
+   RDFGraphGen draws each property on its own. The rules that tie the ETCS parameters to the ETCS level are
+   SHACL-SPARQL in ERA Ontology v4.0.0 (era-sh:ETCSNon70ShapeSPARQLViolation for level 1, 2 or 3,
+   era-sh:ETCS70ShapeSPARQLWarning for "under construction"), which it cannot apply; left alone, it gives an
+   NTC or level 0 trackside a baseline and national values. So, after generation:
+   - the 27 parameters those rules make applicable stay only on an ETCS with level 1, 2, 3 or under construction;
+   - the restrictions document, the packet 44 function and the transmitted track conditions stay only where the
+     matching yes/no parameter says yes;
+   - what only the dropped statements pointed to goes with them. */
+const ETCS_APPLICABLE = ('etcsBaseline etcsInfillLineAccess etcsInfill hasEtcsNationalPacket44 etcsNationalPacket44Function ' +
+  'hasETCSRestrictionsConditions etcsRestrictionsConditionsDoc trainIntegrityOnBoardRequired etcsSystemCompatibility etcsMVersion ' +
+  'etcsTransmitsTrackConditions etcsTransmittedTrackConditions etcsImplementsLevelCrossingProcedure reasonsEtcsRadioBlockCenterReject ' +
+  'dNvroll qNvemrrls vNvallowovtrp vNvsupovtrp dNvovtrp tNvovtrp dNvpotrp tNvcontact mNvcontact mNvderun qNvdriverAdhes qNvsbtsmperm ' +
+  'nationalValuesBrakeModel').split(' ');
+const ETCS_LEVEL = code => ERA + 'concepts/etcs-levels/' + code;
+const ETCS_INSTALLED = ['20', '30', '80'].map(ETCS_LEVEL);
+const ETCS_DEPENDS = { etcsRestrictionsConditionsDoc: 'hasETCSRestrictionsConditions', etcsNationalPacket44Function: 'hasEtcsNationalPacket44',
+  etcsTransmittedTrackConditions: 'etcsTransmitsTrackConditions' };
+function etcsCoherence(quads, main, base) {
+  const etcs = new Set(quads.filter(q => q.predicate.value === RDF + 'type' && q.object.value === ERA + 'ETCS').map(q => q.subject.value));
+  if (!etcs.size) return { quads, dropped: 0, objects: 0, etcs: 0 };
+  const level = new Map(), yes = new Set();
+  for (const q of quads) if (etcs.has(q.subject.value)) {
+    if (q.predicate.value === ERA + 'etcsLevelType') level.set(q.subject.value, q.object.value);
+    if (q.object.termType === 'Literal' && q.object.value === 'true') yes.add(q.subject.value + ' ' + q.predicate.value);
+  }
+  const applicable = new Set(ETCS_APPLICABLE.map(p => ERA + p)), touched = new Set(), gone = new Set();
+  let dropped = 0;
+  let kept = quads.filter(q => {
+    const s = q.subject.value, p = q.predicate.value;
+    if (!etcs.has(s)) return true;
+    const lv = level.get(s), applies = ETCS_INSTALLED.includes(lv) || lv === ETCS_LEVEL('70');
+    const flag = p.startsWith(ERA) && ETCS_DEPENDS[p.slice(ERA.length)];
+    if ((applicable.has(p) && !applies) || (flag && !yes.has(s + ' ' + ERA + flag))) {
+      dropped++; touched.add(s);
+      if (q.object.termType === 'NamedNode' && q.object.value.startsWith(base)) gone.add(q.object.value);
+      return false;
+    }
+    return true;
+  });
+  while (gone.size) {   // a generated resource only a dropped statement pointed to
+    const referenced = new Set(kept.filter(q => q.object.termType === 'NamedNode').map(q => q.object.value));
+    const orphans = [...gone].filter(o => !referenced.has(o) && !main.includes(o));
+    gone.clear();
+    if (!orphans.length) break;
+    kept = kept.filter(q => {
+      if (!orphans.includes(q.subject.value)) return true;
+      if (q.object.termType === 'NamedNode' && q.object.value.startsWith(base)) gone.add(q.object.value);
+      return false;
+    });
+  }
+  return { quads: kept, dropped, objects: touched.size, etcs: etcs.size };
+}
+/* The same v4.0.0 rule, run on the generated ETCS: as written (each of the 27 parameters, or era:notYetAvailable),
+   and read conditionally (the three dependants only where their yes/no parameter says yes). */
+function etcsRule(st) {
+  const has = (s, p) => st.getObjects(s, ERA + p, null).length > 0 || st.getQuads(s, ERA + 'notYetAvailable', ERA + p, null).length > 0;
+  const isYes = (s, p) => st.getObjects(s, ERA + p, null).some(o => o.value === 'true');
+  return st.getSubjects(RDF + 'type', ERA + 'ETCS', null).map(t => t.value).map(s => {
+    const lv = (st.getObjects(s, ERA + 'etcsLevelType', null)[0] || {}).value || '';
+    const installed = ETCS_INSTALLED.includes(lv);
+    const asWritten = installed ? ETCS_APPLICABLE.filter(p => !has(s, p)) : [];
+    const conditional = installed ? ETCS_APPLICABLE.filter(p => !has(s, p) && (!ETCS_DEPENDS[p] || isYes(s, ETCS_DEPENDS[p]))) : [];
+    return { s, lv, installed, asWritten, conditional };
+  });
 }
 
 /* ====================================================================== Turtle out */
@@ -2826,7 +2898,27 @@ function renderChecks() {
   const evr = r.meta.register === 'evr' ? evrChecks(r, st) : null;
   if (evr) fail += evr.fail;
   const rules = model.sparqlRules.filter(x => x.message);
-  const HANDLED = [[/border point.*uopid|uopid.*EU/i, 'respected: border points get an "EU" uopid'], [/SOLnature of type Link|nature \(1\.1\.0\.0\.0\.6\)/i, 'respected: generated tracks carry no 1.1.1.1–1.1.1.3 parameters']];
+  const HANDLED = [[/border point.*uopid|uopid.*EU/i, 'respected: border points get an "EU" uopid'], [/SOLnature of type Link|nature \(1\.1\.0\.0\.0\.6\)/i, 'respected: generated tracks carry no 1.1.1.1–1.1.1.3 parameters'],
+    [/makes the \w+ parameter applicable|ETCS Level Type' defined/i, 'checked above: “ETCS rules of ERA Ontology v4.0.0”']];
+  // the ETCS rules of v4.0.0 (SHACL-SPARQL), run here on whatever ETCS objects were generated
+  const etcsRows = etcsRule(st);
+  let etcsHtml = '';
+  if (etcsRows.length) {
+    const inst = etcsRows.filter(x => x.installed), lvl = iri => S.conceptLabel[iri] || (iri ? localName(iri) : 'no level');
+    const byLevel = {};
+    etcsRows.forEach(x => { byLevel[lvl(x.lv)] = (byLevel[lvl(x.lv)] || 0) + 1; });
+    const passW = inst.filter(x => !x.asWritten.length).length, passC = inst.filter(x => !x.conditional.length).length;
+    const coh = r.etcs && r.etcs.dropped ? `<p class="hint">Coherence: ${r.etcs.dropped} parameter value(s) dropped on ${r.etcs.objects} of the ${r.etcs.etcs} ETCS object(s), where the level makes them not applicable or the matching yes/no parameter says no. RDFGraphGen draws each property on its own; these rules are SHACL-SPARQL, which it does not run.</p>` : '';
+    etcsHtml = `<h3 style="font-size:13px;margin:18px 0 6px">ETCS rules of ERA Ontology v4.0.0 <span class="hint">SHACL-SPARQL, run here</span></h3>
+      <p class="hint">${etcsRows.length} ETCS object(s): ${Object.entries(byLevel).map(([k, n]) => `${n} × level ${esc(k)}`).join(', ')}. An ETCS with level 1, 2 or 3 must carry each of ${ETCS_APPLICABLE.length} parameters, or declare it <code>era:notYetAvailable</code> (<code>era-sh:ETCSNon70ShapeSPARQLViolation</code>).</p>
+      ${coh}
+      ${inst.length ? `<p class="verdict">As written: <b>${passW} of ${inst.length}</b> installed ETCS pass. Read conditionally: <b>${passC} of ${inst.length}</b>.</p>
+      <p class="hint">As written, the rule also asks for the restrictions document, the packet 44 function and the transmitted track conditions where the matching yes/no parameter says no, so even complete data fails it. Read conditionally, those three are asked only where their parameter says yes.
+        Two of them cannot be met on an ETCS object at all: in v4.0.0 the packet 44 function and the restrictions document are <b>track</b> properties (<code>rdfs:domain</code> <code>era:Track</code> or a common-characteristics subset, shapes on <code>era:Track</code>, no RINF index), so they are not generated here, while their yes/no parameters sit on the ETCS. Where one of those says yes, no ETCS object passes without breaking that domain.</p>
+      <table class="chkt"><thead><tr><th></th><th>ETCS</th><th>Level</th><th>Missing, as written</th><th>Missing, read conditionally</th></tr></thead><tbody>${inst.map(x =>
+        `<tr><td>${x.conditional.length ? '<span class="bad">✗</span>' : '<span class="ok">✓</span>'}</td><td>${esc(localName(x.s))}</td><td>${esc(lvl(x.lv))}</td><td>${esc(x.asWritten.join(', ') || '—')}</td><td>${esc(x.conditional.join(', ') || '—')}</td></tr>`).join('')}</tbody></table>`
+      : '<p class="hint">None of them has level 1, 2 or 3, so the rule does not apply.</p>'}`;
+  }
   // part-whole structure: both directions, parts per whole, identifiers numbered within the whole, running directions
   const hp = st.getQuads(null, ERA + 'hasPart', null, null), ip = st.getQuads(null, ERA + 'isPartOf', null, null);
   let pwHtml = '';
@@ -2883,7 +2975,7 @@ function renderChecks() {
       This is a SHACL Core subset, not a full SHACL engine. For a full check, validate the download with a SHACL engine against the same shapes, loading the ERA SKOS concept schemes too: concept values are <code>sh:class skos:Concept</code>.</p>
     ${iriNotes.length ? `<p class="hint warnc">${iriNotes.map(esc).join('<br>')}</p>` : ''}
     <table class="chkt"><thead><tr><th></th><th>Property</th><th>Shape constraints</th><th>Values</th><th>Result</th></tr></thead><tbody>${rows.join('')}</tbody></table>
-    ${pwHtml}${evr ? evr.html : ''}
+    ${etcsHtml}${pwHtml}${evr ? evr.html : ''}
     <h3 style="font-size:13px;margin:18px 0 6px">SHACL-SPARQL rules of the class (${rules.length}) <span class="hint">not run here</span></h3>
     <table class="chkt"><tbody>${rules.map(x => { const h = HANDLED.find(([re]) => re.test(x.message)); return `<tr><td>${h ? '<span class="ok">✓</span>' : '<span style="color:var(--dim)">–</span>'}</td><td>${esc(x.message.split(/(?<=[.:])\s/).slice(0, 2).join(' ').slice(0, 260))}</td><td style="color:var(--dim)">${h ? esc(h[1]) : 'not checked'}</td></tr>`; }).join('')}</tbody></table>`;
 }
