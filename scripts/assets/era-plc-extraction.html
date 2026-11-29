@@ -31,7 +31,7 @@
   .step{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;flex:none;
     border-radius:50%;background:rgba(91,155,213,.18);border:1px solid rgba(91,155,213,.5);
     color:var(--blue);font-size:11px;font-weight:700;}
-  label.fieldLabel{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:7px;}
+  .fieldLabel{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:7px;}
   input[type=text],select{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--paper);
     padding:10px 12px;border-radius:8px;font-size:13.5px;font-family:inherit;}
   input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:1px;}
@@ -81,10 +81,54 @@
   button.btn.csv:hover:not(:disabled){background:linear-gradient(180deg,#37805f,#255a43);}
   button:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
 
-  #statusArea{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-top:14px;min-height:20px;}
+  .statusArea{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-top:14px;min-height:20px;}
   .spinner{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--blue);animation:spin .8s linear infinite;flex:none;}
   @keyframes spin{to{transform:rotate(360deg);}}
-  #statusArea.error{color:var(--danger);display:block;} #statusArea.success{color:var(--green);} #statusArea.warn{color:var(--orange);}
+  .statusArea.error{color:var(--danger);display:block;} .statusArea.success{color:var(--green);} .statusArea.warn{color:var(--orange);}
+
+  /* the two ways of extracting */
+  .tabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap;}
+  .tab{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);padding:9px 16px;border-radius:10px;
+    font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;text-align:left;}
+  .tab:hover{color:var(--paper);background:rgba(255,255,255,.07);}
+  .tab[aria-selected="true"]{background:rgba(91,155,213,.16);border-color:rgba(91,155,213,.6);color:var(--paper);}
+  .tab .sub{display:block;font-size:11px;font-weight:400;color:var(--dim);margin-top:2px;}
+  .tab[aria-selected="true"] .sub{color:var(--muted);}
+  .panel[hidden]{display:none;}
+
+  /* facets: a date, and countries with what each holds on that date */
+  .dateRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .dateRow input[type=date]{width:auto;padding:7px 10px;}
+  button.preset{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);padding:4px 11px;border-radius:20px;
+    font-size:11.5px;cursor:pointer;font-family:inherit;}
+  button.preset:hover{color:var(--paper);background:rgba(255,255,255,.1);}
+  button.preset[aria-pressed="true"]{border-color:rgba(95,208,174,.6);background:rgba(95,208,174,.12);color:var(--paper);}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;}
+  .facetGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:6px;}
+  label.fc{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;
+    background:rgba(255,255,255,.03);font-size:12.5px;min-width:0;}
+  label.fc:hover{background:rgba(255,255,255,.07);}
+  label.fc.on{border-color:rgba(95,208,174,.6);background:rgba(95,208,174,.1);}
+  label.fc input{margin:0;flex:none;accent-color:var(--teal);}
+  label.fc .tx{flex:1;min-width:0;display:flex;flex-direction:column;}
+  label.fc .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  label.fc .lo{font-size:10.5px;color:var(--orange);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  label.fc .ct{flex:none;font-variant-numeric:tabular-nums;color:var(--teal);font-size:12px;}
+  label.fc .ct.zero{color:var(--dim);}
+  label.fc .ct.wait{color:var(--dim);animation:pulse 1.2s ease-in-out infinite;}
+  @keyframes pulse{50%{opacity:.35;}}
+  label.fc.empty .nm{color:var(--dim);}
+  .queryBox{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:11px 14px;background:rgba(0,0,0,.2);}
+  .qHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);}
+  .qHead b{color:var(--paper);font-weight:600;}
+  .qHead .grow{flex:1;}
+  a.mini{display:inline-block;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);text-decoration:none;
+    padding:3px 10px;border-radius:20px;font-size:11px;font-family:inherit;}
+  a.mini:hover{background:rgba(255,255,255,.1);color:var(--paper);}
+  a.mini[aria-disabled="true"]{opacity:.4;pointer-events:none;}
+  .queryBox details{margin-top:8px;}
+  .qActions{display:flex;gap:6px;margin-top:6px;}
+  .fetchErr .altBtn{background:none;border:none;color:var(--teal);text-decoration:underline;cursor:pointer;font:inherit;padding:0;margin-left:8px;}
   .fetchErr .h{font-weight:700;margin-bottom:2px;}
   .fetchErr .b{line-height:1.5;}
   .fetchErr .retryBtn{background:none;border:none;color:var(--blue);text-decoration:underline;cursor:pointer;font:inherit;padding:0;margin-left:4px;}
@@ -130,6 +174,8 @@
     #app{padding:20px 16px 44px;}
     .grid2{grid-template-columns:1fr;}
     .statGrid{grid-template-columns:repeat(2,1fr);}
+    .facetGrid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .tab{flex:1 1 100%;}
   }
 </style>
 </head>
@@ -137,19 +183,52 @@
 <div id="app">
   <header>
     <h1>Primary Locations in RINF</h1>
-    <p>Pick a country and get a CSV of every TAF/TAP primary location (<code>era:PrimaryLocation</code>) that RINF publishes for it:
+    <p>Get a CSV of the TAF/TAP primary locations (<code>era:PrimaryLocation</code>) that RINF publishes:
        the location code, name, infrastructure manager, passenger, freight, container-handling and hand-over flags, validity,
        position, NUTS&nbsp;3 region, the dataset it comes from and the operational points that point to it. One row per
-       primary-location code; where a code is published more than once, the description in force on the date you choose (today by default) is kept.
-       To narrow the extract, optionally pick one or more of the country&rsquo;s national lines: you then get only the
-       primary locations referenced (<code>era:primaryLocation</code>) by the operational points on those lines.
+       country and primary-location code, as described on the date you choose (today by default).
+       <b>Countries on a date</b> takes any number of countries and sends one SPARQL query, which you can copy or open in GraphDB.
+       <b>One country, by national line</b> narrows a country to the locations referenced (<code>era:primaryLocation</code>)
+       by the operational points on the lines you pick.
        No RCC parameters are exported; this is the list of the locations themselves.
        Queries go live from your browser to
        <a href="https://graph.data.era.europa.eu/repositories/rinf-plus" target="_blank" rel="noopener">graph.data.era.europa.eu</a>;
        nothing else is sent anywhere.</p>
   </header>
 
-  <div class="panel">
+  <div class="tabs" role="tablist" aria-label="How to extract">
+    <button type="button" class="tab" role="tab" id="tabFacet" aria-controls="facetPanel" aria-selected="true">Countries on a date<span class="sub">one SPARQL query, any number of countries</span></button>
+    <button type="button" class="tab" role="tab" id="tabLines" aria-controls="linePanel" aria-selected="false" tabindex="-1">One country, by national line<span class="sub">only the locations of the points on chosen lines</span></button>
+  </div>
+
+  <div class="panel" id="facetPanel" role="tabpanel" aria-labelledby="tabFacet">
+    <h2><span class="step">1</span> Validity date and countries</h2>
+    <label class="fieldLabel" for="fDate">Valid on</label>
+    <div class="dateRow">
+      <input type="date" id="fDate">
+      <span class="presets" id="fPresets" role="group" aria-label="Quick dates"></span>
+    </div>
+    <div class="hint" id="fDateHint">A primary location is kept when this date falls inside its validity window, both ends included, or when it carries no dated validity.</div>
+    <div class="fieldHead" style="margin-top:14px">
+      <span class="fieldLabel" id="fCountryLabel">Countries</span>
+      <span class="quickActions">
+        <button type="button" class="mini" id="fAll">Select all</button>
+        <button type="button" class="mini" id="fNone" disabled>Clear</button>
+      </span>
+    </div>
+    <div class="facetGrid" id="fCountries" role="group" aria-labelledby="fCountryLabel"></div>
+    <div class="hint" id="fHint" aria-live="polite"></div>
+    <div class="queryBox">
+      <div class="qHead"><b>SPARQL</b><span id="fQueryNote">the one query this selection sends</span><span class="grow"></span>
+        <button type="button" class="mini" id="fCopy">Copy query</button>
+        <a class="mini" id="fOpen" target="_blank" rel="noopener">Open in GraphDB</a></div>
+      <details id="fQueryDetails"><summary>Show the query</summary><pre class="code" id="fQuery"></pre></details>
+    </div>
+    <button class="btn primary" id="fRun" disabled>Pick at least one country</button>
+    <div id="fStatus" class="statusArea" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="panel" id="linePanel" role="tabpanel" aria-labelledby="tabLines" hidden>
     <h2><span class="step">1</span> Country, and optionally lines</h2>
     <div class="grid2">
       <div>
@@ -180,7 +259,7 @@
     </div>
     <div class="hint" id="asOfHint">Each primary-location code keeps the validity window in force on this date (today by default).</div>
     <button class="btn primary" id="runBtn" disabled>Get primary locations</button>
-    <div id="statusArea" role="status" aria-live="polite"></div>
+    <div id="statusArea" class="statusArea" role="status" aria-live="polite"></div>
   </div>
 
   <div class="panel" id="resultPanel" hidden>
@@ -202,13 +281,16 @@
       <span class="grow"></span>
       <button class="btn" id="linkBtn" title="Copy a link that reopens this exact extract">Copy shareable link</button>
     </div>
-    <details>
+    <details id="sparqlDetails">
       <summary>Show the SPARQL that produced this</summary>
       <div id="sparqlOut"></div>
     </details>
   </div>
 
   <footer>
+    <p><b>The two tabs date things differently.</b> <i>Countries on a date</i> keeps what is in force on the date: a validity
+      window that contains it, both ends included, or no dated validity. <i>One country, by national line</i> also keeps a code
+      whose every window has ended, with its most recent window and <code>validity_status</code> “ended”.</p>
     <p>How the country, the validity window, the line narrowing and every CSV column are worked out is described in the
       <a href="https://github.com/gatemezing/onto-dissemination/blob/main/README.md#plc-extraction" target="_blank" rel="noopener">README</a>.</p>
     <p>← Back to the <a href="./">ERA Graph Explorer</a> · <a href="./rcc.html">RCC Parameters</a> ·
@@ -387,18 +469,22 @@ const lineCache = new Map();   // cc -> [{line, src, sections, lps:[...]}]
 let lines = [], pickedLines = [], lastRun = null, controller = null, activeIdx = -1;
 const BIG_SELECTION = 40;   // lines; above this a run is announced as long
 
-function setStatus(msg, kind){
-  const el = $('statusArea');
-  el.className = kind || '';
+/* Each panel has its own status line: 'statusArea' (by line) and 'fStatus' (facets). */
+function setStatus(msg, kind, where = 'statusArea'){
+  const el = $(where);
+  el.className = 'statusArea ' + (kind || '');
   el.innerHTML = kind === 'busy' ? '<span class="spinner"></span><span>' + esc(msg) + '</span>' : esc(msg);
 }
-async function setError(err, retry){
+/* alt: {label, run} — a second way out offered next to "Try again". */
+async function setError(err, retry, where = 'statusArea', alt = null){
   const d = await describeFetchError(err);
-  const el = $('statusArea'); el.className = 'error';
+  const el = $(where); el.className = 'statusArea error';
   el.innerHTML = '<div class="fetchErr"><div class="h">' + esc(d.title) + '</div><div class="b">' + esc(d.message) +
     (retry ? ' <button type="button" class="retryBtn">Try again</button>' : '') +
+    (alt ? ' <button type="button" class="altBtn">' + esc(alt.label) + '</button>' : '') +
     '</div><details><summary>Technical detail</summary><code class="tech">' + esc(d.detail) + '</code></details></div>';
   if(retry) el.querySelector('.retryBtn').addEventListener('click', retry);
+  if(alt) el.querySelector('.altBtn').addEventListener('click', alt.run);
 }
 function updateRun(){ $('runBtn').disabled = !$('country').value; }
 
@@ -517,7 +603,8 @@ document.addEventListener('click', e => { if(!e.target.closest('.comboWrap') && 
 /* ------------------------------------------------------------------ *
  * Run
  * ------------------------------------------------------------------ */
-const todayIso = () => new Date().toISOString().slice(0, 10);
+/* The local calendar day: toISOString() gives the UTC day, yesterday's date in Europe just after midnight. */
+const todayIso = () => localIso();
 
 /* Validity on a reference date, per place (a code for primary locations, a uopid for points).
    - windows in force on the date win, the latest beginning among them;
@@ -649,6 +736,67 @@ const LANG_RANK = l => l === 'en' ? 0 : l === '' ? 1 : 2;
 const natural = (a, b) => String(a).localeCompare(String(b), 'en', {numeric:true});
 const uniq = xs => [...new Set(xs)];
 const orNo = v => (v === undefined || v === null || v === '') ? NO_DATA : v;
+const FLAGS = ['passenger', 'freight', 'container', 'handover'];
+const isPt = w => /^\s*POINT\s*\(/i.test(w);
+
+/* One CSV row from what is known of one code, merged over the resources that describe it on the date.
+   Both ways of extracting end here, so a code reads the same whichever produced it.
+   m: {how, inCountry, names:[{text,lang}], labels:[{text,lang}], im, flags:{passenger,…}, windows:[{b,e}],
+       ended, wkts, wkts2, nuts, oplang, nya, na, graphs, ops:Map(uopid → name), iris} — lists may repeat. */
+function buildRow(cc, code, m, imName){
+  /* Name: era:primaryLocationName when published; else the rdfs:label with the code stripped out of it
+     (Poland: "PL06419 Stary Łążek"; Austria: "PL_AT35048_AB CUT"; Luxembourg: "Name [LU66170]"),
+     unless nothing but the code remains (DB InfraGO's labels are just the code). */
+  const rank = (a, b) => LANG_RANK(a.lang) - LANG_RANK(b.lang) || a.lang.localeCompare(b.lang) || a.text.localeCompare(b.text);
+  const dedupe = xs => [...new Map(xs.map(n => [n.text + '@' + n.lang, n])).values()].sort(rank);
+  let names = dedupe(m.names), nameSource = names.length ? 'era:primaryLocationName' : '';
+  const labels = dedupe(m.labels);
+  const bare = code.replace(/[^A-Za-z0-9]/g, '');
+  const strip = t => t.replace(new RegExp('^PL_' + bare + '_'), '').replace(new RegExp('^' + bare + '\\s+'), '')
+    .replace(new RegExp('\\s*\\[' + bare + '\\]\\s*$'), '').trim();
+  if(!names.length){
+    const fromLabel = labels.map(l => ({text:strip(l.text), lang:l.lang})).filter(l => l.text && l.text !== code);
+    if(fromLabel.length){ names = fromLabel; nameSource = 'rdfs:label'; }
+  }
+  const wins = m.windows.slice().sort((a, b) => a.b.localeCompare(b.b));
+  /* Position: a plain POINT from either source (netReference first) wins over a non-point geometry,
+     which is kept only if nothing else exists and is cut to stay under Excel's 32,767-character cell limit. */
+  const wkts = uniq(m.wkts).sort(), wkts2 = uniq(m.wkts2).sort();
+  let wkt = '', posSrc = '', truncated = false;
+  if(wkts.some(isPt)){ wkt = wkts.find(isPt); posSrc = 'era:netReference'; }
+  else if(wkts2.some(isPt)){ wkt = wkts2.find(isPt); posSrc = 'geo:hasGeometry'; }
+  else if(wkts.length){ wkt = wkts[0]; posSrc = 'era:netReference'; }
+  else if(wkts2.length){ wkt = wkts2[0]; posSrc = 'geo:hasGeometry'; }
+  if(wkt.length > 32000){ wkt = wkt.slice(0, 32000); posSrc += ' (WKT truncated)'; truncated = true; }
+  const pt = /^\s*POINT\s*\(\s*([-+0-9.eE]+)\s+([-+0-9.eE]+)\s*\)/i.exec(wkt);
+  const opIds = [...m.ops.keys()].sort(natural);
+  const flag = k => uniq(m.flags[k]).sort().reverse().join(' | ');
+  const decl = (set, prop) => m[set].includes(prop);
+  /* A property the manager declares not yet available / not applicable is said so in its own cell. */
+  const cell = (v, prop) => v ? v : decl('nya', prop) ? 'not yet available' : decl('na', prop) ? 'not applicable' : NO_DATA;
+  const ims = uniq(m.im).sort(natural);
+  const list = xs => uniq(xs).sort().join(' | ');
+  return {
+    country:cc, code, how:uniq(m.how).join(' | '), inCountry:orNo(list(m.inCountry)),
+    name:cell(names[0] && names[0].text, 'primaryLocationName'), nameLang:names[0] ? (names[0].lang || NO_DATA) : NO_DATA, nameSource:orNo(nameSource),
+    namesAll:orNo(names.map(n => n.text + (n.lang ? '@' + n.lang : '')).join(' | ')),
+    label:orNo(labels.map(n => n.text + (n.lang ? '@' + n.lang : '')).join(' | ')),
+    imCode:orNo(ims.join(' | ')), imName:orNo(ims.map(c => imName.get(c) || NO_DATA).join(' | ')),
+    passenger:orNo(flag('passenger')), freight:orNo(flag('freight')), container:orNo(flag('container')), handover:orNo(flag('handover')),
+    vBegin:wins.length ? wins.map(w => w.b).join(' | ') : NO_DATA,
+    vEnd:wins.length ? wins.map(w => w.e || NO_DATA).join(' | ') : NO_DATA,
+    vStatus:!wins.length ? 'no dated validity' : m.ended ? 'ended' : 'in force',
+    wkt:orNo(wkt), lon:pt ? String(+pt[1]) : NO_DATA, lat:pt ? String(+pt[2]) : NO_DATA, posSrc:orNo(posSrc),
+    nuts3:cell(list(m.nuts), 'inNUTS3'),
+    opLang:orNo(list(m.oplang)),
+    nya:orNo(list(m.nya)), na:orNo(list(m.na)),
+    datasets:orNo(list(m.graphs)),
+    opIds:orNo(opIds.join(' | ')), opNames:opIds.length ? opIds.map(i => m.ops.get(i) || NO_DATA).join(' | ') : NO_DATA, opCount:opIds.length,
+    lines:NO_DATA,
+    iris:m.iris.join(' | '), iriCount:m.iris.length,
+    truncated,
+  };
+}
 
 async function run(){
   const cc = $('country').value, sel = pickedLines.slice();
@@ -764,77 +912,32 @@ async function run(){
     let truncated = 0, opFutureDropped = 0;
     for(const [code, xs] of groups){
       xs.sort((a, b) => a.iri.localeCompare(b.iri));
-      /* Name: era:primaryLocationName when published; else the rdfs:label with the code stripped out of it
-         (Poland: "PL06419 Stary Łążek"; Austria: "PL_AT35048_AB CUT"; Luxembourg: "Name [LU66170]"),
-         unless nothing but the code remains (DB InfraGO's labels are just the code). */
-      const nameMap = new Map();
-      xs.forEach(x => x.names.forEach(n => nameMap.set(n.text + '@' + n.lang, n)));
-      const rank = (a, b) => LANG_RANK(a.lang) - LANG_RANK(b.lang) || a.lang.localeCompare(b.lang) || a.text.localeCompare(b.text);
-      let names = [...nameMap.values()].sort(rank), nameSource = names.length ? 'era:primaryLocationName' : '';
-      const labelMap = new Map();
-      xs.forEach(x => x.labels.forEach(n => labelMap.set(n.text + '@' + n.lang, n)));
-      const labels = [...labelMap.values()].sort(rank);
-      const strip = t => t.replace(new RegExp('^PL_' + code.replace(/[^A-Za-z0-9]/g, '') + '_'), '').replace(new RegExp('^' + code.replace(/[^A-Za-z0-9]/g, '') + '\\s+'), '')
-        .replace(new RegExp('\\s*\\[' + code.replace(/[^A-Za-z0-9]/g, '') + '\\]\\s*$'), '').trim();
-      if(!names.length){
-        const fromLabel = labels.map(l => ({text:strip(l.text), lang:l.lang})).filter(l => l.text && l.text !== code);
-        if(fromLabel.length){ names = fromLabel; nameSource = 'rdfs:label'; }
-      }
-      const wins = []; let ended = false, dated = false;
-      xs.forEach(x => { const w = chosenWindow(x); if(w){ dated = true; if(pick.expired.has(x)) ended = true; if(!wins.some(y => y.b === w.b && y.e === w.e)) wins.push(w); } });
-      wins.sort((a, b) => a.b.localeCompare(b.b));
-      /* Position: a plain POINT from either source (netReference first) wins over a non-point geometry,
-         which is kept only if nothing else exists and is cut to stay under Excel's 32,767-character cell limit. */
-      const wkts = uniq(xs.flatMap(x => [...x.wkt])).sort(), wkts2 = uniq(xs.flatMap(x => [...x.wkt2])).sort();
-      const isPt = w => /^\s*POINT\s*\(/i.test(w);
-      let wkt = '', posSrc = '';
-      if(wkts.some(isPt)){ wkt = wkts.find(isPt); posSrc = 'era:netReference'; }
-      else if(wkts2.some(isPt)){ wkt = wkts2.find(isPt); posSrc = 'geo:hasGeometry'; }
-      else if(wkts.length){ wkt = wkts[0]; posSrc = 'era:netReference'; }
-      else if(wkts2.length){ wkt = wkts2[0]; posSrc = 'geo:hasGeometry'; }
-      if(wkt.length > 32000){ wkt = wkt.slice(0, 32000); posSrc += ' (WKT truncated)'; truncated++; }
-      const m = /^\s*POINT\s*\(\s*([-+0-9.eE]+)\s+([-+0-9.eE]+)\s*\)/i.exec(wkt);
+      const wins = []; let ended = false;
+      xs.forEach(x => { const w = chosenWindow(x); if(w){ if(pick.expired.has(x)) ended = true; if(!wins.some(y => y.b === w.b && y.e === w.e)) wins.push(w); } });
       /* Linked points: the same validity rule per uopid, on the chosen date. */
       const opRes = new Map();
       xs.forEach(x => x.ops.forEach((o, iri) => { if(!opRes.has(iri)) opRes.set(iri, o); }));
       const opPickR = pickValid([...opRes.values()], o => o.id, asOf);
       const ops = new Map();
       opPickR.kept.forEach(o => { if(!ops.get(o.id)) ops.set(o.id, o.name); });
-      const opIds = [...ops.keys()].sort(natural);
       opFutureDropped += opPickR.dropped.future;
-      const flag = k => uniq(xs.flatMap(x => [...x.flags[k]])).sort().reverse().join(' | ');
-      const decl = (set, ...props) => props.some(p => xs.some(x => x[set].has(p)));
-      const nya = uniq(xs.flatMap(x => [...x.nya])).sort(), na = uniq(xs.flatMap(x => [...x.na])).sort();
-      /* A property the manager declares not yet available / not applicable is said so in its own cell. */
-      const cell = (v, prop) => v ? v : decl('nya', prop) ? 'not yet available' : decl('na', prop) ? 'not applicable' : NO_DATA;
-      const ims = uniq(xs.flatMap(x => [...x.im])).sort(natural);
-      const how = uniq(xs.map(x => x.how));
-      rows.push({
-        country:cc, code, how:how.join(' | '), inCountry:orNo(uniq(xs.flatMap(x => [...x.countries])).sort().join(' | ')),
-        name:cell(names[0] && names[0].text, 'primaryLocationName'), nameLang:names[0] ? (names[0].lang || NO_DATA) : NO_DATA, nameSource:orNo(nameSource),
-        namesAll:orNo(names.map(n => n.text + (n.lang ? '@' + n.lang : '')).join(' | ')),
-        label:orNo(labels.map(n => n.text + (n.lang ? '@' + n.lang : '')).join(' | ')),
-        imCode:orNo(ims.join(' | ')), imName:orNo(ims.map(c => imName.get(c) || NO_DATA).join(' | ')),
-        passenger:orNo(flag('passenger')), freight:orNo(flag('freight')), container:orNo(flag('container')), handover:orNo(flag('handover')),
-        vBegin:wins.length ? wins.map(w => w.b).join(' | ') : NO_DATA,
-        vEnd:wins.length ? wins.map(w => w.e || NO_DATA).join(' | ') : NO_DATA,
-        vStatus:!dated ? 'no dated validity' : ended ? 'ended' : 'in force',
-        wkt:orNo(wkt), lon:m ? String(+m[1]) : NO_DATA, lat:m ? String(+m[2]) : NO_DATA, posSrc:orNo(posSrc),
-        nuts3:cell(uniq(xs.flatMap(x => [...x.nuts])).sort().join(' | '), 'inNUTS3'),
-        opLang:orNo(uniq(xs.flatMap(x => [...x.oplang])).sort().join(' | ')),
-        nya:orNo(nya.join(' | ')), na:orNo(na.join(' | ')),
-        datasets:orNo(uniq(xs.flatMap(x => [...x.graphs])).sort().join(' | ')),
-        opIds:orNo(opIds.join(' | ')), opNames:opIds.length ? opIds.map(i => ops.get(i) || NO_DATA).join(' | ') : NO_DATA, opCount:opIds.length,
-        lines:linesOfCode.has(code) ? [...linesOfCode.get(code)].sort(natural).join(' | ') : NO_DATA,
-        iris:xs.map(x => x.iri).join(' | '), iriCount:xs.length,
-      });
+      const all = f => xs.flatMap(x => [...x[f]]);
+      const row = buildRow(cc, code, {
+        how:uniq(xs.map(x => x.how)), inCountry:all('countries'), names:all('names'), labels:all('labels'), im:all('im'),
+        flags:Object.fromEntries(FLAGS.map(k => [k, xs.flatMap(x => [...x.flags[k]])])),
+        windows:wins, ended, wkts:all('wkt'), wkts2:all('wkt2'), nuts:all('nuts'), oplang:all('oplang'),
+        nya:all('nya'), na:all('na'), graphs:all('graphs'), ops, iris:xs.map(x => x.iri),
+      }, imName);
+      if(row.truncated) truncated++;
+      row.lines = linesOfCode.has(code) ? [...linesOfCode.get(code)].sort(natural).join(' | ') : NO_DATA;
+      rows.push(row);
     }
     rows.sort((a, b) => natural(a.code, b.code));
     const futureOnly = [...scopeCodes].filter(c => !groups.has(c)).length;
 
     const has = f => rows.filter(r => r[f] !== NO_DATA).length;
     lastRun = {
-      cc, lines:sel.map(l => l.line), asOf, rows, log, narrow, imNote, fetched:new Date().toISOString(),
+      mode:'lines', cc, lines:sel.map(l => l.line), asOf, rows, log, narrow, imNote, fetched:new Date().toISOString(),
       stats:{
         codesInCountry:codeSet.size, irisInCountry:items.size, scopeCodes:scopeCodes.size, rows:rows.length,
         multiIri:rows.filter(r => r.iriCount > 1).length, superseded:pick.dropped.superseded, futureRes:pick.dropped.future, futureOnly, ended:rows.filter(r => r.vStatus === 'ended').length,
@@ -861,6 +964,440 @@ async function run(){
 $('runBtn').addEventListener('click', run);
 
 /* ------------------------------------------------------------------ *
+ * Countries on a date: one query
+ *
+ * Every country picked, on one date, in a single SPARQL query that answers one row per
+ * (country, code) — the query the page shows, copies and opens in GraphDB is the one it sends.
+ * Measured 2026-11-28, on 2027-01-01: all 25 countries that publish primary locations,
+ * 48,752 rows, 58–61 s and 11.3 MB as CSV (the same answer as JSON is ~7× larger: GROUP_CONCATs
+ * that come back empty still cost a typed binding each, so the page asks for text/csv);
+ * Germany 15–22 s, France 20 s, Luxembourg 3 s. The facet counts, one query for every country,
+ * take ~10 s.
+ * ------------------------------------------------------------------ */
+const SEP = '|~|';   // between names, labels and points in the answer: 101 Belgian point names contain " | "
+/* ISO-2 → ISO-3, written with "." and "-" only, characters an address carries unescaped (see WORKBENCH). */
+const PREFIX_MAP = '.' + Object.entries(ISO2).map(([c, i]) => i + '-' + c).join('.') + '.';
+const fPrefixes = withCountries => [
+  'PREFIX era: <http://data.europa.eu/949/>',
+  'PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>',
+  'PREFIX time: <http://www.w3.org/2006/time#>',
+  'PREFIX geo: <http://www.opengis.net/ont/geosparql#>',
+  ...(withCountries ? ['PREFIX eu: <http://publications.europa.eu/resource/authority/country/>'] : []),
+].join('\n');
+function safeDay(d){ if(!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) throw new Error('Refusing to query with a malformed date: ' + d); return d; }
+/* A bound is a time:inXSDDate for most managers, an inXSDDateTimeStamp or inXSDDateTime for a few
+   (801 Austrian resources); its first ten characters are compared as an ISO date. */
+const BOUND_PATH = '(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime)';
+
+/* The queries are written tight (few optional spaces) because the workbench link carries them in its
+   address, and every escaped character counts there (see WORKBENCH). */
+
+/* The resources of the countries, with the status of each on the day. ccs = null: every country.
+   Country rule, as in the by-line extract: the resource's own era:inCountry; without one, the ISO-2
+   prefix of its code (Croatia's HR…, Lithuania's LT…); a code with no country prefix (17 "EU…" codes,
+   all in graph/0078) takes the country of the sections of line in its dataset graph. That last rule
+   runs as two separate subqueries: written as one pattern it took 38 of the count query's 44 s.
+   The BOUND() guards matter: without them an open-ended window makes ?status an error, and the
+   resource silently drops out. */
+function facetBase(ccs, day){
+  const D = '"' + safeDay(day) + '"';
+  const only = ccs ? ccs.map(safeCountry) : null;
+  const inList = only ? ` FILTER(?country IN(${only.map(c => '"' + c + '"').join(',')}))` : '';
+  const pc = `STRBEFORE(STRAFTER("${PREFIX_MAP}",CONCAT(".",SUBSTR(?code,1,2),"-")),".")`;
+  return `# Country: era:inCountry, else the ISO-2 prefix of the code, else the sections of its dataset graph
+{${only ? 'VALUES ?ic{' + only.map(c => 'eu:' + c).join(' ') + '}\n' : ''}?pl a era:PrimaryLocation;era:inCountry ?ic;era:primaryLocationCode ?code.
+BIND(STRAFTER(STR(?ic),"/country/") AS ?country) BIND("era:inCountry" AS ?how)}
+UNION{?pl a era:PrimaryLocation;era:primaryLocationCode ?code. FILTER NOT EXISTS{?pl era:inCountry ?c0}
+BIND(${pc} AS ?country) FILTER(?country!="")${inList} BIND("code prefix" AS ?how)}
+UNION{{SELECT ?pl ?code ?g WHERE{?pl a era:PrimaryLocation;era:primaryLocationCode ?code.
+FILTER NOT EXISTS{?pl era:inCountry ?c0} FILTER(${pc}="") GRAPH ?g{?pl a era:PrimaryLocation}}}
+{SELECT DISTINCT ?g ?country WHERE{GRAPH ?g{?s a era:SectionOfLine;era:inCountry ?sc}
+BIND(STRAFTER(STR(?sc),"/country/") AS ?country)}}${inList} BIND("dataset" AS ?how)}
+# Validity on ${day}: in force when the day is inside the window, both ends included
+OPTIONAL{?pl era:validity/time:hasBeginning/${BOUND_PATH} ?b0}
+OPTIONAL{?pl era:validity/time:hasEnd/${BOUND_PATH} ?e0}
+BIND(SUBSTR(STR(?b0),1,10) AS ?vb) BIND(SUBSTR(STR(?e0),1,10) AS ?ve)
+BIND(IF(!BOUND(?vb)&&!BOUND(?ve),"undated",IF(BOUND(?vb)&&?vb>${D},"not yet valid",
+IF(BOUND(?ve)&&?ve<${D},"ended","in force"))) AS ?status)`;
+}
+
+/* The facet counts: per country, the codes in force on the day (what the extraction returns), and
+   the codes that are left out because every resource of theirs has ended or is not valid yet. */
+function facetCountQuery(day){
+  return `${fPrefixes(false)}
+# Primary-location codes per country on ${day}: in force (or undated), not yet valid, ended
+SELECT ?country (SUM(?ok) AS ?valid) (SUM(IF(?ok=0&&?fut=1,1,0)) AS ?notYet) (SUM(IF(?ok=0&&?fut=0,1,0)) AS ?ended)
+WHERE{{SELECT ?country ?code (MAX(IF(?status IN("in force","undated"),1,0)) AS ?ok)
+(MAX(IF(?status="not yet valid",1,0)) AS ?fut) WHERE{
+${facetBase(null, day)}
+}GROUP BY ?country ?code}}
+GROUP BY ?country ORDER BY ?country`;
+}
+
+/* The extraction: one row per (country, code), every field aggregated over the code's resources in
+   force on the day. Each field is its own UNION branch, so multi-valued fields add rows instead of
+   multiplying them; the graph branch always matches, so no resource drops out of the join.
+   Lists that can hold a space (names, labels, points, rule) are joined with SEP; the others with
+   GROUP_CONCAT's default single space. */
+const SEP_COLS = new Set(['rule', 'names', 'labels', 'ops']);
+function facetQuery(ccs, day){
+  const D = '"' + safeDay(day) + '"';
+  const gc = (expr, as) => `(GROUP_CONCAT(DISTINCT ${expr}${SEP_COLS.has(as) ? ';separator="' + SEP + '"' : ''}) AS ?${as})`;
+  const tagged = v => `CONCAT(STR(?${v}),IF(LANG(?${v})="","",CONCAT("@",LANG(?${v}))))`;
+  const local = (v, re) => `REPLACE(STR(?${v}),"${re}","")`;
+  const point = (v, as) => `(MIN(IF(STRSTARTS(STR(?${v}),"POINT"),STR(?${v}),CONCAT("~",STR(?${v})))) AS ?${as})`;
+  return `${fPrefixes(!!ccs)}
+# RINF primary locations in force on ${day}${ccs ? ' in ' + ccs.join(', ') : ''}: one row per country and code.
+# names, labels, ops and rule list their values split by "${SEP}"; the other lists by spaces.
+SELECT ?country ?code ${gc('?how', 'rule')} ${gc('STRAFTER(STR(?fC),"/country/")', 'inCountry')}
+${gc(tagged('fN'), 'names')} ${gc(tagged('fL'), 'labels')} ${gc('?fIm', 'im')}
+${gc('STR(?fP)', 'passenger')} ${gc('STR(?fF)', 'freight')} ${gc('STR(?fK)', 'container')} ${gc('STR(?fH)', 'handover')}
+${gc('IF(BOUND(?vb)||BOUND(?ve),CONCAT(COALESCE(?vb,".."),"/",COALESCE(?ve,"..")),?noWindow)', 'validity')}
+${point('fW', 'wkt')} ${point('fW2', 'wkt2')}
+${gc(local('fNuts', '^.*/'), 'nuts3')} ${gc(local('fLang', '^.*/'), 'opLang')} ${gc(local('fNya', '^.*[/#]'), 'nya')} ${gc(local('fNa', '^.*[/#]'), 'na')}
+${gc('STRAFTER(STR(?fG),"/graph/")', 'datasets')} ${gc('CONCAT(STR(?fOp),"=",COALESCE(STR(?fOpN),""))', 'ops')} ${gc('STR(?pl)', 'iris')}
+WHERE{
+{SELECT ?pl ?code ?country ?how ?vb ?ve WHERE{
+${facetBase(ccs, day)}
+FILTER(?status IN("in force","undated"))}}
+# Every field in its own UNION branch, so values add up instead of multiplying
+{?pl era:primaryLocationName ?fN}UNION{?pl rdfs:label ?fL}UNION{?pl era:inCountry ?fC}
+UNION{?pl era:passengerFlag ?fP}UNION{?pl era:freightFlag ?fF}UNION{?pl era:containerHandlingFlag ?fK}UNION{?pl era:handoverPointFlag ?fH}
+UNION{?pl era:inNUTS3 ?fNuts}UNION{?pl era:operatingLanguage ?fLang}UNION{?pl era:notYetAvailable ?fNya}UNION{?pl era:notApplicable ?fNa}
+UNION{?pl era:infrastructureManager ?imB. ?imB era:organisationCode|era:roleOf/era:organisationCode ?fIm}
+UNION{?pl era:netReference/geo:hasGeometry/geo:asWKT ?fW}UNION{?pl geo:hasGeometry/geo:asWKT ?fW2}
+UNION{GRAPH ?fG{?pl a era:PrimaryLocation}}
+# The operational points that point to it, in force on ${day} too
+UNION{?op era:primaryLocation ?pl;era:uopid ?fOp. OPTIONAL{?op era:opName ?fOpN}
+FILTER NOT EXISTS{?op era:validity/time:hasBeginning/${BOUND_PATH} ?ob FILTER(SUBSTR(STR(?ob),1,10)>${D})}
+FILTER NOT EXISTS{?op era:validity/time:hasEnd/${BOUND_PATH} ?oe FILTER(SUBSTR(STR(?oe),1,10)<${D})}}
+}
+GROUP BY ?country ?code ORDER BY ?country ?code`;
+}
+
+/* GraphDB's workbench takes a query in its address and opens it in a new editor tab. Its server refuses
+   a request whose headers pass 8 KB ("Request header is too large"), and it counts the address fully
+   escaped whatever form it was sent in ("+" or "%20" made no difference). From Chromium, with its own
+   headers, the longest real query it took had a fully escaped address of 7,902 characters (measured
+   2026-11-28); with room for cookies, a longer link is not offered and the query is copied instead. */
+const WORKBENCH = 'https://graph.data.era.europa.eu/sparql';
+const WORKBENCH_MAX = 7500;
+const workbenchUrl = (q, repo = 'rinf-plus') =>
+  WORKBENCH + '?repositoryId=' + repo + '&infer=false&sameAs=false&query=' + encodeURIComponent(q);
+
+/* SPARQL 1.1 CSV results (RFC 4180): quoted fields may hold commas, quotes and line breaks. */
+function parseCsv(text){
+  text = text.replace(/^\uFEFF/, '');
+  const re = /(?:"((?:[^"]|"")*)"|([^,"\r\n]*))(,|\r\n|\n|\r|$)/y, out = [];
+  let row = [];
+  while(re.lastIndex < text.length){
+    const at = re.lastIndex, m = re.exec(text);
+    if(!m) throw new Error('Unreadable CSV from the endpoint at character ' + at);
+    row.push(m[1] !== undefined ? m[1].replace(/""/g, '"') : m[2]);
+    if(m[3] !== ','){ out.push(row); row = []; if(m[3] === '') break; }
+  }
+  if(row.length) out.push(row);
+  const [head = [], ...body] = out;
+  return body.map(r => Object.fromEntries(head.map((h, k) => [h, r[k] === undefined ? '' : r[k]])));
+}
+async function sparqlCsv(query, signal){
+  let res;
+  try{
+    res = await fetch(ENDPOINT, {method:'POST', signal, body:query,
+      headers:{'Content-Type':'application/sparql-query', 'Accept':'text/csv'}});
+  }catch(err){ throw err; }
+  if(!res.ok){
+    const body = await res.text().catch(() => '');
+    throw new Error('HTTP ' + res.status + (body ? ' — ' + body.slice(0, 200) : ''));
+  }
+  return parseCsv(await res.text());
+}
+
+/* The endpoint answers a query it gives up on with an HTTP error, but sometimes it does not answer at all
+   (2026-11-28: the counts query, 10 s as a rule, hung twice for minutes). The page then stops waiting and
+   reports it as a 504, which offers "Try again" (and, for several countries, one query per country). */
+const COUNT_TIMEOUT_S = 120, EXTRACT_TIMEOUT_S = 300;
+async function timed(run, signal, seconds){
+  const ctrl = new AbortController();
+  let late = false;
+  const timer = setTimeout(() => { late = true; ctrl.abort(); }, seconds * 1000);
+  const relay = () => ctrl.abort();
+  if(signal){ if(signal.aborted) ctrl.abort(); else signal.addEventListener('abort', relay, {once:true}); }
+  try{ return await run(ctrl.signal); }
+  catch(err){
+    if(late && err && err.name === 'AbortError') throw new Error('HTTP 504 — no answer within ' + seconds + ' s; this page stopped waiting');
+    throw err;
+  }finally{ clearTimeout(timer); if(signal) signal.removeEventListener('abort', relay); }
+}
+
+/* One row of the query's answer, as buildRow takes it. */
+const splitList = v => v ? v.split(SEP).filter(Boolean) : [];
+const splitSpaces = v => v ? v.split(' ').filter(Boolean) : [];
+function untag(s){
+  const m = /^([\s\S]*)@([A-Za-z]{2,3}(?:-[A-Za-z0-9]+)*)$/.exec(s);
+  return m ? {text:m[1], lang:m[2]} : {text:s, lang:''};
+}
+function facetRecord(r){
+  const ops = new Map();
+  for(const p of splitList(r.ops)){
+    const i = p.indexOf('='), id = p.slice(0, i), name = p.slice(i + 1);   // a uopid holds no "=" (measured)
+    if(!ops.get(id)) ops.set(id, name);
+  }
+  const wkt = w => w ? [w.replace(/^~/, '')] : [];
+  return {
+    how:splitList(r.rule), inCountry:splitSpaces(r.inCountry), names:splitList(r.names).map(untag), labels:splitList(r.labels).map(untag),
+    im:splitSpaces(r.im), flags:Object.fromEntries(FLAGS.map(k => [k, splitSpaces(r[k])])),
+    windows:splitSpaces(r.validity).map(w => { const [b, e] = w.split('/'); return {b:b === '..' ? '' : b, e:e === '..' ? '' : e}; }),
+    ended:false, wkts:wkt(r.wkt), wkts2:wkt(r.wkt2), nuts:splitSpaces(r.nuts3), oplang:splitSpaces(r.opLang),
+    nya:splitSpaces(r.nya), na:splitSpaces(r.na), graphs:splitSpaces(r.datasets), ops, iris:splitSpaces(r.iris).sort(),
+  };
+}
+
+/* ---- state ---- */
+const NAME = Object.fromEntries(COUNTRIES);
+const fChosen = new Set();
+const countCache = new Map();   // day -> Map(cc -> {valid, notYet, ended}) | {error}
+let countCtl = null, countDay = null, fRunning = false, fToken = 0;
+function localIso(d = new Date()){
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+const fDay = () => /^\d{4}-\d{2}-\d{2}$/.test($('fDate').value) ? $('fDate').value : localIso();
+const longDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}); };
+const allChosen = () => COUNTRIES.every(([c]) => fChosen.has(c));
+/* What is asked for: every country (no restriction in the query) or the ones ticked. */
+const fScope = () => allChosen() ? null : COUNTRIES.map(c => c[0]).filter(c => fChosen.has(c));
+
+/* Quick dates: today; the first day of the next working timetable (the change is at midnight on the
+   second Saturday of December, Directive 2012/34/EU Annex VII); 1 January next year. */
+function presets(now = new Date()){
+  const y = now.getFullYear();
+  const ttStart = yr => { const d = new Date(yr, 11, 1); d.setDate(1 + (6 - d.getDay() + 7) % 7 + 7 + 1); return d; };
+  let tt = ttStart(y); if(localIso(tt) <= localIso(now)) tt = ttStart(y + 1);
+  return [
+    ['Today', localIso(now)],
+    ['Timetable ' + (tt.getFullYear() + 1) + ' starts', localIso(tt)],
+    ['1 Jan ' + (y + 1), (y + 1) + '-01-01'],
+  ];
+}
+function renderPresets(){
+  const day = fDay();
+  $('fPresets').innerHTML = presets().map(([l, d]) =>
+    `<button type="button" class="preset" data-d="${d}" aria-pressed="${d === day}" title="${esc(longDate(d))}">${esc(l)}${/^Timetable/.test(l) ? ' · ' + esc(longDate(d)) : ''}</button>`).join('');
+}
+$('fPresets').addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]'); if(!b) return;
+  $('fDate').value = b.dataset.d; onDayChange(true);
+});
+let dayTimer = null;
+function onDayChange(now){
+  renderPresets(); renderFacet();
+  clearTimeout(dayTimer);
+  dayTimer = setTimeout(loadCounts, now ? 0 : 450);   // typing a date fires a change per keystroke
+}
+$('fDate').addEventListener('change', () => onDayChange(false));
+$('fDate').addEventListener('input', () => onDayChange(false));
+
+async function loadCounts(){
+  const day = fDay();
+  if(countCache.has(day) && !countCache.get(day).error){ renderFacet(); return; }
+  if(countCtl && countDay === day) return;   // already on its way
+  if(countCtl) countCtl.abort();
+  const ctl = countCtl = new AbortController(); countDay = day;
+  countCache.delete(day); renderFacet();
+  try{
+    const rs = await timed(sg => sparql(facetCountQuery(day), sg), ctl.signal, COUNT_TIMEOUT_S);
+    countCache.set(day, new Map(rs.map(r => [r.country, {valid:+r.valid, notYet:+r.notYet, ended:+r.ended}])));
+  }catch(err){
+    if(err && err.name === 'AbortError') return;
+    countCache.set(day, {error:err});
+  }finally{ if(countCtl === ctl){ countCtl = null; countDay = null; } }
+  if(fDay() === day) renderFacet();
+}
+
+function renderFacet(){ renderFacetGrid(); renderFacetSummary(); }
+/* The chips, rebuilt when the counts or the day change; a keyboard user keeps the focus they had. */
+function renderFacetGrid(){
+  const day = fDay(), counts = countCache.get(day), ok = counts instanceof Map;
+  const a = document.activeElement, focused = a && a.closest && a.closest('#fCountries') ? a.value : null;
+  $('fCountries').innerHTML = COUNTRIES.map(([c, n]) => {
+    const k = ok ? counts.get(c) : null, v = k ? k.valid : 0;
+    const out = k ? [k.ended ? fmt(k.ended) + ' ended' : '', k.notYet ? fmt(k.notYet) + ' not yet valid' : ''].filter(Boolean).join(' · ') : '';
+    const ct = !counts ? '<span class="ct wait" aria-label="counting">…</span>' : !ok ? '<span class="ct zero">?</span>'
+      : `<span class="ct${v ? '' : ' zero'}">${v ? fmt(v) : 'none'}</span>`;
+    const tip = ok ? `${n}: ${fmt(v)} primary-location codes in force on ${longDate(day)}` + (out ? ` (left out: ${out})` : '') : n;
+    return `<label class="fc${fChosen.has(c) ? ' on' : ''}${ok && !v ? ' empty' : ''}" title="${esc(tip)}"><input type="checkbox" value="${c}"${fChosen.has(c) ? ' checked' : ''}>` +
+      `<span class="tx"><span class="nm">${esc(n)}</span>${out ? `<span class="lo">${esc(out)}</span>` : ''}</span>${ct}</label>`;
+  }).join('');
+  if(focused){ const el = $('fCountries').querySelector(`input[value="${focused}"]`); if(el) el.focus(); }
+}
+/* Everything that follows the selection: the summary, the button, the query, and whether the results
+   on screen still answer it. */
+function renderFacetSummary(){
+  const day = fDay(), counts = countCache.get(day), ok = counts instanceof Map;
+  const picked = COUNTRIES.map(c => c[0]).filter(c => fChosen.has(c));
+  $('fAll').disabled = allChosen(); $('fNone').disabled = !picked.length;
+  const sum = f => picked.reduce((t, c) => t + ((ok && counts.get(c)) ? counts.get(c)[f] : 0), 0);
+  const total = sum('valid'), left = sum('ended') + sum('notYet');
+  const hint = $('fHint'); hint.className = 'hint';
+  if(counts && !ok){
+    hint.className = 'hint warn';
+    hint.innerHTML = 'The counts per country could not be read; the extraction itself still works. <button type="button" class="mini" id="fRecount">Count again</button>';
+    $('fRecount').addEventListener('click', loadCounts);
+  }else if(!picked.length){
+    hint.textContent = !counts ? 'Counting the primary locations in force on ' + longDate(day) + ' in every country (about 10 s)…'
+      : 'Pick one or more countries. The figure on each is the number of primary-location codes (CSV rows) in force on ' + longDate(day) + '.';
+  }else{
+    const what = allChosen() ? 'Every country' : picked.length === 1 ? NAME[picked[0]] : fmt(picked.length) + ' countries';
+    hint.textContent = what + (ok ? ` — ${fmt(total)} primary locations in force on ${longDate(day)}` +
+      (left ? `; ${fmt(left)} more codes are left out on that date (ended or not yet valid)` : '') : '') + '.' +
+      (ok && total > 20000 ? ' A large extract: the one query takes about a minute.' : '');
+  }
+  $('fRun').disabled = !picked.length || fRunning;
+  $('fRun').textContent = !picked.length ? 'Pick at least one country'
+    : `Extract ${ok ? fmt(total) + ' ' : ''}primary locations — one query`;
+  renderQueryBox();
+  const r = lastRun;
+  if(r && r.mode === 'facet' && r.done && !fRunning && !$('resultPanel').hidden){
+    if(r.asOf !== day || r.ccs.join() !== picked.join())
+      setStatus(`The results below are for ${r.all ? 'every country' : r.ccs.join(', ')} on ${longDate(r.asOf)} — extract again for this selection.`, 'warn', 'fStatus');
+    else setStatus(r.done.msg, r.done.kind, 'fStatus');
+  }
+}
+$('fCountries').addEventListener('change', e => {
+  const i = e.target.closest('input[type=checkbox]'); if(!i) return;
+  if(i.checked) fChosen.add(i.value); else fChosen.delete(i.value);
+  i.closest('label.fc').classList.toggle('on', i.checked);
+  renderFacetSummary();
+});
+$('fAll').addEventListener('click', () => { COUNTRIES.forEach(([c]) => fChosen.add(c)); renderFacet(); });
+$('fNone').addEventListener('click', () => { fChosen.clear(); renderFacet(); });
+
+/* The query box always shows the query the current selection would send. setOpenLink says whether
+   the query fits in a link. */
+function renderQueryBox(){
+  const picked = COUNTRIES.map(c => c[0]).filter(c => fChosen.has(c));
+  const q = facetQuery(picked.length ? fScope() : null, fDay());
+  $('fQuery').textContent = q;
+  const linked = setOpenLink($('fOpen'), q);
+  $('fQueryNote').textContent = (picked.length ? 'the one query this selection sends' : 'the query for every country (pick countries to narrow it)') +
+    (linked ? '' : ' — too long to open as a link here: copy it into the workbench');
+}
+function setOpenLink(a, q, repo){
+  const url = workbenchUrl(q, repo);
+  if(url.length > WORKBENCH_MAX){
+    a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true');
+    a.title = 'Too long for a link to the workbench (' + fmt(url.length) + ' characters); copy the query and paste it there.';
+    return false;
+  }
+  a.href = url; a.removeAttribute('aria-disabled');
+  a.title = 'Opens the GraphDB workbench on ' + (repo || 'rinf-plus') + ' with this query (nothing runs until you press Run there)';
+  return true;
+}
+async function copyText(btn, text){
+  const was = btn.textContent;
+  try{ await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+  catch{ btn.textContent = 'Select and copy it below'; }
+  setTimeout(() => { btn.textContent = was; }, 1800);
+}
+$('fCopy').addEventListener('click', () => copyText($('fCopy'), $('fQuery').textContent));
+
+/* ---- run ---- */
+async function runFacet(opts = {}){
+  const picked = COUNTRIES.map(c => c[0]).filter(c => fChosen.has(c));
+  if(!picked.length) return;
+  if(controller) controller.abort();
+  controller = new AbortController();
+  const signal = controller.signal, t0 = performance.now(), log = [], day = fDay(), scope = fScope();
+  const split = !!opts.split && picked.length > 1, token = ++fToken;
+  const what = scope ? (picked.length === 1 ? NAME[picked[0]] : fmt(picked.length) + ' countries') : 'every country';
+  fRunning = true; $('fRun').disabled = true; $('resultPanel').hidden = true;
+  let done = 0;
+  const tick = () => setStatus(split ? `One query per country — ${fmt(done)} of ${fmt(picked.length)} answered… ${Math.round((performance.now() - t0) / 1000)} s`
+    : `Running one query for ${what} on ${longDate(day)}… ${Math.round((performance.now() - t0) / 1000)} s`, 'busy', 'fStatus');
+  tick();
+  const ticker = setInterval(tick, 1000);
+  try{
+    let recs;
+    if(!split){
+      const q = facetQuery(scope, day);
+      log.push({title:'1. The extraction — one query to rinf-plus', query:q, repo:'rinf-plus'});
+      recs = await timed(sg => sparqlCsv(q, sg), signal, EXTRACT_TIMEOUT_S);
+    }else{
+      log.push({title:`1. The extraction — one query per country (${fmt(picked.length)} queries; the first, for ${picked[0]}, shown)`, query:facetQuery([picked[0]], day), repo:'rinf-plus'});
+      const parts = await pooled(picked.map(c => async () => { const r = await timed(sg => sparqlCsv(facetQuery([c], day), sg), signal, EXTRACT_TIMEOUT_S); done++; return r; }), signal);
+      recs = parts.flat();
+    }
+    clearInterval(ticker);
+    const qSeconds = (performance.now() - t0) / 1000;
+    /* RINF bodies carry no names; OCR-KG does, keyed by era:organisationCode. */
+    const imCodes = uniq(recs.flatMap(r => splitSpaces(r.im)));
+    let imName = new Map(), imNote = '';
+    if(imCodes.length){
+      setStatus('Looking up infrastructure-manager names in OCR-KG…', 'busy', 'fStatus');
+      log.push({title:'2. Infrastructure-manager names (OCR-KG, joined on organisation code)', query:imNamesQuery(imCodes), repo:'OCR-KG'});
+      try{ imName = new Map((await sparqlAt(OCR, imNamesQuery(imCodes), signal)).map(r => [r.code, r.name])); }
+      catch(e){ if(e && e.name === 'AbortError') throw e; imNote = 'Infrastructure-manager names could not be read from OCR-KG, so that column reads “' + NO_DATA + '”.'; }
+    }
+    log.push({title:'The facet counts (one query for every country)', query:facetCountQuery(day), repo:'rinf-plus'});
+    const rows = recs.map(r => buildRow(r.country, r.code, facetRecord(r), imName));
+    rows.sort((a, b) => a.country.localeCompare(b.country) || natural(a.code, b.code));
+    const counts = countCache.get(day) instanceof Map ? countCache.get(day) : null;
+    const per = {};
+    rows.forEach(r => { per[r.country] = (per[r.country] || 0) + 1; });
+    const has = f => rows.filter(r => r[f] !== NO_DATA).length;
+    lastRun = {
+      mode:'facet', cc:picked.length === 1 ? picked[0] : '', ccs:picked, all:!scope, lines:[], asOf:day, rows, log, imNote, split,
+      fetched:new Date().toISOString(), per,
+      left:counts ? picked.reduce((t, c) => { const k = counts.get(c); if(k){ t.ended += k.ended; t.notYet += k.notYet; } return t; }, {ended:0, notYet:0}) : null,
+      stats:{
+        rows:rows.length, multiIri:rows.filter(r => r.iriCount > 1).length,
+        undated:rows.filter(r => r.vStatus === 'no dated validity').length,
+        name:rows.filter(r => r.nameSource !== NO_DATA).length, nameFromLabel:rows.filter(r => r.nameSource === 'rdfs:label').length,
+        truncated:rows.filter(r => r.truncated).length,
+        pos:rows.filter(r => r.lon !== NO_DATA).length, wktOnly:rows.filter(r => r.wkt !== NO_DATA && r.lon === NO_DATA).length,
+        im:has('imCode'), inCountry:has('inCountry'),
+        how:['era:inCountry', 'code prefix', 'dataset'].map(h => [h, rows.filter(r => r.how.includes(h)).length]),
+        querySeconds:qSeconds, seconds:(performance.now() - t0) / 1000,
+      },
+    };
+    render();
+    lastRun.done = rows.length ? {msg:`Done — ${fmt(rows.length)} primary locations in ${lastRun.stats.seconds.toFixed(1)} s.`, kind:'success'}
+      : {msg:'Done — nothing is in force on that date for this selection.', kind:'warn'};
+    setStatus(lastRun.done.msg, lastRun.done.kind, 'fStatus');
+    const h = new URLSearchParams({m:'f'});
+    if(scope) picked.forEach(c => h.append('c', c)); else h.set('c', 'all');
+    if(day !== localIso()) h.set('d', day);
+    history.replaceState(null, '', '#' + h.toString());
+  }catch(err){
+    if(token !== fToken) return;   // a newer facet run owns the status line
+    if(err && err.name === 'AbortError'){ setStatus('Stopped: another extraction was started.', 'warn', 'fStatus'); return; }
+    const slow = /^HTTP 50[34]/.test((err && err.message) || '');
+    setError(err, () => runFacet(opts), 'fStatus',
+      slow && !split && picked.length > 1 ? {label:'Run one query per country instead', run:() => runFacet({split:true})} : null);
+  }finally{
+    clearInterval(ticker);
+    if(token === fToken){ fRunning = false; renderFacet(); }
+  }
+}
+$('fRun').addEventListener('click', () => runFacet());
+
+/* ---- tabs ---- */
+function showTab(which, focus){
+  const facet = which === 'facet';
+  $('tabFacet').setAttribute('aria-selected', String(facet)); $('tabLines').setAttribute('aria-selected', String(!facet));
+  $('tabFacet').tabIndex = facet ? 0 : -1; $('tabLines').tabIndex = facet ? -1 : 0;
+  $('facetPanel').hidden = !facet; $('linePanel').hidden = facet;
+  if(lastRun && (lastRun.mode === 'facet') !== facet) $('resultPanel').hidden = true;
+  if(focus) $(facet ? 'tabFacet' : 'tabLines').focus();
+  if(facet && !countCache.has(fDay()) && !countCtl) loadCounts();
+}
+$('tabFacet').addEventListener('click', () => showTab('facet'));
+$('tabLines').addEventListener('click', () => showTab('lines'));
+document.querySelector('.tabs').addEventListener('keydown', e => {
+  if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); showTab($('tabFacet').getAttribute('aria-selected') === 'true' ? 'lines' : 'facet', true); }
+});
+
+/* ------------------------------------------------------------------ *
  * Render and export
  * ------------------------------------------------------------------ */
 const COLS = [
@@ -885,6 +1422,65 @@ function render(){
   $('statTime').textContent = s.seconds.toFixed(1) + ' s';
 
   const warn = [], notes = [];
+  if(r.mode === 'facet') facetNotes(r, warn, notes);
+  else lineNotes(r, warn, notes);
+  $('notes').innerHTML = warn.map(w => '<li class="warn">' + w + '</li>').join('') + notes.map(n => '<li>' + n + '</li>').join('');
+
+  const SHOW = 300, multi = r.mode === 'facet' && r.ccs.length > 1;
+  const flagText = x => ['passenger','freight','container','handover'].map((k, i) => 'PFCH'[i] + ':' + (x[k] === 'true' ? '✓' : x[k] === 'false' ? '–' : '?')).join(' ');
+  const head = [...(multi ? ['Country'] : []), 'Code','Name','In country','Manager','Flags','Valid','Position','OPs'];
+  $('resultTable').tHead.innerHTML = '<tr>' + head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr>';
+  $('resultTable').tBodies[0].innerHTML = r.rows.slice(0, SHOW).map(x =>
+    `<tr>${multi ? `<td class="ix">${esc(x.country)}</td>` : ''}<td class="ix">${esc(x.code)}</td><td class="nm" title="${esc(x.namesAll)}">${esc(x.name)}</td><td class="ix">${esc(x.inCountry)}</td>` +
+    `<td class="ix" title="${esc(x.imName)}">${esc(x.imCode)}</td><td class="ix">${esc(flagText(x))}</td>` +
+    `<td class="ix">${esc(x.vBegin === NO_DATA ? NO_DATA : x.vBegin + ' → ' + (x.vEnd === NO_DATA ? '…' : x.vEnd))}</td>` +
+    `<td class="pos">${x.lon === NO_DATA ? esc(NO_DATA) : (+x.lat).toFixed(4) + ', ' + (+x.lon).toFixed(4)}</td><td class="ix" title="${esc(x.opNames)}">${fmt(x.opCount)}</td></tr>`).join('');
+  $('moreNote').textContent = r.rows.length > SHOW ? `Showing the first ${fmt(SHOW)} of ${fmt(r.rows.length)} rows — the CSV has them all.` : '';
+  $('csvBtn').disabled = !r.rows.length;
+  /* Every query of the run, each with Copy and Open in GraphDB. A facet run is one query: shown open. */
+  const repoOf = q => q.repo || (/OCR-KG/.test(q.title) ? 'OCR-KG' : 'rinf-plus');
+  $('sparqlOut').innerHTML = r.log.map((q, i) => '<div class="qTitle">' + esc(q.title) + '</div>' +
+    `<div class="qActions"><button type="button" class="mini" data-copy="${i}">Copy</button><a class="mini" data-open="${i}" target="_blank" rel="noopener">Open in GraphDB (${esc(repoOf(q))})</a></div>` +
+    '<pre class="code">' + esc(q.query) + '</pre>').join('');
+  r.log.forEach((q, i) => setOpenLink($('sparqlOut').querySelector(`[data-open="${i}"]`), q.query, repoOf(q)));
+  $('sparqlDetails').open = r.mode === 'facet';
+  $('resultPanel').hidden = false;
+}
+$('sparqlOut').addEventListener('click', e => {
+  const b = e.target.closest('button[data-copy]');
+  if(b && lastRun) copyText(b, lastRun.log[+b.dataset.copy].query);
+});
+
+function facetNotes(r, warn, notes){
+  const s = r.stats, day = longDate(r.asOf);
+  const none = r.ccs.filter(c => NO_PLS.has(c));
+  if(none.length) warn.push(esc(none.map(c => NAME[c]).join(', ')) + (none.length > 1 ? ' publish' : ' publishes') + ' no primary location in rinf-plus, so ' + (none.length > 1 ? 'they add' : 'it adds') + ' nothing.');
+  /* Norway's note is about narrowing by line, which this tab does not do. */
+  r.ccs.filter(c => COUNTRY_NOTES[c] && c !== 'NOR').forEach(c => warn.push('<b>' + esc(NAME[c]) + ':</b> ' + esc(COUNTRY_NOTES[c])));
+  if(r.imNote) warn.push(esc(r.imNote));
+  const per = Object.entries(r.per).sort((a, b) => b[1] - a[1]);
+  notes.push(`${r.split ? 'One query per country' : 'One query'} to rinf-plus answered <b>${fmt(s.rows)}</b> rows, one per country and primary-location code, in ${s.querySeconds.toFixed(1)} s` +
+    (r.all ? ' (every country)' : '') + (per.length > 1 ? ': ' + per.map(([c, n]) => esc(c) + ' ' + fmt(n)).join(' · ') : '') + '. The query is under “Show the SPARQL” below.');
+  notes.push(`In force on <b>${esc(day)}</b>: a resource counts when that day falls inside its validity window, both ends included, or when it carries no dated validity. Each code's resources that count are merged into its row.` +
+    (r.left && (r.left.ended || r.left.notYet) ? ` Left out on that date: ` + [r.left.ended ? `${fmt(r.left.ended)} codes whose every window had ended` : '', r.left.notYet ? `${fmt(r.left.notYet)} codes not valid yet` : ''].filter(Boolean).join(', ') +
+      '.' + (r.left.ended ? ' (The by-line extract keeps ended codes, flagged “ended”.)' : '') : ''));
+  const counts = countCache.get(r.asOf);
+  if(counts instanceof Map && !r.split){
+    const off = r.ccs.filter(c => (counts.get(c) ? counts.get(c).valid : 0) !== (r.per[c] || 0));
+    if(off.length) warn.push('The facet count and the extraction differ for ' + esc(off.join(', ')) + ' — the data may have changed between the two queries; change the date and back to count again.');
+  }
+  const how = s.how.filter(h => h[1]).map(h => `${fmt(h[1])} by ${h[0]}`).join(', ');
+  notes.push(`Country rule: ${how || 'none'}. ${s.inCountry < s.rows ? fmt(s.rows - s.inCountry) + ' of these codes carry no <code>era:inCountry</code> in the data.' : ''}`);
+  if(s.undated) notes.push(`${fmt(s.undated)} codes carry no dated validity (validity_status “no dated validity”).`);
+  if(s.nameFromLabel) notes.push(`${fmt(s.nameFromLabel)} names come from <code>rdfs:label</code> because no <code>era:primaryLocationName</code> is published (name_source says which); a label that is only the code is not used.`);
+  notes.push('linked_op_* lists the operational points that point to the code and are in force on that day too.');
+  if(s.truncated) notes.push(`${fmt(s.truncated)} non-point geometries were cut to 32,000 characters (position_source says so).`);
+  if(s.wktOnly) notes.push(`${fmt(s.wktOnly)} positions are not a plain point, so longitude and latitude read “${NO_DATA}”; the WKT is kept.`);
+  if(!s.rows) notes.push('Nothing in this selection is in force on that date.');
+}
+
+function lineNotes(r, warn, notes){
+  const s = r.stats;
   if(NO_PLS.has(r.cc)) warn.push('This dataset publishes no primary locations in rinf-plus, so there is nothing to export.');
   if(COUNTRY_NOTES[r.cc]) warn.push(esc(COUNTRY_NOTES[r.cc]));
   if(r.imNote) warn.push(esc(r.imNote));
@@ -912,21 +1508,6 @@ function render(){
   if(s.truncated) notes.push(`${fmt(s.truncated)} non-point geometries were cut to 32,000 characters (position_source says so).`);
   if(!r.rows.length && s.futureOnly && s.earliest) notes.push(`Every primary location in this selection begins after ${esc(r.asOf)} (the earliest begins ${esc(s.earliest)}), so none is valid yet on that date. Choose a later date.`);
   if(s.wktOnly) notes.push(`${fmt(s.wktOnly)} positions are not a plain point, so longitude and latitude read “${NO_DATA}”; the WKT is kept.`);
-  $('notes').innerHTML = warn.map(w => '<li class="warn">' + w + '</li>').join('') + notes.map(n => '<li>' + n + '</li>').join('');
-
-  const SHOW = 300;
-  const flagText = x => ['passenger','freight','container','handover'].map((k, i) => 'PFCH'[i] + ':' + (x[k] === 'true' ? '✓' : x[k] === 'false' ? '–' : '?')).join(' ');
-  const head = ['Code','Name','In country','Manager','Flags','Valid','Position','OPs'];
-  $('resultTable').tHead.innerHTML = '<tr>' + head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr>';
-  $('resultTable').tBodies[0].innerHTML = r.rows.slice(0, SHOW).map(x =>
-    `<tr><td class="ix">${esc(x.code)}</td><td class="nm" title="${esc(x.namesAll)}">${esc(x.name)}</td><td class="ix">${esc(x.inCountry)}</td>` +
-    `<td class="ix" title="${esc(x.imName)}">${esc(x.imCode)}</td><td class="ix">${esc(flagText(x))}</td>` +
-    `<td class="ix">${esc(x.vBegin === NO_DATA ? NO_DATA : x.vBegin + ' → ' + (x.vEnd === NO_DATA ? '…' : x.vEnd))}</td>` +
-    `<td class="pos">${x.lon === NO_DATA ? esc(NO_DATA) : (+x.lat).toFixed(4) + ', ' + (+x.lon).toFixed(4)}</td><td class="ix" title="${esc(x.opNames)}">${fmt(x.opCount)}</td></tr>`).join('');
-  $('moreNote').textContent = r.rows.length > SHOW ? `Showing the first ${fmt(SHOW)} of ${fmt(r.rows.length)} rows — the CSV has them all.` : '';
-  $('csvBtn').disabled = !r.rows.length;
-  $('sparqlOut').innerHTML = r.log.map(q => '<div class="qTitle">' + esc(q.title) + '</div><pre class="code">' + esc(q.query) + '</pre>').join('');
-  $('resultPanel').hidden = false;
 }
 
 function csvCell(v){
@@ -938,6 +1519,10 @@ function csvCell(v){
 const toCsv = rows => '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
 function fileBase(){
   const r = lastRun;
+  if(r.mode === 'facet'){
+    const where = r.all ? 'all-countries' : r.ccs.length > 4 ? r.ccs.length + 'countries' : r.ccs.join('-');
+    return ('RINF_primary_locations_' + where + '_valid_' + r.asOf + '_' + r.fetched.slice(0, 10)).replace(/[^A-Za-z0-9._-]/g, '_');
+  }
   const linePart = !r.lines.length ? 'all' : r.lines.length === 1 ? r.lines[0] : r.lines.length + 'lines';
   return ('RINF_primary_locations_' + r.cc + '_' + linePart + '_' + r.fetched.slice(0, 10)).replace(/[^A-Za-z0-9._-]/g, '_');
 }
@@ -959,13 +1544,26 @@ $('linkBtn').addEventListener('click', async () => {
 });
 
 /* ------------------------------------------------------------------ *
- * Shareable link: #c=FRA[&l=830000-1&l=…][&d=2026-11-20][&run=1]
- * An older link (with &sid=0) still loads; that option no longer exists and is ignored.
+ * Shareable links
+ *   countries on a date: #m=f&c=FRA&c=DEU[&d=2027-01-01][&run=1]   (c=all: every country)
+ *   by line:             #c=FRA[&l=830000-1&l=…][&d=2026-11-20][&run=1]
+ * No date means today. An older by-line link (with &sid=0) still loads; that option is ignored.
  * ------------------------------------------------------------------ */
 async function applyHash(){
   const p = new URLSearchParams(location.hash.replace(/^#/, ''));
+  if(p.get('m') === 'f'){
+    const cs = p.getAll('c'), unknown = cs.filter(c => c !== 'all' && !NAME[c]);
+    fChosen.clear();
+    if(cs.includes('all')) COUNTRIES.forEach(([c]) => fChosen.add(c)); else cs.filter(c => NAME[c]).forEach(c => fChosen.add(c));
+    $('fDate').value = /^\d{4}-\d{2}-\d{2}$/.test(p.get('d') || '') ? p.get('d') : localIso();
+    showTab('facet'); renderPresets(); renderFacet(); loadCounts();
+    if(unknown.length){ setStatus('Not a country of this page: ' + unknown.join(', ') + '. Nothing was run.', 'warn', 'fStatus'); return; }
+    if(p.get('run') === '1' && fChosen.size) runFacet();
+    return;
+  }
   const cc = p.get('c');
   if(!cc || !COUNTRIES.some(c => c[0] === cc)) return;
+  showTab('lines');
   $('country').value = cc;
   const ok = await onCountry();
   const wanted = p.getAll('l'), missing = [];
@@ -980,7 +1578,10 @@ async function applyHash(){
 }
 window.addEventListener('hashchange', () => { $('resultPanel').hidden = true; applyHash(); });
 $('asOf').value = todayIso();
-applyHash();
+$('fDate').value = localIso();
+renderPresets(); renderFacet();
+/* The facet tab opens first; its counts load as soon as it is on screen. */
+applyHash().finally(() => { if(!$('facetPanel').hidden) loadCounts(); });
 </script>
 </body>
 </html>
