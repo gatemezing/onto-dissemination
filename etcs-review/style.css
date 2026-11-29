@@ -1,7 +1,11 @@
 /* ERA look for the deck.
    Blue (#004493) is the background of the ERA Ontology logo, grey comes from the agency stripes; EU yellow is the accent.
    Every colour used by slides and components is a variable here, so light and dark mode stay readable. */
-@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap');
+/* The font ships with the build (OFL-1.1, from @fontsource), so the deck makes no request to a font service
+   and runs on a server with no internet access. */
+@import '@fontsource/source-sans-3/400.css';
+@import '@fontsource/source-sans-3/600.css';
+@import '@fontsource/source-sans-3/700.css';
 
 :root {
   --era-font: "Source Sans 3", "Segoe UI", Arial, sans-serif;

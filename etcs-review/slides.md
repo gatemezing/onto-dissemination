@@ -14,6 +14,12 @@ drawings:
 transition: slide-left
 mdc: true
 routerMode: hash
+# self-contained: no Google Fonts, no CDN favicon (see README, "Deploy on a server")
+fonts:
+  sans: Source Sans 3
+  mono: Menlo
+  provider: none
+favicon: /favicon.svg
 layout: cover
 class: era-cover
 ---
