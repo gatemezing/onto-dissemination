@@ -1,0 +1,6633 @@
+{
+ "measured": "2026-11-29 16:34 UTC",
+ "inForceOn": "2026-11-29",
+ "endpoint": "https://graph.data.era.europa.eu/repositories/rinf-plus",
+ "ontology": "ERA Ontology v4.0.0 (2026-11-23)",
+ "levels": {
+  "20": "Level 1",
+  "30": "Level 2",
+  "80": "Level 3",
+  "50": "Level 0",
+  "60": "NTC",
+  "70": "Under construction"
+ },
+ "retiredLevels": {
+  "10": "N (no ETCS), retired",
+  "40": "Level 3 (old code), retired"
+ },
+ "required": [
+  "etcsBaseline",
+  "etcsInfillLineAccess",
+  "etcsInfill",
+  "hasEtcsNationalPacket44",
+  "etcsNationalPacket44Function",
+  "hasETCSRestrictionsConditions",
+  "etcsRestrictionsConditionsDoc",
+  "trainIntegrityOnBoardRequired",
+  "etcsSystemCompatibility",
+  "etcsMVersion",
+  "etcsTransmitsTrackConditions",
+  "etcsTransmittedTrackConditions",
+  "etcsImplementsLevelCrossingProcedure",
+  "reasonsEtcsRadioBlockCenterReject",
+  "dNvroll",
+  "qNvemrrls",
+  "vNvallowovtrp",
+  "vNvsupovtrp",
+  "dNvovtrp",
+  "tNvovtrp",
+  "dNvpotrp",
+  "tNvcontact",
+  "mNvcontact",
+  "mNvderun",
+  "qNvdriverAdhes",
+  "qNvsbtsmperm",
+  "nationalValuesBrakeModel"
+ ],
+ "nationalValues": [
+  "dNvovtrp",
+  "dNvpotrp",
+  "dNvroll",
+  "mNvcontact",
+  "mNvderun",
+  "nationalValuesBrakeModel",
+  "qNvdriverAdhes",
+  "qNvemrrls",
+  "qNvsbtsmperm",
+  "tNvcontact",
+  "tNvovtrp",
+  "vNvallowovtrp",
+  "vNvsupovtrp"
+ ],
+ "readings": {
+  "installed": 26920,
+  "asWritten": 0,
+  "conditional": 417,
+  "conditionalNotApplicableAccepted": 1306,
+  "conditionalWithoutNationalValues": 1306,
+  "restrictionsYes": 702,
+  "packet44Yes": 23501,
+  "transmitsTrackConditionsYes": 958
+ },
+ "conditional": {
+  "etcsRestrictionsConditionsDoc": "hasETCSRestrictionsConditions",
+  "etcsNationalPacket44Function": "hasEtcsNationalPacket44",
+  "etcsTransmittedTrackConditions": "etcsTransmitsTrackConditions"
+ },
+ "totals": {
+  "etcsByLevel": {
+   "10": 13483,
+   "30": 4155,
+   "40": 6,
+   "not applicable": 67098,
+   "20": 22765,
+   "60": 873,
+   "not yet available": 5676,
+   "no level": 17023,
+   "50": 71
+  },
+  "required": {
+   "etcsBaseline": {
+    "installed": 26920,
+    "present": 26691,
+    "notYetAvailable": 99,
+    "notApplicable": 86
+   },
+   "etcsInfillLineAccess": {
+    "installed": 26920,
+    "present": 23322,
+    "notYetAvailable": 1873,
+    "notApplicable": 1524
+   },
+   "etcsInfill": {
+    "installed": 26920,
+    "present": 22472,
+    "notYetAvailable": 1557,
+    "notApplicable": 1775
+   },
+   "hasEtcsNationalPacket44": {
+    "installed": 26920,
+    "present": 26232,
+    "notYetAvailable": 578,
+    "notApplicable": 0
+   },
+   "etcsNationalPacket44Function": {
+    "installed": 26920,
+    "present": 1,
+    "notYetAvailable": 1267,
+    "notApplicable": 3
+   },
+   "hasETCSRestrictionsConditions": {
+    "installed": 26920,
+    "present": 26323,
+    "notYetAvailable": 487,
+    "notApplicable": 0
+   },
+   "etcsRestrictionsConditionsDoc": {
+    "installed": 26920,
+    "present": 0,
+    "notYetAvailable": 0,
+    "notApplicable": 865
+   },
+   "trainIntegrityOnBoardRequired": {
+    "installed": 26920,
+    "present": 145,
+    "notYetAvailable": 21421,
+    "notApplicable": 1684
+   },
+   "etcsSystemCompatibility": {
+    "installed": 26920,
+    "present": 4790,
+    "notYetAvailable": 20894,
+    "notApplicable": 0
+   },
+   "etcsMVersion": {
+    "installed": 26920,
+    "present": 5456,
+    "notYetAvailable": 20272,
+    "notApplicable": 0
+   },
+   "etcsTransmitsTrackConditions": {
+    "installed": 26920,
+    "present": 976,
+    "notYetAvailable": 525,
+    "notApplicable": 0
+   },
+   "etcsTransmittedTrackConditions": {
+    "installed": 26920,
+    "present": 109,
+    "notYetAvailable": 1392,
+    "notApplicable": 0
+   },
+   "etcsImplementsLevelCrossingProcedure": {
+    "installed": 26920,
+    "present": 976,
+    "notYetAvailable": 525,
+    "notApplicable": 0
+   },
+   "reasonsEtcsRadioBlockCenterReject": {
+    "installed": 26920,
+    "present": 972,
+    "notYetAvailable": 529,
+    "notApplicable": 0
+   },
+   "dNvroll": {
+    "installed": 26920,
+    "present": 505,
+    "notYetAvailable": 996,
+    "notApplicable": 0
+   },
+   "qNvemrrls": {
+    "installed": 26920,
+    "present": 505,
+    "notYetAvailable": 996,
+    "notApplicable": 0
+   },
+   "vNvallowovtrp": {
+    "installed": 26920,
+    "present": 505,
+    "notYetAvailable": 996,
+    "notApplicable": 0
+   },
+   "vNvsupovtrp": {
+    "installed": 26920,
+    "present": 505,
+    "notYetAvailable": 996,
+    "notApplicable": 0
+   },
+   "dNvovtrp": {
+    "installed": 26920,
+    "present": 505,
+    "notYetAvailable": 996,
+    "notApplicable": 0
+   },
+   "tNvovtrp": {
+    "installed": 26920,
+    "present": 505,
+    "notYetAvailable": 996,
+    "notApplicable": 865
+   },
+   "dNvpotrp": {
+    "installed": 26920,
+    "present": 505,
+    "notYetAvailable": 996,
+    "notApplicable": 865
+   },
+   "tNvcontact": {
+    "installed": 26920,
+    "present": 505,
+    "notYetAvailable": 996,
+    "notApplicable": 0
+   },
+   "mNvcontact": {
+    "installed": 26920,
+    "present": 507,
+    "notYetAvailable": 994,
+    "notApplicable": 0
+   },
+   "mNvderun": {
+    "installed": 26920,
+    "present": 505,
+    "notYetAvailable": 996,
+    "notApplicable": 0
+   },
+   "qNvdriverAdhes": {
+    "installed": 26920,
+    "present": 505,
+    "notYetAvailable": 996,
+    "notApplicable": 0
+   },
+   "qNvsbtsmperm": {
+    "installed": 26920,
+    "present": 109,
+    "notYetAvailable": 1392,
+    "notApplicable": 865
+   },
+   "nationalValuesBrakeModel": {
+    "installed": 26920,
+    "present": 107,
+    "notYetAvailable": 1394,
+    "notApplicable": 865
+   }
+  }
+ },
+ "datasets": [
+  {
+   "dataset": "0087",
+   "manager": "Sncf Réseau",
+   "country": "FRA",
+   "tracksInForce": 33313,
+   "tracksWithEtcs": 31698,
+   "etcsByLevel": {
+    "not applicable": 31423,
+    "30": 190,
+    "20": 40
+   },
+   "installed": 230,
+   "passingV4": 0,
+   "readings": {
+    "installed": 230,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 36,
+    "conditionalWithoutNationalValues": 36,
+    "restrictionsYes": 89,
+    "packet44Yes": 192,
+    "transmitsTrackConditionsYes": 103
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 230,
+     "present": 100,
+     "notYetAvailable": 0,
+     "notApplicable": 86
+    },
+    "etcsInfillLineAccess": {
+     "installed": 230,
+     "present": 31,
+     "notYetAvailable": 0,
+     "notApplicable": 155
+    },
+    "etcsInfill": {
+     "installed": 230,
+     "present": 31,
+     "notYetAvailable": 9,
+     "notApplicable": 190
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 230,
+     "present": 192,
+     "notYetAvailable": 38,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 230,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 230,
+     "present": 192,
+     "notYetAvailable": 38,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 230,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 230,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 186
+    },
+    "etcsSystemCompatibility": {
+     "installed": 230,
+     "present": 186,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 230,
+     "present": 230,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 230,
+     "present": 103,
+     "notYetAvailable": 127,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0085",
+   "manager": "Swiss Federal Railways - Infrastructure",
+   "country": "CHE",
+   "tracksInForce": 25487,
+   "tracksWithEtcs": 25487,
+   "etcsByLevel": {
+    "not yet available": 5329,
+    "20": 19369,
+    "30": 789
+   },
+   "installed": 20158,
+   "passingV4": 0,
+   "readings": {
+    "installed": 20158,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 0,
+    "packet44Yes": 19369,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 20158,
+     "present": 20158,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 20158,
+     "present": 20158,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfill": {
+     "installed": 20158,
+     "present": 19369,
+     "notYetAvailable": 789,
+     "notApplicable": 0
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 20158,
+     "present": 20158,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 20158,
+     "present": 20158,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 20158,
+     "notApplicable": 0
+    },
+    "etcsSystemCompatibility": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 20158,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 20158,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 20158,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0080",
+   "manager": "DB InfraGO Aktiengesellschaft",
+   "country": "DEU",
+   "tracksInForce": 100632,
+   "tracksWithEtcs": 18313,
+   "etcsByLevel": {
+    "not applicable": 17857,
+    "30": 380,
+    "20": 65,
+    "not yet available": 11
+   },
+   "installed": 445,
+   "passingV4": 0,
+   "readings": {
+    "installed": 445,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 441,
+    "packet44Yes": 0,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 445,
+     "present": 350,
+     "notYetAvailable": 95,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 379,
+     "notApplicable": 66
+    },
+    "etcsInfill": {
+     "installed": 445,
+     "present": 47,
+     "notYetAvailable": 118,
+     "notApplicable": 280
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 445,
+     "present": 445,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 445,
+     "present": 441,
+     "notYetAvailable": 4,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 445
+    },
+    "etcsSystemCompatibility": {
+     "installed": 445,
+     "present": 341,
+     "notYetAvailable": 104,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 445,
+     "present": 443,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 445,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0083",
+   "manager": "Rete Ferroviaria Italiana",
+   "country": "ITA",
+   "tracksInForce": 14729,
+   "tracksWithEtcs": 14729,
+   "etcsByLevel": {
+    "not applicable": 4911,
+    "not yet available": 18,
+    "no level": 9800
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "0054",
+   "manager": "Sprava zeleznic",
+   "country": "CZE",
+   "tracksInForce": 12162,
+   "tracksWithEtcs": 12162,
+   "etcsByLevel": {
+    "not applicable": 11235,
+    "30": 847,
+    "50": 62,
+    "20": 18
+   },
+   "installed": 865,
+   "passingV4": 0,
+   "readings": {
+    "installed": 865,
+    "asWritten": 0,
+    "conditional": 18,
+    "conditionalNotApplicableAccepted": 865,
+    "conditionalWithoutNationalValues": 865,
+    "restrictionsYes": 0,
+    "packet44Yes": 0,
+    "transmitsTrackConditionsYes": 847
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 865,
+     "present": 865,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 865,
+     "present": 18,
+     "notYetAvailable": 865,
+     "notApplicable": 847
+    },
+    "etcsInfill": {
+     "installed": 865,
+     "present": 18,
+     "notYetAvailable": 0,
+     "notApplicable": 847
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 865,
+     "present": 865,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 865,
+     "present": 865,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 865
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 0
+    },
+    "etcsSystemCompatibility": {
+     "installed": 865,
+     "present": 865,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 865,
+     "present": 865,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 865,
+     "present": 865,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 865,
+     "present": 865,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 865,
+     "present": 865,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 865
+    },
+    "dNvpotrp": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 865
+    },
+    "tNvcontact": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 865
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 865,
+     "present": 0,
+     "notYetAvailable": 865,
+     "notApplicable": 865
+    }
+   }
+  },
+  {
+   "dataset": "0051",
+   "manager": "PKP Polskie Linie Kolejowe S.A.",
+   "country": "POL",
+   "tracksInForce": 19783,
+   "tracksWithEtcs": 7184,
+   "etcsByLevel": {
+    "no level": 6788,
+    "20": 44,
+    "30": 352
+   },
+   "installed": 396,
+   "passingV4": 0,
+   "readings": {
+    "installed": 396,
+    "asWritten": 0,
+    "conditional": 396,
+    "conditionalNotApplicableAccepted": 396,
+    "conditionalWithoutNationalValues": 396,
+    "restrictionsYes": 0,
+    "packet44Yes": 396,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 396,
+     "present": 37,
+     "notYetAvailable": 359,
+     "notApplicable": 0
+    },
+    "etcsInfill": {
+     "installed": 396,
+     "present": 0,
+     "notYetAvailable": 396,
+     "notApplicable": 0
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 396,
+     "present": 0,
+     "notYetAvailable": 396,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 396,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 396,
+     "present": 0,
+     "notYetAvailable": 396,
+     "notApplicable": 0
+    },
+    "etcsSystemCompatibility": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 396,
+     "present": 0,
+     "notYetAvailable": 396,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 396,
+     "present": 0,
+     "notYetAvailable": 396,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 396,
+     "present": 0,
+     "notYetAvailable": 396,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 396,
+     "present": 0,
+     "notYetAvailable": 396,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 396,
+     "present": 396,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 396,
+     "present": 0,
+     "notYetAvailable": 396,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 396,
+     "present": 0,
+     "notYetAvailable": 396,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0071",
+   "manager": "Administrador de Infraestructuras Ferroviarias",
+   "country": "ESP",
+   "tracksInForce": 13937,
+   "tracksWithEtcs": 3530,
+   "etcsByLevel": {
+    "20": 330,
+    "10": 3050,
+    "30": 257,
+    "60": 3
+   },
+   "installed": 587,
+   "passingV4": 0,
+   "readings": {
+    "installed": 587,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 8,
+    "packet44Yes": 0,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 587,
+     "present": 587,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 587,
+     "present": 84,
+     "notYetAvailable": 246,
+     "notApplicable": 147
+    },
+    "etcsInfill": {
+     "installed": 587,
+     "present": 112,
+     "notYetAvailable": 218,
+     "notApplicable": 147
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 587,
+     "present": 2,
+     "notYetAvailable": 475,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 587,
+     "present": 109,
+     "notYetAvailable": 368,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 477
+    },
+    "etcsSystemCompatibility": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 477,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 587,
+     "present": 477,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 587,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0053",
+   "manager": "Compania Naţională de Căi Ferate Române",
+   "country": "ROU",
+   "tracksInForce": 7017,
+   "tracksWithEtcs": 2952,
+   "etcsByLevel": {
+    "10": 2825,
+    "30": 22,
+    "20": 105
+   },
+   "installed": 127,
+   "passingV4": 0,
+   "readings": {
+    "installed": 127,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 0,
+    "packet44Yes": 0,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 127,
+     "present": 127,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 127,
+     "present": 105,
+     "notYetAvailable": 0,
+     "notApplicable": 10
+    },
+    "etcsInfill": {
+     "installed": 127,
+     "present": 105,
+     "notYetAvailable": 0,
+     "notApplicable": 10
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 127,
+     "present": 127,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 127,
+     "present": 117,
+     "notYetAvailable": 10,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 127,
+     "present": 115,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsSystemCompatibility": {
+     "installed": 127,
+     "present": 127,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 127,
+     "present": 127,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 127,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0088",
+   "manager": "INFRABEL S.A./N.V.",
+   "country": "BEL",
+   "tracksInForce": 6830,
+   "tracksWithEtcs": 2848,
+   "etcsByLevel": {
+    "20": 1434,
+    "60": 510,
+    "30": 880
+   },
+   "installed": 2314,
+   "passingV4": 0,
+   "readings": {
+    "installed": 2314,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 0,
+    "packet44Yes": 2314,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 2314,
+     "present": 2314,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 2314,
+     "present": 1434,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfill": {
+     "installed": 2314,
+     "present": 1434,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 2314,
+     "present": 2314,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 2314,
+     "present": 2314,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsSystemCompatibility": {
+     "installed": 2314,
+     "present": 2314,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 2314,
+     "present": 2314,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 2314,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "3915",
+   "manager": "Schweizerische Trassenvergabestelle",
+   "country": "CHE",
+   "tracksInForce": 19580,
+   "tracksWithEtcs": 7598,
+   "etcsByLevel": {
+    "20": 2475,
+    "30": 210
+   },
+   "installed": 2685,
+   "passingV4": 0,
+   "readings": {
+    "installed": 2685,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 0,
+    "packet44Yes": 2475,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 2685,
+     "present": 2685,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 2685,
+     "present": 2685,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfill": {
+     "installed": 2685,
+     "present": 2475,
+     "notYetAvailable": 117,
+     "notApplicable": 0
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 2685,
+     "present": 2685,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 2685,
+     "present": 2685,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 1603,
+     "notApplicable": 0
+    },
+    "etcsSystemCompatibility": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 1603,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 1603,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 2685,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0055",
+   "manager": "MAV Infrastructure Co. Ltd",
+   "country": "HUN",
+   "tracksInForce": 11018,
+   "tracksWithEtcs": 2357,
+   "etcsByLevel": {
+    "10": 2189,
+    "60": 142,
+    "30": 23,
+    "20": 3
+   },
+   "installed": 26,
+   "passingV4": 0,
+   "readings": {
+    "installed": 26,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 26,
+    "packet44Yes": 26,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfill": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsSystemCompatibility": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0084",
+   "manager": "ProRail",
+   "country": "NLD",
+   "tracksInForce": 6513,
+   "tracksWithEtcs": 1692,
+   "etcsByLevel": {
+    "not applicable": 1054,
+    "60": 61,
+    "20": 69,
+    "30": 124,
+    "no level": 435
+   },
+   "installed": 193,
+   "passingV4": 0,
+   "readings": {
+    "installed": 193,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 0,
+    "packet44Yes": 0,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 193,
+     "present": 193,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 193,
+     "present": 69,
+     "notYetAvailable": 0,
+     "notApplicable": 124
+    },
+    "etcsInfill": {
+     "installed": 193,
+     "present": 69,
+     "notYetAvailable": 0,
+     "notApplicable": 124
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 193,
+     "present": 193,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 193,
+     "present": 193,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 193
+    },
+    "etcsSystemCompatibility": {
+     "installed": 193,
+     "present": 193,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 193,
+     "present": 193,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 193,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0074",
+   "manager": "Trafikverket",
+   "country": "SWE",
+   "tracksInForce": 3200,
+   "tracksWithEtcs": 1526,
+   "etcsByLevel": {
+    "10": 1444,
+    "30": 76,
+    "40": 6
+   },
+   "installed": 76,
+   "passingV4": 0,
+   "readings": {
+    "installed": 76,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 76,
+    "packet44Yes": 0,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 76,
+     "present": 76,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 76
+    },
+    "etcsInfill": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 76
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 76,
+     "present": 76,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 76,
+     "present": 76,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 76
+    },
+    "etcsSystemCompatibility": {
+     "installed": 76,
+     "present": 76,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 76,
+     "present": 76,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 76,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0056",
+   "manager": "Železnice Slovenskej republiky",
+   "country": "SVK",
+   "tracksInForce": 4822,
+   "tracksWithEtcs": 1333,
+   "etcsByLevel": {
+    "10": 1225,
+    "30": 20,
+    "20": 88
+   },
+   "installed": 108,
+   "passingV4": 0,
+   "readings": {
+    "installed": 108,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 0,
+    "packet44Yes": 0,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 108,
+     "present": 104,
+     "notYetAvailable": 4,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 108,
+     "present": 88,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfill": {
+     "installed": 108,
+     "present": 88,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 108,
+     "present": 108,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 108,
+     "present": 108,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsSystemCompatibility": {
+     "installed": 108,
+     "present": 108,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 108,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 108,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "3109",
+   "manager": "Finnish Transport Infrastructure Agency",
+   "country": "FIN",
+   "tracksInForce": 2921,
+   "tracksWithEtcs": 1039,
+   "etcsByLevel": {
+    "not applicable": 241,
+    "10": 798
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "0079",
+   "manager": "SŽ-Infrastruktura, d.o.o.",
+   "country": "SVN",
+   "tracksInForce": 1198,
+   "tracksWithEtcs": 385,
+   "etcsByLevel": {
+    "10": 230,
+    "not yet available": 230,
+    "20": 155,
+    "60": 155
+   },
+   "installed": 155,
+   "passingV4": 0,
+   "readings": {
+    "installed": 155,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 0,
+    "packet44Yes": 151,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 155,
+     "present": 155,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 155,
+     "present": 155,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfill": {
+     "installed": 155,
+     "present": 151,
+     "notYetAvailable": 4,
+     "notApplicable": 0
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 155,
+     "present": 151,
+     "notYetAvailable": 4,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 155,
+     "present": 151,
+     "notYetAvailable": 4,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 155
+    },
+    "etcsSystemCompatibility": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 155,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 155,
+     "present": 151,
+     "notYetAvailable": 4,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 155,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0086",
+   "manager": "Banedanmark",
+   "country": "DNK",
+   "tracksInForce": 1995,
+   "tracksWithEtcs": 460,
+   "etcsByLevel": {
+    "10": 460
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "0052",
+   "manager": "National Railway Infrastructure Company",
+   "country": "BGR",
+   "tracksInForce": 1646,
+   "tracksWithEtcs": 442,
+   "etcsByLevel": {
+    "10": 416,
+    "20": 26
+   },
+   "installed": 26,
+   "passingV4": 0,
+   "readings": {
+    "installed": 26,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 0,
+    "packet44Yes": 0,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfill": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 26
+    },
+    "etcsSystemCompatibility": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 26,
+     "present": 26,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 26,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0060",
+   "manager": "Iarnród Éireann (Irish Rail)",
+   "country": "IRL",
+   "tracksInForce": 542,
+   "tracksWithEtcs": 274,
+   "etcsByLevel": {
+    "10": 274
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "0064",
+   "manager": "Ferrovienord",
+   "country": "ITA",
+   "tracksInForce": 501,
+   "tracksWithEtcs": 205,
+   "etcsByLevel": {
+    "10": 203,
+    "not applicable": 2
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3525",
+   "manager": "Ferrovie Emilia Romagna S.r.l.",
+   "country": "ITA",
+   "tracksInForce": 378,
+   "tracksWithEtcs": 125,
+   "etcsByLevel": {
+    "not applicable": 125
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "0026",
+   "manager": "Aktsiaselts Eesti Raudtee",
+   "country": "EST",
+   "tracksInForce": 2124,
+   "tracksWithEtcs": 115,
+   "etcsByLevel": {
+    "10": 29,
+    "not yet available": 86
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3572",
+   "manager": "FS Sud Est S.r.l. (Gruppo Ferrovie dello Stato Italiane)",
+   "country": "ITA",
+   "tracksInForce": 293,
+   "tracksWithEtcs": 105,
+   "etcsByLevel": {
+    "10": 105
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3436",
+   "manager": "LISEA",
+   "country": "FRA",
+   "tracksInForce": 65,
+   "tracksWithEtcs": 65,
+   "etcsByLevel": {
+    "30": 63,
+    "10": 2
+   },
+   "installed": 63,
+   "passingV4": 0,
+   "readings": {
+    "installed": 63,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 62,
+    "packet44Yes": 63,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 63,
+     "present": 63,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 63
+    },
+    "etcsInfill": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 63
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 63,
+     "present": 63,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 63,
+     "present": 63,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 63
+    },
+    "etcsSystemCompatibility": {
+     "installed": 63,
+     "present": 63,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 63,
+     "present": 63,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 63,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0025",
+   "manager": "Valsts akciju sabiedrība \"Latvijas dzelzceļš\"",
+   "country": "LVA",
+   "tracksInForce": 509,
+   "tracksWithEtcs": 53,
+   "etcsByLevel": {
+    "10": 51,
+    "not applicable": 2
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3857",
+   "manager": "Ferrotramviaria  S.P.A.- Divisione Infrastruttura",
+   "country": "ITA",
+   "tracksInForce": 106,
+   "tracksWithEtcs": 49,
+   "etcsByLevel": {
+    "10": 47,
+    "not yet available": 2
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3779",
+   "manager": "Inlandsbanan AB",
+   "country": "SWE",
+   "tracksInForce": 95,
+   "tracksWithEtcs": 47,
+   "etcsByLevel": {
+    "10": 47
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3145",
+   "manager": "PKP CARGO INTERNATIONAL a.s.",
+   "country": "CZE",
+   "tracksInForce": 163,
+   "tracksWithEtcs": 44,
+   "etcsByLevel": {
+    "not applicable": 44
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3430",
+   "manager": "Eiffage Rail Express (ERE)",
+   "country": "FRA",
+   "tracksInForce": 37,
+   "tracksWithEtcs": 37,
+   "etcsByLevel": {
+    "30": 36,
+    "60": 1
+   },
+   "installed": 36,
+   "passingV4": 0,
+   "readings": {
+    "installed": 36,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 0,
+    "packet44Yes": 0,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 36,
+     "present": 36,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 36
+    },
+    "etcsInfill": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 36
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 36,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 36,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 36
+    },
+    "etcsSystemCompatibility": {
+     "installed": 36,
+     "present": 36,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 36,
+     "present": 36,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 36,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "3218",
+   "manager": "Jindřichohradecké místní dráhy, a.s.",
+   "country": "CZE",
+   "tracksInForce": 64,
+   "tracksWithEtcs": 32,
+   "etcsByLevel": {
+    "not applicable": 32
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "60Z7",
+   "manager": "Oc'Via",
+   "country": "FRA",
+   "tracksInForce": 38,
+   "tracksWithEtcs": 28,
+   "etcsByLevel": {
+    "20": 23,
+    "10": 5
+   },
+   "installed": 23,
+   "passingV4": 0,
+   "readings": {
+    "installed": 23,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 0,
+    "conditionalWithoutNationalValues": 0,
+    "restrictionsYes": 0,
+    "packet44Yes": 0,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 23,
+     "present": 23,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 23,
+     "present": 1,
+     "notYetAvailable": 22,
+     "notApplicable": 0
+    },
+    "etcsInfill": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 23,
+     "notApplicable": 0
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 23,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 23,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 23
+    },
+    "etcsSystemCompatibility": {
+     "installed": 23,
+     "present": 23,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 23,
+     "present": 23,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 23,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "3456",
+   "manager": "La Ferroviaria Italiana S.p.A.",
+   "country": "ITA",
+   "tracksInForce": 61,
+   "tracksWithEtcs": 24,
+   "etcsByLevel": {
+    "10": 24
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3856",
+   "manager": "Ente Autonomo Volturno S.R.L",
+   "country": "ITA",
+   "tracksInForce": 63,
+   "tracksWithEtcs": 24,
+   "etcsByLevel": {
+    "10": 24
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "0010",
+   "manager": "VR-Yhtymä Oyj",
+   "country": "FIN",
+   "tracksInForce": 23,
+   "tracksWithEtcs": 23,
+   "etcsByLevel": {
+    "not applicable": 23
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3325",
+   "manager": "SART - stavby a rekonstrukce a.s.",
+   "country": "CZE",
+   "tracksInForce": 30,
+   "tracksWithEtcs": 18,
+   "etcsByLevel": {
+    "not applicable": 18
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3642",
+   "manager": "Railway Capital a.s.",
+   "country": "CZE",
+   "tracksInForce": 20,
+   "tracksWithEtcs": 12,
+   "etcsByLevel": {
+    "not applicable": 12
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "LQB6",
+   "manager": "A-Train AB",
+   "country": "SWE",
+   "tracksInForce": 24,
+   "tracksWithEtcs": 12,
+   "etcsByLevel": {
+    "10": 12
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3441",
+   "manager": "Liberty Ostrava a.s.",
+   "country": "CZE",
+   "tracksInForce": 25,
+   "tracksWithEtcs": 11,
+   "etcsByLevel": {
+    "not applicable": 11
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "PY63",
+   "manager": "FERROVIE DEL GARGANO SRL",
+   "country": "ITA",
+   "tracksInForce": 30,
+   "tracksWithEtcs": 9,
+   "etcsByLevel": {
+    "50": 9
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3583",
+   "manager": "SD - Kolejová doprava, a.s.",
+   "country": "CZE",
+   "tracksInForce": 31,
+   "tracksWithEtcs": 8,
+   "etcsByLevel": {
+    "not applicable": 8
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P029",
+   "manager": "CEMEX Logistics, s.r.o.",
+   "country": "CZE",
+   "tracksInForce": 6,
+   "tracksWithEtcs": 6,
+   "etcsByLevel": {
+    "not applicable": 6
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3908",
+   "manager": "Gruppo Torinese Trasporti S.p.A",
+   "country": "ITA",
+   "tracksInForce": 19,
+   "tracksWithEtcs": 6,
+   "etcsByLevel": {
+    "10": 6
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3705",
+   "manager": "NOR a.s.",
+   "country": "CZE",
+   "tracksInForce": 6,
+   "tracksWithEtcs": 6,
+   "etcsByLevel": {
+    "not applicable": 6
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3168",
+   "manager": "SLEZSKOMORAVSKÁ DRÁHA a.s.",
+   "country": "CZE",
+   "tracksInForce": 6,
+   "tracksWithEtcs": 6,
+   "etcsByLevel": {
+    "not applicable": 6
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02O",
+   "manager": "STENO s.r.o.",
+   "country": "CZE",
+   "tracksInForce": 13,
+   "tracksWithEtcs": 6,
+   "etcsByLevel": {
+    "not applicable": 6
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3379",
+   "manager": "SOCIETA' FERROVIE UDINE CIVIDALE srl",
+   "country": "ITA",
+   "tracksInForce": 19,
+   "tracksWithEtcs": 6,
+   "etcsByLevel": {
+    "10": 6
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "IQ01",
+   "manager": "Dr. ZENKL s.r.o.",
+   "country": "CZE",
+   "tracksInForce": 10,
+   "tracksWithEtcs": 5,
+   "etcsByLevel": {
+    "not applicable": 5
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "2154",
+   "manager": "ČD Cargo, a.s.",
+   "country": "CZE",
+   "tracksInForce": 26,
+   "tracksWithEtcs": 5,
+   "etcsByLevel": {
+    "not applicable": 5
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "CY76",
+   "manager": "TSO",
+   "country": "FRA",
+   "tracksInForce": 9,
+   "tracksWithEtcs": 5,
+   "etcsByLevel": {
+    "10": 5
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02M",
+   "manager": "Třinecké železárny, a.s. Třinec",
+   "country": "CZE",
+   "tracksInForce": 5,
+   "tracksWithEtcs": 5,
+   "etcsByLevel": {
+    "not applicable": 5
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "1154",
+   "manager": "České dráhy, a.s.",
+   "country": "CZE",
+   "tracksInForce": 33,
+   "tracksWithEtcs": 5,
+   "etcsByLevel": {
+    "not applicable": 5
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02D",
+   "manager": "Ing. František Smola",
+   "country": "CZE",
+   "tracksInForce": 7,
+   "tracksWithEtcs": 4,
+   "etcsByLevel": {
+    "not applicable": 4
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3334",
+   "manager": "CZ Logistics, s.r.o.",
+   "country": "CZE",
+   "tracksInForce": 4,
+   "tracksWithEtcs": 4,
+   "etcsByLevel": {
+    "not applicable": 4
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3115",
+   "manager": "ORLEN Unipetrol Doprava s.r.o.",
+   "country": "CZE",
+   "tracksInForce": 7,
+   "tracksWithEtcs": 4,
+   "etcsByLevel": {
+    "not applicable": 4
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3447",
+   "manager": "Lovochemie, a.s.",
+   "country": "CZE",
+   "tracksInForce": 4,
+   "tracksWithEtcs": 4,
+   "etcsByLevel": {
+    "not applicable": 4
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "0082",
+   "manager": "CFL Gestionnaire Infrastructure",
+   "country": "LUX",
+   "tracksInForce": 323,
+   "tracksWithEtcs": 323,
+   "etcsByLevel": {
+    "20": 4
+   },
+   "installed": 4,
+   "passingV4": 0,
+   "readings": {
+    "installed": 4,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 4,
+    "conditionalWithoutNationalValues": 4,
+    "restrictionsYes": 0,
+    "packet44Yes": 1,
+    "transmitsTrackConditionsYes": 4
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfill": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 4,
+     "present": 1,
+     "notYetAvailable": 0,
+     "notApplicable": 3
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 4,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 4,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 4
+    },
+    "etcsSystemCompatibility": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 4,
+     "present": 4,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "P02T",
+   "manager": "VA Progres s.r.o.",
+   "country": "CZE",
+   "tracksInForce": 4,
+   "tracksWithEtcs": 4,
+   "etcsByLevel": {
+    "not applicable": 4
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3872",
+   "manager": "Oresundsbro Konsortiet  3872",
+   "country": "SWE",
+   "tracksInForce": 6,
+   "tracksWithEtcs": 4,
+   "etcsByLevel": {
+    "10": 4
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02C",
+   "manager": "JOANNES s.r.o.",
+   "country": "CZE",
+   "tracksInForce": 9,
+   "tracksWithEtcs": 4,
+   "etcsByLevel": {
+    "not applicable": 4
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "NHID",
+   "manager": "KOVOHUTĚ PŘÍBRAM NÁSTUPNICKÁ, a.s.",
+   "country": "CZE",
+   "tracksInForce": 3,
+   "tracksWithEtcs": 3,
+   "etcsByLevel": {
+    "not applicable": 3
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02G",
+   "manager": "Elektrárny Opatovice, a.s.",
+   "country": "CZE",
+   "tracksInForce": 3,
+   "tracksWithEtcs": 3,
+   "etcsByLevel": {
+    "not applicable": 3
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02Q",
+   "manager": "Armádní servisní, příspěvková organizace",
+   "country": "CZE",
+   "tracksInForce": 3,
+   "tracksWithEtcs": 3,
+   "etcsByLevel": {
+    "not applicable": 3
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "N4XT",
+   "manager": "ESON s.r.o.",
+   "country": "CZE",
+   "tracksInForce": 3,
+   "tracksWithEtcs": 3,
+   "etcsByLevel": {
+    "not applicable": 3
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3142",
+   "manager": "IDS Cargo a.s.",
+   "country": "CZE",
+   "tracksInForce": 3,
+   "tracksWithEtcs": 3,
+   "etcsByLevel": {
+    "not applicable": 3
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02A",
+   "manager": "SILVA CZ, s.r.o.",
+   "country": "CZE",
+   "tracksInForce": 3,
+   "tracksWithEtcs": 3,
+   "etcsByLevel": {
+    "not applicable": 3
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "O61N",
+   "manager": "FERROMET a.s.",
+   "country": "CZE",
+   "tracksInForce": 3,
+   "tracksWithEtcs": 3,
+   "etcsByLevel": {
+    "not applicable": 3
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "0081",
+   "manager": "ÖBB-Infrastruktur AG",
+   "country": "AUT",
+   "tracksInForce": 13191,
+   "tracksWithEtcs": 12476,
+   "etcsByLevel": {
+    "60": 1,
+    "30": 1,
+    "20": 1
+   },
+   "installed": 2,
+   "passingV4": 0,
+   "readings": {
+    "installed": 2,
+    "asWritten": 0,
+    "conditional": 1,
+    "conditionalNotApplicableAccepted": 1,
+    "conditionalWithoutNationalValues": 1,
+    "restrictionsYes": 0,
+    "packet44Yes": 0,
+    "transmitsTrackConditionsYes": 0
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfill": {
+     "installed": 2,
+     "present": 1,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsSystemCompatibility": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "P02L",
+   "manager": "Ing. Jaroslav Vrba",
+   "country": "CZE",
+   "tracksInForce": 3,
+   "tracksWithEtcs": 3,
+   "etcsByLevel": {
+    "not applicable": 3
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "4063",
+   "manager": "DIAMO, Staatsbetrieb",
+   "country": "CZE",
+   "tracksInForce": 3,
+   "tracksWithEtcs": 3,
+   "etcsByLevel": {
+    "not applicable": 3
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "GQNB",
+   "manager": "N+N - Konstrukce a dopravní stavby Litoměřice, s.r.o.",
+   "country": "CZE",
+   "tracksInForce": 3,
+   "tracksWithEtcs": 3,
+   "etcsByLevel": {
+    "not applicable": 3
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02U",
+   "manager": "ZEMPOMARKET a.s. Bečváry",
+   "country": "CZE",
+   "tracksInForce": 3,
+   "tracksWithEtcs": 3,
+   "etcsByLevel": {
+    "not applicable": 3
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3640",
+   "manager": "Lafarge Cement a.s.",
+   "country": "CZE",
+   "tracksInForce": 2,
+   "tracksWithEtcs": 2,
+   "etcsByLevel": {
+    "not applicable": 2
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3682",
+   "manager": "IDS - Inženýrské a dopravní stavby Olomouc a.s.",
+   "country": "CZE",
+   "tracksInForce": 2,
+   "tracksWithEtcs": 2,
+   "etcsByLevel": {
+    "not applicable": 2
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "0073",
+   "manager": "Hellenic Railways SMSA",
+   "country": "GRC",
+   "tracksInForce": 781,
+   "tracksWithEtcs": 234,
+   "etcsByLevel": {
+    "20": 2
+   },
+   "installed": 2,
+   "passingV4": 0,
+   "readings": {
+    "installed": 2,
+    "asWritten": 0,
+    "conditional": 2,
+    "conditionalNotApplicableAccepted": 2,
+    "conditionalWithoutNationalValues": 2,
+    "restrictionsYes": 0,
+    "packet44Yes": 0,
+    "transmitsTrackConditionsYes": 2
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfill": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsSystemCompatibility": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "P02R",
+   "manager": "Ferona, a.s.",
+   "country": "CZE",
+   "tracksInForce": 2,
+   "tracksWithEtcs": 2,
+   "etcsByLevel": {
+    "not applicable": 2
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "0076",
+   "manager": "Bane NOR",
+   "country": "NOR",
+   "tracksInForce": 2232,
+   "tracksWithEtcs": 72,
+   "etcsByLevel": {
+    "30": 2
+   },
+   "installed": 2,
+   "passingV4": 0,
+   "readings": {
+    "installed": 2,
+    "asWritten": 0,
+    "conditional": 0,
+    "conditionalNotApplicableAccepted": 2,
+    "conditionalWithoutNationalValues": 2,
+    "restrictionsYes": 0,
+    "packet44Yes": 0,
+    "transmitsTrackConditionsYes": 2
+   },
+   "required": {
+    "etcsBaseline": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsInfillLineAccess": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "etcsInfill": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 2
+    },
+    "hasEtcsNationalPacket44": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "etcsNationalPacket44Function": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "hasETCSRestrictionsConditions": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "etcsRestrictionsConditionsDoc": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "trainIntegrityOnBoardRequired": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "etcsSystemCompatibility": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsMVersion": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmitsTrackConditions": {
+     "installed": 2,
+     "present": 2,
+     "notYetAvailable": 0,
+     "notApplicable": 0
+    },
+    "etcsTransmittedTrackConditions": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "etcsImplementsLevelCrossingProcedure": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "reasonsEtcsRadioBlockCenterReject": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "dNvroll": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "qNvemrrls": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "vNvallowovtrp": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "vNvsupovtrp": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "dNvovtrp": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "tNvovtrp": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "dNvpotrp": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "tNvcontact": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "mNvcontact": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "mNvderun": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "qNvdriverAdhes": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "qNvsbtsmperm": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    },
+    "nationalValuesBrakeModel": {
+     "installed": 2,
+     "present": 0,
+     "notYetAvailable": 2,
+     "notApplicable": 0
+    }
+   }
+  },
+  {
+   "dataset": "0069",
+   "manager": "EUROTUNNEL",
+   "country": "FRA",
+   "tracksInForce": 2,
+   "tracksWithEtcs": 2,
+   "etcsByLevel": {
+    "10": 2
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3442",
+   "manager": "Vápenka Čertovy schody",
+   "country": "CZE",
+   "tracksInForce": 2,
+   "tracksWithEtcs": 2,
+   "etcsByLevel": {
+    "not applicable": 2
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P025",
+   "manager": "M. Preymesser Logistika, spol. s r.o.",
+   "country": "CZE",
+   "tracksInForce": 2,
+   "tracksWithEtcs": 2,
+   "etcsByLevel": {
+    "not applicable": 2
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "3201",
+   "manager": "METRANS, a.s.",
+   "country": "CZE",
+   "tracksInForce": 5,
+   "tracksWithEtcs": 2,
+   "etcsByLevel": {
+    "not applicable": 2
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02H",
+   "manager": "Ing. Miloslav Šmíd",
+   "country": "CZE",
+   "tracksInForce": 2,
+   "tracksWithEtcs": 2,
+   "etcsByLevel": {
+    "not applicable": 2
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "0YA6",
+   "manager": "KD Trans s.r.o.",
+   "country": "CZE",
+   "tracksInForce": 1,
+   "tracksWithEtcs": 1,
+   "etcsByLevel": {
+    "not applicable": 1
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "4060",
+   "manager": "Českomoravský cement, a.s.",
+   "country": "CZE",
+   "tracksInForce": 1,
+   "tracksWithEtcs": 1,
+   "etcsByLevel": {
+    "not applicable": 1
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02S",
+   "manager": "Rail system s.r.o.",
+   "country": "CZE",
+   "tracksInForce": 1,
+   "tracksWithEtcs": 1,
+   "etcsByLevel": {
+    "not applicable": 1
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "A7UZ",
+   "manager": "Primagra",
+   "country": "CZE",
+   "tracksInForce": 1,
+   "tracksWithEtcs": 1,
+   "etcsByLevel": {
+    "not applicable": 1
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02K",
+   "manager": "ŠKODA JS a.s.",
+   "country": "CZE",
+   "tracksInForce": 1,
+   "tracksWithEtcs": 1,
+   "etcsByLevel": {
+    "not applicable": 1
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02J",
+   "manager": "Ing. Miroslav Holubář",
+   "country": "CZE",
+   "tracksInForce": 1,
+   "tracksWithEtcs": 1,
+   "etcsByLevel": {
+    "not applicable": 1
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02V",
+   "manager": "Mefrit, spol. s r.o.",
+   "country": "CZE",
+   "tracksInForce": 1,
+   "tracksWithEtcs": 1,
+   "etcsByLevel": {
+    "not applicable": 1
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  },
+  {
+   "dataset": "P02N",
+   "manager": "",
+   "country": "",
+   "tracksInForce": 1,
+   "tracksWithEtcs": 1,
+   "etcsByLevel": {
+    "not applicable": 1
+   },
+   "installed": 0,
+   "passingV4": 0,
+   "readings": {},
+   "required": {}
+  }
+ ],
+ "notTypedEtcs": [],
+ "codedValues": {
+  "etcsLevelType": [
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-levels/20",
+    "code": "20",
+    "label": "1",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 24251,
+    "datasets": {
+     "0085": 19369,
+     "3915": 2475,
+     "0088": 1434,
+     "0071": 330,
+     "0079": 155,
+     "0053": 105,
+     "0056": 88,
+     "0084": 69,
+     "0080": 65,
+     "0051": 44,
+     "0087": 40,
+     "0052": 26,
+     "60Z7": 23,
+     "0054": 18,
+     "0082": 4,
+     "0055": 3,
+     "0073": 2,
+     "0081": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-levels/10",
+    "code": "10",
+    "label": "",
+    "inScheme": false,
+    "vehicleSide": false,
+    "n": 13483,
+    "datasets": {
+     "0071": 3050,
+     "0053": 2825,
+     "0055": 2189,
+     "0074": 1444,
+     "0056": 1225,
+     "3109": 798,
+     "0086": 460,
+     "0052": 416,
+     "0060": 274,
+     "0079": 230,
+     "0064": 203,
+     "3572": 105,
+     "0025": 51,
+     "3779": 47,
+     "3857": 47,
+     "0026": 29,
+     "3856": 24,
+     "3456": 24,
+     "LQB6": 12,
+     "3908": 6,
+     "3379": 6,
+     "CY76": 5,
+     "60Z7": 5,
+     "3872": 4,
+     "3436": 2,
+     "0069": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-levels/30",
+    "code": "30",
+    "label": "2",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 4272,
+    "datasets": {
+     "0088": 880,
+     "0054": 847,
+     "0085": 789,
+     "0080": 380,
+     "0051": 352,
+     "0071": 257,
+     "3915": 210,
+     "0087": 190,
+     "0084": 124,
+     "0074": 76,
+     "3436": 63,
+     "3430": 36,
+     "0055": 23,
+     "0053": 22,
+     "0056": 20,
+     "0076": 2,
+     "0081": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-levels/60",
+    "code": "60",
+    "label": "NTC",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 873,
+    "datasets": {
+     "0088": 510,
+     "0079": 155,
+     "0055": 142,
+     "0084": 61,
+     "0071": 3,
+     "3430": 1,
+     "0081": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-levels/50",
+    "code": "50",
+    "label": "0",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 71,
+    "datasets": {
+     "0054": 62,
+     "PY63": 9
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-levels/40",
+    "code": "40",
+    "label": "",
+    "inScheme": false,
+    "vehicleSide": false,
+    "n": 6,
+    "datasets": {
+     "0074": 6
+    }
+   }
+  ],
+  "etcsBaseline": [
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-baselines/30",
+    "code": "30",
+    "label": "baseline 3 - SRS 3.3.0",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 22810,
+    "datasets": {
+     "0085": 19410,
+     "3915": 2501,
+     "0086": 460,
+     "0088": 327,
+     "0055": 74,
+     "0051": 21,
+     "0074": 15,
+     "0076": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-baselines/20",
+    "code": "20",
+    "label": "baseline 2 - SRS 2.3.0d",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 5065,
+    "datasets": {
+     "0088": 1987,
+     "0085": 748,
+     "0071": 590,
+     "0051": 375,
+     "0084": 250,
+     "3915": 184,
+     "0083": 149,
+     "0079": 135,
+     "0080": 122,
+     "0056": 104,
+     "0087": 100,
+     "0053": 78,
+     "0055": 63,
+     "3436": 63,
+     "3430": 36,
+     "0052": 26,
+     "60Z7": 23,
+     "0054": 18,
+     "0074": 7,
+     "0082": 4,
+     "0081": 2,
+     "0073": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-baselines/50",
+    "code": "50",
+    "label": "baseline 3 release 2 - SRS 3.6.0",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 995,
+    "datasets": {
+     "0054": 909,
+     "0074": 60,
+     "0083": 24,
+     "0084": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-baselines/40",
+    "code": "40",
+    "label": "baseline 3 maintenance release 1 - SRS 3.4.0",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 248,
+    "datasets": {
+     "0080": 228,
+     "0079": 20
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-baselines/N",
+    "code": "N",
+    "label": "",
+    "inScheme": false,
+    "vehicleSide": false,
+    "n": 81,
+    "datasets": {
+     "0055": 81
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-baselines/10",
+    "code": "10",
+    "label": "pre-baseline 2 - SRS 2.2.2",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 65,
+    "datasets": {
+     "0053": 49,
+     "0083": 14,
+     "0084": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-baselines/60",
+    "code": "60",
+    "label": "baseline 4 (release 1) - SRS 4.0.0",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 1,
+    "datasets": {
+     "0073": 1
+    }
+   }
+  ],
+  "etcsMVersion": [
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-m-versions/10",
+    "code": "10",
+    "label": "1.0",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 3664,
+    "datasets": {
+     "0088": 1987,
+     "0071": 471,
+     "0051": 375,
+     "0087": 230,
+     "0084": 174,
+     "0053": 127,
+     "0055": 81,
+     "3436": 63,
+     "0083": 58,
+     "3430": 36,
+     "0052": 26,
+     "60Z7": 23,
+     "0074": 7,
+     "0082": 4,
+     "0081": 1,
+     "0073": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-m-versions/11",
+    "code": "11",
+    "label": "1.1",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 1297,
+    "datasets": {
+     "0054": 909,
+     "0080": 213,
+     "0079": 123,
+     "0084": 27,
+     "0083": 23,
+     "0081": 1,
+     "0073": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-m-versions/20",
+    "code": "20",
+    "label": "2.0",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 647,
+    "datasets": {
+     "0088": 327,
+     "0080": 230,
+     "0079": 28,
+     "0055": 26,
+     "0051": 21,
+     "0083": 15
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-m-versions/21",
+    "code": "21",
+    "label": "2.1",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 189,
+    "datasets": {
+     "0083": 83,
+     "0074": 75,
+     "0054": 18,
+     "0071": 9,
+     "0076": 2,
+     "0084": 2
+    }
+   }
+  ],
+  "etcsSystemCompatibility": [
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/248",
+    "code": "248",
+    "label": "ESC-BE-01-L1FS",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 1107,
+    "datasets": {
+     "0088": 1107
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/269",
+    "code": "269",
+    "label": "ESC-CZ-02",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 927,
+    "datasets": {
+     "0054": 927
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/230",
+    "code": "230",
+    "label": "ESC-BE-02-L2FS",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 882,
+    "datasets": {
+     "0088": 880,
+     "0084": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/10",
+    "code": "10",
+    "label": "Not Defined",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 547,
+    "datasets": {
+     "0055": 218,
+     "0087": 127,
+     "0056": 108,
+     "3430": 36,
+     "0052": 26,
+     "60Z7": 18,
+     "0053": 13,
+     "0081": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/231",
+    "code": "231",
+    "label": "ESC-BE-03-L1LS",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 329,
+    "datasets": {
+     "0088": 327,
+     "0084": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/267",
+    "code": "267",
+    "label": "ESC-PL-06-L2",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 170,
+    "datasets": {
+     "0051": 170
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/270",
+    "code": "270",
+    "label": "ESC-RO-01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 114,
+    "datasets": {
+     "0053": 114
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/271",
+    "code": "271",
+    "label": "ESC-DE-01-B2_L2",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 114,
+    "datasets": {
+     "0080": 114
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/266",
+    "code": "266",
+    "label": "ESC-PL-05-L2",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 114,
+    "datasets": {
+     "0051": 114
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/290",
+    "code": "290",
+    "label": "ESC-IT-25-RFI_B2_L2AV_HR_01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 112,
+    "datasets": {
+     "0083": 112
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/224",
+    "code": "224",
+    "label": "ESC-FR-27-LGVEE",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 89,
+    "datasets": {
+     "3436": 63,
+     "0087": 26
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/287",
+    "code": "287",
+    "label": "ESC-DE-05-B3-L2",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 75,
+    "datasets": {
+     "0080": 75
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/242",
+    "code": "242",
+    "label": "ESC-PL-04-L2",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 70,
+    "datasets": {
+     "0051": 70
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/110",
+    "code": "110",
+    "label": "ESC-NL-10",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 67,
+    "datasets": {
+     "0084": 67
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/272",
+    "code": "272",
+    "label": "ESC-DE-02-B3_L2",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 54,
+    "datasets": {
+     "0080": 54
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/288",
+    "code": "288",
+    "label": "ESC-DE-08-B3-L2",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 51,
+    "datasets": {
+     "0080": 51
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/289",
+    "code": "289",
+    "label": "ESC-IT-24-RFI_B2_L2AV_AF_01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 47,
+    "datasets": {
+     "0083": 47
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/286",
+    "code": "286",
+    "label": "ESC-DE-03-B3_L1LS",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 47,
+    "datasets": {
+     "0080": 47
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/237",
+    "code": "237",
+    "label": "ESC-IT-06-RFI-1.0_L2_AVp_DD_01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 46,
+    "datasets": {
+     "0083": 46
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/70",
+    "code": "70",
+    "label": "ESC-SE-05-BoL2B3",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 43,
+    "datasets": {
+     "0074": 43
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/119",
+    "code": "119",
+    "label": "ESC-NL-19",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 36,
+    "datasets": {
+     "0084": 36
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/256",
+    "code": "256",
+    "label": "ESC-FR-33-SEA",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 29,
+    "datasets": {
+     "3436": 29
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/122",
+    "code": "122",
+    "label": "ESC-NL-22",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 28,
+    "datasets": {
+     "0084": 28
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/113",
+    "code": "113",
+    "label": "ESC-NL-13",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 27,
+    "datasets": {
+     "0084": 27
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/239",
+    "code": "239",
+    "label": "ESC-PL-01-L1",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 25,
+    "datasets": {
+     "0051": 25
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/117",
+    "code": "117",
+    "label": "ESC-NL-17",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 24,
+    "datasets": {
+     "0084": 24
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/222",
+    "code": "222",
+    "label": "ESC-FR-22-LB",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 23,
+    "datasets": {
+     "0087": 18,
+     "60Z7": 5
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/240",
+    "code": "240",
+    "label": "ESC-PL-02-L1LS",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 21,
+    "datasets": {
+     "0051": 21
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/95",
+    "code": "95",
+    "label": "ESC-SE-07",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 17,
+    "datasets": {
+     "0074": 17
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/60",
+    "code": "60",
+    "label": "ESC-SE-04-HiL2B3",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 15,
+    "datasets": {
+     "0074": 15
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/246",
+    "code": "246",
+    "label": "ESC-IT-10-RFI-2.1_L2_Cs_NOPD_01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 10,
+    "datasets": {
+     "0083": 10
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/291",
+    "code": "291",
+    "label": "ESC-IT-26-RFI_B3_L2s_HR_01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 10,
+    "datasets": {
+     "0083": 10
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/260",
+    "code": "260",
+    "label": "ESC-IT-12-RFI-2.0_L1_Cs_ISDO_CH_01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 8,
+    "datasets": {
+     "0083": 8
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/257",
+    "code": "257",
+    "label": "ESC-FR-34-SEA",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 8,
+    "datasets": {
+     "3436": 8
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/118",
+    "code": "118",
+    "label": "ESC-NL-18",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 8,
+    "datasets": {
+     "0084": 8
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/108",
+    "code": "108",
+    "label": "ESC-NL-08",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 7,
+    "datasets": {
+     "0084": 7
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/50",
+    "code": "50",
+    "label": "ESC-SE-03-L3",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 6,
+    "datasets": {
+     "0074": 6
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/103",
+    "code": "103",
+    "label": "ESC-NL-03",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 6,
+    "datasets": {
+     "0084": 6
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/114",
+    "code": "114",
+    "label": "ESC-NL-14",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 5,
+    "datasets": {
+     "0084": 5
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/220",
+    "code": "220",
+    "label": "ESC-FR-20-SF",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 4,
+    "datasets": {
+     "0087": 4
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/245",
+    "code": "245",
+    "label": "ESC-IT-09-RFI-2.0_L1_Cs_CHIASSO_01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 4,
+    "datasets": {
+     "0083": 4
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/261",
+    "code": "261",
+    "label": "ESC-IT-13-RFI-2.0_L1_Cs_PTLU_CH_01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 4,
+    "datasets": {
+     "0083": 4
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/247",
+    "code": "247",
+    "label": "ESC-IT-11-RFI-2.0_L1_Cs_PTLU_01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 4,
+    "datasets": {
+     "0083": 4
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/293",
+    "code": "293",
+    "label": "ESC-IT-28-RFI_2.1_L1_Cs_VENTIMIGLIA_IT_01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 4,
+    "datasets": {
+     "0083": 4
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/294",
+    "code": "294",
+    "label": "ESC-IT-29-RFI_B3_L1LS_NAZIONALE_01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 4,
+    "datasets": {
+     "0083": 4
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/204",
+    "code": "204",
+    "label": "ESC-FR-04-LB",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 4,
+    "datasets": {
+     "0087": 4
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/225",
+    "code": "225",
+    "label": "ESC-FR-28-LGVEE",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 4,
+    "datasets": {
+     "0087": 4
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/283",
+    "code": "283",
+    "label": "ESC-LU-01-RFN",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 4,
+    "datasets": {
+     "0082": 4
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/121",
+    "code": "121",
+    "label": "ESC-NL-21",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 4,
+    "datasets": {
+     "0084": 4
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/202",
+    "code": "202",
+    "label": "ESC-FR-02-LB",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 2,
+    "datasets": {
+     "0087": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/243",
+    "code": "243",
+    "label": "ESC-NO-01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 2,
+    "datasets": {
+     "0076": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/226",
+    "code": "226",
+    "label": "ESC-FR-29-LGVEE",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 2,
+    "datasets": {
+     "0087": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/227",
+    "code": "227",
+    "label": "ESC-FR-30-LGVEE",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 2,
+    "datasets": {
+     "0087": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/252",
+    "code": "252",
+    "label": "ESC-AT-01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 2,
+    "datasets": {
+     "0081": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/112",
+    "code": "112",
+    "label": "ESC-NL-12",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 2,
+    "datasets": {
+     "0084": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/115",
+    "code": "115",
+    "label": "ESC-NL-15",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 2,
+    "datasets": {
+     "0084": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/116",
+    "code": "116",
+    "label": "ESC-NL-16",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 2,
+    "datasets": {
+     "0084": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/20",
+    "code": "20",
+    "label": "ESC-EU-0",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 2,
+    "datasets": {
+     "0073": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/30",
+    "code": "30",
+    "label": "ESC-SE-01-HiL2",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 1,
+    "datasets": {
+     "0074": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/203",
+    "code": "203",
+    "label": "ESC-FR-03-LB",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 1,
+    "datasets": {
+     "0087": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/263",
+    "code": "263",
+    "label": "ESC-IT-15-RFI_2.1_L1_Cs_VENTIMIGLIA_FR_01",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 1,
+    "datasets": {
+     "0083": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/109",
+    "code": "109",
+    "label": "ESC-NL-09",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 1,
+    "datasets": {
+     "0084": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/284",
+    "code": "284",
+    "label": "ESC-LU-02-MSM",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 1,
+    "datasets": {
+     "0082": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/285",
+    "code": "285",
+    "label": "ESC-LU-03-IG",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 1,
+    "datasets": {
+     "0082": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/123",
+    "code": "123",
+    "label": "ESC-NL-23",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 1,
+    "datasets": {
+     "0084": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-system-compatibilities/111",
+    "code": "111",
+    "label": "ESC-NL-11",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 1,
+    "datasets": {
+     "0084": 1
+    }
+   }
+  ],
+  "etcsInfill": [
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-infills/20",
+    "code": "20",
+    "label": "Euroloop",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 21856,
+    "datasets": {
+     "0085": 19369,
+     "3915": 2475,
+     "0083": 11,
+     "0081": 1
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-infills/10",
+    "code": "10",
+    "label": "None",
+    "inScheme": true,
+    "vehicleSide": false,
+    "n": 2666,
+    "datasets": {
+     "0088": 1434,
+     "0086": 460,
+     "0079": 151,
+     "0071": 112,
+     "0055": 107,
+     "0053": 105,
+     "0056": 88,
+     "0084": 69,
+     "0080": 47,
+     "0087": 31,
+     "0052": 26,
+     "0054": 18,
+     "0083": 12,
+     "0082": 4,
+     "0073": 2
+    }
+   },
+   {
+    "value": "http://data.europa.eu/949/concepts/etcs-infills/N",
+    "code": "N",
+    "label": "",
+    "inScheme": false,
+    "vehicleSide": false,
+    "n": 111,
+    "datasets": {
+     "0055": 111
+    }
+   }
+  ]
+ },
+ "baselineByMVersion": [
+  {
+   "baseline": "20",
+   "mVersion": "10",
+   "n": 3327
+  },
+  {
+   "baseline": "30",
+   "mVersion": "20",
+   "n": 348
+  },
+  {
+   "baseline": "30",
+   "mVersion": "—",
+   "n": 20411
+  },
+  {
+   "baseline": "20",
+   "mVersion": "20",
+   "n": 34
+  },
+  {
+   "baseline": "20",
+   "mVersion": "—",
+   "n": 1047
+  },
+  {
+   "baseline": "—",
+   "mVersion": "—",
+   "n": 6
+  },
+  {
+   "baseline": "10",
+   "mVersion": "10",
+   "n": 51
+  },
+  {
+   "baseline": "20",
+   "mVersion": "11",
+   "n": 271
+  },
+  {
+   "baseline": "40",
+   "mVersion": "20",
+   "n": 248
+  },
+  {
+   "baseline": "—",
+   "mVersion": "10",
+   "n": 130
+  },
+  {
+   "baseline": "50",
+   "mVersion": "21",
+   "n": 62
+  },
+  {
+   "baseline": "—",
+   "mVersion": "20",
+   "n": 2
+  },
+  {
+   "baseline": "—",
+   "mVersion": "11",
+   "n": 91
+  },
+  {
+   "baseline": "60",
+   "mVersion": "11",
+   "n": 1
+  },
+  {
+   "baseline": "20",
+   "mVersion": "21",
+   "n": 27
+  },
+  {
+   "baseline": "30",
+   "mVersion": "21",
+   "n": 17
+  },
+  {
+   "baseline": "50",
+   "mVersion": "11",
+   "n": 847
+  }
+ ],
+ "deprecated": [],
+ "radioBlockCentres": [
+  {
+   "dataset": "0087",
+   "rbcs": 1,
+   "ids": 1,
+   "idType": "string",
+   "phones": 1,
+   "referrers": 103,
+   "referredBy": "http://data.europa.eu/949/isPartOf"
+  },
+  {
+   "dataset": "0083",
+   "rbcs": 9,
+   "ids": 9,
+   "idType": "string",
+   "phones": 8,
+   "referrers": 280,
+   "referredBy": "http://data.europa.eu/949/isPartOf"
+  }
+ ],
+ "rbcPropertiesElsewhere": [],
+ "queries": {
+  "graphs": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?g ?c (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a era:SectionOfLine ; era:inCountry ?ci } BIND(STRAFTER(STR(?ci), \"/country/\") AS ?c) } GROUP BY ?g ?c",
+  "im_names": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nSELECT ?code (SAMPLE(?n) AS ?name) WHERE { VALUES ?code { \"0010\" \"0025\" \"0026\" \"0051\" \"0052\" \"0053\" \"0054\" \"0055\" \"0056\" \"0060\" \"0064\" \"0069\" \"0071\" \"0073\" \"0074\" \"0076\" \"0078\" \"0079\" \"0080\" \"0081\" \"0082\" \"0083\" \"0084\" \"0085\" \"0086\" \"0087\" \"0088\" \"0094\" \"0YA6\" \"1154\" \"1224\" \"2154\" \"3023\" \"3035\" \"3109\" \"3115\" \"3142\" \"3145\" \"3159\" \"3168\" \"3201\" \"3218\" \"3325\" \"3334\" \"3379\" \"3430\" \"3436\" \"3441\" \"3442\" \"3447\" \"3456\" \"3525\" \"3572\" \"3583\" \"3640\" \"3642\" \"3682\" \"3705\" \"3764\" \"3779\" \"3782\" \"3787\" \"3856\" \"3857\" \"3865\" \"3872\" \"3882\" \"3908\" \"3915\" \"4060\" \"4063\" \"60Z7\" \"A7UZ\" \"CY76\" \"GQNB\" \"IQ01\" \"LQB6\" \"N4XT\" \"NHID\" \"O61N\" \"P025\" \"P029\" \"P02A\" \"P02C\" \"P02D\" \"P02G\" \"P02H\" \"P02J\" \"P02K\" \"P02L\" \"P02M\" \"P02O\" \"P02Q\" \"P02R\" \"P02S\" \"P02T\" \"P02U\" \"P02V\" \"PY63\" } ?o era:organisationCode ?code ; foaf:name ?n } GROUP BY ?code",
+  "tracks": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?g (COUNT(DISTINCT ?t) AS ?tracks) (COUNT(DISTINCT ?tE) AS ?withEtcs) WHERE {\n  GRAPH ?g { ?t a era:RunningTrack }\n  FILTER NOT EXISTS { ?t era:validity/time:hasBeginning/time:inXSDDate ?tB FILTER(?tB > \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  FILTER NOT EXISTS { ?t era:validity/time:hasEnd/time:inXSDDate ?tE FILTER(?tE < \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  OPTIONAL { ?t era:etcs ?e BIND(?t AS ?tE) }\n} GROUP BY ?g",
+  "levels": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?g ?cat (COUNT(DISTINCT ?e) AS ?n) WHERE {\n  GRAPH ?g { ?t era:etcs ?e }\n  FILTER NOT EXISTS { ?t era:validity/time:hasBeginning/time:inXSDDate ?tB FILTER(?tB > \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  FILTER NOT EXISTS { ?t era:validity/time:hasEnd/time:inXSDDate ?tE FILTER(?tE < \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  OPTIONAL { ?e era:etcsLevelType ?lv }\n  BIND(IF(BOUND(?lv), STRAFTER(STR(?lv), \"etcs-levels/\"),\n       IF(EXISTS { ?e era:notApplicable era:etcsLevelType }, \"not applicable\",\n       IF(EXISTS { ?e era:notYetAvailable era:etcsLevelType }, \"not yet available\", \"no level\"))) AS ?cat)\n} GROUP BY ?g ?cat",
+  "levels_total": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?cat (COUNT(DISTINCT ?e) AS ?n) WHERE {\n  GRAPH ?g { ?t era:etcs ?e }\n  FILTER NOT EXISTS { ?t era:validity/time:hasBeginning/time:inXSDDate ?tB FILTER(?tB > \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  FILTER NOT EXISTS { ?t era:validity/time:hasEnd/time:inXSDDate ?tE FILTER(?tE < \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  OPTIONAL { ?e era:etcsLevelType ?lv }\n  BIND(IF(BOUND(?lv), STRAFTER(STR(?lv), \"etcs-levels/\"),\n       IF(EXISTS { ?e era:notApplicable era:etcsLevelType }, \"not applicable\",\n       IF(EXISTS { ?e era:notYetAvailable era:etcsLevelType }, \"not yet available\", \"no level\"))) AS ?cat)\n} GROUP BY ?cat",
+  "types": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?g ?type (COUNT(DISTINCT ?e) AS ?n) WHERE {\n  GRAPH ?g { ?t era:etcs ?e }\n  FILTER NOT EXISTS { ?t era:validity/time:hasBeginning/time:inXSDDate ?tB FILTER(?tB > \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  FILTER NOT EXISTS { ?t era:validity/time:hasEnd/time:inXSDDate ?tE FILTER(?tE < \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  FILTER NOT EXISTS { ?e a era:ETCS }\n  OPTIONAL { ?e a ?ty } BIND(COALESCE(STR(?ty), \"untyped\") AS ?type)\n} GROUP BY ?g ?type",
+  "required": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?g ?p (COUNT(DISTINCT ?e) AS ?installed) (COUNT(DISTINCT ?eHas) AS ?present)\n  (COUNT(DISTINCT ?eNya) AS ?notYetAvailable) (COUNT(DISTINCT ?eNa) AS ?notApplicable) WHERE {\n  VALUES ?p { era:etcsBaseline era:etcsInfillLineAccess era:etcsInfill era:hasEtcsNationalPacket44 era:etcsNationalPacket44Function era:hasETCSRestrictionsConditions era:etcsRestrictionsConditionsDoc era:trainIntegrityOnBoardRequired era:etcsSystemCompatibility era:etcsMVersion era:etcsTransmitsTrackConditions era:etcsTransmittedTrackConditions era:etcsImplementsLevelCrossingProcedure era:reasonsEtcsRadioBlockCenterReject era:dNvroll era:qNvemrrls era:vNvallowovtrp era:vNvsupovtrp era:dNvovtrp era:tNvovtrp era:dNvpotrp era:tNvcontact era:mNvcontact era:mNvderun era:qNvdriverAdhes era:qNvsbtsmperm era:nationalValuesBrakeModel }\n  GRAPH ?g { ?t era:etcs ?e }\n  FILTER NOT EXISTS { ?t era:validity/time:hasBeginning/time:inXSDDate ?tB FILTER(?tB > \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  FILTER NOT EXISTS { ?t era:validity/time:hasEnd/time:inXSDDate ?tE FILTER(?tE < \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  ?e era:etcsLevelType ?lv FILTER(?lv IN (<http://data.europa.eu/949/concepts/etcs-levels/20>, <http://data.europa.eu/949/concepts/etcs-levels/30>, <http://data.europa.eu/949/concepts/etcs-levels/80>))\n  OPTIONAL { ?e ?p ?v BIND(?e AS ?eHas) }\n  OPTIONAL { ?e era:notYetAvailable ?p BIND(?e AS ?eNya) }\n  OPTIONAL { ?e era:notApplicable ?p BIND(?e AS ?eNa) }\n} GROUP BY ?g ?p",
+  "required_total": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?p (COUNT(DISTINCT ?e) AS ?installed) (COUNT(DISTINCT ?eHas) AS ?present)\n  (COUNT(DISTINCT ?eNya) AS ?notYetAvailable) (COUNT(DISTINCT ?eNa) AS ?notApplicable) WHERE {\n  VALUES ?p { era:etcsBaseline era:etcsInfillLineAccess era:etcsInfill era:hasEtcsNationalPacket44 era:etcsNationalPacket44Function era:hasETCSRestrictionsConditions era:etcsRestrictionsConditionsDoc era:trainIntegrityOnBoardRequired era:etcsSystemCompatibility era:etcsMVersion era:etcsTransmitsTrackConditions era:etcsTransmittedTrackConditions era:etcsImplementsLevelCrossingProcedure era:reasonsEtcsRadioBlockCenterReject era:dNvroll era:qNvemrrls era:vNvallowovtrp era:vNvsupovtrp era:dNvovtrp era:tNvovtrp era:dNvpotrp era:tNvcontact era:mNvcontact era:mNvderun era:qNvdriverAdhes era:qNvsbtsmperm era:nationalValuesBrakeModel }\n  GRAPH ?g { ?t era:etcs ?e }\n  FILTER NOT EXISTS { ?t era:validity/time:hasBeginning/time:inXSDDate ?tB FILTER(?tB > \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  FILTER NOT EXISTS { ?t era:validity/time:hasEnd/time:inXSDDate ?tE FILTER(?tE < \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  ?e era:etcsLevelType ?lv FILTER(?lv IN (<http://data.europa.eu/949/concepts/etcs-levels/20>, <http://data.europa.eu/949/concepts/etcs-levels/30>, <http://data.europa.eu/949/concepts/etcs-levels/80>))\n  OPTIONAL { ?e ?p ?v BIND(?e AS ?eHas) }\n  OPTIONAL { ?e era:notYetAvailable ?p BIND(?e AS ?eNya) }\n  OPTIONAL { ?e era:notApplicable ?p BIND(?e AS ?eNa) }\n} GROUP BY ?p",
+  "passing": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?g (COUNT(?e) AS ?installed) (SUM(?pass) AS ?passing) WHERE {\n  { SELECT DISTINCT ?g ?e WHERE {\n    GRAPH ?g { ?t era:etcs ?e }\n    FILTER NOT EXISTS { ?t era:validity/time:hasBeginning/time:inXSDDate ?tB FILTER(?tB > \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  FILTER NOT EXISTS { ?t era:validity/time:hasEnd/time:inXSDDate ?tE FILTER(?tE < \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n    ?e era:etcsLevelType ?lv FILTER(?lv IN (<http://data.europa.eu/949/concepts/etcs-levels/20>, <http://data.europa.eu/949/concepts/etcs-levels/30>, <http://data.europa.eu/949/concepts/etcs-levels/80>)) } }\n  # fails when some required parameter has neither a value nor era:notYetAvailable\n  BIND(IF(EXISTS { VALUES ?p { era:etcsBaseline era:etcsInfillLineAccess era:etcsInfill era:hasEtcsNationalPacket44 era:etcsNationalPacket44Function era:hasETCSRestrictionsConditions era:etcsRestrictionsConditionsDoc era:trainIntegrityOnBoardRequired era:etcsSystemCompatibility era:etcsMVersion era:etcsTransmitsTrackConditions era:etcsTransmittedTrackConditions era:etcsImplementsLevelCrossingProcedure era:reasonsEtcsRadioBlockCenterReject era:dNvroll era:qNvemrrls era:vNvallowovtrp era:vNvsupovtrp era:dNvovtrp era:tNvovtrp era:dNvpotrp era:tNvcontact era:mNvcontact era:mNvderun era:qNvdriverAdhes era:qNvsbtsmperm era:nationalValuesBrakeModel }\n      FILTER NOT EXISTS { ?e ?p ?anyValue } FILTER NOT EXISTS { ?e era:notYetAvailable ?p } }, 0, 1) AS ?pass)\n} GROUP BY ?g",
+  "readings": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?g (COUNT(?e) AS ?installed) (SUM(?a) AS ?asWritten) (SUM(?b) AS ?conditional) (SUM(?c) AS ?conditionalNotApplicableAccepted)\n  (SUM(?d) AS ?conditionalWithoutNationalValues) (SUM(?f1) AS ?restrictionsYes) (SUM(?f2) AS ?packet44Yes) (SUM(?f3) AS ?transmitsTrackConditionsYes) WHERE {\n  { SELECT DISTINCT ?g ?e WHERE {\n    GRAPH ?g { ?t era:etcs ?e }\n    FILTER NOT EXISTS { ?t era:validity/time:hasBeginning/time:inXSDDate ?tB FILTER(?tB > \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  FILTER NOT EXISTS { ?t era:validity/time:hasEnd/time:inXSDDate ?tE FILTER(?tE < \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n    ?e era:etcsLevelType ?lv FILTER(?lv IN (<http://data.europa.eu/949/concepts/etcs-levels/20>, <http://data.europa.eu/949/concepts/etcs-levels/30>, <http://data.europa.eu/949/concepts/etcs-levels/80>)) } }\n  BIND(IF(EXISTS { VALUES ?p { era:etcsBaseline era:etcsInfillLineAccess era:etcsInfill era:hasEtcsNationalPacket44 era:etcsNationalPacket44Function era:hasETCSRestrictionsConditions era:etcsRestrictionsConditionsDoc era:trainIntegrityOnBoardRequired era:etcsSystemCompatibility era:etcsMVersion era:etcsTransmitsTrackConditions era:etcsTransmittedTrackConditions era:etcsImplementsLevelCrossingProcedure era:reasonsEtcsRadioBlockCenterReject era:dNvroll era:qNvemrrls era:vNvallowovtrp era:vNvsupovtrp era:dNvovtrp era:tNvovtrp era:dNvpotrp era:tNvcontact era:mNvcontact era:mNvderun era:qNvdriverAdhes era:qNvsbtsmperm era:nationalValuesBrakeModel } FILTER NOT EXISTS { ?e ?p ?x } FILTER NOT EXISTS { ?e era:notYetAvailable ?p } }, 0, 1) AS ?a)\n  BIND(IF(EXISTS { VALUES ?p { era:etcsBaseline era:etcsInfillLineAccess era:etcsInfill era:hasEtcsNationalPacket44 era:hasETCSRestrictionsConditions era:trainIntegrityOnBoardRequired era:etcsSystemCompatibility era:etcsMVersion era:etcsTransmitsTrackConditions era:etcsImplementsLevelCrossingProcedure era:reasonsEtcsRadioBlockCenterReject era:dNvroll era:qNvemrrls era:vNvallowovtrp era:vNvsupovtrp era:dNvovtrp era:tNvovtrp era:dNvpotrp era:tNvcontact era:mNvcontact era:mNvderun era:qNvdriverAdhes era:qNvsbtsmperm era:nationalValuesBrakeModel } FILTER NOT EXISTS { ?e ?p ?x } FILTER NOT EXISTS { ?e era:notYetAvailable ?p } } || (EXISTS { ?e era:hasETCSRestrictionsConditions true } && NOT EXISTS { ?e era:etcsRestrictionsConditionsDoc ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsRestrictionsConditionsDoc }) || (EXISTS { ?e era:hasEtcsNationalPacket44 true } && NOT EXISTS { ?e era:etcsNationalPacket44Function ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsNationalPacket44Function }) || (EXISTS { ?e era:etcsTransmitsTrackConditions true } && NOT EXISTS { ?e era:etcsTransmittedTrackConditions ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsTransmittedTrackConditions }), 0, 1) AS ?b)\n  BIND(IF(EXISTS { VALUES ?p { era:etcsBaseline era:etcsInfillLineAccess era:etcsInfill era:hasEtcsNationalPacket44 era:hasETCSRestrictionsConditions era:trainIntegrityOnBoardRequired era:etcsSystemCompatibility era:etcsMVersion era:etcsTransmitsTrackConditions era:etcsImplementsLevelCrossingProcedure era:reasonsEtcsRadioBlockCenterReject era:dNvroll era:qNvemrrls era:vNvallowovtrp era:vNvsupovtrp era:dNvovtrp era:tNvovtrp era:dNvpotrp era:tNvcontact era:mNvcontact era:mNvderun era:qNvdriverAdhes era:qNvsbtsmperm era:nationalValuesBrakeModel } FILTER NOT EXISTS { ?e ?p ?x } FILTER NOT EXISTS { ?e era:notYetAvailable ?p } FILTER NOT EXISTS { ?e era:notApplicable ?p } } || (EXISTS { ?e era:hasETCSRestrictionsConditions true } && NOT EXISTS { ?e era:etcsRestrictionsConditionsDoc ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsRestrictionsConditionsDoc } && NOT EXISTS { ?e era:notApplicable era:etcsRestrictionsConditionsDoc }) || (EXISTS { ?e era:hasEtcsNationalPacket44 true } && NOT EXISTS { ?e era:etcsNationalPacket44Function ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsNationalPacket44Function } && NOT EXISTS { ?e era:notApplicable era:etcsNationalPacket44Function }) || (EXISTS { ?e era:etcsTransmitsTrackConditions true } && NOT EXISTS { ?e era:etcsTransmittedTrackConditions ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsTransmittedTrackConditions } && NOT EXISTS { ?e era:notApplicable era:etcsTransmittedTrackConditions }), 0, 1) AS ?c)\n  BIND(IF(EXISTS { VALUES ?p { era:etcsBaseline era:etcsInfillLineAccess era:etcsInfill era:hasEtcsNationalPacket44 era:hasETCSRestrictionsConditions era:trainIntegrityOnBoardRequired era:etcsSystemCompatibility era:etcsMVersion era:etcsTransmitsTrackConditions era:etcsImplementsLevelCrossingProcedure era:reasonsEtcsRadioBlockCenterReject } FILTER NOT EXISTS { ?e ?p ?x } FILTER NOT EXISTS { ?e era:notYetAvailable ?p } FILTER NOT EXISTS { ?e era:notApplicable ?p } } || (EXISTS { ?e era:hasETCSRestrictionsConditions true } && NOT EXISTS { ?e era:etcsRestrictionsConditionsDoc ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsRestrictionsConditionsDoc } && NOT EXISTS { ?e era:notApplicable era:etcsRestrictionsConditionsDoc }) || (EXISTS { ?e era:hasEtcsNationalPacket44 true } && NOT EXISTS { ?e era:etcsNationalPacket44Function ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsNationalPacket44Function } && NOT EXISTS { ?e era:notApplicable era:etcsNationalPacket44Function }) || (EXISTS { ?e era:etcsTransmitsTrackConditions true } && NOT EXISTS { ?e era:etcsTransmittedTrackConditions ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsTransmittedTrackConditions } && NOT EXISTS { ?e era:notApplicable era:etcsTransmittedTrackConditions }), 0, 1) AS ?d)\n  BIND(IF(EXISTS { ?e era:hasETCSRestrictionsConditions true }, 1, 0) AS ?f1)\n  BIND(IF(EXISTS { ?e era:hasEtcsNationalPacket44 true }, 1, 0) AS ?f2)\n  BIND(IF(EXISTS { ?e era:etcsTransmitsTrackConditions true }, 1, 0) AS ?f3)\n} GROUP BY ?g",
+  "readings_total": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT (COUNT(?e) AS ?installed) (SUM(?a) AS ?asWritten) (SUM(?b) AS ?conditional) (SUM(?c) AS ?conditionalNotApplicableAccepted)\n  (SUM(?d) AS ?conditionalWithoutNationalValues) (SUM(?f1) AS ?restrictionsYes) (SUM(?f2) AS ?packet44Yes) (SUM(?f3) AS ?transmitsTrackConditionsYes) WHERE {\n  { SELECT DISTINCT ?e WHERE {\n    GRAPH ?g { ?t era:etcs ?e }\n    FILTER NOT EXISTS { ?t era:validity/time:hasBeginning/time:inXSDDate ?tB FILTER(?tB > \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  FILTER NOT EXISTS { ?t era:validity/time:hasEnd/time:inXSDDate ?tE FILTER(?tE < \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n    ?e era:etcsLevelType ?lv FILTER(?lv IN (<http://data.europa.eu/949/concepts/etcs-levels/20>, <http://data.europa.eu/949/concepts/etcs-levels/30>, <http://data.europa.eu/949/concepts/etcs-levels/80>)) } }\n  BIND(IF(EXISTS { VALUES ?p { era:etcsBaseline era:etcsInfillLineAccess era:etcsInfill era:hasEtcsNationalPacket44 era:etcsNationalPacket44Function era:hasETCSRestrictionsConditions era:etcsRestrictionsConditionsDoc era:trainIntegrityOnBoardRequired era:etcsSystemCompatibility era:etcsMVersion era:etcsTransmitsTrackConditions era:etcsTransmittedTrackConditions era:etcsImplementsLevelCrossingProcedure era:reasonsEtcsRadioBlockCenterReject era:dNvroll era:qNvemrrls era:vNvallowovtrp era:vNvsupovtrp era:dNvovtrp era:tNvovtrp era:dNvpotrp era:tNvcontact era:mNvcontact era:mNvderun era:qNvdriverAdhes era:qNvsbtsmperm era:nationalValuesBrakeModel } FILTER NOT EXISTS { ?e ?p ?x } FILTER NOT EXISTS { ?e era:notYetAvailable ?p } }, 0, 1) AS ?a)\n  BIND(IF(EXISTS { VALUES ?p { era:etcsBaseline era:etcsInfillLineAccess era:etcsInfill era:hasEtcsNationalPacket44 era:hasETCSRestrictionsConditions era:trainIntegrityOnBoardRequired era:etcsSystemCompatibility era:etcsMVersion era:etcsTransmitsTrackConditions era:etcsImplementsLevelCrossingProcedure era:reasonsEtcsRadioBlockCenterReject era:dNvroll era:qNvemrrls era:vNvallowovtrp era:vNvsupovtrp era:dNvovtrp era:tNvovtrp era:dNvpotrp era:tNvcontact era:mNvcontact era:mNvderun era:qNvdriverAdhes era:qNvsbtsmperm era:nationalValuesBrakeModel } FILTER NOT EXISTS { ?e ?p ?x } FILTER NOT EXISTS { ?e era:notYetAvailable ?p } } || (EXISTS { ?e era:hasETCSRestrictionsConditions true } && NOT EXISTS { ?e era:etcsRestrictionsConditionsDoc ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsRestrictionsConditionsDoc }) || (EXISTS { ?e era:hasEtcsNationalPacket44 true } && NOT EXISTS { ?e era:etcsNationalPacket44Function ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsNationalPacket44Function }) || (EXISTS { ?e era:etcsTransmitsTrackConditions true } && NOT EXISTS { ?e era:etcsTransmittedTrackConditions ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsTransmittedTrackConditions }), 0, 1) AS ?b)\n  BIND(IF(EXISTS { VALUES ?p { era:etcsBaseline era:etcsInfillLineAccess era:etcsInfill era:hasEtcsNationalPacket44 era:hasETCSRestrictionsConditions era:trainIntegrityOnBoardRequired era:etcsSystemCompatibility era:etcsMVersion era:etcsTransmitsTrackConditions era:etcsImplementsLevelCrossingProcedure era:reasonsEtcsRadioBlockCenterReject era:dNvroll era:qNvemrrls era:vNvallowovtrp era:vNvsupovtrp era:dNvovtrp era:tNvovtrp era:dNvpotrp era:tNvcontact era:mNvcontact era:mNvderun era:qNvdriverAdhes era:qNvsbtsmperm era:nationalValuesBrakeModel } FILTER NOT EXISTS { ?e ?p ?x } FILTER NOT EXISTS { ?e era:notYetAvailable ?p } FILTER NOT EXISTS { ?e era:notApplicable ?p } } || (EXISTS { ?e era:hasETCSRestrictionsConditions true } && NOT EXISTS { ?e era:etcsRestrictionsConditionsDoc ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsRestrictionsConditionsDoc } && NOT EXISTS { ?e era:notApplicable era:etcsRestrictionsConditionsDoc }) || (EXISTS { ?e era:hasEtcsNationalPacket44 true } && NOT EXISTS { ?e era:etcsNationalPacket44Function ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsNationalPacket44Function } && NOT EXISTS { ?e era:notApplicable era:etcsNationalPacket44Function }) || (EXISTS { ?e era:etcsTransmitsTrackConditions true } && NOT EXISTS { ?e era:etcsTransmittedTrackConditions ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsTransmittedTrackConditions } && NOT EXISTS { ?e era:notApplicable era:etcsTransmittedTrackConditions }), 0, 1) AS ?c)\n  BIND(IF(EXISTS { VALUES ?p { era:etcsBaseline era:etcsInfillLineAccess era:etcsInfill era:hasEtcsNationalPacket44 era:hasETCSRestrictionsConditions era:trainIntegrityOnBoardRequired era:etcsSystemCompatibility era:etcsMVersion era:etcsTransmitsTrackConditions era:etcsImplementsLevelCrossingProcedure era:reasonsEtcsRadioBlockCenterReject } FILTER NOT EXISTS { ?e ?p ?x } FILTER NOT EXISTS { ?e era:notYetAvailable ?p } FILTER NOT EXISTS { ?e era:notApplicable ?p } } || (EXISTS { ?e era:hasETCSRestrictionsConditions true } && NOT EXISTS { ?e era:etcsRestrictionsConditionsDoc ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsRestrictionsConditionsDoc } && NOT EXISTS { ?e era:notApplicable era:etcsRestrictionsConditionsDoc }) || (EXISTS { ?e era:hasEtcsNationalPacket44 true } && NOT EXISTS { ?e era:etcsNationalPacket44Function ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsNationalPacket44Function } && NOT EXISTS { ?e era:notApplicable era:etcsNationalPacket44Function }) || (EXISTS { ?e era:etcsTransmitsTrackConditions true } && NOT EXISTS { ?e era:etcsTransmittedTrackConditions ?x } && NOT EXISTS { ?e era:notYetAvailable era:etcsTransmittedTrackConditions } && NOT EXISTS { ?e era:notApplicable era:etcsTransmittedTrackConditions }), 0, 1) AS ?d)\n  BIND(IF(EXISTS { ?e era:hasETCSRestrictionsConditions true }, 1, 0) AS ?f1)\n  BIND(IF(EXISTS { ?e era:hasEtcsNationalPacket44 true }, 1, 0) AS ?f2)\n  BIND(IF(EXISTS { ?e era:etcsTransmitsTrackConditions true }, 1, 0) AS ?f3)\n} GROUP BY ?g",
+  "values": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?g ?p ?v (COUNT(DISTINCT ?e) AS ?n) WHERE {\n  VALUES ?p { era:etcsLevelType era:etcsBaseline era:etcsMVersion era:etcsSystemCompatibility era:etcsInfill }\n  GRAPH ?g { ?t era:etcs ?e }\n  FILTER NOT EXISTS { ?t era:validity/time:hasBeginning/time:inXSDDate ?tB FILTER(?tB > \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  FILTER NOT EXISTS { ?t era:validity/time:hasEnd/time:inXSDDate ?tE FILTER(?tE < \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  ?e ?p ?v\n} GROUP BY ?g ?p ?v",
+  "baseline_mversion": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?b ?m (COUNT(DISTINCT ?e) AS ?n) WHERE {\n  GRAPH ?g { ?t era:etcs ?e }\n  FILTER NOT EXISTS { ?t era:validity/time:hasBeginning/time:inXSDDate ?tB FILTER(?tB > \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  FILTER NOT EXISTS { ?t era:validity/time:hasEnd/time:inXSDDate ?tE FILTER(?tE < \"2026-11-29\"^^<http://www.w3.org/2001/XMLSchema#date>) }\n  ?e era:etcsLevelType ?lv FILTER(?lv IN (<http://data.europa.eu/949/concepts/etcs-levels/20>, <http://data.europa.eu/949/concepts/etcs-levels/30>, <http://data.europa.eu/949/concepts/etcs-levels/80>))\n  OPTIONAL { ?e era:etcsBaseline ?b0 } OPTIONAL { ?e era:etcsMVersion ?m0 }\n  BIND(COALESCE(STRAFTER(STR(?b0), \"etcs-baselines/\"), \"—\") AS ?b) BIND(COALESCE(STRAFTER(STR(?m0), \"etcs-m-versions/\"), \"—\") AS ?m)\n} GROUP BY ?b ?m",
+  "deprecated": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?g ?p (COUNT(*) AS ?n) WHERE {\n  VALUES ?p { era:idPhoneErtmsRadioBlockCenter era:etcsSystemFunctionalitiesNextFiveYears era:etcsNationalPacket44 era:etcsOptionalFunctions era:ertmsErrorCorrectionsOnBoard era:etcsErrorCorrectionsOnboard }\n  GRAPH ?g { ?s ?p ?o }\n} GROUP BY ?g ?p",
+  "rbc": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?g (COUNT(DISTINCT ?r) AS ?rbcs) (COUNT(DISTINCT ?id) AS ?ids) (SAMPLE(DATATYPE(?id)) AS ?idType)\n  (COUNT(DISTINCT ?ph) AS ?phones) (COUNT(DISTINCT ?in) AS ?referrers) (SAMPLE(?inP) AS ?referredBy) WHERE {\n  GRAPH ?g { ?r a era:RadioBlockCenter }\n  OPTIONAL { ?r era:rbcID ?id } OPTIONAL { ?r era:rbcPhone ?ph }\n  OPTIONAL { ?in ?inP ?r }\n} GROUP BY ?g",
+  "rbc_on_tracks": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?p (COUNT(*) AS ?n) (SAMPLE(DATATYPE(?o)) AS ?type) WHERE {\n  VALUES ?p { era:rbcID era:rbcPhone era:idPhoneErtmsRadioBlockCenter } ?s ?p ?o FILTER NOT EXISTS { ?s a era:RadioBlockCenter } } GROUP BY ?p"
+ },
+ "summary": {
+  "etcsInForce": 131150,
+  "installed": 26920,
+  "level1": 22765,
+  "level2": 4155,
+  "level3": 0,
+  "level0": 71,
+  "ntc": 873,
+  "retiredN": 13483,
+  "retiredOldLevel3": 6,
+  "retiredNByCountry": {
+   "ESP": 3050,
+   "ROU": 2825,
+   "HUN": 2189,
+   "SWE": 1507,
+   "SVK": 1225,
+   "FIN": 798,
+   "DNK": 460,
+   "BGR": 416,
+   "ITA": 415,
+   "IRL": 274,
+   "SVN": 230,
+   "LVA": 51,
+   "EST": 29,
+   "FRA": 14
+  },
+  "levelNotApplicable": 67098,
+  "levelNotYetAvailable": 5676,
+  "noLevel": 17023,
+  "block12to16Nothing": 25419,
+  "block12to16NothingPct": 94,
+  "nationalValuesPresent": 505,
+  "nationalValuesNotYetAvailable": 996,
+  "restrictionsDocPresent": 0,
+  "packet44FunctionPresent": 1,
+  "rbcs": 10,
+  "rbcIdsAsString": 10,
+  "rbcReferrers": 383,
+  "rbcDatasets": [
+   "0087",
+   "0083"
+  ],
+  "baselineN": 81,
+  "infillN": 111,
+  "b2WithSystemVersion2": 61,
+  "de": {
+   "etcs": 18313,
+   "level1": 65,
+   "level2": 380,
+   "levelNotApplicable": 17857,
+   "installed": 445,
+   "passConditional": 0,
+   "tracksInForce": 100632,
+   "tracksWithEtcs": 18313
+  }
+ }
+}

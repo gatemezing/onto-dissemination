@@ -31,6 +31,7 @@ on:
       - 'graphwiseAI-summit2026/connected-by-data-answers.html'
       - 'kgswc-2026-slides/**'
       - 'carto-rinf-open-data-slides/**'
+      - 'etcs-review/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -97,6 +98,7 @@ jobs:
           cache-dependency-path: |
             kgswc-2026-slides/package-lock.json
             carto-rinf-open-data-slides/package-lock.json
+            etcs-review/package-lock.json
 
       - name: Build the KGSWC 2026 slides
         working-directory: kgswc-2026-slides
@@ -113,6 +115,14 @@ jobs:
         run: |
           npm ci --omit=dev
           npx slidev build slides.md --base /onto-dissemination/carto-rinf-open-data/ --out ../_site/carto-rinf-open-data
+
+      - name: Build the ETCS review slides (ETCS in the ERA Knowledge Graph)
+        working-directory: etcs-review
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm ci --omit=dev
+          npx slidev build slides.md --base /onto-dissemination/etcs-review/ --out ../_site/etcs-review
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

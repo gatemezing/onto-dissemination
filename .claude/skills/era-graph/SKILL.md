@@ -332,6 +332,40 @@ rather than assuming a query bug:
   repository, so organisation-name resolution and similar joins have nowhere
   to go through it.
 
+## Trackside ETCS — ERA Ontology v4.0.0 and RINF
+
+Measured 2026-11-29 on `rinf-plus`, in force that day (`etcs-review/` holds the scripts, data and slides):
+
+- **Model.** `era:RunningTrack` (or `era:CommonCharacteristicsSubset`) points with `era:etcs` to one
+  `era:ETCS` object, which carries the RINF 1.1.1.3.2.x / 1.2.1.1.1.x parameters. They moved there from the
+  track in v3.1.8. They are: level, baseline, M_version, system compatibility, infill, packet 44, restrictions,
+  train integrity, track conditions, level-crossing procedure, RBC reject reasons and the 13 SUBSET-026 national
+  values (`dNvroll` … `nationalValuesBrakeModel`).
+  - `etcsBaseline`, `etcsInfill` and `etcsSystemCompatibility` are the same IRIs on `era:VehicleType`.
+  - `era:RadioBlockCenter` has nothing pointing to it; the data reaches the 10 RBCs through `era:isPartOf`.
+- **The rule.** `era-sh:ETCSNon70ShapeSPARQLViolation`: an ETCS with level 1, 2 or 3 (concepts `/20`, `/30`,
+  `/80`) must state 27 parameters, or declare each `era:notYetAvailable` (`notApplicable` does not count). Level
+  70 ("under construction") gets the same checks as warnings. v4.0.0 made all of it Violation: the
+  Article 7 grace period is over.
+  - **Unsatisfiable as written.** Two of the 27, `etcsNationalPacket44Function` and `etcsRestrictionsConditionsDoc`,
+    have `rdfs:domain era:Track` (or a subset), shapes on `era:Track` and no RINF index, yet the rule asks for
+    them on the ETCS object.
+  - It also asks for them where `hasEtcsNationalPacket44` or `hasETCSRestrictionsConditions` is false.
+  - Result: 0 of 26,920 installed ETCS pass as written; read conditionally, 417; with `notApplicable` accepted,
+    1,306.
+- **Levels in force:**
+  - 131,150 ETCS objects, of which 26,920 are installed: 22,765 L1, 4,155 L2, none L3.
+  - 67,098 declare the level `notApplicable`, which is how managers say "no ETCS"; 17,023 have no level at all.
+  - **13,483 still use `etcs-levels/10`** ("N", deprecated in v3.1, removed in v4.0.0), and 6 use `/40` (old L3).
+  - MÁV uses "N" as a baseline and infill code.
+- **The 1.1.1.3.2.12–16 block is empty** on 94 % of installed ETCS. National values are published for 505.
+- **Count distinct objects:** a few ETCS objects sit in two Swiss datasets (SBB `0085` and the path allocator
+  `3915`), so per-graph sums overcount.
+- **`era:rbcID` became `xsd:integer` in v4.0.0;** all 10 RBC ids in RINF are strings.
+- **Synthetic data:** RDFGraphGen in Pyodide was not deterministic across page loads. It draws `sh:in` values
+  from Python sets of strings, and string hashing is randomised per process. Start Pyodide with
+  `env: { PYTHONHASHSEED: '0' }`.
+
 ## Legal index annotations
 
 Properties carry their position in the legislation. These are **independent

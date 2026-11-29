@@ -1,0 +1,1794 @@
+{
+ "ontology": "ERA Ontology v4.0.0",
+ "source": "https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/tree/v4.0.0",
+ "requiredByRule": [
+  "dNvovtrp",
+  "dNvpotrp",
+  "dNvroll",
+  "etcsBaseline",
+  "etcsImplementsLevelCrossingProcedure",
+  "etcsInfill",
+  "etcsInfillLineAccess",
+  "etcsMVersion",
+  "etcsNationalPacket44Function",
+  "etcsRestrictionsConditionsDoc",
+  "etcsSystemCompatibility",
+  "etcsTransmitsTrackConditions",
+  "etcsTransmittedTrackConditions",
+  "hasETCSRestrictionsConditions",
+  "hasEtcsNationalPacket44",
+  "mNvcontact",
+  "mNvderun",
+  "nationalValuesBrakeModel",
+  "qNvdriverAdhes",
+  "qNvemrrls",
+  "qNvsbtsmperm",
+  "reasonsEtcsRadioBlockCenterReject",
+  "tNvcontact",
+  "tNvovtrp",
+  "trainIntegrityOnBoardRequired",
+  "vNvallowovtrp",
+  "vNvsupovtrp"
+ ],
+ "rule": "era-sh:ETCSNon70ShapeSPARQLViolation (Violation; target: era:ETCS with era:etcsLevelType level 1, 2 or 3)",
+ "classes": [
+  {
+   "iri": "era:ETCS",
+   "label": "ETCS",
+   "definition": "TSI compliant train protection system ERTMS / ETCS application level and baseline related to the track side equipment.",
+   "superclasses": [],
+   "pointedToBy": [
+    "era:etcs"
+   ]
+  },
+  {
+   "iri": "era:RadioBlockCenter",
+   "label": "Radio Block Center",
+   "definition": "ETCS trackside centralised unit controlling ETCS train movements in level 2.\n\nA centralised safety unit that receives train position information via radio and sends movement authorities via radio to trains.",
+   "superclasses": [
+    "era:InfrastructureElement"
+   ],
+   "pointedToBy": []
+  },
+  {
+   "iri": "era:RunningTrack",
+   "label": "Running track",
+   "definition": "A running track means any track used for train service movements; passing loops and meeting loops on plain line or track connections only required for train operation are not published",
+   "superclasses": [
+    "era:Track"
+   ],
+   "pointedToBy": [
+    "era:track"
+   ]
+  },
+  {
+   "iri": "era:CommonCharacteristicsSubset",
+   "label": "Subset with common characteristics",
+   "definition": "A set of different infrastructure objects sharing the same common technical characteristics. The parameters may not be restricted to only one railway subsystem, but it can include common characteristics from each one of them (infrastructure, energy, track-side CCS)",
+   "superclasses": [
+    "era:Feature"
+   ],
+   "pointedToBy": [
+    "era:belongsTo",
+    "era:definesSubset",
+    "era:subsetOf"
+   ]
+  },
+  {
+   "iri": "era:VehicleType",
+   "label": "Vehicle Type",
+   "definition": "A vehicle type that has been authorized to operate on the EU railway infrastructure. Type means a vehicle type defining the basic design characteristics of the vehicle as covered by a type or design examination certificate described in the relevant verification module.\n\nBasic design characteristics means the parameters that are used to identify the vehicle type as specified in the issued vehicle t",
+   "superclasses": [
+    "https://w3id.org/vpa#Scope"
+   ],
+   "pointedToBy": [
+    "era:previousVehicleType",
+    "era:vehicleType"
+   ]
+  },
+  {
+   "iri": "era:ERTMSErrorChangeRequest",
+   "label": "ERTMS error change request",
+   "definition": "SKOS concept representing a change request (CR) classified as an error in the ERTMS specifications and analysed by the Agency to identify whether it may prevent the system from providing normal service under Article 10 of the CCS TSI.",
+   "superclasses": [
+    "skos:Concept"
+   ],
+   "pointedToBy": []
+  }
+ ],
+ "properties": [
+  {
+   "p": "era:errorCorrectionsOnboard",
+   "label": "Error corrections required for the on-board ETCS, GSM-R and/or ATO function",
+   "kind": "object",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:RunningTrack"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.1.2",
+    "1.2.1.1.1.19"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "era:concepts/error-corrections/OnboardErrorCorrections",
+   "schemeSize": 111,
+   "legalDeadline": [
+    "12 months after the entry into force of TSI CCS and at least 12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "List of unacceptable errors impacting the IM network that are required to be solved in the on-board according to the TSI CCS point 7.2.10.3 specification maintenance point (ETCS, GSM-R and/or ATO). An additional parameter (era:errorCorrectionsOnboardExplanation) must document if a non-implemented CR has been accepted by the IM."
+  },
+  {
+   "p": "era:errorCorrectionsOnboardExplanation",
+   "label": "Reasons for Error corrections required, but accepted by the IM for the on-board ETCS, GSM-R and/or ATO function",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:RunningTrack"
+   ],
+   "range": [
+    "xsd:string"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.1.2",
+    "1.2.1.1.1.19"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after the entry into force of TSI CCS and at least 12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Explanation on why a mandatory onboard CR required to be solved in the on-board (ETCS, GSM-R and/or ATO) was accepted by the IM."
+  },
+  {
+   "p": "era:tsiCompliantTrainProtectionSystemDataParameter",
+   "label": "TSI compliant train protection system (ETCS)",
+   "kind": "datatype",
+   "domain": [],
+   "range": [],
+   "rinfIndex": [
+    "1.1.1.3.2",
+    "1.2.1.1.1"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": ""
+  },
+  {
+   "p": "era:tsiCompliantTrainProtectionSystemObjParameter",
+   "label": "TSI compliant train protection system (ETCS)",
+   "kind": "object",
+   "domain": [],
+   "range": [],
+   "rinfIndex": [
+    "1.1.1.3.2",
+    "1.2.1.1.1"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": ""
+  },
+  {
+   "p": "era:etcsLevelType",
+   "label": "European Train Control System (ETCS) level",
+   "kind": "object",
+   "domain": [
+    "era:ETCS"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.1",
+    "1.2.1.1.1.1"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "era:concepts/etcs-levels/ETCSLevels",
+   "schemeSize": 6,
+   "legalDeadline": [
+    "In accordance with Implementing Decision 2014/880/EU and by 16 March 2019 at the latest"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "ETCS application level related to the track side equipment."
+  },
+  {
+   "p": "era:etcsBaseline",
+   "label": "ETCS baseline",
+   "kind": "object",
+   "domain": [
+    "era:ETCS",
+    "era:VehicleType"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.2",
+    "1.2.1.1.1.2"
+   ],
+   "rcc": false,
+   "eratvIndex": [
+    "4.13.1.2"
+   ],
+   "scheme": "era:concepts/etcs-baselines/ETCSBaselines",
+   "schemeSize": 7,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide for OP tracks",
+    "In accordance with Implementing Decision 2014/880/EU and by 16 March 2019 at the latest"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "ETCS baseline installed lineside."
+  },
+  {
+   "p": "era:etcsInfillLineAccess",
+   "label": "ETCS infill necessary for line access",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [
+    "xsd:boolean"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.3",
+    "1.2.1.1.1.3"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide for OP tracks",
+    "In accordance with Implementing Decision 2014/880/EU and by 16 March 2019 at the latest"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Indication whether infill is required to access the line for safety reasons."
+  },
+  {
+   "p": "era:etcsInfill",
+   "label": "ETCS infill installed line-side",
+   "kind": "object",
+   "domain": [
+    "era:ETCS",
+    "era:VehicleType"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.4",
+    "1.2.1.1.1.4"
+   ],
+   "rcc": false,
+   "eratvIndex": [
+    "4.13.1.3"
+   ],
+   "scheme": "era:concepts/etcs-infills/ETCSInfills",
+   "schemeSize": 4,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide for OP tracks",
+    "In accordance with Implementing Decision 2014/880/EU and by 16 March 2019 at the latest"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Information about installed trackside equipment capable to transmit infill information by loop or Global System for Mobile communications for Railways (GSM-R) for level 1 installations."
+  },
+  {
+   "p": "era:etcsNationalPacket44",
+   "label": "ETCS national packet 44 application implemented",
+   "kind": "datatype",
+   "domain": [],
+   "range": [],
+   "rinfIndex": [
+    "1.1.1.3.2.5",
+    "1.2.1.1.1.5"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [],
+   "deprecated": true,
+   "replacedBy": [
+    "era:etcsNationalPacket44Function",
+    "era:hasEtcsNationalPacket44"
+   ],
+   "definition": "Indication whether data for national applications is transmitted between track and train."
+  },
+  {
+   "p": "era:hasEtcsNationalPacket44",
+   "label": "has ETCS national packet 44 application implemented",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [
+    "xsd:boolean"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.5",
+    "1.2.1.1.1.5"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide",
+    "In accordance with Implementing Decision 2014/880/EU and by 16 March 2019 at the latest"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Indication whether data for national packet 44 applications is transmitted between track and train."
+  },
+  {
+   "p": "era:hasETCSRestrictionsConditions",
+   "label": "Existence of operating restrictions or conditions",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [
+    "xsd:boolean"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.6",
+    "1.2.1.1.1.6"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide for OP tracks",
+    "In accordance with Implementing Decision 2014/880/EU and by 16 March 2019 at the latest"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Indication whether restrictions or conditions due to partial compliance with the TSI CCS exist."
+  },
+  {
+   "p": "era:etcsOptionalFunctions",
+   "label": "ETCS optional functions",
+   "kind": "datatype",
+   "domain": [],
+   "range": [
+    "xsd:string"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.7"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [],
+   "deprecated": true,
+   "replacedBy": [],
+   "definition": "Deprecated according to the amendment to the Regulation (EU) 2019/777. Optional ETCS functions which might improve operation on the line."
+  },
+  {
+   "p": "era:trainIntegrityOnBoardRequired",
+   "label": "Train integrity confirmation from on-board (not from driver) necessary for line access",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [
+    "xsd:boolean"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.8",
+    "1.2.1.1.1.8"
+   ],
+   "rcc": true,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide for OP tracks",
+    "16 January 2020"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Indication whether train confirmation from on-board is required to access the line for safety reasons."
+  },
+  {
+   "p": "era:etcsSystemCompatibility",
+   "label": "ETCS system compatibility",
+   "kind": "object",
+   "domain": [
+    "era:ETCS",
+    "era:VehicleType"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.9",
+    "1.2.1.1.1.9"
+   ],
+   "rcc": true,
+   "eratvIndex": [
+    "4.13.1.8"
+   ],
+   "scheme": "era:concepts/etcs-system-compatibilities/ETCSSystemCompatibilities",
+   "schemeSize": 150,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide for OP tracks",
+    "16 January 2020"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "ETCS requirements used for demonstrating technical compatibility."
+  },
+  {
+   "p": "era:etcsMVersion",
+   "label": "ETCS M_version",
+   "kind": "object",
+   "domain": [
+    "era:ETCS"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.10",
+    "1.2.1.1.1.10"
+   ],
+   "rcc": true,
+   "eratvIndex": [],
+   "scheme": "era:concepts/etcs-m-versions/ETCSMVersions",
+   "schemeSize": 8,
+   "legalDeadline": [
+    "1 January 2021",
+    "12 months after publication of Article 7 Guide for OP tracks"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "ETCS M_version according to the specification referenced in Appendix A-1, index [C], SRS 7.5.1.79."
+  },
+  {
+   "p": "era:safeConsistLengthInformationNecessary",
+   "label": "Safe consist length information from on-board necessary for access the line and SIL",
+   "kind": "object",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:RunningTrack",
+    "era:VehicleType"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.11",
+    "1.2.1.1.1.11"
+   ],
+   "rcc": false,
+   "eratvIndex": [
+    "4.13.1.10"
+   ],
+   "scheme": "era:concepts/safe-consist-length/SafeConsistLengthNecessary",
+   "schemeSize": 3,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Indication whether safe consist train length information from on-board is required to access the line for safety reasons and the required safety integrity level."
+  },
+  {
+   "p": "era:etcsTransmitsTrackConditions",
+   "label": "Is the ETCS trackside engineered to transmit Track Conditions",
+   "kind": "datatype",
+   "domain": [
+    "era:ETCS"
+   ],
+   "range": [
+    "xsd:boolean"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.12",
+    "1.2.1.1.1.12"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "If the trackside does not provide Track Conditions, the driver will need to be informed about such conditions via alternative methods.\nAccording to the specification referenced in Appendix A-1, index [C]"
+  },
+  {
+   "p": "era:etcsTransmittedTrackConditions",
+   "label": "Track conditions which can be transmitted",
+   "kind": "object",
+   "domain": [
+    "era:ETCS"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.12.1",
+    "1.2.1.1.1.12.1"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "era:concepts/transmitted-tcs/TransmittedTrackConditions",
+   "schemeSize": 14,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Transmittable track conditions by the CCSSubsystem, according to the specification referenced in Appendix A-1, index [C]"
+  },
+  {
+   "p": "era:etcsImplementsLevelCrossingProcedure",
+   "label": "ETCS trackside implements level crossing procedure or an equivalent solution",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [
+    "xsd:boolean"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.13",
+    "1.2.1.1.1.13"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "If the trackside does not implement any solution to cover non-protected LXs (which are normally protected by means of a technical system), then drivers will be required to comply with instructions received from other sources"
+  },
+  {
+   "p": "era:cantDeficiencyBasicSSP",
+   "label": "Cant Deficiency used for the basic SSP",
+   "kind": "object",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:RunningTrack"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.14",
+    "1.2.1.1.1.14"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "era:concepts/cant-deficiencies/CantDeficiencies",
+   "schemeSize": 11,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Essential information for railway undertakings with a worse (lower) tolerated cant deficiency than those for which the ETCS trackside provides SSP (Static Speed Profiles) in conjunction with parameter \"Other Cant Deficiency train categories for which the ETCS trackside is configured to provide SSP\"."
+  },
+  {
+   "p": "era:otherCantDeficiencyBasicSSP",
+   "label": "Other Cant Deficiency train categories for which the ETCS trackside is configured to provide SSP",
+   "kind": "object",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:RunningTrack"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.14.1",
+    "1.2.1.1.1.14.1"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "era:concepts/cant-deficiencies/CantDeficiencies",
+   "schemeSize": 11,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Essential information for drivers of trains with a worse (lower) tolerated cant deficiency than those for which the ETCS trackside provides SSP (Static Speed Profiles) in conjunction with parameter \"Cant Deficiency used for the basic SSP\".\nAccording to the specification referenced in Appendix A-1, index [C]"
+  },
+  {
+   "p": "era:reasonsEtcsRadioBlockCenterReject",
+   "label": "Reasons for which an ETCS Radio Block Center can reject a train",
+   "kind": "object",
+   "domain": [
+    "era:ETCS"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.15",
+    "1.2.1.1.1.15"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "era:concepts/etcs-rbc-reject-reasons/ETCSRBCRejectionReasons",
+   "schemeSize": 4,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "List of cases subject to system design choices made by the infrastructure manager according to the specification referenced in Appendix A-1, index [C]"
+  },
+  {
+   "p": "era:etcsNationalValuesDataParameter",
+   "label": "ETCS National Values",
+   "kind": "datatype",
+   "domain": [],
+   "range": [],
+   "rinfIndex": [
+    "1.1.1.3.2.16",
+    "1.2.1.1.1.16"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": ""
+  },
+  {
+   "p": "era:etcsNationalValuesObjParameter",
+   "label": "ETCS National Values",
+   "kind": "object",
+   "domain": [],
+   "range": [],
+   "rinfIndex": [
+    "1.1.1.3.2.16",
+    "1.2.1.1.1.16"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": ""
+  },
+  {
+   "p": "era:dNvroll",
+   "label": "D_NVROLL",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [],
+   "rinfIndex": [
+    "1.1.1.3.2.16.1",
+    "1.2.1.1.1.16.1"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Parameter used by the ETCS on-board to supervise the distance allowed to be travelled under the roll-away protection and the reverse movement protection, in metres\nAccording to the specification referenced in Appendix A-1, index [C]"
+  },
+  {
+   "p": "era:qNvemrrls",
+   "label": "Q_NVEMRRLS",
+   "kind": "object",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.16.2",
+    "1.2.1.1.1.16.2"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "era:concepts/ebr-qualifier/EBReleaseQualifier",
+   "schemeSize": 2,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Qualifier defining whether the application of the emergency brake for reasons other than a trip can be revoked as soon as the conditions for it have disappeared or after the train has come to a complete standstill.\nAccording to the specification referenced in Appendix A-1, index [C]"
+  },
+  {
+   "p": "era:vNvallowovtrp",
+   "label": "V_NVALLOWOVTRP",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [],
+   "rinfIndex": [
+    "1.1.1.3.2.16.3",
+    "1.2.1.1.1.16.3"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Speed limit allowing the driver to select the  override  function in km/h\nAccording to the specification referenced in Appendix A-1, index [C]"
+  },
+  {
+   "p": "era:vNvsupovtrp",
+   "label": "V_NVSUPOVTRP",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [],
+   "rinfIndex": [
+    "1.1.1.3.2.16.4",
+    "1.2.1.1.1.16.4"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide",
+    "12 months after publication of Article 7 Guide for OP tracks"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Override speed limit to be supervised when the \"override\" function is active in km/h.\nAccording to the specification referenced in Appendix A-1, index [C]"
+  },
+  {
+   "p": "era:dNvovtrp",
+   "label": "D_NVOVTRP",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [],
+   "rinfIndex": [
+    "1.1.1.3.2.16.5",
+    "1.2.1.1.1.16.5"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Maximum distance for overriding the train trip in metres, according to the specification referenced in Appendix A-1, index [C]."
+  },
+  {
+   "p": "era:tNvovtrp",
+   "label": "T_NVOVTRP",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [],
+   "rinfIndex": [
+    "1.1.1.3.2.16.6",
+    "1.2.1.1.1.16.6"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Maximum time for overriding the train trip in seconds.\nAccording to the specification referenced in Appendix A-1, index [C]"
+  },
+  {
+   "p": "era:dNvpotrp",
+   "label": "D_NVPOTRP",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [],
+   "rinfIndex": [
+    "1.1.1.3.2.16.7",
+    "1.2.1.1.1.16.7"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Maximum distance for reversing in Post Trip mode in metres, according to the specification referenced in Appendix A-1, index [C]."
+  },
+  {
+   "p": "era:tNvcontact",
+   "label": "T_NVCONTACT",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [],
+   "rinfIndex": [
+    "1.1.1.3.2.16.8",
+    "1.2.1.1.1.16.8"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Maximum time without a safe message from Radio Block Center before train reacts in seconds.\nAccording to the specification referenced in Appendix A-1, index [C]"
+  },
+  {
+   "p": "era:mNvcontact",
+   "label": "M_NVCONTACT",
+   "kind": "object",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.16.9",
+    "1.2.1.1.1.16.9"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "era:concepts/etcs-reactions-contact/ETCSReactionsNVContact",
+   "schemeSize": 4,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "On-Board system reaction when T_NVCONTACT expires\nAccording to the specification referenced in Appendix A-1, index [C]"
+  },
+  {
+   "p": "era:mNvderun",
+   "label": "M_NVDERUN",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [
+    "xsd:boolean"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.16.10",
+    "1.2.1.1.1.16.10"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Entry of Driver ID permitted while running According to the specification referenced in Appendix A-1, index [C]"
+  },
+  {
+   "p": "era:qNvdriverAdhes",
+   "label": "Q_NVDRIVER_ADHES",
+   "kind": "object",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.16.11",
+    "1.2.1.1.1.16.11"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "era:concepts/adhf-qualifier/AdhesionFactorChange",
+   "schemeSize": 2,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Qualifier determining whether the driver is allowed to modify the adhesion factor used by the ETCS on-board to calculate the braking curves.\nAccording to the specification referenced in Appendix A-1, index [C]"
+  },
+  {
+   "p": "era:qNvsbtsmperm",
+   "label": "Q_NVSBTSMPERM",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [
+    "xsd:boolean"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.16.12",
+    "1.2.1.1.1.16.12"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Permission to use service brake in target speed monitoring"
+  },
+  {
+   "p": "era:nationalValuesBrakeModel",
+   "label": "National Values used for the brake model",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:ETCS"
+   ],
+   "range": [
+    "xsd:string"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.16.13",
+    "1.2.1.1.1.16.13"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Set of parameters for adapting the braking curves calculated by the ETCS on-board system to match accuracy, performance and safety margins imposed by the infrastructure manager.\nIt copies the content of Packet 3 or of Packet 203 as defined in the specification referenced in Appendix A-1, index [C]."
+  },
+  {
+   "p": "era:idPhoneErtmsRadioBlockCenter",
+   "label": "(deprecated) ID and phone number of ERTMS/ETCS Radio Block Center",
+   "kind": "datatype",
+   "domain": [],
+   "range": [
+    "xsd:string"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.17",
+    "1.2.1.1.1.17"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": true,
+   "replacedBy": [
+    "era:rbcID",
+    "era:rbcPhone"
+   ],
+   "definition": "Unique RBC identification (NID_C+NID_RBC) and calling number (NID_RADIO) as defined in the specification referenced in Appendix A-1, index [C]."
+  },
+  {
+   "p": "era:rbcID",
+   "label": "ID of ERTMS/ETCS Radio Block Center",
+   "kind": "datatype",
+   "domain": [
+    "era:RadioBlockCenter"
+   ],
+   "range": [
+    "xsd:integer"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.17",
+    "1.2.1.1.1.17"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Unique RBC identification (NID_C+NID_RBC) as defined in the specification referenced in Appendix A-1, index [C] (TSI CCS)"
+  },
+  {
+   "p": "era:rbcPhone",
+   "label": "Phone number of ERTMS/ETCS Radio Block Center",
+   "kind": "datatype",
+   "domain": [
+    "era:RadioBlockCenter"
+   ],
+   "range": [
+    "xsd:string"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.17",
+    "1.2.1.1.1.17"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Unique RBC calling number (NID_RADIO) as defined in the specification referenced in Appendix A-1, index [C]."
+  },
+  {
+   "p": "era:bigMetalMass",
+   "label": "Big Metal Mass",
+   "kind": "datatype",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:RunningTrack"
+   ],
+   "range": [
+    "xsd:boolean"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.18",
+    "1.2.1.1.1.18"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide",
+    "12 months after publication of Article 7 Guide for OP tracks"
+   ],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Indication of existence of metal mass in the vicinity of the location, susceptible of perturbating the reading of balises by the on-board system."
+  },
+  {
+   "p": "era:etcsSystemFunctionalitiesNextFiveYears",
+   "label": "ETCS system version 2.2 or 3.0 functionalities to be required in the next 5 years",
+   "kind": "datatype",
+   "domain": [],
+   "range": [
+    "xsd:anyURI"
+   ],
+   "rinfIndex": [
+    "1.1.1.3.2.19",
+    "1.2.1.1.1.20"
+   ],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [
+    "12 months after publication of Article 7 Guide"
+   ],
+   "deprecated": true,
+   "replacedBy": [],
+   "definition": "(Deprecated) List of ETCS system version 2.2 or 3.0 functionalities to be required in the next 5 years according to TSI CCS point 6.1.1.2 and Appendix G"
+  },
+  {
+   "p": "era:etcs",
+   "label": "TSI compliant train protection system (ETCS)",
+   "kind": "object",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:RunningTrack"
+   ],
+   "range": [
+    "era:ETCS"
+   ],
+   "rinfIndex": [],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "European Train Control System (ETCS) application level supported by the track side equipment."
+  },
+  {
+   "p": "era:etcsNationalPacket44Function",
+   "label": "ETCS national packet 44 application implemented",
+   "kind": "object",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:Track"
+   ],
+   "range": [
+    "skos:Concept"
+   ],
+   "rinfIndex": [],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "era:concepts/etcs-national-packet-44-functions/ETCSNationalPacket44Functions",
+   "schemeSize": 33,
+   "legalDeadline": [],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Indication whether data for national applications is transmitted between track and train."
+  },
+  {
+   "p": "era:etcsRestrictionsConditionsDoc",
+   "label": "document with operating restrictions or conditions",
+   "kind": "object",
+   "domain": [
+    "era:CommonCharacteristicsSubset",
+    "era:Track"
+   ],
+   "range": [
+    "era:Document"
+   ],
+   "rinfIndex": [],
+   "rcc": false,
+   "eratvIndex": [],
+   "scheme": "",
+   "schemeSize": null,
+   "legalDeadline": [],
+   "deprecated": false,
+   "replacedBy": [],
+   "definition": "Indication of the document where restrictions or conditions due to partial compliance with the TSI CCS are described."
+  }
+ ],
+ "schemes": {
+  "etcs-levels": {
+   "size": 6,
+   "concepts": [
+    {
+     "code": "20",
+     "label": "1"
+    },
+    {
+     "code": "30",
+     "label": "2"
+    },
+    {
+     "code": "50",
+     "label": "0"
+    },
+    {
+     "code": "60",
+     "label": "NTC"
+    },
+    {
+     "code": "70",
+     "label": "ETCS under construction"
+    },
+    {
+     "code": "80",
+     "label": "3"
+    }
+   ]
+  },
+  "etcs-baselines": {
+   "size": 7,
+   "concepts": [
+    {
+     "code": "00",
+     "label": "pre-baseline 2 - SRS < 2.2.2"
+    },
+    {
+     "code": "10",
+     "label": "pre-baseline 2 - SRS 2.2.2"
+    },
+    {
+     "code": "20",
+     "label": "baseline 2 - SRS 2.3.0d"
+    },
+    {
+     "code": "30",
+     "label": "baseline 3 - SRS 3.3.0"
+    },
+    {
+     "code": "40",
+     "label": "baseline 3 maintenance release 1 - SRS 3.4.0"
+    },
+    {
+     "code": "50",
+     "label": "baseline 3 release 2 - SRS 3.6.0"
+    },
+    {
+     "code": "60",
+     "label": "baseline 4 (release 1) - SRS 4.0.0"
+    }
+   ]
+  },
+  "etcs-m-versions": {
+   "size": 8,
+   "concepts": [
+    {
+     "code": "00",
+     "label": "previous"
+    },
+    {
+     "code": "10",
+     "label": "1.0"
+    },
+    {
+     "code": "11",
+     "label": "1.1"
+    },
+    {
+     "code": "20",
+     "label": "2.0"
+    },
+    {
+     "code": "21",
+     "label": "2.1"
+    },
+    {
+     "code": "22",
+     "label": "2.2"
+    },
+    {
+     "code": "23",
+     "label": "2.3"
+    },
+    {
+     "code": "30",
+     "label": "3.0"
+    }
+   ]
+  },
+  "etcs-system-compatibilities": {
+   "size": 150,
+   "concepts": [
+    {
+     "code": "10",
+     "label": "Not Defined"
+    },
+    {
+     "code": "101",
+     "label": "ESC-NL-01"
+    },
+    {
+     "code": "102",
+     "label": "ESC-NL-02"
+    },
+    {
+     "code": "103",
+     "label": "ESC-NL-03"
+    },
+    {
+     "code": "105",
+     "label": "ESC-NL-05"
+    },
+    {
+     "code": "106",
+     "label": "ESC-NL-06"
+    },
+    {
+     "code": "107",
+     "label": "ESC-NL-07"
+    },
+    {
+     "code": "108",
+     "label": "ESC-NL-08"
+    },
+    {
+     "code": "109",
+     "label": "ESC-NL-09"
+    },
+    {
+     "code": "110",
+     "label": "ESC-NL-10"
+    },
+    {
+     "code": "111",
+     "label": "ESC-NL-11"
+    },
+    {
+     "code": "112",
+     "label": "ESC-NL-12"
+    },
+    {
+     "code": "113",
+     "label": "ESC-NL-13"
+    },
+    {
+     "code": "114",
+     "label": "ESC-NL-14"
+    },
+    {
+     "code": "115",
+     "label": "ESC-NL-15"
+    },
+    {
+     "code": "116",
+     "label": "ESC-NL-16"
+    },
+    {
+     "code": "117",
+     "label": "ESC-NL-17"
+    },
+    {
+     "code": "118",
+     "label": "ESC-NL-18"
+    },
+    {
+     "code": "119",
+     "label": "ESC-NL-19"
+    },
+    {
+     "code": "120",
+     "label": "ESC-NL-20"
+    },
+    {
+     "code": "121",
+     "label": "ESC-NL-21"
+    },
+    {
+     "code": "122",
+     "label": "ESC-NL-22"
+    },
+    {
+     "code": "123",
+     "label": "ESC-NL-23"
+    },
+    {
+     "code": "124",
+     "label": "ESC-NL-24"
+    },
+    {
+     "code": "125",
+     "label": "ESC-NL-25"
+    },
+    {
+     "code": "126",
+     "label": "ESC-NL-26"
+    },
+    {
+     "code": "127",
+     "label": "ESC-NL-27"
+    },
+    {
+     "code": "128",
+     "label": "ESC-NL-28"
+    },
+    {
+     "code": "20",
+     "label": "ESC-EU-0"
+    },
+    {
+     "code": "201",
+     "label": "ESC-FR-01-LB"
+    },
+    {
+     "code": "202",
+     "label": "ESC-FR-02-LB"
+    },
+    {
+     "code": "203",
+     "label": "ESC-FR-03-LB"
+    },
+    {
+     "code": "204",
+     "label": "ESC-FR-04-LB"
+    },
+    {
+     "code": "205",
+     "label": "ESC-FR-05-LB"
+    },
+    {
+     "code": "206",
+     "label": "ESC-FR-06-LB"
+    },
+    {
+     "code": "207",
+     "label": "ESC-FR-07-SF"
+    },
+    {
+     "code": "208",
+     "label": "ESC-FR-08-SF"
+    },
+    {
+     "code": "209",
+     "label": "ESC-FR-09-SF"
+    },
+    {
+     "code": "210",
+     "label": "ESC-FR-10-SF"
+    },
+    {
+     "code": "211",
+     "label": "ESC-FR-11-SF"
+    }
+   ]
+  },
+  "etcs-infills": {
+   "size": 4,
+   "concepts": [
+    {
+     "code": "10",
+     "label": "None"
+    },
+    {
+     "code": "20",
+     "label": "Euroloop"
+    },
+    {
+     "code": "30",
+     "label": "Radio infill"
+    },
+    {
+     "code": "40",
+     "label": "Euroloop & Radio"
+    }
+   ]
+  },
+  "transmitted-tcs": {
+   "size": 14,
+   "concepts": [
+    {
+     "code": "5-8-12-a",
+     "label": "5.8.12 a"
+    },
+    {
+     "code": "5-8-12-b",
+     "label": "5.8.12 b"
+    },
+    {
+     "code": "5-8-12-c",
+     "label": "5.8.12 c"
+    },
+    {
+     "code": "5-8-12-d",
+     "label": "5.8.12 d"
+    },
+    {
+     "code": "5-8-12-e",
+     "label": "5.8.12 e"
+    },
+    {
+     "code": "5-8-12-f",
+     "label": "5.8.12 f"
+    },
+    {
+     "code": "5-8-12-g",
+     "label": "5.8.12 g"
+    },
+    {
+     "code": "5-8-12-h",
+     "label": "5.8.12 h"
+    },
+    {
+     "code": "5-8-12-i",
+     "label": "5.8.12 i"
+    },
+    {
+     "code": "bigMetalMasses",
+     "label": "big Metal Masses"
+    },
+    {
+     "code": "switchOffEddyCurrentBrakeForEmergencyBrake",
+     "label": "switch Off Eddy Current Brake For Emergency Brake"
+    },
+    {
+     "code": "switchOffEddyCurrentBrakeForServiceBrake",
+     "label": "switch Off Eddy Current Brake For Service Brake"
+    },
+    {
+     "code": "switchOffMagneticShoeBrake",
+     "label": "switch Off Magnetic Shoe Brake"
+    },
+    {
+     "code": "switchOffRegenerativeBrake",
+     "label": "switch Off Regenerative Brake"
+    }
+   ]
+  },
+  "etcs-rbc-reject-reasons": {
+   "size": 4,
+   "concepts": [
+    {
+     "code": "00",
+     "label": "N/A - no usage of Message 40 (Train rejected)"
+    },
+    {
+     "code": "01",
+     "label": "Invalid ETCS-key"
+    },
+    {
+     "code": "02",
+     "label": "Non-matching ETCS-ID"
+    },
+    {
+     "code": "03",
+     "label": "Incompatible baseline"
+    }
+   ]
+  },
+  "etcs-national-packet-44-functions": {
+   "size": 33,
+   "concepts": [
+    {
+     "code": "01",
+     "label": "MMI Direct"
+    },
+    {
+     "code": "02",
+     "label": "SBB, Zub 121 migration in Switzerland Siemens"
+    },
+    {
+     "code": "03",
+     "label": "for ZSI 127 (train control system for narrow gauge applications in Switzerland, Spain), can be on lines with 3rd/4th  rail, where ETCS equipped trains pass"
+    },
+    {
+     "code": "04",
+     "label": "DB-AG"
+    },
+    {
+     "code": "05",
+     "label": "for pantograph to third rail switching at Rheinbraun Mining Railway in Germany (telegram structure according to SRS 5A)"
+    },
+    {
+     "code": "06",
+     "label": "RFF Functions"
+    },
+    {
+     "code": "07",
+     "label": "Bombardier Transportation Rail Control Solutions"
+    },
+    {
+     "code": "08",
+     "label": "PSD session establishment information for ETCS over GPRS (Denmark)"
+    },
+    {
+     "code": "09",
+     "label": "RSBB (UK)"
+    },
+    {
+     "code": "10",
+     "label": "MAV (Hungarian State Railways)"
+    },
+    {
+     "code": "100",
+     "label": "Transition Coherence Control"
+    },
+    {
+     "code": "101",
+     "label": "SNCF Functions"
+    },
+    {
+     "code": "102",
+     "label": "NTC Systems Functions"
+    },
+    {
+     "code": "103",
+     "label": "Automatic Selective Door Operation (ASDO) for Transport for New South Wales (Australia)"
+    },
+    {
+     "code": "11",
+     "label": "Train borne fire alarm (Netherlands)"
+    },
+    {
+     "code": "12",
+     "label": "RENFE, Used in Zaragoza-Huesca ERTMS TRK-L1, for the Spanish National functions FN-36"
+    },
+    {
+     "code": "13",
+     "label": "SNCB (projects EURO-TBL1 & EURO-TBL2)"
+    },
+    {
+     "code": "14",
+     "label": "TRAINGUARD MT – Trainstop"
+    },
+    {
+     "code": "15",
+     "label": "TRAINGUARD MT – ITC mode"
+    },
+    {
+     "code": "150",
+     "label": "Sweden (Banverket)"
+    },
+    {
+     "code": "16",
+     "label": "Door release function for Marmaray ERTMS project"
+    },
+    {
+     "code": "17",
+     "label": "CBTC balise message embedding for Marmaray ERTMS project"
+    },
+    {
+     "code": "18",
+     "label": "SŽ/RU Functions"
+    },
+    {
+     "code": "20",
+     "label": "ÖBB"
+    },
+    {
+     "code": "200",
+     "label": "Correct Side Door Enable Function for Auckland Metropolitan Rail Network"
+    },
+    {
+     "code": "21",
+     "label": "IZS"
+    },
+    {
+     "code": "210",
+     "label": "Correct Side Door Enable Function for Department of Planning, Transport and Infrastructure Network"
+    },
+    {
+     "code": "39",
+     "label": "Italian Railway FS, used currently in Pkt44 with destination = SCMT NTC"
+    },
+    {
+     "code": "44",
+     "label": "Queensland Rail Packet 44 Applications"
+    },
+    {
+     "code": "50",
+     "label": "Thales ETCS OBS"
+    },
+    {
+     "code": "97",
+     "label": "Localisation NExTEO"
+    },
+    {
+     "code": "98",
+     "label": "Track conditions for RER and suburban trains in areas operated with level NTC in France"
+    },
+    {
+     "code": "99",
+     "label": "Track conditions for national systems in areas not fitted with ETCS in Belgium"
+    }
+   ]
+  },
+  "etcs-equipment-on-board-levels": {
+   "size": 0,
+   "concepts": []
+  },
+  "etcs-situation": {
+   "size": 4,
+   "concepts": [
+    {
+     "code": "10",
+     "label": "none"
+    },
+    {
+     "code": "11",
+     "label": "0"
+    },
+    {
+     "code": "20",
+     "label": "1"
+    },
+    {
+     "code": "50",
+     "label": "NTC"
+    }
+   ]
+  }
+ },
+ "checks": {
+  "requiredOutsideEtcsDomain": [
+   "etcsNationalPacket44Function",
+   "etcsRestrictionsConditionsDoc"
+  ],
+  "requiredWithoutRinfIndex": [
+   "etcsNationalPacket44Function",
+   "etcsRestrictionsConditionsDoc"
+  ],
+  "classesNothingPointsTo": [
+   "era:RadioBlockCenter"
+  ],
+  "sharedWithVehicleType": [
+   "era:etcsBaseline",
+   "era:etcsInfill",
+   "era:etcsSystemCompatibility"
+  ],
+  "rcc": [
+   "era:trainIntegrityOnBoardRequired",
+   "era:etcsSystemCompatibility",
+   "era:etcsMVersion"
+  ],
+  "deprecated": [
+   {
+    "p": "era:etcsNationalPacket44",
+    "replacedBy": [
+     "era:etcsNationalPacket44Function",
+     "era:hasEtcsNationalPacket44"
+    ]
+   },
+   {
+    "p": "era:etcsOptionalFunctions",
+    "replacedBy": []
+   },
+   {
+    "p": "era:idPhoneErtmsRadioBlockCenter",
+    "replacedBy": [
+     "era:rbcID",
+     "era:rbcPhone"
+    ]
+   },
+   {
+    "p": "era:etcsSystemFunctionalitiesNextFiveYears",
+    "replacedBy": []
+   }
+  ],
+  "rbcIdRange": [
+   "xsd:integer"
+  ]
+ }
+}
