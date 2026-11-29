@@ -73,7 +73,8 @@
 }</code></pre>
 
     <h3>Events</h3>
-    <p><code>erc-select</code> fires when someone opens a record: <code>event.detail</code> is <code>{kind: 'organisation' | 'location', code}</code>.</p>
+    <p><code>erc-select</code> fires when someone opens a record: <code>event.detail</code> is <code>{kind: 'organisation' | 'location', code, name}</code>.</p>
+    <p><b><a href="usage.html">See it used: live examples →</a></b> a code picker in a form, your own colours, a sidebar, links, a frame, and the data without the interface.</p>
     <pre><code>document.querySelector('era-reference-codes')
   .addEventListener('erc-select', e =&gt; console.log(e.detail.kind, e.detail.code));</code></pre>
   </section>

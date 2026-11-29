@@ -122,14 +122,34 @@ WHERE {
 }
 GROUP BY ?code`;
 
-/* English labels of the domains of activity (role concepts) and of the countries in addresses. */
+/* English labels of the domains of activity (role concepts) and of the countries in addresses. Every label
+   is read, not a SAMPLE: some concepts have two (see pickLabel). */
 export const OCR_LABELS_QUERY = `${OCR_PREFIXES}
-SELECT ?kind ?id (SAMPLE(?l) AS ?label) WHERE {
+SELECT ?kind ?id (GROUP_CONCAT(DISTINCT STR(?l); separator="|~|") AS ?labels) WHERE {
   { ?r era:hasOrganisationRole ?x . BIND("role" AS ?kind) BIND(STRAFTER(STR(?x), "/organisation-roles/") AS ?id) }
   UNION { ?a locn:adminUnitL1 ?x . BIND("country" AS ?kind) BIND(STRAFTER(STR(?x), "/country/") AS ?id) }
   ?x skos:prefLabel ?l FILTER(LANG(?l) = "en" || LANG(?l) = "")
 }
 GROUP BY ?kind ?id`;
+
+/* 13 role concepts carry two English skos:prefLabels in OCR-KG's graph/skos (measured 2026-11-29; SKOS allows
+   one per language): "Infrastructure Manager" and "Infrastructure Manager (IM)", "Vehicle Keeper" and "Railway
+   Vehicle Keeper", … A SAMPLE then changes the wording from one read to the next. The wording the Reference
+   Data Portal uses wins; any other pair takes the alphabetically last, so the choice never changes. */
+export const PORTAL_ROLE_WORDING = new Set(['Assessment Body (AsBo) Certification Body', 'Designated Body',
+  'Entity in Charge of Maintenance (ECM)', 'ECM Certification Body', 'Infrastructure Manager (IM)', 'Vehicle Keeper',
+  'Railway Manufacturer', 'Notified Body (NoBo)', 'Vehicle Owner', 'Railway Representative Body',
+  'Railway Undertaking passenger', 'Railway Undertaking freight']);
+export function pickLabel(labels){
+  const ls = [...new Set(labels.map(l => l.trim()).filter(Boolean))].sort();
+  return ls.find(l => PORTAL_ROLE_WORDING.has(l)) || ls[ls.length - 1] || '';
+}
+/* The labels query's rows → {role: Map(id → label), country: Map(ISO3 → name)}. */
+export function labelMaps(rows){
+  const out = {role:new Map(), country:new Map()};
+  for(const r of rows) if(out[r.kind]) out[r.kind].set(r.id, pickLabel((r.labels || r.label || '').split('|~|')));
+  return out;
+}
 
 /* ------------------------------------------------------------------ *
  * Queries — primary location codes (rinf-plus)
@@ -307,6 +327,9 @@ export function asciiName(s){
   return String(s || '').replace(/[ßẞŁłØøÆæŒœĐđÐðÞþıĦħ]/g, c => SPECIAL[c]).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7E]/g, '');
 }
 export const fold = s => asciiName(s).toLowerCase().replace(/\s+/g, ' ').trim();
+/* A to Z on the letters: „ALSTOM…“ and "BARTEX" sort under A and B, not before everything. */
+export const sortKey = s => String(s || '').replace(/^[^\p{L}\p{N}]+/u, '');
+export const byName = (a, b) => sortKey(a.name).localeCompare(sortKey(b.name), 'en', {sensitivity:'base'}) || a.code.localeCompare(b.code);
 /* The other way a name is typed: "oebb" for ÖBB, "koeln" for Köln, "aarhus" for Århus. */
 const GERMANIC = {'ä':'ae','ö':'oe','ü':'ue','Ä':'Ae','Ö':'Oe','Ü':'Ue','å':'aa','Å':'Aa','ø':'oe','Ø':'Oe'};
 const foldAlt = s => fold(String(s || '').replace(/[äöüÄÖÜåÅøØ]/g, c => GERMANIC[c]));
@@ -541,7 +564,7 @@ export const ORG_COLUMNS = ['Organisation Name', 'Organisation Acronym', 'Code',
   'Address', 'Zipcode', 'City', 'Country', 'Email', 'Phone', 'Website', 'Revoked Codes', 'Domains of Activity',
   'VAT number', 'Legal number', 'IRI'];
 export function orgWorkbook(orgs, {roleLabel = id => id, countryLabel = c => c, fetched = new Date(), scope = 'every organisation code', queries = [], unlabelled = false} = {}){
-  const sorted = orgs.slice().sort((a, b) => a.name.localeCompare(b.name, 'en') || a.code.localeCompare(b.code));
+  const sorted = orgs.slice().sort(byName);
   const rows = sorted.map(o => [o.name, o.acronym, o.code, o.secondCode, '', asDate(o.allocated), o.street, o.zip, o.city,
     o.country ? countryLabel(o.country) : '', '', '', o.website, o.revoked, o.roles.map(roleLabel).sort().join('\n'), o.vat, o.legal, o.iri]);
   const revoked = sorted.filter(o => o.revoked).map(o => [o.name, o.revoked, asDate(o.revokedAt)]);
@@ -559,7 +582,7 @@ export function orgWorkbook(orgs, {roleLabel = id => id, countryLabel = c => c, 
       ['Revoked codes', 'OCR-KG keeps one revocation per organisation (its change activity), so an organisation that has had several shows only one.'],
       ['Domains of activity', unlabelled
         ? 'The organisation roles in OCR-KG, by their identifier (IM, RU-1, …): their labels could not be read when this file was made.'
-        : 'The organisation roles in OCR-KG, with their English labels; they can differ from the portal\'s wording.'],
+        : 'The organisation roles in OCR-KG, with their English labels. Where OCR-KG gives a role two English labels (13 roles do), the portal\'s wording is used. Roles can still differ from the portal\'s.'],
       ['Website', 'As OCR-KG publishes it (normalised to a full URL).'],
       ...queries.map((q, i) => ['SPARQL ' + (i + 1), q]),
     ]),

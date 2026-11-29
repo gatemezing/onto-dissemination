@@ -177,10 +177,46 @@ def main():
         check(sel(page3, "#orgList").is_hidden() and sel(page3, "#orgDetail").is_visible(), "a narrow column shows the detail alone")
         sel(page3, "#orgDetail button[data-back]").click()
         check(sel(page3, "#orgList").is_visible(), "and “← Results” goes back")
-        check(page3.evaluate("picked") == [{"kind": "organisation", "code": "0087"}], "the host hears erc-select")
+        check(page3.evaluate("picked") == [{"kind": "organisation", "code": "0087", "name": "Sncf Réseau"}], "the host hears erc-select, with the code and the name")
         check(page3.evaluate("location.hash") == "", "without sync-url, the host's address is left alone")
         check(page3.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1"), "no horizontal scroll")
         check(not errs3, f"no page errors {errs3[:3]}")
+
+        print("--- the usage page: every example runs, and its code is what runs")
+        page5 = browser.new_page(viewport={"width": 1366, "height": 900}, accept_downloads=True)
+        errs5, register = [], []
+        page5.on("pageerror", lambda e: errs5.append(str(e)))
+        page5.on("request", lambda r: register.append(1) if r.frame == page5.main_frame and r.method == "POST" and "one row each" in (r.post_data or "") else None)
+        page5.goto(base + "usage.html")
+        shown = {x.get_attribute("data-show"): x.inner_text() for x in page5.locator("pre[data-show]").all()}
+        check(len(shown) == 7 and not any("BASE" in v for v in shown.values()) and all("gatemezing.github.io/onto-dissemination/reference-codes" in v for v in shown.values() if "script" in v or "iframe" in v),
+              "seven code blocks, each pointing at the published element")
+        check("addEventListener('erc-select'" in shown["picker"] and 'no-header page-size="20"' in shown["picker"], "the picker's code is its source, as written")
+        for ex in ("embed", "picker", "brand", "sidebar", "data", "frame"):
+            page5.click(f'[data-demo="{ex}"] .run')
+        page5.wait_for_function("[...document.querySelectorAll('[data-demo] era-reference-codes')].every(e => e.org && e.org.status === 'ready')", timeout=90000)
+        check(len(register) == 2, f"four elements read the register once between them (+1 for the data example's own read): {len(register)} reads")
+        page5.click("#ru-find")
+        picker = page5.locator("#ru-picker era-reference-codes")
+        picker.locator("#orgQ").fill("sncf voyageurs")
+        page5.wait_for_timeout(350)
+        picker.locator("#orgQ").press("Enter")
+        page5.wait_for_timeout(300)
+        check(page5.input_value("#ru-code") == "1187" and page5.inner_text("#ru-name") == "SNCF-Voyageurs" and not page5.evaluate("document.getElementById('ru-picker').open"),
+              "the picker fills the form field from erc-select and closes")
+        check(page5.evaluate("getComputedStyle(document.querySelector('era-reference-codes.my-brand').shadowRoot.querySelector('#tab-org')).color") == "rgb(127, 220, 188)",
+              "the brand example's colours apply")
+        page5.wait_for_function("!document.getElementById('im-xlsx').hidden", timeout=60000)
+        n_im = int(page5.inner_text("#im-summary").split(" ")[0])
+        with page5.expect_download() as dl:
+            page5.click("#im-xlsx")
+        f = out / "im.xlsx"
+        dl.value.save_as(f)
+        ws = openpyxl.load_workbook(f).worksheets[0]
+        check(ws.max_row - 1 == n_im and "Infrastructure Manager (IM)" in (ws.cell(2, 15).value or ""), f"the data-only example: {n_im} managers, an Excel with labelled domains")
+        page5.frame_locator('[data-demo="frame"] iframe').locator("era-reference-codes").wait_for(timeout=30000)
+        check(page5.locator('[data-demo="frame"] iframe').count() == 1, "the frame example loads the published page")
+        check(not errs5, f"no page errors {errs5[:3]}")
         browser.close()
 
     print(f"{len(failures)} FAILED" if failures else "all checks pass")

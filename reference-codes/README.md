@@ -42,13 +42,26 @@ and `&header=1`.
 `--erc-list-height` and `--erc-detail-height`. The frame, header and footer are exposed as `::part()`.
 
 **Event.** `erc-select` bubbles out of the element when a record is opened, with
-`event.detail = {kind: 'organisation' | 'location', code}`.
+`event.detail = {kind: 'organisation' | 'location', code, name}`.
+
+**Live examples:** [usage.html](https://gatemezing.github.io/onto-dissemination/reference-codes/usage.html).
+Each example runs on the page, and the code beside it is exactly what runs:
+1. the plain embed;
+2. a code picker that fills a form field from the event;
+3. your own font and colours, light or dark;
+4. a narrow sidebar;
+5. links to a record;
+6. the data without the interface (infrastructure managers by country, as Excel);
+7. a frame.
+
+Elements on one page share their reads, so the register is fetched once however many there are.
 
 **Files.**
 - `era-reference-codes.js` — the element.
 - `era-reference-codes-core.js` — the queries, the records, the search and the Excel writer. It has
   no DOM and no dependencies, so it can be reused without the element.
 - `index.html` — the standalone page, with this guide.
+- `usage.html` — the live examples.
 
 ## How it behaves
 
@@ -85,7 +98,7 @@ and `&header=1`.
 | Email / Phone | — | **not in OCR-KG** |
 | Website | `foaf:homepage/foaf:page` | normalised in OCR-KG (`www.x.al` → `http://www.x.al/`); missing where the portal holds "To be provided" |
 | Revoked Codes | `era:changeActivity/era:revokedCode`, dated by `prov:atTime` | OCR-KG keeps **one revocation per organisation**: 111 of the workbook's 230 revoked codes, all dated alike; `----` placeholders are dropped |
-| Domains of Activity | `era:OrganisationRole` (`era:roleOf`, `era:hasOrganisationRole`), labelled `skos:prefLabel` | differ for 916 organisations: wording ("National safety authority" against "National Safety Authority (NSA)") and some roles present on one side only |
+| Domains of Activity | `era:OrganisationRole` (`era:roleOf`, `era:hasOrganisationRole`), labelled `skos:prefLabel` | differ for 916 organisations: wording ("National safety authority" against "National Safety Authority (NSA)") and some roles present on one side only. 13 role concepts have **two English `skos:prefLabel`s** in OCR-KG's `graph/skos` ("Infrastructure Manager" and "Infrastructure Manager (IM)"), which SKOS does not allow; the element uses the portal's wording of the two, so a label never changes between reads |
 | *(added)* VAT number, Legal number, IRI | `gr:vatID`, `gr:legalNumber`, the body's IRI | not in the portal |
 
 The Excel keeps the portal's sheet names (`DD-MM-YYYY__OrganisationCodes`, `RevokedCodes`) and its
@@ -129,8 +142,8 @@ which the page says so and offers to try again, rather than waiting for ever.
 ## Tests
 
 ```sh
-npm install --no-save sparqljs@3.7.3 && node --test reference-codes/tests/core.test.mjs   # 11 tests, offline
-python3 reference-codes/tests/live_check.py                                               # 35 checks, live, in Chromium
+npm install --no-save sparqljs@3.7.3 && node --test reference-codes/tests/core.test.mjs   # 13 tests, offline
+python3 reference-codes/tests/live_check.py                                               # 42 checks, live, in Chromium
 ```
 
 The unit tests:

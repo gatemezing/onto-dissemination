@@ -28,6 +28,7 @@ on:
       - 'scripts/assets/era-eratv-snapshot.json.gz'
       - 'reference-codes/*.js'
       - 'reference-codes/index.html'
+      - 'reference-codes/usage.html'
       - 'graphwiseAI-summit2026/connected-by-data-answers.html'
       - 'kgswc-2026-slides/**'
       - 'carto-rinf-open-data-slides/**'
@@ -84,7 +85,7 @@ jobs:
           cp graphwiseAI-summit2026/connected-by-data-answers.html _site/connected-by-data.html
           # The embeddable <era-reference-codes> element and its page; other sites load the .js from here.
           mkdir -p _site/reference-codes
-          cp reference-codes/index.html reference-codes/era-reference-codes.js reference-codes/era-reference-codes-core.js _site/reference-codes/
+          cp reference-codes/index.html reference-codes/usage.html reference-codes/era-reference-codes.js reference-codes/era-reference-codes-core.js _site/reference-codes/
 
       # The Slidev decks, built as static sites: KGSWC 2026 under /kgswc-2026/, FOSDEM 2027 under
       # /carto-rinf-open-data/. The builds need no browser: skip the dev dependencies and Playwright's

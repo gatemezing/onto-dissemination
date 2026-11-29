@@ -231,6 +231,14 @@ const COUNTRY_FALLBACK = {AUT:'Austria', BEL:'Belgium', BGR:'Bulgaria', HRV:'Cro
   NLD:'Netherlands', NOR:'Norway', POL:'Poland', PRT:'Portugal', ROU:'Romania', SVK:'Slovakia', SVN:'Slovenia', ESP:'Spain', SWE:'Sweden',
   CHE:'Switzerland', LIE:'Liechtenstein'};
 const PL_EXCEL_MAX = 2000;
+/* Several elements on one page share the big reads (the register, the location index, the labels):
+   one request each, whatever the number of elements. A failed read is forgotten, so "Try again" asks again. */
+const SHARED = new Map();
+function shared(endpoint, query, timeoutS){
+  const key = endpoint + '\n' + query;
+  if(!SHARED.has(key)) SHARED.set(key, C.sparqlCsv(endpoint, query, {timeoutS}).catch(err => { SHARED.delete(key); throw err; }));
+  return SHARED.get(key);
+}
 
 class EraReferenceCodes extends HTMLElement {
   constructor(){
@@ -336,7 +344,7 @@ class EraReferenceCodes extends HTMLElement {
     this.org.promise = (async () => {
       try{
         this.ensureLabels();   // in parallel; the list does not wait for them
-        const rows = await C.sparqlCsv(this.endpoints.ocr, C.ORG_INDEX_QUERY, {timeoutS:90});
+        const rows = await shared(this.endpoints.ocr, C.ORG_INDEX_QUERY, 90);
         this.org.items = rows.map(C.orgRecord).map(rec => ({rec, keys:C.orgKeys(rec)}));
         this.org.byCode = new Map(this.org.items.map(it => [it.rec.code, it.rec]));
         this.org.fetched = new Date();
@@ -355,9 +363,10 @@ class EraReferenceCodes extends HTMLElement {
   ensureLabels(){
     if(this.org.roleLabel.size) return Promise.resolve(true);
     if(this._labels) return this._labels;
-    const once = () => C.sparqlCsv(this.endpoints.ocr, C.OCR_LABELS_QUERY, {timeoutS:60});
-    this._labels = once().catch(() => once()).then(labels => {
-      for(const l of labels) (l.kind === 'role' ? this.org.roleLabel : this.org.countryLabel).set(l.id, l.label);
+    const once = () => shared(this.endpoints.ocr, C.OCR_LABELS_QUERY, 60);
+    this._labels = once().catch(() => once()).then(rows => {
+      const {role, country} = C.labelMaps(rows);
+      this.org.roleLabel = role; this.org.countryLabel = country;
       if(this.org.status === 'ready'){ this.fillOrgFilters(); this.renderOrgList(); this.renderOrgDetail(); }
       return true;
     }).catch(() => false).finally(() => { this._labels = null; });
@@ -380,7 +389,7 @@ class EraReferenceCodes extends HTMLElement {
     this.org.results = this.org.status !== 'ready' ? [] : C.search(this.org.items, q, C.scoreOrg,
       o => (!country || o.country === country) && (!role || o.roles.includes(role)) && (!revoked || !!o.revoked),
       /* equal scores: the tighter match first ("Sncf Réseau" before "SNCF Etoile d'Amiens"); A to Z when browsing */
-      (a, b) => (q ? a.name.length - b.name.length : 0) || a.name.localeCompare(b.name, 'en') || natural(a.code, b.code));
+      (a, b) => (q ? a.name.length - b.name.length : 0) || C.byName(a, b));
     this.org.filtered = !!(country || role || revoked);
     this.org.shown = this.pageSize;
     this.renderOrgList();
@@ -502,8 +511,8 @@ class EraReferenceCodes extends HTMLElement {
     this.pl.promise = (async () => {
       try{
         const [rows, graphs] = await Promise.all([
-          C.sparqlCsv(this.endpoints.rinf, C.PL_INDEX_QUERY, {timeoutS:180}),
-          C.sparqlCsv(this.endpoints.rinf, C.GRAPH_COUNTRIES_QUERY, {timeoutS:60}).catch(() => []),
+          shared(this.endpoints.rinf, C.PL_INDEX_QUERY, 180),
+          shared(this.endpoints.rinf, C.GRAPH_COUNTRIES_QUERY, 60).catch(() => []),
         ]);
         const graphCountry = new Map(graphs.map(g => [g.graph, g.country]));
         /* One entry per code: a code in two countries (ES04313 is French and Spanish) is listed once, under both. */
@@ -669,7 +678,17 @@ class EraReferenceCodes extends HTMLElement {
     try{ await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }catch{ btn.textContent = 'Select it'; }
     setTimeout(() => { btn.textContent = was; }, 1500);
   }
-  emit(kind, code){ this.dispatchEvent(new CustomEvent('erc-select', {detail:{kind, code}, bubbles:true, composed:true})); }
+  /* detail: {kind, code, name}. The name is what the element knows when the record opens: an organisation's
+     always; a location's when the index or its record has been read, '' otherwise. */
+  emit(kind, code){
+    let name = '';
+    if(kind === 'organisation') name = (this.org.byCode.get(code) || {}).name || '';
+    else{
+      const d = this.pl.details.get(code), it = this.pl.items.find(x => x.rec.code === code);
+      name = (d && d.rec && d.rec.name) || (it && it.rec.name) || '';
+    }
+    this.dispatchEvent(new CustomEvent('erc-select', {detail:{kind, code, name}, bubbles:true, composed:true}));
+  }
   readUrl(){
     if(!this.hasAttribute('sync-url')) return {};
     const p = new URLSearchParams(location.hash.slice(1));
