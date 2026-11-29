@@ -591,6 +591,16 @@ workbook of teleref.era.europa.eu (5,666 codes in both):
   - e-mail and phone;
   - "code details" (organisation or RICS code). Do not derive it from a
     4-digit code: 2,022 mismatches.
+- **13 role concepts have two English `skos:prefLabel`s** in `graph/skos`, which
+  SKOS forbids (S14). The pairs are "Infrastructure Manager" and "Infrastructure
+  Manager (IM)", "Vehicle Keeper" and "Railway Vehicle Keeper", "Railway
+  Undertaking passenger" and "…operating passenger trains " (with a trailing
+  space), and so on.
+  - A `SAMPLE(?label)` then changes the wording from one read to the next.
+  - Read them all and pick deterministically.
+  - The portal uses one of each pair (`PORTAL_ROLE_WORDING` in
+    `reference-codes/era-reference-codes-core.js`). Country labels have no
+    duplicates.
 - **Revocations: one per organisation.** `era:changeActivity` holds a single
   activity per body. 124 carry `era:revokedCode` and `prov:atTime`, against
   the portal's 230 revoked codes; the 111 in both have identical dates. Some

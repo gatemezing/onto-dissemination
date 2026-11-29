@@ -70,6 +70,22 @@ test('organisation search: codes first, accents and German spellings ignored', (
   assert.equal(C.search(orgs, '', C.scoreOrg).length, orgs.length);  // nothing typed: everything
 });
 
+test('a role with two English labels always reads the same, in the portal\'s wording', () => {
+  assert.equal(C.pickLabel(['Infrastructure Manager', 'Infrastructure Manager (IM)']), 'Infrastructure Manager (IM)');
+  assert.equal(C.pickLabel(['Infrastructure Manager (IM)', 'Infrastructure Manager']), 'Infrastructure Manager (IM)');   // order does not matter
+  assert.equal(C.pickLabel(['Railway Undertaking operating passenger trains ', 'Railway Undertaking passenger']), 'Railway Undertaking passenger');
+  assert.equal(C.pickLabel(['Member State', 'EU Member State']), 'Member State');      // no portal wording: the same one every time
+  assert.equal(C.pickLabel(['Citizen ']), 'Citizen');
+  const m = C.labelMaps([{kind:'role', id:'IM', labels:'Infrastructure Manager|~|Infrastructure Manager (IM)'}, {kind:'country', id:'FRA', labels:'France'}]);
+  assert.deepEqual([m.role.get('IM'), m.country.get('FRA')], ['Infrastructure Manager (IM)', 'France']);
+});
+
+test('A to Z on the letters, not the quotation marks', () => {
+  const names = ['„ALSTOM TRANSPORT S.A.“', '"BARTEX" Sp. z o.o.', 'Adif', 'Österreichische Bundesbahnen', 'Zillertalbahn']
+    .map((name, i) => ({name, code:String(i)})).sort(C.byName).map(o => o.name);
+  assert.deepEqual(names, ['Adif', '„ALSTOM TRANSPORT S.A.“', '"BARTEX" Sp. z o.o.', 'Österreichische Bundesbahnen', 'Zillertalbahn']);
+});
+
 test('location search: a name with or without its accents, words in any order', () => {
   const pls = [{code:'DE15705', name:'Köln Hbf'}, {code:'DE96252', name:'Köln Hbf, W 72'}, {code:'AT01001', name:'Wien Westbf (in Ws)'}]
     .map(rec => ({rec, keys:C.plKeys(rec)}));
