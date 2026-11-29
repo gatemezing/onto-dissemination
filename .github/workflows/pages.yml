@@ -26,9 +26,13 @@ on:
       - 'scripts/assets/era-eradis-snapshot.json.gz'
       - 'scripts/assets/era-eradis-certificates.json.gz'
       - 'scripts/assets/era-eratv-snapshot.json.gz'
+      - 'reference-codes/*.js'
+      - 'reference-codes/index.html'
+      - 'reference-codes/usage.html'
       - 'graphwiseAI-summit2026/connected-by-data-answers.html'
       - 'kgswc-2026-slides/**'
       - 'carto-rinf-open-data-slides/**'
+      - 'etcs-review/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -80,6 +84,9 @@ jobs:
           cp scripts/assets/era-eradis-certificates.json.gz _site/era-eradis-certificates.json.gz
           cp scripts/assets/era-eratv-snapshot.json.gz _site/era-eratv-snapshot.json.gz
           cp graphwiseAI-summit2026/connected-by-data-answers.html _site/connected-by-data.html
+          # The embeddable <era-reference-codes> element and its page; other sites load the .js from here.
+          mkdir -p _site/reference-codes
+          cp reference-codes/index.html reference-codes/usage.html reference-codes/era-reference-codes.js reference-codes/era-reference-codes-core.js _site/reference-codes/
 
       # The Slidev decks, built as static sites: KGSWC 2026 under /kgswc-2026/, FOSDEM 2027 under
       # /carto-rinf-open-data/. The builds need no browser: skip the dev dependencies and Playwright's
@@ -92,6 +99,7 @@ jobs:
           cache-dependency-path: |
             kgswc-2026-slides/package-lock.json
             carto-rinf-open-data-slides/package-lock.json
+            etcs-review/package-lock.json
 
       - name: Build the KGSWC 2026 slides
         working-directory: kgswc-2026-slides
@@ -108,6 +116,14 @@ jobs:
         run: |
           npm ci --omit=dev
           npx slidev build slides.md --base /onto-dissemination/carto-rinf-open-data/ --out ../_site/carto-rinf-open-data
+
+      - name: Build the ETCS review slides (ETCS in the ERA Knowledge Graph)
+        working-directory: etcs-review
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm ci --omit=dev
+          npx slidev build slides.md --base /onto-dissemination/etcs-review/ --out ../_site/etcs-review
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

@@ -10,11 +10,15 @@ against the acceptance checks of the type viewer:
 - no request carries credentials, and the snapshot holds no holder or note.
 
 Then, with the endpoint reachable, the same type is shown from a live query.
+Then TST (ERATV+), which asks for a login: a wrong password is refused and nothing changes; with
+ERATV_TST_USER and ERATV_TST_PASSWORD in the environment (never in a file), signing in moves the live queries,
+the workbench and the resource links to TST, sends the login to TST only, and signing out comes back to UAT.
 Needs Playwright (pip install playwright && playwright install chromium).
 
 Usage: python3 scripts/tests/eratv_viewer_check.py [--shots DIR]
+       ERATV_TST_USER=eratv-app-user ERATV_TST_PASSWORD=… python3 scripts/tests/eratv_viewer_check.py
 """
-import functools, gzip, http.server, json, pathlib, socketserver, sys, threading
+import functools, gzip, http.server, json, os, pathlib, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 
 ASSETS = pathlib.Path(__file__).resolve().parent.parent / "assets"
@@ -152,6 +156,50 @@ def main():
             check("queried live" in page.inner_text("#viewSource"), "live: the source line says so")
         else:
             print("     (ERATV-KG not reachable from here: live part skipped)")
+        ctx.close()
+
+        print("--- TST (ERATV+), behind a login")
+        ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+        page = ctx.new_page()
+        sent = []   # (host, carries a login)
+        page.on("request", lambda r: sent.append((r.url.split("/")[2], "authorization" in {k.lower() for k in r.headers})) if "test-era.europa.eu" in r.url else None)
+        page.goto(base)
+        page.wait_for_function("document.getElementById('liveText').textContent !== 'checking…'", timeout=30000)
+        check(page.inner_text("#srvText").startswith("UAT") and page.is_visible("#tstOpen"), "the page starts on UAT, offering to sign in to TST")
+        page.click("#tstOpen")
+        page.fill("#tstUser", "eratv-app-user")
+        page.fill("#tstPass", "not-the-password")
+        page.click("#tstGo")
+        page.wait_for_function("document.getElementById('tstErr').textContent.length > 0", timeout=30000)
+        check("did not accept" in page.inner_text("#tstErr") and page.inner_text("#srvText").startswith("UAT"),
+              "a wrong password is refused, and the page stays on UAT: " + page.inner_text("#tstErr"))
+        check(page.evaluate("sessionStorage.getItem('era-eratv-explorer:tst')") is None and page.input_value("#tstPass") == "",
+              "nothing is kept, and the password field is emptied")
+        user, pw = os.environ.get("ERATV_TST_USER"), os.environ.get("ERATV_TST_PASSWORD")
+        if user and pw:
+            sent.clear()
+            page.fill("#tstUser", user)
+            page.fill("#tstPass", pw)
+            with page.expect_navigation(timeout=60000):
+                page.click("#tstGo")
+            page.wait_for_function("document.getElementById('liveText').textContent.startsWith('reachable')", timeout=60000)
+            check(page.inner_text("#srvText") == f"TST (ERATV+), signed in as {user}" and page.is_visible("#tstOut"), "signed in: " + page.inner_text("#srvText"))
+            page.goto(f"{base}?type={MANY}")
+            page.wait_for_function("document.getElementById('viewSource').textContent.includes('live')", timeout=90000)
+            check("(TST)" in page.inner_text("#viewSource"), "the type's values are queried live from TST: " + page.inner_text("#viewSource")[:90])
+            heads = page.locator("table.vt thead tr").last.locator("th").all_inner_texts()
+            check(len(heads) - 2 == 1 + sets[MANY], f"the same {sets[MANY] + 1} value columns as the snapshot")
+            links = page.eval_on_selector_all("a[href*='test-era.europa.eu']", "as => as.map(a => a.href)")
+            check(links and all("graph.tst." in h for h in links), f"workbench and resource links go to TST ({len(links)})")
+            tst = [h for h, a in sent if h.startswith("graph.tst.")]
+            check(tst and all(a for h, a in sent if h.startswith("graph.tst.")), f"every request to TST carries the login ({len(tst)})")
+            check(not any(a for h, a in sent if not h.startswith("graph.tst.")), "and no other request does")
+            page.click("#tstOut")
+            page.wait_for_load_state()
+            page.wait_for_function("document.getElementById('srvText').textContent.startsWith('UAT')", timeout=30000)
+            check(page.evaluate("sessionStorage.getItem('era-eratv-explorer:tst')") is None, "signing out forgets the login and comes back to UAT")
+        else:
+            print("     (ERATV_TST_USER / ERATV_TST_PASSWORD not set: signing in to TST skipped)")
         ctx.close()
         browser.close()
 

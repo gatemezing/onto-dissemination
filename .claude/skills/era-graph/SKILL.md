@@ -378,6 +378,40 @@ rather than assuming a query bug:
   so test the limit in a browser. A query meant for such a link should be
   written tight, because every space costs 3 characters escaped.
 
+## Trackside ETCS — ERA Ontology v4.0.0 and RINF
+
+Measured 2026-11-29 on `rinf-plus`, in force that day (`etcs-review/` holds the scripts, data and slides):
+
+- **Model.** `era:RunningTrack` (or `era:CommonCharacteristicsSubset`) points with `era:etcs` to one
+  `era:ETCS` object, which carries the RINF 1.1.1.3.2.x / 1.2.1.1.1.x parameters. They moved there from the
+  track in v3.1.8. They are: level, baseline, M_version, system compatibility, infill, packet 44, restrictions,
+  train integrity, track conditions, level-crossing procedure, RBC reject reasons and the 13 SUBSET-026 national
+  values (`dNvroll` … `nationalValuesBrakeModel`).
+  - `etcsBaseline`, `etcsInfill` and `etcsSystemCompatibility` are the same IRIs on `era:VehicleType`.
+  - `era:RadioBlockCenter` has nothing pointing to it; the data reaches the 10 RBCs through `era:isPartOf`.
+- **The rule.** `era-sh:ETCSNon70ShapeSPARQLViolation`: an ETCS with level 1, 2 or 3 (concepts `/20`, `/30`,
+  `/80`) must state 27 parameters, or declare each `era:notYetAvailable` (`notApplicable` does not count). Level
+  70 ("under construction") gets the same checks as warnings. v4.0.0 made all of it Violation: the
+  Article 7 grace period is over.
+  - **Unsatisfiable as written.** Two of the 27, `etcsNationalPacket44Function` and `etcsRestrictionsConditionsDoc`,
+    have `rdfs:domain era:Track` (or a subset), shapes on `era:Track` and no RINF index, yet the rule asks for
+    them on the ETCS object.
+  - It also asks for them where `hasEtcsNationalPacket44` or `hasETCSRestrictionsConditions` is false.
+  - Result: 0 of 26,920 installed ETCS pass as written; read conditionally, 417; with `notApplicable` accepted,
+    1,306.
+- **Levels in force:**
+  - 131,150 ETCS objects, of which 26,920 are installed: 22,765 L1, 4,155 L2, none L3.
+  - 67,098 declare the level `notApplicable`, which is how managers say "no ETCS"; 17,023 have no level at all.
+  - **13,483 still use `etcs-levels/10`** ("N", deprecated in v3.1, removed in v4.0.0), and 6 use `/40` (old L3).
+  - MÁV uses "N" as a baseline and infill code.
+- **The 1.1.1.3.2.12–16 block is empty** on 94 % of installed ETCS. National values are published for 505.
+- **Count distinct objects:** a few ETCS objects sit in two Swiss datasets (SBB `0085` and the path allocator
+  `3915`), so per-graph sums overcount.
+- **`era:rbcID` became `xsd:integer` in v4.0.0;** all 10 RBC ids in RINF are strings.
+- **Synthetic data:** RDFGraphGen in Pyodide was not deterministic across page loads. It draws `sh:in` values
+  from Python sets of strings, and string hashing is randomised per process. Start Pyodide with
+  `env: { PYTHONHASHSEED: '0' }`.
+
 ## Legal index annotations
 
 Properties carry their position in the legislation. These are **independent
@@ -574,6 +608,62 @@ in `graph/skos`. Send `infer=false`.
   it after a data reload, and rebuild the snapshot
   (`node scripts/build-eratv-snapshot.js`) when it reports a difference.
 
+## OCR-KG — the Organisation Codes Register, against the Reference Data Portal
+
+Measured 2026-11-29, code by code against the "Download Organisation Codes"
+workbook of teleref.era.europa.eu (5,666 codes in both):
+
+- **Model.** `era:Body` (also `org:Organization`) with `era:organisationCode`,
+  `foaf:name` (= `rdfs:label`), `foaf:nick` (the acronym, 4,213), and
+  `era:alternativeCode` (the "second code", 146). Then:
+  - `dcterms:issued` is the portal's **allocation date**. `created` and
+    `modified` are load timestamps.
+  - `org:hasSite/org:siteAddress` leads to a `locn:Address`: `thoroughfare`,
+    `postCode`, `postName`, and `adminUnitL1` (an EU country IRI, labelled in
+    `graph/countries`).
+  - Websites sit at `foaf:homepage/foaf:page`, normalised to a full URL.
+  - `gr:vatID` and `gr:legalNumber` are not in the portal.
+  - Roles are `era:OrganisationRole`s (`era:roleOf` → body,
+    `era:hasOrganisationRole` → a concept under `concepts/organisation-roles/`
+    with an English `skos:prefLabel`). Each label has a single row, so the join
+    cannot multiply.
+- **Identical to the portal:** name, acronym, second code, street, zip code,
+  city; allocation date for 5,665 (one `0001-01-01` placeholder).
+- **Different:**
+  - Domains of activity differ for 916 organisations: label wording ("National
+    safety authority" against "National Safety Authority (NSA)") and roles on
+    one side only.
+- **Absent:**
+  - e-mail and phone;
+  - "code details" (organisation or RICS code). Do not derive it from a
+    4-digit code: 2,022 mismatches.
+- **13 role concepts have two English `skos:prefLabel`s** in `graph/skos`, which
+  SKOS forbids (S14). The pairs are "Infrastructure Manager" and "Infrastructure
+  Manager (IM)", "Vehicle Keeper" and "Railway Vehicle Keeper", "Railway
+  Undertaking passenger" and "…operating passenger trains " (with a trailing
+  space), and so on.
+  - A `SAMPLE(?label)` then changes the wording from one read to the next.
+  - Read them all and pick deterministically.
+  - The portal uses one of each pair (`PORTAL_ROLE_WORDING` in
+    `reference-codes/era-reference-codes-core.js`). Country labels have no
+    duplicates.
+- **Revocations: one per organisation.** `era:changeActivity` holds a single
+  activity per body. 124 carry `era:revokedCode` and `prov:atTime`, against
+  the portal's 230 revoked codes; the 111 in both have identical dates. Some
+  "revoked codes" are `----` placeholders, so filter `^-+$`.
+- **Whole register in one query:** `GROUP BY ?code` with `SAMPLE` per field
+  and `GROUP_CONCAT` of the roles, 2 s, 1.2 MB as CSV.
+- **RINF → OCR-KG join:** `era:infrastructureManager` →
+  `era:organisationCode|era:roleOf/era:organisationCode`. SNCF Réseau (0087)
+  manages 8,036 primary-location codes, ÖBB-Infrastruktur (0081) 2,573. No
+  primary location names DB InfraGO (0080).
+- **Primary locations without a name.** 24,796 of 48,855 codes have no
+  `era:primaryLocationName`, and a label that is only the code; most are
+  DB InfraGO's. The `era:opName` of an operational point with
+  `era:primaryLocation` to the code names every one of them (Köln Hbf →
+  DE15705). Show it as the point's name, not the location's. Some `opName`s
+  are padded with runs of spaces.
+
 ## ERA's SHACL shapes — PROD and UAT
 
 | Environment | Where | How a browser reads it |
@@ -669,6 +759,7 @@ from the browser and share a dependency-free XLSX writer.
 | `era-eradis-explorer.html` | `/eradis.html` | ERADIS-KG EC declarations and NoBo certificates with the ERADIS search forms, multi-country/multi-organisation pickers (nothing picked = all), over a snapshot, every search also as SPARQL and runnable live |
 | `era-shacl-viewer.html` | `/shapes.html` | ERA's SHACL shapes as navigable node-shape cards: PROD (live), UAT (published file), a PROD → UAT comparison, or the OWL gap analysis of the UAT release (axioms vs shapes, immediate actions, Markdown/CSV export); also any SHACL file dropped in |
 | `era-plc-extraction.html` | `/plc-extraction.html` | two tabs. **Countries on a date**: country facets with counts in force on a date, then one SPARQL query (shown, copyable, opens in the workbench) for any number of countries, one row per (country, code), strictly in force or undated. **One country, by national line**: one row per code, window in force on a date else the most recent ended one, optionally narrowed to the PLs referenced by the OPs on chosen lines. Country from `era:inCountry`, else the code prefix, else the dataset graph. `/op-rcc.html` redirects to it |
+| `reference-codes/` | `/reference-codes/` | the Reference Data Portal's organisation-code and primary-location-code search and Excel download, live from OCR-KG and rinf-plus, as an embeddable custom element `<era-reference-codes>` (core: `era-reference-codes-core.js`) |
 | `era-eratv-explorer.html` | `/eratv.html` | UAT ERATV-KG vehicle types: one column per configuration in ERATV numbering, a second type compared (≠ marks, "only differences", `?type=&compare=`), and the ERATV advanced-search fields; opens on a snapshot (`scripts/build-eratv-snapshot.js`), values live when ERATV-KG answers, every search also as SPARQL and checked live |
 
 Verified query sets with measurements live in `scripts/assets/rcc/` and

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using &lt;era-reference-codes&gt; — live examples</title>
+<meta name="description" content="Live examples of the era-reference-codes element: embed it, use it as a code picker in a form, give it your colours, put it in a sidebar, link to a record, frame it, or use its data without the interface.">
+<style>
+  :root{color-scheme:light;--accent:#1f4e79;--accent2:#2c6cb0;--muted:#5a6676;--border:#dbe2ea;--surface:#f5f7fa;--ink:#1a2330}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef2f6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);line-height:1.5}
+  a{color:var(--accent2)}
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 20px 70px}
+  header h1{margin:0;font-size:26px;color:var(--accent)}
+  header p{margin:6px 0 0;color:var(--muted);max-width:85ch}
+  nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 6px}
+  nav a{background:#fff;border:1px solid var(--border);border-radius:20px;padding:4px 12px;text-decoration:none;font-size:13px;color:var(--ink)}
+  nav a:hover{border-color:var(--accent2);color:var(--accent2)}
+  section.ex{background:#fff;border:1px solid var(--border);border-radius:14px;margin-top:18px;padding:18px 20px;scroll-margin-top:12px}
+  .ex h2{margin:0;font-size:18px;color:var(--accent);display:flex;gap:10px;align-items:baseline}
+  .ex h2 .n{font-size:12px;font-weight:700;color:#fff;background:var(--accent);border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .ex .why{margin:6px 0 12px;color:#2c3744;max-width:95ch}
+  .cols{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:18px;align-items:start}
+  .code{position:relative}
+  pre{background:#0f1724;color:#e6edf6;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:0;white-space:pre}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  .code pre{padding-top:34px}
+  .copy{position:absolute;top:30px;right:8px;border:1px solid #3a4a62;background:#1c2a40;color:#cfe0f5;border-radius:6px;padding:2px 9px;font:12px system-ui;cursor:pointer}
+  .copy:hover{background:#26385a}
+  .label{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;margin:0 0 6px}
+  .demo{border:1px dashed var(--border);border-radius:12px;padding:12px;min-height:120px;background:var(--surface)}
+  .demo .idle{color:var(--muted);text-align:center;padding:28px 10px}
+  .run{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 14px;font:600 13px system-ui;cursor:pointer}
+  .run:hover{filter:brightness(1.12)}
+  .run.secondary{background:#fff;color:var(--accent);border:1px solid var(--border)}
+  .notes{font-size:13px;color:var(--muted);margin:10px 0 0}
+  .notes li{margin:3px 0}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .err{color:#9a2b2b;font-size:13px}
+  /* what the examples' own markup uses (the host page's styles, not the element's) */
+  .host-form{display:grid;gap:10px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;max-width:520px}
+  .host-form label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+  .host-form .row{display:flex;gap:8px}
+  .host-form input{flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font:15px ui-monospace,Menlo,monospace}
+  .host-form button{padding:8px 12px;border:1px solid var(--accent2);background:#fff;color:var(--accent2);border-radius:8px;cursor:pointer;font-weight:600}
+  .host-form output{font-size:14px;color:var(--ink);min-height:1.4em}
+  dialog.picker{width:min(1000px,94vw);border:none;border-radius:14px;padding:0;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  dialog.picker::backdrop{background:rgba(15,23,36,.45)}
+  dialog.picker .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border)}
+  dialog.picker .bar b{color:var(--accent)}
+  dialog.picker .bar button{border:1px solid var(--border);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+  .bars{display:grid;gap:4px;margin-top:8px}
+  .bars div{display:grid;grid-template-columns:9em 1fr 3em;gap:8px;align-items:center;font-size:13px}
+  .bars span.bar{height:10px;background:var(--accent2);border-radius:5px}
+  .bars span.n{text-align:right;font-variant-numeric:tabular-nums}
+  footer{margin-top:24px;color:var(--muted);font-size:12.5px}
+  @media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Using <code>&lt;era-reference-codes&gt;</code></h1>
+    <p>Seven ways to put ERA's organisation codes and primary location codes in your pages. Each example runs here, live
+      against ERA's knowledge graphs, and the code beside it is exactly what runs: copy it as it is. The elements on this page
+      share one copy of the data, so the register is read once however many examples you start.
+      The element itself: <a href="./">reference-codes</a> · <a href="https://github.com/gatemezing/onto-dissemination/tree/main/reference-codes" target="_blank" rel="noopener">README</a>.</p>
+    <nav aria-label="Examples">
+      <a href="#embed">1 · Embed</a><a href="#picker">2 · A code picker in a form</a><a href="#brand">3 · Your colours</a>
+      <a href="#sidebar">4 · A sidebar</a><a href="#links">5 · Links to a record</a><a href="#data">6 · The data, no interface</a>
+      <a href="#frame">7 · In a frame</a><a href="#reference">Reference</a>
+    </nav>
+  </header>
+
+  <!-- ============================================================== 1 -->
+  <section class="ex" id="embed" aria-labelledby="embed-h">
+    <h2 id="embed-h"><span class="n">1</span>Embed it</h2>
+    <p class="why">One script and one element give the whole thing: both tabs, search, details and the Excel downloads.
+      It sizes itself to its container and keeps its styles to itself.</p>
+    <div class="cols">
+      <div class="code"><p class="label">HTML</p><pre data-show="embed"></pre></div>
+      <div><p class="label">Live</p><div class="demo" data-demo="embed"></div></div>
+    </div>
+  </section>
+  <script type="text/plain" id="t-embed">
+<era-reference-codes></era-reference-codes>
+  </script>
+
+  <!-- ============================================================== 2 -->
+  <section class="ex" id="picker" aria-labelledby="picker-h">
+    <h2 id="picker-h"><span class="n">2</span>A code picker in a form</h2>
+    <p class="why">A form asks for an organisation code; few people know it by heart. Open the element in a dialog, let them
+      search by name, and fill the field from the <code>erc-select</code> event, which carries the code and the name.</p>
+    <div class="cols">
+      <div class="code"><p class="label">HTML and script</p><pre data-show="picker"></pre></div>
+      <div><p class="label">Live</p><div class="demo" data-demo="picker"></div>
+        <ul class="notes"><li>Try: “Find a code”, type <i>sncf voyageurs</i> and pick the first result.</li>
+          <li><code>tab="org"</code> keeps it on organisations; for a location field use <code>tab="plc"</code> and <code>kind === 'location'</code>.</li></ul></div>
+    </div>
+  </section>
+  <script type="text/plain" id="t-picker">
+<form class="host-form" onsubmit="return false">
+  <label>Railway undertaking — organisation code
+    <span class="row">
+      <input id="ru-code" name="ruCode" placeholder="e.g. 1187" autocomplete="off">
+      <button type="button" id="ru-find">Find a code…</button>
+    </span>
+  </label>
+  <output id="ru-name" for="ru-code"></output>
+</form>
+<dialog class="picker" id="ru-picker" aria-label="Find an organisation code">
+  <div class="bar"><b>Find an organisation code</b><button type="button" id="ru-close">Close</button></div>
+  <era-reference-codes tab="org" no-header page-size="20"></era-reference-codes>
+</dialog>
+  </script>
+  <script type="text/plain" id="s-picker">
+const dialog = document.getElementById('ru-picker');
+document.getElementById('ru-find').addEventListener('click', () => dialog.showModal());
+document.getElementById('ru-close').addEventListener('click', () => dialog.close());
+dialog.querySelector('era-reference-codes').addEventListener('erc-select', e => {
+  if (e.detail.kind !== 'organisation') return;
+  document.getElementById('ru-code').value = e.detail.code;
+  document.getElementById('ru-name').textContent = e.detail.name;
+  dialog.close();
+});
+  </script>
+
+  <!-- ============================================================== 3 -->
+  <section class="ex" id="brand" aria-labelledby="brand-h">
+    <h2 id="brand-h"><span class="n">3</span>Your colours, your font, light or dark</h2>
+    <p class="why">CSS custom properties set on the element restyle it: font, accent, surfaces, corners.
+      <code>theme="dark"</code> switches the palette; <code>theme="auto"</code> follows the visitor's system.</p>
+    <div class="cols">
+      <div class="code"><p class="label">HTML and CSS</p><pre data-show="brand"></pre></div>
+      <div><p class="label">Live</p><div class="demo" data-demo="brand"></div></div>
+    </div>
+  </section>
+  <script type="text/plain" id="t-brand">
+<style>
+  era-reference-codes.my-brand {
+    --erc-font: Georgia, "Times New Roman", serif;
+    --erc-accent: #0b6b4f;
+    --erc-accent-2: #0e8a66;
+    --erc-accent-soft: #e3f4ee;
+    --erc-radius: 4px;
+    --erc-list-height: 300px;
+  }
+  era-reference-codes.my-brand[theme="dark"] {
+    --erc-accent: #7fdcbc;
+    --erc-accent-2: #7fdcbc;
+    --erc-accent-soft: #163b31;
+  }
+</style>
+<era-reference-codes class="my-brand" theme="dark" no-header></era-reference-codes>
+  </script>
+
+  <!-- ============================================================== 4 -->
+  <section class="ex" id="sidebar" aria-labelledby="sidebar-h">
+    <h2 id="sidebar-h"><span class="n">4</span>In a sidebar</h2>
+    <p class="why">In a narrow column the element shows the results, then the record in their place, with “← Results” to
+      go back. It follows the width it is given, not the window's. Here it opens on primary locations.</p>
+    <div class="cols">
+      <div class="code"><p class="label">HTML</p><pre data-show="sidebar"></pre>
+        <ul class="notes"><li>The location index (48,855 codes) takes about 15 s to load, once; a full code typed and entered opens at once.</li></ul></div>
+      <div><p class="label">Live</p><div class="demo" data-demo="sidebar"></div></div>
+    </div>
+  </section>
+  <script type="text/plain" id="t-sidebar">
+<aside style="width: 360px; max-width: 100%">
+  <era-reference-codes tab="plc" no-header page-size="15"
+                       style="--erc-list-height: 340px"></era-reference-codes>
+</aside>
+  </script>
+
+  <!-- ============================================================== 5 -->
+  <section class="ex" id="links" aria-labelledby="links-h">
+    <h2 id="links-h"><span class="n">5</span>Links to a record</h2>
+    <p class="why">With <code>sync-url</code>, the open record lives in the page address, so it can be bookmarked, shared or
+      linked from anywhere. Without it (the default), the element leaves the host page's address alone.</p>
+    <div class="cols">
+      <div class="code"><p class="label">HTML</p><pre data-show="links"></pre></div>
+      <div><p class="label">Try these links</p>
+        <div class="demo">
+          <table>
+            <tr><th>Link</th><th>Opens</th></tr>
+            <tr><td><a href="./#org=0087" target="_blank" rel="noopener"><code>#org=0087</code></a></td><td>SNCF Réseau, with the 8,036 primary locations it manages</td></tr>
+            <tr><td><a href="./#org=0081" target="_blank" rel="noopener"><code>#org=0081</code></a></td><td>ÖBB-Infrastruktur, and its 2,573 primary locations</td></tr>
+            <tr><td><a href="./#plc=AT01001" target="_blank" rel="noopener"><code>#plc=AT01001</code></a></td><td>Wien Westbf, with its manager ÖBB-Infrastruktur</td></tr>
+            <tr><td><a href="./?embed=1&amp;theme=dark#plc=DE15705" target="_blank" rel="noopener"><code>?embed=1&amp;theme=dark#plc=DE15705</code></a></td><td>Köln Hbf, framed and dark</td></tr>
+          </table>
+        </div></div>
+    </div>
+  </section>
+  <script type="text/plain" id="t-links">
+<era-reference-codes sync-url></era-reference-codes>
+
+<!-- then link to it: -->
+<a href="https://example.org/codes#org=0087">SNCF Réseau</a>
+<a href="https://example.org/codes#plc=AT01001">Wien Westbf</a>
+  </script>
+
+  <!-- ============================================================== 6 -->
+  <section class="ex" id="data" aria-labelledby="data-h">
+    <h2 id="data-h"><span class="n">6</span>The data, without the interface</h2>
+    <p class="why">The element's data side is a module of its own, with no interface and no dependencies:
+      the same queries, records, search and Excel writer, for your own pages and scripts.
+      Here: every organisation holding the Infrastructure Manager role, counted by country, and offered as Excel.</p>
+    <div class="cols">
+      <div class="code"><p class="label">Script (a module)</p><pre data-show="data"></pre></div>
+      <div><p class="label">Live</p><div class="demo" data-demo="data"></div></div>
+    </div>
+  </section>
+  <script type="text/plain" id="t-data">
+<p id="im-summary">Reading the register…</p>
+<div id="im-bars" class="bars"></div>
+<p><button type="button" id="im-xlsx" class="run secondary" hidden>Download them as Excel</button></p>
+  </script>
+  <script type="text/plain" id="s-data">
+import { ENDPOINTS, ORG_INDEX_QUERY, OCR_LABELS_QUERY, sparqlCsv, orgRecord, labelMaps, orgWorkbook, buildXlsx }
+  from 'BASE/era-reference-codes-core.js';
+
+const [rows, labels] = await Promise.all([
+  sparqlCsv(ENDPOINTS.ocr, ORG_INDEX_QUERY),     // the register, one row per code
+  sparqlCsv(ENDPOINTS.ocr, OCR_LABELS_QUERY),    // English names of roles and countries
+]);
+const { role: roleName, country: countryName } = labelMaps(labels);
+
+const orgs = rows.map(orgRecord);
+const managers = orgs.filter(o => o.roles.includes('IM'));   // "Infrastructure Manager (IM)"
+
+const byCountry = {};
+for (const o of managers) byCountry[o.country] = (byCountry[o.country] || 0) + 1;
+const top = Object.entries(byCountry).sort((a, b) => b[1] - a[1]).slice(0, 8);
+
+document.getElementById('im-summary').textContent =
+  `${managers.length} of ${orgs.length} organisations hold the Infrastructure Manager role.`;
+document.getElementById('im-bars').innerHTML = top.map(([c, n]) =>
+  `<div><span>${countryName.get(c) || c}</span><span class="bar" style="width:${100 * n / top[0][1]}%"></span><span class="n">${n}</span></div>`).join('');
+
+const button = document.getElementById('im-xlsx');
+button.hidden = false;
+button.onclick = async () => {
+  const blob = await buildXlsx(orgWorkbook(managers, { scope: 'Infrastructure managers',
+    roleLabel: id => roleName.get(id) || id, countryLabel: c => countryName.get(c) || c }));
+  const a = Object.assign(document.createElement('a'),
+    { href: URL.createObjectURL(blob), download: 'infrastructure-managers.xlsx' });
+  a.click();
+};
+  </script>
+
+  <!-- ============================================================== 7 -->
+  <section class="ex" id="frame" aria-labelledby="frame-h">
+    <h2 id="frame-h"><span class="n">7</span>In a frame</h2>
+    <p class="why">Where a site cannot load scripts from elsewhere, frame the published page with <code>?embed=1</code>:
+      the element alone, nothing around it. It also takes <code>&amp;tab=plc</code>, <code>&amp;theme=dark</code> and <code>&amp;header=1</code>.</p>
+    <div class="cols">
+      <div class="code"><p class="label">HTML</p><pre data-show="frame"></pre></div>
+      <div><p class="label">Live</p><div class="demo" data-demo="frame"></div></div>
+    </div>
+  </section>
+  <script type="text/plain" id="t-frame">
+<iframe src="BASE/?embed=1&amp;tab=plc"
+        title="ERA organisation and location codes"
+        style="width: 100%; height: 640px; border: 0"></iframe>
+  </script>
+
+  <!-- ============================================================== reference -->
+  <section class="ex" id="reference" aria-labelledby="reference-h">
+    <h2 id="reference-h">Reference</h2>
+    <div class="cols">
+      <div>
+        <p class="label">Attributes</p>
+        <table>
+          <tr><th>Attribute</th><th>Effect</th></tr>
+          <tr><td><code>tab="org|plc"</code></td><td>the tab that opens first</td></tr>
+          <tr><td><code>theme="light|dark|auto"</code></td><td>palette; <code>auto</code> follows the system</td></tr>
+          <tr><td><code>sync-url</code></td><td>keep the open record in the address</td></tr>
+          <tr><td><code>no-header</code></td><td>hide the element's title</td></tr>
+          <tr><td><code>page-size</code></td><td>results before “Show more” (50)</td></tr>
+          <tr><td><code>ocr-endpoint</code>, <code>rinf-endpoint</code></td><td>another copy of OCR-KG or RINF</td></tr>
+        </table>
+        <p class="label" style="margin-top:14px">Event</p>
+        <table><tr><td><code>erc-select</code></td><td><code>detail: {kind: 'organisation' | 'location', code, name}</code>, bubbling out of the element when a record opens</td></tr></table>
+      </div>
+      <div>
+        <p class="label">CSS custom properties</p>
+        <table>
+          <tr><td><code>--erc-font</code>, <code>--erc-mono</code></td><td>text and code fonts</td></tr>
+          <tr><td><code>--erc-accent</code>, <code>--erc-accent-2</code>, <code>--erc-accent-soft</code></td><td>titles and codes; links, focus and hover; the selected row</td></tr>
+          <tr><td><code>--erc-bg</code>, <code>--erc-surface</code>, <code>--erc-border</code>, <code>--erc-text</code>, <code>--erc-muted</code>, <code>--erc-mark</code></td><td>surfaces, text, search highlight</td></tr>
+          <tr><td><code>--erc-radius</code>, <code>--erc-list-height</code>, <code>--erc-detail-height</code></td><td>corners; where the list and the record scroll</td></tr>
+        </table>
+        <p class="label" style="margin-top:14px">Core module exports</p>
+        <p style="font-size:13px;margin:0"><code>ENDPOINTS</code>, <code>ORG_INDEX_QUERY</code>, <code>PL_INDEX_QUERY</code>, <code>plDetailQuery(codes)</code>,
+          <code>managedLocationsQuery(code)</code>, <code>sparqlCsv(endpoint, query)</code>, <code>orgRecord</code>, <code>plIndexRecord</code>,
+          <code>plDetailRecord</code>, <code>search</code>, <code>scoreOrg</code>, <code>scorePl</code>, <code>buildXlsx(sheets)</code>,
+          <code>orgWorkbook</code>, <code>plWorkbook</code>, <code>asciiName</code>, <code>inForce</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Data: <a href="https://graph.data.era.europa.eu/" target="_blank" rel="noopener">graph.data.era.europa.eu</a> — OCR-KG and rinf-plus, read live by your browser.
+    What each field is and what the graphs do not hold: <a href="https://github.com/gatemezing/onto-dissemination/blob/main/reference-codes/README.md#where-each-field-comes-from" target="_blank" rel="noopener">README</a>.</footer>
+</div>
+
+<script type="module">
+  /* The examples: each section shows its template (and script) as code, and runs the same text.
+     BASE stands for where the element is published; here it runs from this copy. */
+  import './era-reference-codes.js';
+  const PUBLIC = 'https://gatemezing.github.io/onto-dissemination/reference-codes';
+  const LOCAL = new URL('.', location.href).href.replace(/\/$/, '');
+  const SCRIPT_TAG = `<script type="module" src="${PUBLIC}/era-reference-codes.js"><\/script>`;
+  const dedent = t => {
+    const lines = t.replace(/^\n+|\s+$/g, '').split('\n');
+    const pad = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
+    return lines.map(l => l.slice(pad)).join('\n');
+  };
+  const markup = id => dedent(document.getElementById('t-' + id).textContent);   // the source as written
+  const script = id => { const s = document.getElementById('s-' + id); return s ? dedent(s.textContent) : ''; };
+  const shown = id => {
+    if(id === 'data') return `<script type="module">\n${script(id).replaceAll('BASE', PUBLIC)}\n<\/script>`;
+    const parts = [];
+    if(id !== 'frame') parts.push(SCRIPT_TAG, '');
+    parts.push(markup(id).replaceAll('BASE', PUBLIC));
+    if(script(id)) parts.push('', '<script>', script(id), '<\/script>');
+    return parts.join('\n');
+  };
+  for(const pre of document.querySelectorAll('pre[data-show]')){
+    const id = pre.dataset.show, text = shown(id);
+    pre.innerHTML = '<code></code>'; pre.firstChild.textContent = text;
+    const b = Object.assign(document.createElement('button'), {type:'button', className:'copy', textContent:'Copy'});
+    b.addEventListener('click', async () => {
+      try{ await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }catch{ b.textContent = 'Select it'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+    });
+    pre.parentElement.appendChild(b);
+  }
+  async function run(id, demo){
+    demo.innerHTML = markup(id).replaceAll('BASE', LOCAL);
+    const code = script(id);
+    if(!code) return;
+    const url = URL.createObjectURL(new Blob([code.replaceAll('BASE', LOCAL)], {type:'text/javascript'}));
+    try{ await import(url); }
+    catch(err){ demo.insertAdjacentHTML('beforeend', '<p class="err"></p>'); demo.lastElementChild.textContent = 'The example failed: ' + err.message; }
+    finally{ URL.revokeObjectURL(url); }
+  }
+  for(const demo of document.querySelectorAll('[data-demo]')){
+    const id = demo.dataset.demo;
+    demo.innerHTML = '<div class="idle"><button type="button" class="run">▶ Run this example</button></div>';
+    demo.querySelector('.run').addEventListener('click', () => run(id, demo));
+  }
+</script>
+</body>
+</html>

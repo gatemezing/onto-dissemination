@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organisation and location codes — ERA reference data</title>
+<meta name="description" content="Search ERA organisation codes and RINF primary location codes by name or code, and download them as Excel, live from ERA's knowledge graphs (OCR-KG and rinf-plus).">
+<style>
+  :root{color-scheme:light;--accent:#1f4e79;--muted:#5a6676;--border:#dbe2ea;--surface:#f5f7fa}
+  body{margin:0;background:#eef2f6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1a2330;line-height:1.5}
+  .wrap{max-width:1200px;margin:0 auto;padding:24px 20px 60px}
+  .top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .top h1{margin:0;font-size:24px;color:var(--accent)}
+  .top p{margin:0;color:var(--muted)}
+  .embed{margin-top:28px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 22px}
+  .embed h2{margin:0 0 6px;font-size:17px;color:var(--accent)}
+  .embed h3{margin:18px 0 6px;font-size:14px}
+  .embed p,.embed li{color:#2c3744;font-size:14px}
+  pre{background:#0f1724;color:#e6edf6;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:6px 0}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.92em}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .copyBtn{float:right;border:1px solid var(--border);background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font:inherit;font-size:12px}
+  footer{margin-top:22px;color:var(--muted);font-size:12.5px}
+  footer a{color:#2c6cb0}
+  /* embed=1: only the component, for an iframe */
+  body.embedded{background:transparent}
+  body.embedded .wrap{padding:0;max-width:none}
+  body.embedded .top,body.embedded .embed,body.embedded footer{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Organisation and location codes</h1>
+    <p>ERA reference data for the Telematics TSI, live from ERA's knowledge graphs.</p>
+  </div>
+
+  <era-reference-codes id="erc" sync-url no-header></era-reference-codes>
+
+  <section class="embed" aria-labelledby="embedTitle">
+    <h2 id="embedTitle">Put it in your page</h2>
+    <p>One script and one element. Nothing to build or install; the page's visitors query ERA's public endpoints directly.</p>
+    <button type="button" class="copyBtn" data-copy="snippet">Copy</button>
+    <pre id="snippet"><code>&lt;script type="module" src="https://gatemezing.github.io/onto-dissemination/reference-codes/era-reference-codes.js"&gt;&lt;/script&gt;
+&lt;era-reference-codes&gt;&lt;/era-reference-codes&gt;</code></pre>
+    <p>Or, where scripts from other sites are not allowed, as a frame:</p>
+    <pre><code>&lt;iframe src="https://gatemezing.github.io/onto-dissemination/reference-codes/?embed=1" title="ERA organisation and location codes"
+        style="width:100%;height:900px;border:0"&gt;&lt;/iframe&gt;</code></pre>
+
+    <h3>Attributes</h3>
+    <table>
+      <tr><th>Attribute</th><th>Values</th><th>Effect</th></tr>
+      <tr><td><code>tab</code></td><td><code>org</code> (default), <code>plc</code></td><td>Which tab opens first.</td></tr>
+      <tr><td><code>theme</code></td><td><code>light</code> (default), <code>dark</code>, <code>auto</code></td><td><code>auto</code> follows the visitor's system setting.</td></tr>
+      <tr><td><code>sync-url</code></td><td>present or not</td><td>Keeps the open record in the address (<code>#org=0087</code>, <code>#plc=AT01001</code>), so it can be bookmarked and shared.</td></tr>
+      <tr><td><code>no-header</code></td><td>present or not</td><td>Hides the component's own title, when your page has one.</td></tr>
+      <tr><td><code>page-size</code></td><td>a number (50)</td><td>Results shown before “Show more”.</td></tr>
+      <tr><td><code>ocr-endpoint</code>, <code>rinf-endpoint</code></td><td>a SPARQL endpoint URL</td><td>Point it at another copy of OCR-KG or RINF (a test server, say).</td></tr>
+    </table>
+    <p>With <code>?embed=1</code>, this page also takes <code>&amp;theme=dark</code>, <code>&amp;tab=plc</code> and <code>&amp;header=1</code>.</p>
+
+    <h3>Styling</h3>
+    <p>Set any of these on the element to match your site:</p>
+    <pre><code>era-reference-codes {
+  --erc-font: "Your Font", sans-serif;
+  --erc-accent: #004494;        /* titles, codes, main button */
+  --erc-accent-2: #0a6fd6;      /* links, focus, hover */
+  --erc-bg: #fff;  --erc-surface: #f5f7fa;  --erc-border: #dbe2ea;
+  --erc-text: #1a2330;  --erc-muted: #5a6676;  --erc-radius: 10px;
+  --erc-list-height: 560px;     /* the results list scrolls past this */
+}</code></pre>
+
+    <h3>Events</h3>
+    <p><code>erc-select</code> fires when someone opens a record: <code>event.detail</code> is <code>{kind: 'organisation' | 'location', code, name}</code>.</p>
+    <p><b><a href="usage.html">See it used: live examples →</a></b> a code picker in a form, your own colours, a sidebar, links, a frame, and the data without the interface.</p>
+    <pre><code>document.querySelector('era-reference-codes')
+  .addEventListener('erc-select', e =&gt; console.log(e.detail.kind, e.detail.code));</code></pre>
+  </section>
+
+  <footer>
+    Data: <a href="https://graph.data.era.europa.eu/" target="_blank" rel="noopener">graph.data.era.europa.eu</a> — OCR-KG (organisation codes) and rinf-plus (primary location codes).
+    What is and is not published there is listed under “About the data” above, and on each workbook's About sheet.
+    Source and method: <a href="https://github.com/gatemezing/onto-dissemination/tree/main/reference-codes" target="_blank" rel="noopener">reference-codes/README.md</a>.
+    ← <a href="../">ERA Graph Explorer</a>
+  </footer>
+</div>
+<script type="module">
+  /* Attributes first: the element reads `tab` when it starts, which is as soon as its script loads. */
+  const p = new URLSearchParams(location.search), el = document.getElementById('erc');
+  if(p.get('embed') === '1'){
+    document.body.classList.add('embedded');
+    if(p.get('header') !== '1') el.setAttribute('no-header', ''); else el.removeAttribute('no-header');
+  }
+  if(['light', 'dark', 'auto'].includes(p.get('theme'))) el.setAttribute('theme', p.get('theme'));
+  if(p.get('tab') === 'plc' && !location.hash) el.setAttribute('tab', 'plc');
+  await import('./era-reference-codes.js');
+  document.querySelector('[data-copy="snippet"]').addEventListener('click', async e => {
+    try{ await navigator.clipboard.writeText(document.getElementById('snippet').textContent); e.target.textContent = 'Copied'; }
+    catch{ e.target.textContent = 'Select it'; }
+    setTimeout(() => { e.target.textContent = 'Copy'; }, 1500);
+  });
+</script>
+</body>
+</html>

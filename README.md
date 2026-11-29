@@ -30,12 +30,14 @@ the same search live on request (see [Data snapshots](#data-snapshots)).
 | ERADIS Explorer (EC declarations and NoBo certificates, ERADIS search forms) | https://gatemezing.github.io/onto-dissemination/eradis.html |
 | ERATV Explorer (authorised vehicle types: one column per configuration, two types compared, the ERATV advanced-search fields; UAT ERATV-KG, with a snapshot) | https://gatemezing.github.io/onto-dissemination/eratv.html |
 | Primary Locations in RINF (every `era:PrimaryLocation` of the countries you pick, on a date, as CSV from one SPARQL query; or one country narrowed to national lines) | https://gatemezing.github.io/onto-dissemination/plc-extraction.html |
+| Organisation and location codes (the Reference Data Portal's search and Excel download, live from OCR-KG and RINF, as an element any page can embed: `<era-reference-codes>`) | https://gatemezing.github.io/onto-dissemination/reference-codes/ |
 | Synthetic RINF and EVR Data (realistic synthetic Turtle from the UAT SHACL shapes with RDFGraphGen. RINF: tracks, sidings, platform edges and tunnels linked to their sections and stations with `era:hasPart`/`era:isPartOf`, on a map. EVR + ERATV: vehicles with valid EVNs, vehicle types with ERATV numbers, type authorisations with EINs, invented keepers, owners and ECMs, and the `vpa:` chain from type authorisation to registration; graph, checks and export) | https://gatemezing.github.io/onto-dissemination/synthetic.html |
 | SHACL Shape Viewer (ERA's PROD and UAT validation shapes, a PROD → UAT comparison, an OWL gap analysis of the UAT release candidate with the immediate actions to fix, or your own SHACL file, as a navigable diagram) | https://gatemezing.github.io/onto-dissemination/shapes.html |
 | Interoperable Europe reusability answers | https://gatemezing.github.io/onto-dissemination/interopable-eu-portal-answers.html |
 | Connected by data — ERA's answers, Graphwise AI Summit 2026 panel | https://gatemezing.github.io/onto-dissemination/connected-by-data.html |
 | Slides: A Semantic Backbone for European Rail Data Exchange (KGSWC 2026) | https://gatemezing.github.io/onto-dissemination/kgswc-2026/ |
 | Slides: Build on the rail graph (FOSDEM 2027, Railways and Open Transport devroom) | https://gatemezing.github.io/onto-dissemination/carto-rinf-open-data/ |
+| Slides: ETCS in the ERA Knowledge Graph (for EBA and the ETCS Laboratory: the v4.0.0 ETCS model, RINF ETCS data quality, synthetic ETCS data, with a two-minute demo) | https://gatemezing.github.io/onto-dissemination/etcs-review/ |
 
 The live-query tools link to each other in their footers. No other page links
 yet to the Holobox Frame, the ERATV Explorer, Primary Locations in RINF, the SHACL Shape Viewer or the
@@ -51,7 +53,7 @@ the scripts that build each extract, so they stay current with the files.
 
 | Extract | Used by | Latest extraction | Built by |
 |---|---|---|---|
-| RINF parameter catalogue — every ERA property with a RINF index, with per-country coverage | RINF Parameter Values explorer | <!-- extract:rinf-catalog -->2026-11-28 — 293 properties (221 populated), 27 countries, 100 datasets<!-- /extract:rinf-catalog --> | `scripts/build-rinf-parameter-catalog.py`, checked nightly (see [below](#keeping-the-rinf-parameter-snapshot-fresh)) |
+| RINF parameter catalogue — every ERA property with a RINF index, with per-country coverage | RINF Parameter Values explorer | <!-- extract:rinf-catalog -->2026-11-29 — 293 properties (221 populated), 27 countries, 100 datasets<!-- /extract:rinf-catalog --> | `scripts/build-rinf-parameter-catalog.py`, checked nightly (see [below](#keeping-the-rinf-parameter-snapshot-fresh)) |
 | ERADIS EC declarations, organisations, TSIs and directives | ERADIS Explorer | <!-- extract:eradis-declarations -->2026-11-19 — 22,256 declarations<!-- /extract:eradis-declarations --> | `scripts/build-eradis-snapshot.py` |
 | ERADIS NoBo certificates | ERADIS Explorer | <!-- extract:eradis-certificates -->2026-11-19 — 43,615 certificates<!-- /extract:eradis-certificates --> | `scripts/build-eradis-snapshot.py` |
 | ERATV vehicle types: the search index and every type's values per configuration, with property names and ERATV numbers from the ERA ontology release | ERATV Explorer, when ERATV-KG cannot be read | <!-- extract:eratv -->2026-11-25, 4,149 vehicle types<!-- /extract:eratv --> | `scripts/build-eratv-snapshot.js` |
@@ -245,11 +247,19 @@ from the ERA ontology release (`--tag`, default `v4.0.0`) and its SKOS, then
 from ERATV-KG's own ontology and SKOS graphs, so the page needs no ontology at
 run time. A type's values are queried live whenever ERATV-KG answers; the
 comments field always is, because the snapshot carries no authorisation
-holders, comments or notes. The page sends no credentials. The ERATV+ server
-(`graph.tst.data.test-era.europa.eu`) answers 401 to anonymous queries
-(measured 2026-11-25), so the page does not use it yet; its type query
-already reads that layout (graphs under `https://data.europa.eu/949/graph/eratv/`
-except `notes/`, `derived/` and `links/`, and `era:hasVehicleTypeConfiguration`).
+holders, comments or notes.
+
+**Live server: UAT or TST.** By default the live queries go to UAT, anonymously, with no credentials of any kind.
+The ERATV+ server (`graph.tst.data.test-era.europa.eu`) asks for a login. "Sign in to TST" in the source bar
+checks the user name (`eratv-app-user` by default) and password with one query, then keeps them for that browser
+tab only (`sessionStorage`). From then on, every live query, the workbench links and the resource links go to
+TST. The login travels as Basic auth to TST only, which its CORS preflight allows, and never in the address.
+Signing out, or a login TST stops accepting, brings the page back to UAT.
+
+Measured 2026-11-29 with the login, TST's `graph/eratv` holds the same 856,176 triples as UAT's, plus 2,251
+per-type graphs. The type query reads those too: graphs under `https://data.europa.eu/949/graph/eratv/`
+except `notes/`, `derived/` and `links/`, and `era:hasVehicleTypeConfiguration`. All 23 parity searches and
+the snapshot agree with TST as with UAT.
 The data has gaps the page shows rather than fills: no type carries a type
 name (`rdfs:label`, ERATV 1.1), no authorisation holder resolves to an
 organisation, ERATV-KG mints a configuration IRI per parameter set (so two
@@ -258,9 +268,12 @@ coded values it uses have a label, in ERATV-KG or in the v4.0.0 SKOS. Tested
 by [scripts/tests/eratv-explorer.test.js](scripts/tests/eratv-explorer.test.js)
 (`npm install --no-save sparqljs@3.7.3 && node --test scripts/tests/eratv-explorer.test.js`),
 against the live graph by `node scripts/tests/eratv-live-parity.js` (the 23
-searches both ways, and the snapshot against live answers), and in a browser
-by `python3 scripts/tests/eratv_viewer_check.py` (the type view's acceptance
-checks, from the snapshot alone and live, in both colour schemes).
+searches both ways, and the snapshot against live answers). Set `ERATV_ENDPOINT`,
+`ERATV_USER` and `ERATV_PASSWORD` to run it against TST. In a browser,
+`python3 scripts/tests/eratv_viewer_check.py` runs the type view's acceptance
+checks, from the snapshot alone and live, in both colour schemes. It also checks
+a refused TST login, and, with `ERATV_TST_USER` and `ERATV_TST_PASSWORD` set,
+signing in and out of TST. Pass passwords through the environment, never in a file.
 
 <a id="plc-extraction"></a>
 **[era-plc-extraction.html](scripts/assets/era-plc-extraction.html)** —
@@ -379,6 +392,24 @@ whichever tab produced it. The rules, as implemented:
   `not applicable` instead (names and NUTS 3). Dates are ISO 8601; an open end
   reads `no data`. Text that a spreadsheet could run as a formula gets a leading
   apostrophe; numbers stay numbers.
+
+**[reference-codes/](reference-codes/)** — Organisation and location codes
+(published as `/reference-codes/`). It does what ERA's Reference Data Portal
+(teleref.era.europa.eu) does:
+- search organisation codes by name, acronym or code;
+- search primary location codes by name or code;
+- download the organisation codes as Excel, in the portal's two worksheets and columns.
+
+Everything is read live from OCR-KG and RINF, and the whole thing is one custom element,
+`<era-reference-codes>`, that any web page can embed with a single script tag. It also does what
+the portal does not:
+- accent-insensitive search, which also finds an organisation by a code it no longer holds;
+- organisation ↔ location cross-links;
+- a location Excel.
+
+[reference-codes/README.md](reference-codes/README.md) has the integration guide, a field-by-field
+comparison with the portal's workbook (what OCR-KG holds, what it lacks: e-mail, phone, code type,
+most revoked codes), the measured query times and the tests.
 
 **[era-shacl-viewer.html](scripts/assets/era-shacl-viewer.html)** — shows
 what a SHACL shapes graph asks of the data. Each node shape is a card listing
