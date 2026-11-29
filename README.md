@@ -246,11 +246,19 @@ from the ERA ontology release (`--tag`, default `v4.0.0`) and its SKOS, then
 from ERATV-KG's own ontology and SKOS graphs, so the page needs no ontology at
 run time. A type's values are queried live whenever ERATV-KG answers; the
 comments field always is, because the snapshot carries no authorisation
-holders, comments or notes. The page sends no credentials. The ERATV+ server
-(`graph.tst.data.test-era.europa.eu`) answers 401 to anonymous queries
-(measured 2026-11-25), so the page does not use it yet; its type query
-already reads that layout (graphs under `https://data.europa.eu/949/graph/eratv/`
-except `notes/`, `derived/` and `links/`, and `era:hasVehicleTypeConfiguration`).
+holders, comments or notes.
+
+**Live server: UAT or TST.** By default the live queries go to UAT, anonymously, with no credentials of any kind.
+The ERATV+ server (`graph.tst.data.test-era.europa.eu`) asks for a login. "Sign in to TST" in the source bar
+checks the user name (`eratv-app-user` by default) and password with one query, then keeps them for that browser
+tab only (`sessionStorage`). From then on, every live query, the workbench links and the resource links go to
+TST. The login travels as Basic auth to TST only, which its CORS preflight allows, and never in the address.
+Signing out, or a login TST stops accepting, brings the page back to UAT.
+
+Measured 2026-11-29 with the login, TST's `graph/eratv` holds the same 856,176 triples as UAT's, plus 2,251
+per-type graphs. The type query reads those too: graphs under `https://data.europa.eu/949/graph/eratv/`
+except `notes/`, `derived/` and `links/`, and `era:hasVehicleTypeConfiguration`. All 23 parity searches and
+the snapshot agree with TST as with UAT.
 The data has gaps the page shows rather than fills: no type carries a type
 name (`rdfs:label`, ERATV 1.1), no authorisation holder resolves to an
 organisation, ERATV-KG mints a configuration IRI per parameter set (so two
@@ -259,9 +267,12 @@ coded values it uses have a label, in ERATV-KG or in the v4.0.0 SKOS. Tested
 by [scripts/tests/eratv-explorer.test.js](scripts/tests/eratv-explorer.test.js)
 (`npm install --no-save sparqljs@3.7.3 && node --test scripts/tests/eratv-explorer.test.js`),
 against the live graph by `node scripts/tests/eratv-live-parity.js` (the 23
-searches both ways, and the snapshot against live answers), and in a browser
-by `python3 scripts/tests/eratv_viewer_check.py` (the type view's acceptance
-checks, from the snapshot alone and live, in both colour schemes).
+searches both ways, and the snapshot against live answers). Set `ERATV_ENDPOINT`,
+`ERATV_USER` and `ERATV_PASSWORD` to run it against TST. In a browser,
+`python3 scripts/tests/eratv_viewer_check.py` runs the type view's acceptance
+checks, from the snapshot alone and live, in both colour schemes. It also checks
+a refused TST login, and, with `ERATV_TST_USER` and `ERATV_TST_PASSWORD` set,
+signing in and out of TST. Pass passwords through the environment, never in a file.
 
 <a id="plc-extraction"></a>
 **[era-plc-extraction.html](scripts/assets/era-plc-extraction.html)** —

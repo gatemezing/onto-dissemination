@@ -7,7 +7,10 @@
    types in the index, and the same values per configuration for a sample of
    types. Needs network access to graph.uat.data.test-era.europa.eu.
 
-   Run:  node scripts/tests/eratv-live-parity.js        (Node 18 or later) */
+   Run:  node scripts/tests/eratv-live-parity.js        (Node 18 or later)
+   Against ERATV+ on TST, which asks for a login (never write the password in a file):
+         ERATV_ENDPOINT=https://graph.tst.data.test-era.europa.eu/repositories/ERATV-KG \
+         ERATV_USER=eratv-app-user ERATV_PASSWORD=… node scripts/tests/eratv-live-parity.js */
 const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib');
 
 const html = fs.readFileSync(path.join(__dirname, '../assets/era-eratv-explorer.html'), 'utf8');
@@ -15,10 +18,14 @@ const mod = {exports: {}};
 vm.runInContext([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n'),
   vm.createContext({module: mod, console, URL, URLSearchParams}));
 const V = mod.exports;
+const ENDPOINT = process.env.ERATV_ENDPOINT || V.ENDPOINT;
+const AUTH = process.env.ERATV_USER
+  ? {Authorization: 'Basic ' + Buffer.from(`${process.env.ERATV_USER}:${process.env.ERATV_PASSWORD || ''}`).toString('base64')} : {};
+console.log('endpoint:', ENDPOINT, AUTH.Authorization ? `(as ${process.env.ERATV_USER})` : '(anonymous)');
 
 async function sparql(query){
-  const res = await fetch(V.ENDPOINT, {method: 'POST',
-    headers: {'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'text/tab-separated-values'},
+  const res = await fetch(ENDPOINT, {method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'text/tab-separated-values', ...AUTH},
     body: 'infer=false&query=' + encodeURIComponent(query)});
   if(!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
   return V.parseTsv(await res.text());
@@ -87,7 +94,7 @@ const form = over => Object.assign(V.emptyForm(), over);
   const flat = t => JSON.stringify({direct: [...t.direct], sets: t.sets.map(x => ({...x, values: [...x.values]}))});
   const pick = [X.types.find(t => t.tsis.length > 2), X.types.find(t => t.key.includes('The%20Netherlands')), ...X.types.filter((t, i) => i % 400 === 7)]
     .filter((t, i, all) => t && snapKeys.has(t.key) && all.findIndex(x => x && x.key === t.key) === i);
-  const res = await fetch(V.ENDPOINT, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/sparql-results+json'},
+  const res = await fetch(ENDPOINT, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/sparql-results+json', ...AUTH},
     body: 'infer=false&query=' + encodeURIComponent(V.typeValuesQuery(pick.map(t => t.uri)))});
   const liveModels = V.typeModels((await res.json()).results.bindings);
   let differ = 0;
