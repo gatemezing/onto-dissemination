@@ -68,8 +68,8 @@ for c in ("EtcsModel", "LevelBars", "ImTable", "Completeness", "RuleReadings", "
 check((ROOT / "public" / "assets" / "etcs-synthetic-demo.webm").stat().st_size > 1_000_000, "the demo video is there")
 
 if "--build" in sys.argv:
-    r = subprocess.run(["npx", "slidev", "build", "slides.md", "--out", str(ROOT / "dist")], cwd=ROOT, capture_output=True, text=True)
-    check(r.returncode == 0 and (ROOT / "dist" / "index.html").exists(), "the slides build")
+    r = subprocess.run(["npm", "run", "build"], cwd=ROOT, capture_output=True, text=True)   # the relative build a server gets
+    check(r.returncode == 0 and (ROOT / "dist" / "index.html").exists(), "the slides build (tests/check_server_build.py serves them)")
 
 print(f"{len(failures)} FAILED" if failures else "all checks pass")
 sys.exit(1 if failures else 0)

@@ -3,3 +3,4 @@ dist/
 .slidev/
 *.local
 __pycache__/
+*.zip

@@ -5,10 +5,12 @@
   "description": "ETCS in the ERA Knowledge Graph: the ontology v4.0.0 model, RINF data quality, and synthetic ETCS data - Slidev presentation",
   "scripts": {
     "dev": "slidev slides.md --open",
-    "build": "slidev build slides.md",
+    "build": "slidev build slides.md --base ./ --out dist",
+    "package": "python3 scripts/package_for_server.py",
     "export": "slidev export slides.md --output dist/etcs-review.pdf"
   },
   "dependencies": {
+    "@fontsource/source-sans-3": "5.3.1",
     "@slidev/cli": "53.1.0",
     "@slidev/theme-default": "0.25.0",
     "vue": "3.5.45"

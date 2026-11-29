@@ -18,16 +18,47 @@ directly, so nothing on a slide is typed by hand.
 | `scripts/measure_rinf_etcs.py` → `data/rinf-etcs-quality.json` | Every ETCS object on a running track in force on the day, measured on `rinf-plus`: level, the 27 required parameters, coded values against the v4.0.0 vocabularies, the rule read four ways, RBCs, deprecated properties. Every query is saved with its result. |
 | `slides.md`, `components/` | The deck. `EtcsModel`, `ParamTable`, `LevelBars`, `ImTable`, `Completeness`, `RuleReadings` and `CrossTab` read the two JSON files. |
 | `demo/record_demo.py` → `public/assets/etcs-synthetic-demo.webm` | Records the two-minute demo from the real synthetic-data page. |
-| `tests/` | `check_deck.py` (offline) and `synthetic_etcs_check.py` (live, in a browser). |
+| `scripts/package_for_server.py` | Builds the deck and packs it in one zip for a web server, with deployment notes. See [Deploy on a server](#deploy-on-a-server). |
+| `tests/` | `check_deck.py` (offline), `check_server_build.py` (the build as a server serves it) and `synthetic_etcs_check.py` (live, in a browser). |
 
 ```sh
 python3 etcs-review/scripts/measure_rinf_etcs.py            # ~2 min against graph.data.era.europa.eu; --day 2027-01-01 for another date
 python3 etcs-review/scripts/extract_ontology_etcs.py        # needs rdflib
-cd etcs-review && npm ci && npx slidev slides.md            # or: npx slidev build slides.md
+cd etcs-review && npm ci && npx slidev slides.md            # or: npm run build (→ dist/, see below)
 python3 etcs-review/tests/check_deck.py [--build]           # the data files agree; every figure in the slides resolves
+python3 etcs-review/tests/check_server_build.py             # builds dist/ and serves it, offline, at a root and a sub-path
 python3 etcs-review/tests/synthetic_etcs_check.py           # the ETCS additions to the synthetic-data page
 python3 etcs-review/demo/record_demo.py                     # needs Playwright's Chromium and ffmpeg (playwright install chromium ffmpeg)
 ```
+
+## Deploy on a server
+
+```sh
+cd etcs-review && npm ci && npm run package     # → etcs-review-slides-<date>.zip
+```
+
+The zip holds a folder `etcs-review/` to copy to any directory of any web server, and `DEPLOY.txt` for whoever runs
+the server. `npm run build` alone writes the same folder to `dist/`.
+
+- **Any path, no rebuild.** The build uses a relative base (`--base ./`), and slides are addressed after a `#`
+  (`#/1` to `#/18`, presenter view `#/presenter/1`). So the folder works at `/`, `/etcs-review/` or deeper, with no
+  rewrite rules.
+- **No external requests.** The deck runs on an intranet without internet access, and visitors' browsers contact
+  no third party.
+  - The font, Source Sans 3 (SIL OFL 1.1), comes from `@fontsource/source-sans-3` and is bundled. It is no longer
+    fetched from Google Fonts.
+  - Slidev's own Google Fonts and its CDN favicon are turned off in the headmatter (`fonts.provider: none`,
+    `favicon: /favicon.svg`).
+- **Server settings.** Static files only. Serve `.webm` as `video/webm`: nginx, Apache and Caddy do so by default,
+  and `DEPLOY.txt` gives the IIS `mimeMap`. HTTP or HTTPS is needed, because module scripts do not run from `file://`.
+- **Checked.** `tests/check_server_build.py` serves `dist/` from a site root and from `/intranet/decks/etcs-review/`,
+  in a browser that blocks every request leaving the server. It checks that:
+  - every slide renders, with its logos, the bundled font and the demo video (119.5 s, `video/webm`);
+  - the presenter view shows the notes;
+  - no request fails.
+
+GitHub Pages builds its own copy with an absolute base (`.github/workflows/pages.yml`). That copy also makes no
+external requests now.
 
 ## What the measurement found (in force on 29 November 2026)
 
