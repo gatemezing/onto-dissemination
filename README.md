@@ -38,6 +38,7 @@ the same search live on request (see [Data snapshots](#data-snapshots)).
 | Slides: A Semantic Backbone for European Rail Data Exchange (KGSWC 2026) | https://gatemezing.github.io/onto-dissemination/kgswc-2026/ |
 | Slides: Build on the rail graph (FOSDEM 2027, Railways and Open Transport devroom) | https://gatemezing.github.io/onto-dissemination/carto-rinf-open-data/ |
 | Slides: ETCS in the ERA Knowledge Graph (for EBA and the ETCS Laboratory: the v4.0.0 ETCS model, RINF ETCS data quality, synthetic ETCS data, with a two-minute demo) | https://gatemezing.github.io/onto-dissemination/etcs-review/ |
+| Slides: ERA Ontology, one shared language for European rail data (webinar introduction, 3 December 2026; PowerPoint version served alongside) | https://gatemezing.github.io/onto-dissemination/era-ontology-webinar-intro/ |
 
 The live-query tools link to each other in their footers. No other page links
 yet to the Holobox Frame, the ERATV Explorer, Primary Locations in RINF, the SHACL Shape Viewer or the
