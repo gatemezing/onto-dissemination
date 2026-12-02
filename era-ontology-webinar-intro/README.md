@@ -4,10 +4,10 @@ The introduction to the ERA Ontology webinar of 3 December 2026, for everyone wh
 railway information. It takes 8 slides to cover:
 - the problem;
 - what the ontology does;
-- why it matters;
-- how to engage;
 - its identity card;
-- governance and identifiers.
+- why it matters;
+- governance and identifiers;
+- how to engage.
 
 It closes with a thank-you slide that gathers the reference links.
 
@@ -44,7 +44,7 @@ python3 era-ontology-webinar-intro/tests/check_deck.py              # build, the
   - Licence: `cc:license` is Decision 2017/863, which is EUPL v1.2.
   - Legal basis: ERA's terminology pages give Article 4(8) of Directive (EU) 2016/797 as the legal basis of the
     ERA Vocabulary and Ontology.
-- **Namespaces on slide 7.**
+- **Namespaces on the governance slide (slide 6).**
   - `http://data.europa.eu/949/` holds the regulated core: the core terms and the rail resources.
   - `http://data.europa.eu/dy6/` is for non-regulated extension work. Extension terms go under
     `dy6/def/{prefix}/` and their SKOS concepts under `dy6/id/concepts/{concept}`.
