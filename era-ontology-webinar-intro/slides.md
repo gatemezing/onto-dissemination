@@ -86,6 +86,44 @@ class: wb
 -->
 
 ---
+class: wb era-blue
+---
+
+# ERA Ontology identity card
+
+<p class="lead">A governed, open and reusable semantic asset for the European railway system.</p>
+
+<div class="abs idcard" style="top: 131px; left: 44px; right: 44px; height: 362px">
+  <img src="/assets/photo6.jpg" class="abs photo" style="top: 20px; left: 22px; width: 268px; height: 265px" alt="A certified document with the EU flag, linked to icons of trains, tracks, organisations and data layers" />
+  <div class="abs" style="top: 20px; left: 320px; width: 350px">
+    <div class="lbl issuer">European Union Agency for Railways</div>
+    <div class="lbl" style="margin-top: 16px">What it is</div>
+    <div class="val">Human and machine-readable definitions, relations and quality rules for rail data.</div>
+    <div class="lbl" style="margin-top: 14px">Owner</div>
+    <div class="val">European Union Agency for Railways (ERA).</div>
+    <div class="lbl" style="margin-top: 14px">Legal anchor</div>
+    <div class="val">Article 4(8) of Directive (EU) 2016/797; ERA vocabulary is used for RINF infrastructure data.</div>
+  </div>
+  <div class="abs" style="top: 50px; left: 688px; width: 184px">
+    <div class="lbl">Current release</div>
+    <div class="release">4.0.0</div>
+    <div class="val" style="color: var(--muted); font-size: 14px">Issued 23 November 2026</div>
+    <div class="lbl" style="margin-top: 18px">Open foundations</div>
+    <div class="pills"><span class="k-purple">RDF</span><span class="k-blue">OWL</span><span class="k-green">SKOS</span><span class="k-terra">SHACL</span></div>
+    <div class="val" style="color: var(--muted); font-size: 12px; margin-top: 8px">EUPL v1.2 · reuses DCAT-AP and Core Vocabularies</div>
+  </div>
+  <div class="abs mrz" style="left: 22px; right: 22px; bottom: 18px"><span class="lbl">Main ontology namespace</span><a href="http://data.europa.eu/949/" target="_blank">http://data.europa.eu/949/</a></div>
+</div>
+
+<!--
+[Sources]
+- Identity card adapted from Slides-links-GraphwiseSubmit2026 and RINF-ERA Ontology-EASA2026.
+- Release information from ERA Ontology Version 4.0.0 documentation, issued 23 November 2026.
+- Visual in this file was generated with Microsoft Copilot.
+[/Sources]
+-->
+
+---
 class: wb
 ---
 
@@ -107,69 +145,6 @@ class: wb
 <!--
 [Sources]
 - Benefits synthesised from ERA ontology presentation material and Webinar Ontology draft.
-- Visual in this file was generated with Microsoft Copilot.
-[/Sources]
--->
-
----
-class: wb
----
-
-# How to engage after this webinar
-
-<p class="lead">Start with a business question, not with an ontology tool.</p>
-
-<img src="/assets/photo5.jpg" class="abs photo" style="top: 132px; left: 44px; width: 412px; height: 274px" alt="Webinar participants around a shared screen showing a European rail map, with books and laptops of linked data" />
-<div class="abs callout ask" style="top: 423px; left: 44px; width: 412px; height: 62px"><ph-question-fill />Where would shared meaning remove friction in your work?</div>
-<div class="abs stops" style="top: 125px; left: 497px; width: 439px">
-  <div class="stop k-blue"><div class="disc">1</div><b>Explore</b><span>Browse the vocabulary and application guides.</span></div>
-  <div class="stop k-blue"><div class="disc">2</div><b>Test</b><span>Try an existing query against the knowledge graph.</span></div>
-  <div class="stop k-teal"><div class="disc">3</div><b>Map</b><span>Match your data to ERA concepts and identifiers.</span></div>
-  <div class="stop k-teal"><div class="disc">4</div><b>Validate</b><span>Use published quality rules early in your pipeline.</span></div>
-  <div class="stop k-green"><div class="disc">5</div><b>Contribute</b><span>Raise gaps through the public governance process.</span></div>
-</div>
-
-<!--
-[Sources]
-- Engagement sequence adapted from ERA ontology presentation material.
-- Visual in this file was generated with Microsoft Copilot.
-[/Sources]
--->
-
----
-class: wb era-blue
----
-
-# ERA Ontology identity card
-
-<p class="lead">A governed, open and reusable semantic asset for the European railway system.</p>
-
-<div class="abs idcard" style="top: 131px; left: 44px; right: 44px; height: 362px">
-  <img src="/assets/photo6.jpg" class="abs photo" style="top: 20px; left: 22px; width: 268px; height: 265px" alt="A certified document with the EU flag, linked to icons of trains, tracks, organisations and data layers" />
-  <div class="abs" style="top: 20px; left: 320px; width: 350px">
-    <div class="lbl issuer">European Union Agency for Railways</div>
-    <div class="lbl" style="margin-top: 16px">What it is</div>
-    <div class="val">Human- and machine-readable definitions, relations and quality rules for rail data.</div>
-    <div class="lbl" style="margin-top: 14px">Owner</div>
-    <div class="val">European Union Agency for Railways (ERA).</div>
-    <div class="lbl" style="margin-top: 14px">Legal anchor</div>
-    <div class="val">Article 4(8) of Directive (EU) 2016/797; ERA vocabulary is used for RINF infrastructure data.</div>
-  </div>
-  <div class="abs" style="top: 50px; left: 688px; width: 184px">
-    <div class="lbl">Current release</div>
-    <div class="release">4.0.0</div>
-    <div class="val" style="color: var(--muted); font-size: 14px">Issued 23 November 2026</div>
-    <div class="lbl" style="margin-top: 18px">Open foundations</div>
-    <div class="pills"><span class="k-purple">RDF</span><span class="k-blue">OWL</span><span class="k-green">SKOS</span><span class="k-terra">SHACL</span></div>
-    <div class="val" style="color: var(--muted); font-size: 12px; margin-top: 8px">EUPL v1.2 · reuses DCAT-AP and Core Vocabularies</div>
-  </div>
-  <div class="abs mrz" style="left: 22px; right: 22px; bottom: 18px"><span class="lbl">Main ontology namespace</span><a href="http://data.europa.eu/949/" target="_blank">http://data.europa.eu/949/</a></div>
-</div>
-
-<!--
-[Sources]
-- Identity card adapted from Slides-links-GraphwiseSubmit2026 and RINF-ERA Ontology-EASA2026.
-- Release information from ERA Ontology Version 4.0.0 documentation, issued 23 November 2026.
 - Visual in this file was generated with Microsoft Copilot.
 [/Sources]
 -->
@@ -213,6 +188,31 @@ class: wb
 -->
 
 ---
+class: wb
+---
+
+# How to engage after this webinar
+
+<p class="lead">Start with a business question, not with an ontology tool.</p>
+
+<img src="/assets/photo5.jpg" class="abs photo" style="top: 132px; left: 44px; width: 412px; height: 274px" alt="Webinar participants around a shared screen showing a European rail map, with books and laptops of linked data" />
+<div class="abs callout ask" style="top: 423px; left: 44px; width: 412px; height: 62px"><ph-question-fill />Where would shared meaning remove friction in your work?</div>
+<div class="abs stops" style="top: 125px; left: 497px; width: 439px">
+  <div class="stop k-blue"><div class="disc">1</div><b>Explore</b><span>Browse the vocabulary and application guides.</span></div>
+  <div class="stop k-blue"><div class="disc">2</div><b>Test</b><span>Try an existing query against the knowledge graph.</span></div>
+  <div class="stop k-teal"><div class="disc">3</div><b>Map</b><span>Match your data to ERA concepts and identifiers.</span></div>
+  <div class="stop k-teal"><div class="disc">4</div><b>Validate</b><span>Use published quality rules early in your pipeline.</span></div>
+  <div class="stop k-green"><div class="disc">5</div><b>Contribute</b><span>Raise gaps through the public governance process.</span></div>
+</div>
+
+<!--
+[Sources]
+- Engagement sequence adapted from ERA ontology presentation material.
+- Visual in this file was generated with Microsoft Copilot.
+[/Sources]
+-->
+
+---
 layout: cover
 class: era-close era-blue
 ---
@@ -232,6 +232,6 @@ class: era-close era-blue
 
 <!--
 [Sources]
-- Closing question from slide 5; reference links as on slide 7.
+- Closing question from "How to engage after this webinar"; reference links as on "Governance, identifiers and reference links".
 [/Sources]
 -->
