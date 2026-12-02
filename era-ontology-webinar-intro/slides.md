@@ -191,9 +191,9 @@ class: wb
 </div>
 <div class="abs panel" style="top: 312px; left: 44px; width: 485px; height: 176px">
   <h3><ph-fingerprint-bold />Persistent identifiers</h3>
-  <div class="iri"><small>Core terms and rail resources</small><code>http://data.europa.eu/949/</code></div>
-  <div class="iri"><small>Extension pattern</small><code>http://data.europa.eu/dy6/def/{prefix}/</code></div>
-  <div class="iri"><small>SKOS concept pattern</small><code>http://data.europa.eu/dy6/id/concepts/{concept}</code></div>
+  <div class="iri k-blue"><small><b class="fg">Regulated core</b> · core terms and rail resources</small><code>http://data.europa.eu/949/</code></div>
+  <div class="iri k-purple"><small><b class="fg">Non-regulated extensions</b> · extension pattern</small><code>http://data.europa.eu/dy6/def/{prefix}/</code></div>
+  <div class="iri k-purple"><small><b class="fg">Non-regulated extensions</b> · SKOS concept pattern</small><code>http://data.europa.eu/dy6/id/concepts/{concept}</code></div>
 </div>
 <div class="abs panel" style="top: 312px; left: 551px; width: 385px; height: 176px">
   <h3>Reference links</h3>

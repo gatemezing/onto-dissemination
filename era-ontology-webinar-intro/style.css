@@ -103,6 +103,7 @@
 .panel h3 svg { width: 24px; height: 24px; }
 .iri { margin-top: 7px; line-height: 1.25; }
 .iri small { display: block; font-size: 12px; color: var(--muted); }
+.iri small b { font-weight: 700; }
 .slidev-layout .iri code { font-family: var(--era-mono); font-size: 14px; font-weight: 700; color: var(--navy); background: none !important; padding: 0 !important; border-radius: 0; }
 .links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 13px; margin-top: 12px; }
 .links a { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--stroke); border-radius: 9px; height: 47px;

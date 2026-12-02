@@ -44,9 +44,9 @@ python3 era-ontology-webinar-intro/tests/check_deck.py              # build, the
   - Licence: `cc:license` is Decision 2017/863, which is EUPL v1.2.
   - Legal basis: ERA's terminology pages give Article 4(8) of Directive (EU) 2016/797 as the legal basis of the
     ERA Vocabulary and Ontology.
-- **To confirm before reuse: the `dy6` patterns on slide 7.**
-  - The extension pattern is `http://data.europa.eu/dy6/def/{prefix}/` and the SKOS concept pattern is
-    `http://data.europa.eu/dy6/id/concepts/{concept}`.
-  - Both come from the draft's source slides.
-  - No IRI starting with `http://data.europa.eu/dy6/` is published today, on the production graph or on UAT.
-    ERA's concepts are published as `http://data.europa.eu/949/concepts/…`.
+- **Namespaces on slide 7.**
+  - `http://data.europa.eu/949/` holds the regulated core: the core terms and the rail resources.
+  - `http://data.europa.eu/dy6/` is for non-regulated extension work. Extension terms go under
+    `dy6/def/{prefix}/` and their SKOS concepts under `dy6/id/concepts/{concept}`.
+  - The slide labels each pattern "Regulated core" or "Non-regulated extensions".
+  - No `dy6` IRI is in the knowledge graph yet, on the production graph or on UAT.
