@@ -1,0 +1,129 @@
+/* ERA Ontology webinar introduction: the look of the PowerPoint version (ERA_Ontology_Webinar_Introduction.pptx).
+   ERA blue (#004493) is the background of the ERA Ontology logo; EU yellow is the accent; OWL, SKOS and SHACL keep
+   the colours of the repo's other decks. The canvas is 980 × 551 px, so 1 inch of the PowerPoint is 73.5 px. */
+/* the font ships with the build (OFL-1.1), so the deck makes no request to a font service */
+@import '@fontsource/source-sans-3/400.css';
+@import '@fontsource/source-sans-3/600.css';
+@import '@fontsource/source-sans-3/700.css';
+
+:root {
+  --era-font: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --era-mono: ui-monospace, Menlo, "Courier New", monospace;
+  --blue: #004493; --navy: #00336E; --ink: #14213D; --muted: #5E6678; --subtle: #8D93A3;
+  --surface: #F2F4F8; --stroke: #D9DDE6;
+  --teal: #0E7C86; --green: #1C7A4C; --yellow: #FFCC00; --terra: #B4461B; --purple: #6B5B95;
+  --blue-tint: #E3ECFA; --terra-tint: #FBE9E3; --yellow-tint: #FFF5D6; --yellow-ink: #6B5200;
+  --ice: #9CC3F5; --ice-text: #D5DEEC; --dark-lead: #AFC8EE; --rail: #6F93CF;
+}
+
+.slidev-layout { font-family: var(--era-font); color: var(--ink); background: #fff; }
+.slidev-layout.wb { padding: 30px 44px 40px; }
+.slidev-layout.wb h1 { font-size: 34px; line-height: 1.15; font-weight: 700; color: var(--navy); margin: 0; padding: 0; max-width: 800px; }
+.slidev-layout.wb .lead { font-size: 17px; color: var(--muted); margin: 4px 0 0; }
+.slidev-layout.era-blue { background: var(--blue); color: #fff; }
+.slidev-layout.era-blue h1 { color: #fff; }
+.slidev-layout.era-blue .lead { color: var(--dark-lead); }
+.slidev-layout p { margin: 0; }
+.slidev-layout h3 { margin: 0; padding: 0; font-weight: 700; line-height: 1.2; }
+/* .abs wins over the blocks' own position rules: every positioned block on these slides is placed absolutely */
+.slidev-layout .abs { position: absolute; }
+/* the default theme fades the paragraph after a heading; here that paragraph is the lead line */
+.slidev-layout h1 + p { opacity: 1 !important; margin: 4px 0 0 !important; }
+
+/* a coloured disc holding a white icon or a number */
+.disc { display: grid; place-items: center; border-radius: 50%; color: #fff; flex: none; font-weight: 700; }
+.k-blue { --c: var(--blue); } .k-teal { --c: var(--teal); } .k-green { --c: var(--green); }
+.k-terra { --c: var(--terra); } .k-purple { --c: var(--purple); } .k-navy { --c: var(--navy); }
+.disc { background: var(--c); }
+.fg { color: var(--c); }
+
+/* photographs: one rounded frame everywhere */
+.photo { border-radius: 12px; object-fit: cover; display: block; }
+
+/* rows: icon or number disc, heading, text (slides 2 and 3) */
+.row { display: grid; grid-template-columns: 46px 1fr; column-gap: 16px; align-items: start; }
+.row .disc { width: 46px; height: 46px; font-size: 18px; }
+.row .disc svg { width: 24px; height: 24px; }
+.row h3 { font-size: 20px; color: var(--c); }
+.row p { font-size: 15px; line-height: 1.32; margin-top: 3px; }
+
+.callout { border-radius: 9px; display: flex; align-items: center; gap: 16px; padding: 12px 20px; font-weight: 700; }
+.callout svg { width: 30px; height: 30px; flex: none; }
+.callout.warn { background: var(--terra-tint); color: var(--terra); font-size: 16px; }
+.callout.ask { background: var(--yellow-tint); color: var(--yellow-ink); font-size: 16px; }
+
+/* slide 3: three coupled carriages */
+.train { display: flex; align-items: center; }
+.carriage { position: relative; flex: 1; height: 53px; border-radius: 10px; background: var(--c); color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; }
+.carriage b { font-size: 20px; }
+.carriage::before, .carriage::after { content: ""; position: absolute; bottom: -9px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--ink); border: 1.5px solid #fff; }
+.carriage::before { left: 33px; } .carriage::after { right: 33px; }
+.coupler { width: 22px; height: 3px; background: var(--subtle); flex: none; }
+
+/* slide 4: audience cards and the goal */
+.card { background: var(--surface); border-radius: 11px; padding: 16px 18px; }
+.card .disc { width: 38px; height: 38px; } .card .disc svg { width: 20px; height: 20px; }
+.card h3 { font-size: 16px; color: var(--c); margin-top: 9px; }
+.card p { font-size: 14px; line-height: 1.32; margin-top: 4px; }
+.goal { background: var(--navy); color: #fff; border-radius: 11px; padding: 14px 18px; font-weight: 700; font-size: 15px; line-height: 1.35;
+  box-shadow: 0 3px 10px rgb(10 35 72 / 16%); }
+.goal svg { color: var(--yellow); width: 24px; height: 24px; display: block; margin-bottom: 6px; }
+
+/* slide 5: a vertical line with five stops */
+.stops { position: relative; }
+.stops::before { content: ""; position: absolute; left: 19px; top: 20px; bottom: 20px; width: 5px; background: var(--stroke); border-radius: 3px; }
+.stop { position: relative; display: grid; grid-template-columns: 43px 114px 1fr; column-gap: 14px; align-items: center; height: 70px; }
+.stop .disc { width: 43px; height: 43px; font-size: 17px; }
+.stop b { font-size: 18px; color: var(--c); }
+.stop span { font-size: 14px; line-height: 1.3; }
+
+/* slide 6: the identity card */
+.idcard { background: #fff; color: var(--ink); border-radius: 16px; box-shadow: 0 3px 14px rgb(10 35 72 / 25%); }
+.lbl { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); }
+.lbl.issuer { color: var(--muted); letter-spacing: .2em; }
+.val { font-size: 15px; line-height: 1.32; margin-top: 3px; }
+.release { font-size: 50px; font-weight: 700; color: var(--navy); line-height: 1; margin-top: 4px; }
+.pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.pills span { background: var(--c); color: #fff; border-radius: 14px; text-align: center; font-weight: 700; font-size: 13px; padding: 4px 0; }
+.mrz { background: var(--blue-tint); border-radius: 8px; display: flex; align-items: center; gap: 28px; padding: 0 20px; height: 41px; }
+.mrz a { font-family: var(--era-mono); font-size: 18px; font-weight: 700; color: var(--navy); }
+
+/* slide 7: governance line, identifiers, links */
+.process { display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+.process::before { content: ""; position: absolute; top: 25px; left: 10%; right: 6%; height: 5px; background: var(--stroke); border-radius: 3px; }
+.process::after { content: ""; position: absolute; top: 20px; right: 4.6%; border: 7.5px solid transparent; border-left: 11px solid var(--stroke); }
+.step { text-align: center; position: relative; }
+.step .disc { width: 54px; height: 54px; margin: 0 auto; } .step .disc svg { width: 27px; height: 27px; }
+.step b { display: block; font-size: 18px; color: var(--c); margin-top: 10px; }
+.step span { display: block; font-size: 14px; line-height: 1.3; margin: 3px auto 0; max-width: 170px; }
+.panel { background: var(--surface); border-radius: 11px; padding: 12px 20px; }
+.panel h3 { font-size: 18px; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+.panel h3 svg { width: 24px; height: 24px; }
+.iri { margin-top: 7px; line-height: 1.25; }
+.iri small { display: block; font-size: 12px; color: var(--muted); }
+.iri small b { font-weight: 700; }
+.slidev-layout .iri code { font-family: var(--era-mono); font-size: 14px; font-weight: 700; color: var(--navy); background: none !important; padding: 0 !important; border-radius: 0; }
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 13px; margin-top: 12px; }
+.links a { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--stroke); border-radius: 9px; height: 47px;
+  padding: 0 12px; font-size: 14px; font-weight: 700; color: var(--blue); text-decoration: underline; }
+.links a svg { width: 22px; height: 22px; flex: none; }
+.links a:hover { border-color: var(--blue); }
+
+/* slide 8: keep exploring */
+.explore { background: #fff; color: var(--ink); border-radius: 15px; padding: 18px 26px; box-shadow: 0 3px 14px rgb(10 35 72 / 25%); }
+.explore h3 { font-size: 20px; color: var(--navy); }
+.onward { display: grid; grid-template-columns: 41px 1fr; column-gap: 15px; align-items: start; margin-top: 15px; }
+.onward .disc { width: 41px; height: 41px; } .onward .disc svg { width: 21px; height: 21px; }
+.onward a { font-size: 16px; font-weight: 700; color: var(--blue); text-decoration: underline; }
+.onward p { font-size: 13px; color: var(--muted); line-height: 1.3; margin-top: 1px; }
+
+/* cover and closing */
+.slidev-layout.cover.era-cover, .slidev-layout.cover.era-close { padding: 0; background: var(--blue); color: #fff; text-align: left; }
+.cover-logo { position: absolute; left: 37px; top: 44px; width: 200px; }
+.cover-title { position: absolute; left: 44px; top: 169px; font-size: 54px !important; line-height: 1 !important; font-weight: 700; color: #fff; margin: 0 !important; }
+.cover-sub { position: absolute; left: 44px; top: 241px; width: 434px; font-size: 28px; line-height: 1.2; font-weight: 700; color: var(--ice); }
+.cover-aud { position: absolute; left: 44px; top: 327px; width: 426px; font-size: 16px; line-height: 1.3; color: var(--ice-text); }
+.cover-event { position: absolute; left: 44px; top: 389px; font-size: 14px; font-weight: 700; color: var(--yellow); }
+.cover-photo { position: absolute; top: 0; right: 0; width: 473px; height: 100%; object-fit: cover; }

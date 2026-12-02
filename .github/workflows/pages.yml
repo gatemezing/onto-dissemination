@@ -33,6 +33,7 @@ on:
       - 'kgswc-2026-slides/**'
       - 'carto-rinf-open-data-slides/**'
       - 'etcs-review/**'
+      - 'era-ontology-webinar-intro/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -124,6 +125,14 @@ jobs:
         run: |
           npm ci --omit=dev
           npx slidev build slides.md --base /onto-dissemination/etcs-review/ --out ../_site/etcs-review
+
+      - name: Build the ERA Ontology webinar introduction slides
+        working-directory: era-ontology-webinar-intro
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm ci --omit=dev
+          npx slidev build slides.md --base /onto-dissemination/era-ontology-webinar-intro/ --out ../_site/era-ontology-webinar-intro
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

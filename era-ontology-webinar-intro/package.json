@@ -1,0 +1,21 @@
+{
+  "name": "era-ontology-webinar-intro",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ERA Ontology: one shared language for European rail data - webinar introduction, Slidev presentation",
+  "scripts": {
+    "dev": "slidev slides.md --open",
+    "build": "slidev build slides.md --base ./ --out dist",
+    "export": "slidev export slides.md --output dist/era-ontology-webinar-intro.pdf"
+  },
+  "dependencies": {
+    "@fontsource/source-sans-3": "5.3.1",
+    "@slidev/cli": "53.1.0",
+    "@slidev/theme-default": "0.25.0",
+    "vue": "3.5.45"
+  },
+  "devDependencies": {
+    "playwright-chromium": "1.49.1"
+  },
+  "license": "EUPL-1.2"
+}
