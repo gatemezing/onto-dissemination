@@ -27,7 +27,7 @@ the same search live on request (see [Data snapshots](#data-snapshots)).
 | RCC Parameters (route compatibility) | https://gatemezing.github.io/onto-dissemination/rcc.html |
 | Route Book (TSI OPE Appendix D2) | https://gatemezing.github.io/onto-dissemination/routebook.html |
 | Eurostat Exporter (sections of line / TEN-T flags as CSV or Excel) | https://gatemezing.github.io/onto-dissemination/eurostat.html |
-| ERADIS Explorer (EC declarations and NoBo certificates, ERADIS search forms) | https://gatemezing.github.io/onto-dissemination/eradis.html |
+| ERADIS Explorer (EC declarations and NoBo certificates, ERADIS search forms; applicants and representatives with their OCR organisation code where the link is beyond doubt) | https://gatemezing.github.io/onto-dissemination/eradis.html |
 | ERATV Explorer (authorised vehicle types: one column per configuration, two types compared, the ERATV advanced-search fields; UAT ERATV-KG, with a snapshot) | https://gatemezing.github.io/onto-dissemination/eratv.html |
 | Primary Locations in RINF (every `era:PrimaryLocation` of the countries you pick, on a date, as CSV from one SPARQL query; or one country narrowed to national lines) | https://gatemezing.github.io/onto-dissemination/plc-extraction.html |
 | Organisation and location codes (the Reference Data Portal's search and Excel download, live from OCR-KG and RINF, as an element any page can embed: `<era-reference-codes>`) | https://gatemezing.github.io/onto-dissemination/reference-codes/ |
@@ -202,6 +202,12 @@ as SPARQL, to run live or in the GraphDB workbench. "Run live" returns every
 match in two phases (all 43,615 certificates in ~14 s). Results come with a
 per-year chart, CSV download, and a detail view with each cited TSI linked to
 its ELI in `era-lex`; the full record of a document is read live.
+Applicants and authorised representatives show their current code in ERA's
+Organisation Codes Register (OCR-KG on production), linked to its record, for
+the 232 of 3,581 organisations (2026-12-05) where the link is beyond doubt: ERADIS records the
+code, or both registers hold the same registration or VAT number, in the same
+country, with names that agree. Otherwise none is shown. The rule and its checks
+are in [eradis/README.md](eradis/README.md#organisation-codes-from-ocr).
 
 Searches run on snapshots built by the same queries ([eradis/](eradis/),
 `scripts/build-eradis-snapshot.py`), and the certificate snapshot loads only
@@ -487,7 +493,8 @@ in [interop-europe/answers.md](interop-europe/answers.md)).
   country/dataset snapshot embedded in the Value Explorer; see below.
 - `scripts/build-eradis-snapshot.py` — rebuilds the two ERADIS snapshots
   from ERADIS-KG and era-lex, with the queries in `eradis/` (about a minute,
-  anonymous access to the development endpoint).
+  anonymous access to the development endpoint), and links organisations to
+  their OCR code from OCR-KG (`scripts/eradis_ocr_match.py`).
 - `scripts/build-eurostat-queries.py` — generates the optimised Eurostat
   queries in `eurostat/` and the copies embedded in the Eurostat Exporter, so
   the two never drift apart.

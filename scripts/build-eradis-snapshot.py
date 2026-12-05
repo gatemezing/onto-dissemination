@@ -14,13 +14,19 @@ Deliberately NOT in the snapshot: signatory names (personal data - the
 explorer only searches them live), contact details, and the unpublished
 submissions in the draft graph.
 
-Usage:  python3 scripts/build-eradis-snapshot.py [--endpoint URL] [--lex-endpoint URL]
+Organisations get their current code in ERA's Organisation Codes Register
+(OCR-KG, read from production) where the link is beyond doubt - the rule is in
+scripts/eradis_ocr_match.py.
+
+Usage:  python3 scripts/build-eradis-snapshot.py [--endpoint URL] [--lex-endpoint URL] [--ocr-endpoint URL]
 Writes: scripts/assets/era-eradis-snapshot.json.gz      declarations + shared tables
         scripts/assets/era-eradis-certificates.json.gz  NoBo certificates
         (era:CertificationLevelDocument), loaded by the page on demand and
         indexing into the shared organisation / TSI / directive tables
 """
-import argparse, csv, datetime, gzip, io, json, pathlib, re, sys, urllib.parse, urllib.request
+import argparse, collections, csv, datetime, gzip, io, json, pathlib, re, sys, urllib.parse, urllib.request
+
+from eradis_ocr_match import OcrIndex
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 QUERIES = ROOT / "eradis"
@@ -41,6 +47,7 @@ def stamp_readme(key, text):
     README.write_text(pattern.sub(lambda m: m.group(1) + text + m.group(2), readme, count=1), encoding="utf-8")
 DEFAULT_ENDPOINT = "https://graph.dev.data.test-era.europa.eu/repositories/ERADIS-KG"
 DEFAULT_LEX = "https://graph.dev.data.test-era.europa.eu/repositories/era-lex"
+DEFAULT_OCR = "https://graph.data.era.europa.eu/repositories/OCR-KG"
 
 ERA = "http://data.europa.eu/949/"
 COUNTRY = "http://publications.europa.eu/resource/authority/country/"
@@ -175,6 +182,44 @@ def check_applicant_roles(decls, orgs):
               "the applicant. Has ERA swapped dct:creator and dct:contributor again? See eradis/README.md", file=sys.stderr)
 
 
+def link_ocr(orgs, id_rows, ocr_rows, path):
+    """Give each organisation its current OCR code where the link is beyond
+    doubt (scripts/eradis_ocr_match.py): org[5] = [code, OCR name, basis],
+    basis c (ERADIS records the code), r (ERADIS records a code OCR has revoked
+    from the body) or n (same registration or VAT number). Prints why the others
+    got none, and warns when far fewer organisations are linked than in the
+    snapshot about to be replaced (an OCR-KG or ERADIS-KG reload)."""
+    if len(ocr_rows) < 5000:
+        print(f"WARNING: OCR-KG returned {len(ocr_rows):,} organisation codes (5,678 on 2026-12-05): "
+              "no organisation gets an OCR code. Is the endpoint answering in full?", file=sys.stderr)
+        return
+    index = OcrIndex(ocr_rows)
+    row_of = {r["org"][len(ORG_BASE):] if r["org"].startswith(ORG_BASE) else r["org"]: r for r in id_rows}
+    basis_letter = {"code": "c", "revoked": "r", "number": "n"}
+    linked, unlinked = collections.Counter(), collections.Counter()
+    for o in orgs:
+        r = row_of.get(o[4])
+        if r is None:   # neither a code nor a number: nothing to link on
+            unlinked["no evidence"] += 1
+            continue
+        names = [n for n in (r.get("names") or "").split("|") if n] or [o[0]]
+        code, why = index.match(names, o[1], (r.get("registration") or "").split("|"), [c for c in (r.get("orgCode") or "").split("|") if c])
+        if code:
+            o.append([code, index.by_code[code]["name"], basis_letter[why]])
+            linked[why] += 1
+        else:
+            unlinked[why] += 1
+    total = sum(linked.values())
+    print(f"  OCR codes: {total:,} of {len(orgs):,} organisations ({linked['code']:,} code recorded in ERADIS, "
+          f"{linked['revoked']:,} revoked code recorded, {linked['number']:,} same number); none for "
+          + ", ".join(f"{n:,} {w}" for w, n in unlinked.most_common()), file=sys.stderr)
+    if path.exists():
+        before = sum(1 for o in json.loads(gzip.decompress(path.read_bytes()))["orgs"] if len(o) > 5)
+        if total < 0.9 * before:
+            print(f"WARNING: {before:,} organisations had an OCR code in the snapshot about to be replaced, now {total:,}. "
+                  "Has ERA reloaded OCR-KG or ERADIS-KG? See eradis/README.md", file=sys.stderr)
+
+
 def act_of_key(key):
     """('2013/321', 'reg') for reg-2013-321 or reg/2013/321[/…]; None otherwise."""
     m = re.match(r"([a-z_]+)-(\d+)-(\d+)$", key)
@@ -300,6 +345,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     ap.add_argument("--lex-endpoint", default=DEFAULT_LEX)
+    ap.add_argument("--ocr-endpoint", default=DEFAULT_OCR)
     args = ap.parse_args()
     print(f"Querying {args.endpoint}", file=sys.stderr)
 
@@ -311,15 +357,23 @@ def main():
     cert_rows = run(args.endpoint, "snapshot-certificates.rq")
     cert_link_rows = run(args.endpoint, "snapshot-certificate-links.rq")
     cert_ver_rows = run(args.endpoint, "snapshot-certificate-versions.rq")
+    id_rows = run(args.endpoint, "snapshot-organisation-ids.rq")
+    try:
+        ocr_rows = run(args.ocr_endpoint, "ocr-bodies.rq")
+    except Exception as e:   # the snapshot is still worth writing; link_ocr() warns
+        print(f"WARNING: could not read OCR-KG at {args.ocr_endpoint}: {e}", file=sys.stderr)
+        ocr_rows = []
 
     orgs, org_idx = [], {}
     for r in sorted(org_rows, key=lambda r: (r["orgName"] or "").lower()):
         org_idx[r["org"]] = len(orgs)
         cc = r["orgCountry"].replace(COUNTRY, "") if r["orgCountry"] else ""
         # [name, ISO 3166 alpha-3, registration/VAT numbers, NANDO code, URI key]
-        # - the key rebuilds the URI (ORG_BASE + key) for live queries.
+        # - the key rebuilds the URI (ORG_BASE + key) for live queries; link_ocr()
+        # appends [OCR code, OCR name, basis] where the organisation has one.
         key = r["org"][len(ORG_BASE):] if r["org"].startswith(ORG_BASE) else r["org"]
         orgs.append([r["orgName"] or key, cc, r["registration"], r["nandoCode"], key])
+    link_ocr(orgs, id_rows, ocr_rows, OUT)
 
     # Acts the certificates cite (see snapshot-certificate-links.rq), each
     # reduced to year/number. One no declaration cites gets a reference of its
@@ -562,6 +616,7 @@ def main():
         "orgBase": ORG_BASE,
         "refBase": ERA + "legislation/requirements/",
         "lexEndpoint": args.lex_endpoint,
+        "ocrEndpoint": args.ocr_endpoint,
         "types": {v[0]: v[1] for v in TYPES.values()},
         "states": list(STATES.values()),
         "subsystems": [[k, label] for k, label, _ in SUBSYSTEMS],

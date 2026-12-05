@@ -22,6 +22,8 @@ for a login). Legal acts: `https://graph.dev.data.test-era.europa.eu/repositorie
 | `snapshot-declarations.rq` | ERADIS-KG | snapshot part 1: one row per published declaration |
 | `snapshot-links.rq` | ERADIS-KG | snapshot part 2: notified bodies, constituents, TSIs, directives, certificates |
 | `snapshot-organisations.rq` | ERADIS-KG | snapshot part 3: organisation name, country, registration/VAT, NANDO code (declarations and certificates) |
+| `snapshot-organisation-ids.rq` | ERADIS-KG | what links an organisation to OCR: all its names, the organisation code where ERADIS records one, its registration/VAT numbers |
+| `ocr-bodies.rq` | OCR-KG (production) | every body of the Organisation Codes Register: code, name, acronym, country, VAT and registration numbers, revoked codes — to give organisations their [OCR code](#organisation-codes-from-ocr) |
 | `snapshot-references.rq` | ERADIS-KG | snapshot part 4: the TSIs and directives declarations cite |
 | `snapshot-versions.rq` | ERADIS-KG | snapshot part 5: versions per document |
 | `snapshot-certificates.rq` | ERADIS-KG | certificate snapshot: one row per current certificate |
@@ -31,7 +33,8 @@ for a login). Legal acts: `https://graph.dev.data.test-era.europa.eu/repositorie
 | `snapshot-lex-ic.rq` | era-lex | name and TSI section of every interoperability constituent certificates cite |
 
 `python3 scripts/build-eradis-snapshot.py` runs the snapshot queries (about a
-minute) and writes two files:
+minute), links the organisations to their [OCR code](#organisation-codes-from-ocr)
+where that is beyond doubt, and writes two files:
 
 - `scripts/assets/era-eradis-snapshot.json.gz`: 22,256 declarations plus the
   shared organisation, TSI and directive tables (~1.6 MB);
@@ -120,6 +123,103 @@ representative has more.
 where ERADIS shows two. ERADIS page 5845 gives STRABAG Infrastructure & Safety
 Solutions as applicant and CRRC Zhuzhou as representative; ERADIS-KG has only
 CRRC Zhuzhou, as `dct:creator`, and the explorer shows it as the applicant.
+
+## Organisation codes from OCR
+
+Under the applicant and the authorised representative of a declaration, and the
+applicant of a certificate, the explorer shows the organisation's current code in
+ERA's Organisation Codes Register, **OCR 0080** for instance. The code links to the
+organisation's record in the [Organisation and location codes](../reference-codes/)
+page (`reference-codes/#org=0080`), and its tooltip says why the two were linked.
+The organisation pickers show the code too, and find an organisation by it. The CSV
+gains `applicant_ocr_code` and `authorised_representative_ocr_code`.
+
+ERADIS-KG and OCR-KG give the same company different IRIs, and neither links to the
+other. So the link is made from evidence when the snapshot is built
+([scripts/eradis_ocr_match.py](../scripts/eradis_ocr_match.py)). A code is shown
+only when all of the following hold. Otherwise none is shown: never a guess.
+
+1. **Evidence.** There are two kinds:
+   - ERADIS-KG records the code on the organisation (`era:organisationCode`,
+     79 organisations), and OCR-KG holds it. Either it is a body's code, or it is a
+     code revoked from exactly one body, and then that body's current code is shown.
+   - A national registration or VAT number (`gr:legalNumber`, `gr:vatID`) is the
+     number of exactly **one** OCR body. Numbers are compared without spaces,
+     punctuation or VAT country prefix, and must have at least six characters, five
+     of them digits. A number two OCR codes share links neither (5 organisations,
+     e.g. AB LTG Infra).
+2. **Current code.** OCR-KG keeps one revocation per body. Some bodies have revoked
+   their own code: 6 keep it as their `era:organisationCode`, e.g. P0EL, Siemens
+   Mobility GmbH. Others record a revocation as `----` without saying which code went
+   (7 bodies, among them ÖBB-Personenverkehr AG, 1181). Neither kind is linked.
+3. **Same country.** The organisation's site country in ERADIS is the body's address
+   country in OCR. 101 organisations have no country in ERADIS.
+4. **The names agree.** Every name the ERADIS organisation carries (22 carry
+   several) is tried, against both the OCR name and the OCR acronym. Legal forms and
+   an ERADIS site in brackets are dropped first. Then either one name's words
+   contain the other's, or the two share a distinctive word, one that is not a
+   generic railway, business or country word in one of the main EU languages.
+5. **One answer.** All the evidence that passes 2 to 4 names the same code.
+
+The name test is needed: a shared number is not always the same company. German
+register numbers, for one, are unique only per court. On 2026-12-05 the name test
+rejected 30 candidates:
+
+- shared numbers of plainly different companies: Bustec Infosysteme and voestalpine
+  Track Solutions Königsborn; France Rail Industry and Saarstahl Rail; Locher Philip
+  and FBT Fahrzeug- und Maschinenbau;
+- an OCR body named only "railways" that holds INTERSYS's number (INTERSYS gets its
+  own code, G8OD, which ERADIS records);
+- companies renamed since, where both registers hold the same company under two
+  names: 20 DB Netz AG sites (now DB InfraGO, 0080), Kelox (now Satys) and LOTOS
+  Kolej (now ORLEN Kolej). These get no code: rather none than a doubtful one.
+
+**Figures** (ERADIS-KG and OCR-KG on 2026-12-05):
+
+| | Linked | Of | Documents covered |
+|---|---|---|---|
+| All organisations of the snapshot | **232** | 3,581 | |
+| Applicants of declarations | 155 | 874 | 3,348 of 21,716 declarations |
+| Authorised representatives | 12 | 137 | 65 of 1,435 declarations |
+| Applicants of certificates | 165 | 2,259 | 7,934 of 43,615 certificates |
+
+The 232 links rest on three kinds of evidence:
+
+- 72 on a code that ERADIS records;
+- 3 on an earlier code that OCR has revoked from the body (e.g. Bayerische
+  Regiobahn: ERADIS records QEQM, the current code is 5255);
+- 157 on a shared number.
+
+ÖBB-Produktion GmbH is linked by its number (5313), even though the code ERADIS
+records for it, LXQE, is unknown to OCR.
+
+The other organisations get no code:
+
+- 3,299 have no evidence: ERADIS records neither a code nor a number for 2,748
+  of them, and OCR knows none of the others' codes or numbers;
+- 8 have a code or a number but no country;
+- 30 fail the name test;
+- 7 have no current code;
+- 5 have a number shared by several OCR bodies.
+
+**Checks** made with data the rule does not use:
+
+- Where an organisation has both a recorded code and a shared number that pass the
+  rule, the two name the same body in 15 of 15 cases.
+- The address city agrees for 183 links. The other 49 are sites of the company
+  (DB Energie in München against Frankfurt, Siemens Mobility sites), spellings
+  (Bruxelles/Brussels, Warszawa/Warsaw) or another registered office.
+- Two random samples of 15 links were compared side by side: names, countries,
+  cities and numbers. All 30 are the same company.
+
+The builder prints the figures (`OCR codes: … of … organisations`). It warns when
+OCR-KG returns fewer than 5,000 codes, or when far fewer organisations are linked
+than in the snapshot being replaced. Live results show the code for the
+organisations the snapshot knows, matched by URI key. OCR-KG is read on production
+(`https://graph.data.era.europa.eu/repositories/OCR-KG`, anonymous, 5,678 codes):
+the dev copy holds only 152. The tests are
+`python3 scripts/tests/eradis_ocr_match_test.py` (the rule, and the shipped
+snapshot) and `python3 scripts/tests/eradis_ocr_check.py` (the page, in a browser).
 
 ## Scope
 
