@@ -1,0 +1,6 @@
+@prefix ex:   <https://example.org/rail/def/> .
+@prefix exd:  <https://example.org/rail/id/> .
+@prefix idx:  <https://example.org/rail/id/concepts/parameter-index/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+# A3: a class IRI where a concept is expected.
+ex:maximumSpeed ex:index ex:Line .

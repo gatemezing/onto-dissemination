@@ -1,0 +1,15 @@
+# CQ1 on ontology A: which ontology terms implement an entry under section 1 of the index,
+# and what is that entry called? Follows the hierarchy of the concept scheme.
+PREFIX ex:   <https://example.org/rail/def/>
+PREFIX idx:  <https://example.org/rail/id/concepts/parameter-index/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?term ?notation ?entry
+WHERE {
+  ?term ex:index ?concept .
+  ?concept skos:broader* idx:1 ;
+           skos:notation ?notation ;
+           skos:prefLabel ?entry .
+  FILTER(LANG(?entry) = "en")
+}
+ORDER BY ?notation

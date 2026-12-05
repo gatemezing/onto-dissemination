@@ -1,0 +1,2 @@
+{"consistent": true, "inferred_types": [["https://example.org/rail/id/line-4711", "http://www.w3.org/2004/02/skos/core#Concept"], ["https://example.org/rail/id/line-4712", "http://www.w3.org/2004/02/skos/core#Concept"], ["https://example.org/rail/id/line-4712", "https://example.org/rail/def/Line"], ["https://example.org/rail/id/op-north", "https://example.org/rail/def/OperationalPoint"]], "error": ""}
+* Owlready2 * Warning: optimized Cython parser module 'owlready2_optimized' is not available, defaulting to slower Python implementation

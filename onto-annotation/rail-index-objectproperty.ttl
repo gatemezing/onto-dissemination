@@ -1,0 +1,117 @@
+# Variant C (extra, for comparison only): the parameter index as an OBJECT property.
+#
+# Not one of the two requested ontologies. It is ontology A with one change:
+# ex:index is an owl:ObjectProperty whose range is skos:Concept, so the link from
+# a term to its index entry takes part in DL reasoning. Every annotated class and
+# property is then also used as an individual (OWL 2 punning).
+
+@prefix ex:   <https://example.org/rail/def/> .
+@prefix exd:  <https://example.org/rail/id/> .
+@prefix idx:  <https://example.org/rail/id/concepts/parameter-index/> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/rail/ontology/index-objectproperty>
+    a owl:Ontology ;
+    owl:versionIRI <https://example.org/rail/ontology/index-objectproperty/1.0.0> ;
+    owl:versionInfo "1.0.0" ;
+    owl:imports <https://example.org/rail/ontology/parameter-index> ;
+    dct:title "Railway sample ontology C: parameter index as an object property to a SKOS concept"@en ;
+    dct:description "Two classes, one object property and two data properties of a railway example, each annotated with the parameter-index entry it implements. The index entry is a skos:Concept."@en .
+
+#################################################################
+# Annotation properties
+#################################################################
+
+dct:title a owl:AnnotationProperty .
+dct:description a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+
+#################################################################
+# The index: an object property in this variant
+#################################################################
+
+ex:index
+    a owl:ObjectProperty ;
+    rdfs:label "index"@en ;
+    skos:definition "The entry of the parameter index that this ontology term implements. The value is a concept of the parameter-index concept scheme."@en ;
+    rdfs:range skos:Concept .
+
+#################################################################
+# Classes
+#################################################################
+
+ex:Line
+    a owl:Class ;
+    rdfs:label "Line"@en ;
+    skos:definition "A railway line: a nationally identified route made of one or more sections of line between operational points."@en ;
+    ex:index idx:1 .
+
+ex:OperationalPoint
+    a owl:Class ;
+    rdfs:label "Operational point"@en ;
+    skos:definition "A location for train service operations, such as a station, a junction or a border point."@en ;
+    ex:index idx:2 .
+
+ex:Line owl:disjointWith ex:OperationalPoint .
+
+#################################################################
+# Object property
+#################################################################
+
+ex:hasOperationalPoint
+    a owl:ObjectProperty ;
+    rdfs:label "has operational point"@en ;
+    skos:definition "Relates a line to an operational point located on it."@en ;
+    rdfs:domain ex:Line ;
+    rdfs:range ex:OperationalPoint ;
+    ex:index idx:1.3 .
+
+#################################################################
+# Data properties
+#################################################################
+
+ex:nationalLineId
+    a owl:DatatypeProperty ;
+    rdfs:label "national line identification"@en ;
+    skos:definition "The identifier of the line in the national register."@en ;
+    rdfs:domain ex:Line ;
+    rdfs:range xsd:string ;
+    ex:index idx:1.1 .
+
+ex:maximumSpeed
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "maximum permitted speed"@en ;
+    skos:definition "The maximum permitted speed on the line, in km/h. A line has at most one."@en ;
+    rdfs:domain ex:Line ;
+    rdfs:range xsd:integer ;
+    ex:index idx:1.2 .
+
+#################################################################
+# Individuals (identical in A and B)
+#################################################################
+
+exd:line-4711
+    a owl:NamedIndividual , ex:Line ;
+    rdfs:label "Line 4711"@en ;
+    ex:nationalLineId "4711" ;
+    ex:maximumSpeed 160 ;
+    ex:hasOperationalPoint exd:op-north , exd:op-south .
+
+# No asserted type: the domain of ex:nationalLineId makes it a Line.
+exd:line-4712
+    a owl:NamedIndividual ;
+    rdfs:label "Line 4712"@en ;
+    ex:nationalLineId "4712" .
+
+# No asserted type: the range of ex:hasOperationalPoint makes it an OperationalPoint.
+exd:op-north
+    a owl:NamedIndividual ;
+    rdfs:label "North Junction"@en .
+
+exd:op-south
+    a owl:NamedIndividual , ex:OperationalPoint ;
+    rdfs:label "South Station"@en .

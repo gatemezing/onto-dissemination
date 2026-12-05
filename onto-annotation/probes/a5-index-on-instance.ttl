@@ -1,0 +1,6 @@
+@prefix ex:   <https://example.org/rail/def/> .
+@prefix exd:  <https://example.org/rail/id/> .
+@prefix idx:  <https://example.org/rail/id/concepts/parameter-index/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+# A5: the index used on instance data instead of an ontology term.
+exd:line-4711 ex:index idx:1 .
