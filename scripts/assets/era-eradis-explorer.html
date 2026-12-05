@@ -135,6 +135,8 @@
   .pill.st3{color:var(--orange);border-color:rgba(240,168,58,.5);}
   .typeSw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0;}
   .sub{color:var(--muted);font-size:11px;}
+  a.ocr{color:var(--teal);font-weight:600;text-decoration:none;white-space:nowrap;}
+  a.ocr:hover{text-decoration:underline;}
   .pager{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:12px;color:var(--muted);}
   .resultActions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
 
@@ -400,6 +402,12 @@
     (<code>scripts/build-eradis-snapshot.py</code>), which keeps the page working when the endpoint does not (it asked for a login from
     2026-10-12 until November 2026). Legal acts and the names of interoperability constituents are resolved in the <code>era-lex</code>
     repository. The snapshot holds no signatory names or contact details.
+    <br>Organisation codes (<b style="color:var(--teal)">OCR …</b> under an applicant or authorised representative) come from ERA's
+    Organisation Codes Register, <code>OCR-KG</code> on <code>graph.data.era.europa.eu</code>, and are shown only where the link is beyond
+    doubt: ERADIS records the code, or both registers record the same national registration or VAT number (a number two codes share links
+    neither); the country is the same; the names agree; the code is current. Otherwise none is shown, never a guess - a company renamed since
+    (DB Netz, now DB InfraGO) gets none. The link is made when the snapshot is built, so a live result shows it for the organisations the
+    snapshot knows. <a href="https://github.com/gatemezing/onto-dissemination/blob/main/eradis/README.md#organisation-codes-from-ocr">The rule and its figures</a>.
     <br>← Back to the <a href="./">ERA Graph Explorer</a>
     · <a href="./exporter.html">RDF Exporter</a>
     · <a href="./values.html">RINF Parameter Values</a>
@@ -769,8 +777,9 @@ function orgPicker(items, orgsOf, cHost, oHost, onChange){
   // the register holds the same name more than once (e.g. one per site):
   // the country, NANDO number and, for clashing names, the code tell them apart
   const nameCount = countOver(orgs, ([o]) => S.orgs[o][0].toLowerCase());
-  const orgSub = o => { const [name, c, , nando, code] = S.orgs[o];
-    return [c ? cname(c) : '', nando ? 'NANDO ' + nando : '', nameCount.get(name.toLowerCase()) > 1 && code !== name ? code : ''].filter(Boolean).join(' · '); };
+  const orgSub = o => { const [name, c, , nando, code, ocr] = S.orgs[o];
+    return [c ? cname(c) : '', nando ? 'NANDO ' + nando : '', ocr ? 'OCR ' + ocr[0] : '',
+      nameCount.get(name.toLowerCase()) > 1 && code !== name ? code : ''].filter(Boolean).join(' · '); };
   const oPick = multiPick(oHost, {all:'All organisations', one:'organisation', many:'organisations'}, onChange);
   const refresh = () => {
     const cs = new Set(cPick.values());
@@ -894,14 +903,36 @@ function searchDecls(f){
     (!f.from || d.d >= f.from) && (!f.to || d.d <= f.to)
   ).sort((a, b) => plausibleDate(b.d).localeCompare(plausibleDate(a.d)) || a.id.localeCompare(b.id));
 }
+/* An organisation's current code in ERA's Organisation Codes Register (OCR-KG),
+   where the snapshot links the two beyond doubt (scripts/eradis_ocr_match.py
+   states the rule): [code, OCR name, basis], basis c, r or n as in OCR_BASIS.
+   By organisation index, so live rows get it too once knownOrgs() has mapped
+   their URI keys onto the snapshot's organisations. */
+const OCR_BASIS = {
+  c:'ERADIS records this organisation code',
+  r:'ERADIS records an earlier code, which OCR has revoked from this body; the code shown is its current one',
+  n:'they record the same national registration or VAT number',
+};
+const ocrOf = i => i === undefined || i === null ? null : S.orgs[i][5] || null;
+const ocrTitle = o => `Organisation code ${o[0]} in ERA's Organisation Codes Register: ${o[1]}.\n` +
+  `Linked because ${OCR_BASIS[o[2]]}, in the same country, and the names agree. Opens the register's record.`;
+const ocrBadge = o => `<a class="ocr" href="./reference-codes/#org=${encodeURIComponent(o[0])}" target="_blank" rel="noopener" title="${esc(ocrTitle(o))}">OCR ${esc(o[0])}</a>`;
+/* The line under an organisation's name in the results table, and its value in the details. */
+const orgSubLine = (country, ocrs) => { const bits = [country ? esc(countryName(country)) : '', ...(ocrs || []).map(ocrBadge)].filter(Boolean);
+  return bits.length ? `<div class="sub">${bits.join(' · ')}</div>` : ''; };
+const orgDetail = (name, country, ocrs) => name
+  ? esc(name) + (country ? ` — ${esc(countryName(country))}` : '') + (ocrs || []).map(o => ` · ${ocrBadge(o)} <span class="sub">${esc(o[1])}</span>`).join('')
+  : '—';
+const ocrsOf = idx => (idx || []).map(ocrOf).filter(Boolean);
+
 function rowFromDecl(d){
   const org = i => i === undefined ? null : S.orgs[i];
   const a = org(d.a), r = org(d.r);
   return {
     reg:'ecd', key:d.id, docId:d.id, type:d.t, state:d.s, version:d.v, versions:d.vn || 1, issued:d.d,
     page:d.p ? ERADIS_PAGE + d.p : '', uri:ERA + 'evidence/ecd/' + d.u,
-    applicant:a ? a[0] : '', applicantCountry:a ? a[1] : '',
-    authRep:r ? r[0] : '',
+    applicant:a ? a[0] : '', applicantCountry:a ? a[1] : '', applicantOcr:ocrsOf([d.a]),
+    authRep:r ? r[0] : '', authRepOcr:ocrsOf([d.r]),
     nobos:d.nb.map(i => S.orgs[i][0] + (S.orgs[i][3] ? ' (' + S.orgs[i][3] + ')' : '')),
     titles:d.ti, subsystems:d.subs,
     tsis:d.ts.map(i => S.tsis[i][0]), dirs:d.di.map(i => S.dirs[i][0]),
@@ -946,7 +977,7 @@ function rowFromCert(c){
     issued:c.d || '', issuedAll:c.dates, validFrom:c.vf || '', validUntil:c.vu || '', version:c.v ?? '',
     page:ERADIS_CERT_PAGE + (c.p || c.k), uri:CERT_BASE + c.k,
     nobo:nb ? nb[0] : '', nando:nb ? nb[3] : '', noboCountry:nb ? nb[1] : '',
-    applicant:a ? a[0] : '', applicantCountry:a ? a[1] : '',
+    applicant:a ? a[0] : '', applicantCountry:a ? a[1] : '', applicantOcr:ocrsOf([c.a]),
     manufacturers:c.mf.map(i => S.orgs[i][0]),
     titles:c.ti, object:c.x || '', subsystems:c.subs,
     tsis:c.ts.map(i => S.tsis[i][0]), tsiRefs:c.ts.map(i => S.tsis[i]), dirRefs:c.di.map(i => S.dirs[i]),
@@ -1378,9 +1409,9 @@ function rowsFromLiveDecls(recs){
       state:parts(b.state_).map(s => STATE_KEYS.indexOf(s)).find(i => i >= 0) ?? -1,
       version:Math.max(0, ...parts(b.ver_).map(Number)), versions:null, issued:newest(b.issued_),
       page:parts(b.page_)[0] || '', uri:b.declaration,
-      ...(app => app ? {applicant:orgName(app[0]), applicantCountry:S.orgs[app[0]][1]}
-        : {applicant:parts(b.app_)[0] || '', applicantCountry:parts(b.appC_)[0] || ''})(knownOrgs(b.appO_)),
-      authRep:orgList(b.arO_, b.ar_, orgName).join('; '),
+      ...(app => app ? {applicant:orgName(app[0]), applicantCountry:S.orgs[app[0]][1], applicantOcr:ocrsOf([app[0]])}
+        : {applicant:parts(b.app_)[0] || '', applicantCountry:parts(b.appC_)[0] || '', applicantOcr:[]})(knownOrgs(b.appO_)),
+      authRep:orgList(b.arO_, b.ar_, orgName).join('; '), authRepOcr:ocrsOf(knownOrgs(b.arO_)),
       nobos:orgList(b.nbO_, b.nb_, noboLabel),
       titles:parts(b.title_),
       subsystems:[...new Set(refs.map(t => t[3]).filter(Boolean))],
@@ -1431,8 +1462,8 @@ function rowsFromLiveCerts(recs){
       version:parts(b.ver_).length ? Math.max(...parts(b.ver_).map(Number)) : '', page:parts(b.page_)[0] || '', uri:b.certificate,
       ...(nb => nb ? {nobo:orgName(nb[0]), nando:S.orgs[nb[0]][3], noboCountry:S.orgs[nb[0]][1]}
         : {nobo:parts(b.nb_)[0] || '', nando:parts(b.nando_)[0] || '', noboCountry:parts(b.nbC_)[0] || ''})(knownOrgs(b.nbO_)),
-      ...(app => app ? {applicant:orgName(app[0]), applicantCountry:S.orgs[app[0]][1]}
-        : {applicant:parts(b.app_)[0] || '', applicantCountry:parts(b.appC_)[0] || ''})(knownOrgs(b.appO_)),
+      ...(app => app ? {applicant:orgName(app[0]), applicantCountry:S.orgs[app[0]][1], applicantOcr:ocrsOf([app[0]])}
+        : {applicant:parts(b.app_)[0] || '', applicantCountry:parts(b.appC_)[0] || '', applicantOcr:[]})(knownOrgs(b.appO_)),
       manufacturers:orgList(b.mfO_, b.mf_, orgName),
       titles, object:[...(b.object_ || '').replace(/\s+/g, ' ')].slice(0, 200).join(''),   // code points, as the snapshot cuts
       subsystems,
@@ -1519,8 +1550,8 @@ function renderPage(){
       `<td><span class="typeSw" style="background:var(--series-${r.type})"></span>${esc(r.type === 'V' ? 'DoV' : r.type === 'C' ? 'DoC' : 'DoSU')}</td>` +
       `<td><span class="pill st${r.state}">${esc(stateLabel(r.state))}</span></td>` +
       `<td class="num">${esc(r.issued)}</td>` +
-      `<td>${esc(r.applicant) || dash}${r.applicantCountry ? `<div class="sub">${esc(countryName(r.applicantCountry))}</div>` : ''}</td>` +
-      `<td>${esc(r.authRep) || dash}</td>` +
+      `<td>${esc(r.applicant) || dash}${orgSubLine(r.applicantCountry, r.applicantOcr)}</td>` +
+      `<td>${esc(r.authRep) || dash}${orgSubLine('', r.authRepOcr)}</td>` +
       `<td>${r.nobos.length ? esc(r.nobos.join('; ')) : dash}</td>` +
       `<td>${r.titles.length ? esc(r.titles.join('; ')) : dash}</td>` +
       `<td>${r.subsystems.length ? esc(r.subsystems.map(k => S.subLabel[k]).join('; ')) : dash}</td>` +
@@ -1534,7 +1565,7 @@ function renderPage(){
       `<td>${validityPill(r)}</td>` +
       `<td class="num">${esc(r.issued) || dash}${r.issuedAll && r.issuedAll.length > 1 ? `<div class="sub">+${r.issuedAll.length - 1} earlier</div>` : ''}</td>` +
       `<td>${esc(r.nobo) || dash}${r.nando ? `<div class="sub">${esc(r.nando)}</div>` : ''}</td>` +
-      `<td>${esc(r.applicant) || dash}${r.applicantCountry ? `<div class="sub">${esc(countryName(r.applicantCountry))}</div>` : ''}</td>` +
+      `<td>${esc(r.applicant) || dash}${orgSubLine(r.applicantCountry, r.applicantOcr)}</td>` +
       `<td>${r.manufacturers.length ? esc(r.manufacturers.join('; ')) : dash}</td>` +
       `<td>${r.titles.length ? `<b>${esc(r.titles.join('; '))}</b><br>` : ''}${esc(r.object.slice(0, 120))}${r.object.length > 120 ? '…' : ''}</td>` +
       `<td>${r.subsystems.length ? esc(r.subsystems.map(k => S.subLabel[k]).join('; ')) : dash}</td>` +
@@ -1810,8 +1841,8 @@ function showDeclDetail(r){
     ['Type', TYPE_SHORT[r.type]],
     ['Status', stateLabel(r.state) + (r.versions ? ` · version ${r.version} of ${r.versions}` : ` · version ${r.version}`)],
     ['Date of issue', r.issued],
-    ['Applicant', r.applicant ? r.applicant + (r.applicantCountry ? ` — ${countryName(r.applicantCountry)}` : '') : '—'],
-    ['Authorised representative', r.authRep || '—'],
+    ['Applicant', orgDetail(r.applicant, r.applicantCountry, r.applicantOcr), true],
+    ['Authorised representative', orgDetail(r.authRep, '', r.authRepOcr), true],
     ['Notified body', r.nobos.join('; ') || '—'],
     ['Type of subsystem (derived)', r.subsystems.map(k => S.subLabel[k]).join('; ') || 'not derivable from the TSIs cited'],
     ['Interoperability constituent / part', r.titles.join('; ') || '—'],
@@ -1837,7 +1868,7 @@ function showCertDetail(r){
     ['Date of issue', (r.issued || '—') + ((r.issuedAll || []).length > 1 ? ` (also recorded: ${r.issuedAll.filter(d => d !== r.issued).join(', ')})` : '')],
     ['Version', (r.version === '' ? 'not recorded' : String(r.version)) + (r.previous.length ? ` — earlier numbers: ${r.previous.join(', ')}` : '')],
     ['Notified body', r.nobo ? r.nobo + (r.nando ? ` — ${r.nando}` : '') + (r.noboCountry ? ` — ${countryName(r.noboCountry)}` : '') : '—'],
-    ['Applicant', r.applicant ? r.applicant + (r.applicantCountry ? ` — ${countryName(r.applicantCountry)}` : '') : '—'],
+    ['Applicant', orgDetail(r.applicant, r.applicantCountry, r.applicantOcr), true],
     ['Manufacturer', r.manufacturers.join('; ') || '—'],
     ['Subsystem', r.subsystems.map(k => S.subLabel[k]).join('; ') || 'none recorded'],
     ['Interoperability constituent', r.titles.join('; ') || '—'],
@@ -2048,7 +2079,9 @@ $('csvBtn').addEventListener('click', () => {
   const cols = current.reg === 'ecd' ? [
     ['document_id', r => r.docId], ['uri', r => r.uri], ['type', r => TYPE_SHORT[r.type]], ['status', r => stateLabel(r.state)],
     ['version', r => r.version], ['date_of_issue', r => r.issued], ['applicant', r => r.applicant], ['applicant_country', r => r.applicantCountry],
-    ['authorised_representative', r => r.authRep], ['notified_bodies', r => r.nobos.join('|')], ['constituent', r => r.titles.join('|')],
+    ['applicant_ocr_code', r => (r.applicantOcr || []).map(o => o[0]).join('|')],
+    ['authorised_representative', r => r.authRep], ['authorised_representative_ocr_code', r => (r.authRepOcr || []).map(o => o[0]).join('|')],
+    ['notified_bodies', r => r.nobos.join('|')], ['constituent', r => r.titles.join('|')],
     ['subsystem_derived', r => r.subsystems.map(k => S.subLabel[k]).join('|')], ['tsis', r => r.tsis.join('|')], ['directives', r => r.dirs.join('|')],
     ['certificates', r => (r.certs || []).map(c => c[0]).join('|')], ['restrictions_recorded', r => r.restr ? 1 : 0], ['eradis_page', r => r.page],
   ] : [
@@ -2056,7 +2089,7 @@ $('csvBtn').addEventListener('click', () => {
     ['validity_today', r => VALIDITY_LABEL[r.validity]], ['valid_from', r => r.validFrom], ['valid_until', r => r.validUntil],
     ['date_of_issue', r => (r.issuedAll || [r.issued]).join('|')], ['version', r => r.version], ['earlier_numbers', r => r.previous.join('|')],
     ['notified_body', r => r.nobo], ['nando', r => r.nando], ['applicant', r => r.applicant], ['applicant_country', r => r.applicantCountry],
-    ['manufacturers', r => r.manufacturers.join('|')], ['constituent', r => r.titles.join('|')], ['object_of_assessment', r => r.object],
+    ['applicant_ocr_code', r => (r.applicantOcr || []).map(o => o[0]).join('|')], ['manufacturers', r => r.manufacturers.join('|')], ['constituent', r => r.titles.join('|')], ['object_of_assessment', r => r.object],
     ['subsystem', r => r.subsystems.map(k => S.subLabel[k]).join('|')], ['tsis', r => r.tsis.join('|')],
     ['cited_by_declarations', r => r.cited === null ? '' : r.cited], ['eradis_page', r => r.page],
   ];

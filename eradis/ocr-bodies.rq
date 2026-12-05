@@ -1,0 +1,31 @@
+# ERADIS snapshot - every body of ERA's Organisation Codes Register, to link the
+# ERADIS organisations to their current organisation code (scripts/eradis_ocr_match.py
+# states the rule). One row per code: name, acronym, address country, VAT and
+# registration numbers, and the code(s) its change activity revokes.
+#
+# Endpoint: https://graph.data.era.europa.eu/repositories/OCR-KG (production,
+# anonymous; the dev copy holds only 152 codes). 5,678 codes on 2026-12-05.
+# OCR-KG keeps one revocation per body: an older code (0012 revokes 1012), the
+# body's own code (6 bodies, e.g. P0EL: no current code), or "----" (code not
+# recorded, 7 bodies).
+# Every code is one body with one name, acronym and country (checked 2026-12-05),
+# so SAMPLE picks the only value and the link is the same from build to build.
+PREFIX era:  <http://data.europa.eu/949/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX org:  <http://www.w3.org/ns/org#>
+PREFIX locn: <http://www.w3.org/ns/locn#>
+PREFIX gr:   <http://purl.org/goodrelations/v1#>
+
+SELECT ?code (SAMPLE(?nm) AS ?name) (SAMPLE(?nk) AS ?nick) (SAMPLE(?cy) AS ?country)
+       (GROUP_CONCAT(DISTINCT ?vt; SEPARATOR="|") AS ?vat) (GROUP_CONCAT(DISTINCT ?lg; SEPARATOR="|") AS ?legal)
+       (GROUP_CONCAT(DISTINCT ?rv; SEPARATOR="|") AS ?revoked)
+WHERE {
+	?o a era:Body ; era:organisationCode ?code ; foaf:name ?nm .
+	OPTIONAL { ?o foaf:nick ?nk }
+	OPTIONAL { ?o org:hasSite/org:siteAddress/locn:adminUnitL1 ?cyI }
+	BIND(STRAFTER(STR(?cyI), "/country/") AS ?cy)
+	OPTIONAL { ?o gr:vatID ?vt }
+	OPTIONAL { ?o gr:legalNumber ?lg }
+	OPTIONAL { ?o era:changeActivity/era:revokedCode ?rv }
+}
+GROUP BY ?code

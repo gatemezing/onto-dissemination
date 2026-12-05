@@ -1,0 +1,22 @@
+# ERADIS snapshot - what links an organisation to ERA's Organisation Codes
+# Register (scripts/eradis_ocr_match.py): every name it carries (22 of the
+# snapshot's organisations carry several, and snapshot-organisations.rq shows
+# one), the organisation code where ERADIS-KG records one (era:organisationCode,
+# 79 of the 3,581 organisations of the snapshot on 2026-12-05) and its national
+# registration / VAT numbers (783). Only organisations with a code or a number
+# (833 of the snapshot's): the others cannot be linked.
+PREFIX era:  <http://data.europa.eu/949/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX gr:   <http://purl.org/goodrelations/v1#>
+
+SELECT ?org (GROUP_CONCAT(DISTINCT ?name; SEPARATOR="|") AS ?names)
+       (GROUP_CONCAT(DISTINCT ?code; SEPARATOR="|") AS ?orgCode)
+       (GROUP_CONCAT(DISTINCT ?reg; SEPARATOR="|") AS ?registration)
+WHERE {
+	{ SELECT DISTINCT ?org WHERE { ?org era:organisationCode|gr:legalNumber|gr:vatID ?id .
+		FILTER(STRSTARTS(STR(?org), "http://data.europa.eu/949/body/organisation/eradis/")) } }
+	OPTIONAL { ?org foaf:name ?name }
+	OPTIONAL { ?org era:organisationCode ?code }
+	OPTIONAL { ?org gr:legalNumber|gr:vatID ?reg }
+}
+GROUP BY ?org
