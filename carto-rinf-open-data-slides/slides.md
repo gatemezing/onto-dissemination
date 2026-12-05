@@ -2,8 +2,8 @@
 theme: default
 title: "Build on the rail graph"
 info: |
-  FOSDEM 2027, Railways and Open Transport devroom, Brussels (30 January 2027). For open data developers. Carto RINF, an interactive map of European rail infrastructure built on live
-  SPARQL over the ERA Knowledge Graph, and why the next app should be yours.
+  FOSDEM 2027, Railways and Open Transport devroom, Brussels (30 January 2027). For open data developers. Europe's rail registers as one
+  knowledge graph you can query live, the applications already built on RINF (route compatibility, route books), and why the next app should be yours.
   Ghislain Atemezing, European Union Agency for Railways.
 author: Ghislain Atemezing
 highlighter: shiki
@@ -23,7 +23,7 @@ class: era-cover
 
 # Build on the rail graph
 
-## Infrastructure, vehicle types, safety documents, telematics codes: Europe's rail registers are public, and joining one knowledge graph. Here is what one app built, and why the next one should be yours.
+## Infrastructure, vehicle types, safety documents, telematics codes: Europe's rail registers are public, and joining one knowledge graph. Route checks and route books already run on it; the next app should be yours.
 
 <div class="mt-8 text-base opacity-95">
 <b>Ghislain Atemezing</b><br>
@@ -42,7 +42,7 @@ class: era-cover
 [0:00 → 0:25]
 Hello, Railways and Open Transport devroom. I'm Ghislain Atemezing from the European Union Agency for Railways.
 This talk is an invitation. Europe's railway infrastructure data is public by law, and ERA publishes it as a knowledge graph you can query in one HTTP call.
-I'll show what one small app built on it, what we learned the hard way, and why I think you should build the next one.
+I'll show what is already built on it, what we learned the hard way, and why I think you should build the next one.
 -->
 
 ---
@@ -55,14 +55,14 @@ clicks: 5
 <RailAgenda :reveal="$clicks" />
 </div>
 
-<div v-click="5" class="card mt-6 text-lg">One idea runs through the talk: <b>the hard part, collecting authoritative data from 28 countries, is already done. What's missing is apps.</b></div>
+<div v-click="5" class="card mt-6 text-lg">One idea runs through the talk: <b>the hard part, collecting authoritative data from 28 countries, is already done. What's missing is more apps: yours.</b></div>
 
 <!--
 [0:25 → 0:40]
 Five stops. Click through them:
 1 Why this data is open, and who publishes it.
 2 What a knowledge graph gives you that a file doesn't.
-3 Carto RINF, the proof.
+3 Built on RINF: route compatibility and route books, already running.
 4 The honest part: lessons from real-world data.
 5 Your turn: a first query in five minutes, and app ideas.
 -->
@@ -307,94 +307,97 @@ Both queries were run live on 20 November 2026. Raw counts include every publish
 layout: section
 ---
 
-# Carto RINF
+# Built on RINF
 
-## One developer, one small stack, 28 countries
+## Route compatibility, route books: the apps already exist
 
 <RailAgenda :current="2" on-dark class="mt-10" />
 
 ---
 
-# Carto RINF: a live map of the register
+# Already running on RINF
 
-<div class="grid grid-cols-5 gap-5 mt-1">
-<div class="col-span-3">
-<img src="/assets/carto-rinf-switzerland.jpg" class="rounded-lg shot" alt="Carto RINF showing Switzerland's operational points and sections of line" />
-<div class="text-xs muted mt-1">Switzerland, live from the ERA Knowledge Graph</div>
-</div>
-<div class="col-span-2 text-sm">
+<div class="grid grid-cols-2 gap-5 mt-1 text-sm">
+<div>
 
-- operational points, sections of line, tunnels, primary locations
-- level crossings, bridges, signals, switches where published
-- colour by **max speed, electrification, gauge, ETCS level**
-- **line profile** along a national line
-- **Describe**: every triple of any resource, Turtle export
-- CSV / GeoJSON export, shareable URLs, phone layout
+<div class="card"><span class="pill grey">ERA</span> <b><a href="https://rinf.data.era.europa.eu/route-compatibility">Route Compatibility Check</a></b>, on ERA's RINF platform
+<ul class="mt-1">
+<li>pick an origin and a destination operational point, and a <b>vehicle type from ERATV</b></li>
+<li>it calculates candidate routes and checks each track: <b>Compatible · No Data · Unknown</b></li>
+<li>two registers, one model</li>
+</ul></div>
 
-<div class="card good mt-3"><b>16 Sep 2026</b>: France only.<br><b>18 Sep 2026</b>: all 28 countries.<br>The same model everywhere made that a two-day step.</div>
+<div class="card mt-3"><b><a href="https://gatemezing.github.io/onto-dissemination/rcc.html">RCC parameters</a></b>: every parameter route compatibility uses, along the national lines you pick, by kilometre post. <b>83</b> parameters carry the flag, <b>80</b> are published.</div>
 
 </div>
+<div>
+
+<div class="card"><span class="pill grey">ERA</span> <b><a href="https://gatemezing.github.io/onto-dissemination/routebook.html">Route Book Elements</a></b>, ERA's app for the route book
+<ul class="mt-1">
+<li>TSI OPE <b>Appendix D2</b>: the <b>46 elements</b> an infrastructure manager owes a railway undertaking</li>
+<li>pick countries and lines: every element along each line and at its stations, in kilometre order</li>
+<li>coverage: <b>42 of 46</b> published by at least one manager, <b>4</b> by none · CSV, Excel, network map</li>
+</ul></div>
+
+<div class="card mt-3">And more: <a href="https://rinf-atlas.matdata.eu/">RINF Atlas</a> by Matdata, the whole register in one index; ERA's <a href="https://rinf.data.era.europa.eu/">platform</a>: search, map explorer, data stories.</div>
+
+</div>
 </div>
 
-<style>
-.shot { border: 1px solid var(--c-stroke); max-height: 360px; width: 100%; object-fit: cover; object-position: top left; }
-</style>
+<div class="card good mt-4 text-sm">Neither app hard-codes its list of parameters: <b>the ontology carries the law's index</b>, and the apps read it. Next slide.</div>
 
 <!--
 [6:25 → 7:25]
-Carto RINF. Pick a country: operational points coloured by type, sections of line, tunnels, primary locations; extra layers where a country publishes them; colouring by track parameters; a line profile; and a Describe tab with every triple RINF holds for what you click.
-(point to the card) Version one covered France. Two days later, all 28 countries, because every manager publishes into the same model. That's my strongest argument for building on a knowledge graph.
-And it's small on purpose: React and MapLibre, a thin Node server, no database, a 6-hour cache (architecture in backup). MIT, on GitHub: github.com/gatemezing/SemanticsCartoTchoo.
+You don't have to imagine applications on RINF: some already run, and they answer questions the law itself asks.
+Left: ERA's Route Compatibility Check, on ERA's RINF platform. Pick an origin and a destination operational point and a vehicle type, which comes from ERATV. It calculates candidate routes and checks every track against the type: compatible, no data, or unknown. Two registers, one model. Next to it, the RCC parameters app lists every parameter route compatibility uses along the lines you pick: 83 parameters carry that flag in the ontology, and 80 of them are published by at least one manager.
+Right: ERA's Route Book Elements app. The Operation TSI, Appendix D2, lists 46 elements an infrastructure manager owes a railway undertaking for the route book. Pick countries and lines; it collects each element along the line, in kilometre order, and tells you what is covered: 42 of the 46 are published by at least one manager, four by none.
+And others: RINF Atlas by Matdata indexes the whole register; ERA's platform has search, a map explorer and data stories.
+(point to the card) Neither app carries its own list: the ontology does. Measured live on 5 December 2026.
 -->
 
 ---
 
-# The query behind the map
+# The query behind the route book
 
 <div class="grid grid-cols-5 gap-5">
 <div class="col-span-3 smallcode">
 
 ```sparql
 PREFIX era: <http://data.europa.eu/949/>
-PREFIX geo: <http://www.opengis.net/ont/geosparql#>
-PREFIX time: <http://www.w3.org/2006/time#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
-SELECT ?op ?uopid ?name ?wkt WHERE {
-  ?op a era:OperationalPoint ; era:uopid ?uopid .
-  FILTER(STRSTARTS(?uopid, "CH"))
-  # RINF keeps past, current and future versions:
-  # keep unversioned ones and those valid today
-  FILTER(NOT EXISTS { ?op era:validity ?v } || EXISTS {
-    ?op era:validity/time:hasBeginning/time:inXSDDate ?begin .
-    FILTER(?begin <= xsd:date(NOW()))
-    # (+ open-ended or not-yet-ended windows)
-  })
-  # geometry: on the net reference, else on the subject
-  OPTIONAL { ?op era:netReference/geo:hasGeometry/geo:asWKT ?a }
-  OPTIONAL { ?op geo:hasGeometry/geo:asWKT ?b }
-  BIND(COALESCE(?a, ?b) AS ?wkt)
-  OPTIONAL { ?op era:opName ?name }
-}
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# Which Appendix D2 elements exist, and does
+# any infrastructure manager publish them?
+SELECT ?d2 (COUNT(DISTINCT ?p) AS ?props)
+       (SUM(IF(?has, 1, 0)) AS ?withData)
+WHERE {
+  { SELECT DISTINCT ?p ?d2
+           (EXISTS { ?s ?p ?o } AS ?has) WHERE {
+      # the legal index is in the ontology
+      ?p era:tsiOPEAppendixD2Index ?d2 ; rdfs:label ?l .
+      FILTER(LANG(?l) = "" || LANGMATCHES(LANG(?l), "en"))
+      FILTER NOT EXISTS { ?p owl:deprecated true } } }
+} GROUP BY ?d2 ORDER BY ?d2
 ```
 
-<div class="text-xs muted">simplified from <code>backend/src/sparql/queries.ts</code></div>
+<div class="text-xs muted">46 rows in 0.4 s (5 Dec 2026) · <code>scripts/assets/routebook/d2-catalogue.rq</code> in onto-dissemination</div>
 </div>
 <div class="col-span-2 text-sm">
 
-<div class="card">One query per layer and country. The mapper turns bindings into GeoJSON.</div>
+<div class="card">Each RINF property carries its legal role: its index in Appendix D2 (<code>era:tsiOPEAppendixD2Index</code>), or its use in route compatibility (<code>era:usedInRCCCalculations</code>). The app asks the ontology first, then the data.</div>
 
-<div class="card mt-3">Every field is <b>a value</b>, <b>not applicable</b> (<code>era:notApplicable</code>), or <b>not available in RINF</b>. The UI never shows a blank as a fact.</div>
+<div class="card good mt-3">A new ontology release brings new parameters, and <b>the apps follow without a code change</b>. The RINF value explorer works the same way, from <code>era:rinfIndex</code>.</div>
 
-<div class="card warn mt-3">The comments are the real work: each line encodes something the data taught us. Next section.</div>
+<div class="card warn mt-3">Then the real work: lines identified two ways, part-whole links in either direction, versions. Each comes from the data. Next section.</div>
 
 </div>
 </div>
 
 <!--
 [7:25 → 8:15]
-Here's the shape of the operational-points query, simplified. Scope by country through the uopid prefix; keep only the current version; read the geometry from either of the two places providers put it.
-RINF distinguishes "not applicable" from "not provided": we keep that three-state distinction all the way to the screen.
-(point to the yellow card) Every comment in this query is a lesson from real data. That's the next section.
+Here's how the route book app knows what to look for. It doesn't carry a list of 46 elements: it asks the ontology. Each RINF property is annotated with its index in Appendix D2, so this query returns every element, how many properties implement it, and whether any manager publishes it. 46 rows in 0.4 seconds.
+The RCC app does the same with the flag "used in RCC calculations", and the RINF value explorer with the RINF index. When ERA releases a new version of the ontology, the apps follow without a code change.
+(point to the yellow card) The rest is real-world data: national lines identified by an identifier in some countries and by a label in others, part-whole links published in either direction, several versions of the same line. That's the next section.
 -->
 
 ---
@@ -409,28 +412,28 @@ layout: section
 
 ---
 
-# Found and fixed in November 2026
+# Found while building
 
 <div class="grid grid-cols-3 gap-4 mt-2">
 <div class="contrib"><div class="num">1</div>
 
 ### Primary locations without a position
 
-None of their own in **CH 3,310 · HU 1,808 · SE 1,098 · ES 2,275 of 2,276**. Now placed at their operational point, and the popup says so.
+None of their own in **CH 3,310 · HU 1,808 · SE 1,098 · ES 2,275 of 2,276**. Place them at their operational point, and say so.
 
 </div>
 <div class="contrib"><div class="num">2</div>
 
 ### 5,700+ tunnels without a country
 
-**ES 3,152 · SE 560 · IE 549 · AT 458 · CH 251** lack `era:inCountry`. Scoped by provider graph: Spain **0 → 1,835** tunnels; Austria **0 → 219**, drawn portal to portal.
+**ES 3,152 · SE 560 · IE 549 · AT 458 · CH 251** lack `era:inCountry`. Scope by provider graph: Spain **0 → 1,835** tunnels; Austria **0 → 219**, portal to portal.
 
 </div>
 <div class="contrib"><div class="num">3</div>
 
-### A cached failure
+### Route-book elements nobody publishes
 
-A transient Wikidata error was cached with the RINF layer for 6 h: France showed 0 matches. Now cached apart and **joined per request**.
+**4 of the 46** Appendix D2 elements (3.2.4, 3.2.6, 3.3.5, 3.3.6) have no data from any manager. The coverage view shows the gap per line.
 
 </div>
 </div>
@@ -439,10 +442,10 @@ A transient Wikidata error was cached with the RINF layer for 6 h: France showed
 
 <!--
 [8:15 → 9:25]
-Three things found and fixed while preparing this talk, measured live on 20-21 November 2026.
-One: several providers publish primary locations with no position of their own, so the map dropped them: zero for Switzerland, Hungary and Sweden. Now they sit at their operational point, flagged.
-Two: tunnels were scoped by era:inCountry, which more than 5,700 lack. Scoped by provider graph, Spain went from 0 to 1,835; Austria's 219 are drawn portal to portal.
-Three: a cached Wikidata error blanked France's enrichment for six hours. Now each source is cached separately.
+Three things found while building on the graph, measured live: the first two on 20-21 November 2026, the third on 5 December.
+One: several providers publish primary locations with no position of their own, so a map drops them: zero for Switzerland, Hungary and Sweden. Place them at their operational point, and flag it.
+Two: scoping tunnels by era:inCountry misses more than 5,700. Scoped by provider graph, Spain goes from 0 to 1,835; Austria's 219 can be drawn portal to portal.
+Three: four of the 46 route-book elements are published by no manager at all. The route book app shows that gap line by line.
 (point to the yellow card) Some gaps only the provider can close. More patterns like these are on the provider-variance backup slide.
 -->
 
@@ -470,7 +473,7 @@ Three: a cached Wikidata error blanked France's enrichment for six hours. Now ea
 
 <!--
 [9:25 → 10:35]
-What shared identifiers buy you. Carto RINF enriches stations from Wikidata: it used to match 5,671 of 46,627 primary locations, 12%.
+What shared identifiers buy you. Joining RINF's stations to Wikidata: a first, strict join matched 5,671 of 46,627 primary locations, 12%.
 Three changes took it to 17,791, 38%: accept any station type; use Wikidata's ERA ID, whose value is the uopid; and where the code is the country plus the UIC station number, derive it from the UIC code, accepting a match only within 1 km of RINF's position. That check rejected every false candidate in Germany and Denmark.
 Czechia went from 1 to 2,832, Italy from 1 to 2,072, Switzerland from 3 to 1,846. What a match brings in, and tunnels: backup slide.
 Measured live, 20-21 November 2026.
@@ -539,7 +542,7 @@ layout: section
 <div class="card good mt-2"><b>🇪🇺 EU-wide</b>: 28 countries, several registers, one model. Your second country costs almost nothing.</div>
 <div class="card good mt-2"><b>🔌 Zero onboarding</b>: no key, no account, CORS. One POST from a static page.</div>
 <div class="card good mt-2"><b>🔗 Linkable</b>: stable IRIs join Wikidata, OSM and your own data.</div>
-<div class="card good mt-2"><b>🪶 Cheap to run</b>: Carto RINF has no database, only a 6 h cache.</div>
+<div class="card good mt-2"><b>🪶 Cheap to run</b>: the Route Book and RCC apps are single static pages. No server, no database.</div>
 
 </div>
 <div class="col-span-3 text-sm">
@@ -548,7 +551,7 @@ layout: section
 
 <div class="grid grid-cols-2 gap-3">
 <div class="prob"><h3>♿ Accessible journeys</h3><a href="https://ersad.data.era.europa.eu/">ERSAD</a>'s station accessibility data, RINF platforms, plus wheelchair access and free Wi-Fi from Wikidata.</div>
-<div class="prob"><h3>🚚 Route checks</h3>RINF's gauge, energy, ETCS and speed against ERATV's vehicle types: "can this train run here?"</div>
+<div class="prob"><h3>🚚 Fleet route checks</h3>ERA's RCC screens one vehicle type on one route. Screen a whole fleet along a corridor, with ERATV's types.</div>
 <div class="prob"><h3>🗺️ An open rail atlas</h3>Tunnels, bridges, opening dates, photos, for education and heritage.</div>
 <div class="prob"><h3>📊 Data-quality dashboards</h3>Missing positions, versions, scoping per provider. Send them back.</div>
 <div class="prob"><h3>🤖 Grounded AI agents</h3>An LLM that answers by writing SPARQL and cites the IRIs it used.</div>
@@ -560,8 +563,8 @@ layout: section
 
 <!--
 [11:25 → 12:55]
-Why build here? It's authoritative and backed by law. It's EU-wide by default, several registers under one model, so your second country costs almost nothing. No key, no account. It links to Wikidata, OSM and your own data. And it's cheap to run. You're not alone either: ERA's platform, RINF Atlas by Matdata, Carto RINF and the onto-dissemination tools all share the same identifiers.
-What to build? Six ideas, and you'll have better ones: an accessibility layer for journey planners, from ERSAD, ERA's European Railway Station Accessibility Database (public, NeTEx, set up under Art. 7a of the PRM TSI, and itself a fork of Entur's open-source stop-place registry), with RINF's platforms and Wikidata's wheelchair access and free Wi-Fi; route checks that put RINF's track parameters against ERATV's vehicle types, which is what ERA's own route compatibility check does; an open atlas for education and heritage; data-quality dashboards per provider; AI agents that answer by writing SPARQL and cite the IRIs they used; and "who runs what", from ERADIS licences and safety certificates and the companies' telematics codes.
+Why build here? It's authoritative and backed by law. It's EU-wide by default, several registers under one model, so your second country costs almost nothing. No key, no account. It links to Wikidata, OSM and your own data. And it's cheap to run: the route book and RCC apps are static pages. You're not alone either: ERA's platform, RINF Atlas by Matdata and the onto-dissemination tools all share the same identifiers.
+What to build? Six ideas, and you'll have better ones: an accessibility layer for journey planners, from ERSAD, ERA's European Railway Station Accessibility Database (public, NeTEx, set up under Art. 7a of the PRM TSI, and itself a fork of Entur's open-source stop-place registry), with RINF's platforms and Wikidata's wheelchair access and free Wi-Fi; fleet route checks, which take what ERA's Route Compatibility Check does for one vehicle type on one route to a whole fleet along a corridor; an open atlas for education and heritage; data-quality dashboards per provider; AI agents that answer by writing SPARQL and cite the IRIs they used; and "who runs what", from ERADIS licences and safety certificates and the companies' telematics codes.
 -->
 ---
 
@@ -579,7 +582,7 @@ What to build? Six ideas, and you'll have better ones: an accessibility layer fo
 
 <div class="card warn text-sm">The RINF <b>instance data</b> carries <b>no licence statement</b> in the graph (checked 20 Nov 2026). ERA's catalogue record on data.europa.eu says <b>CC BY-SA 4.0</b>, and RINF's terms of use say the published information stays the issuing entity's intellectual property.</div>
 
-<div class="tk mt-4"><b>So:</b> acknowledge the source in your app (Carto RINF does), and ask for <b>one</b> explicit open licence, stated the same way in the graph (<code>dct:license</code>) and in the catalogue. The high-value-datasets benchmark is <b>CC BY 4.0 or less restrictive</b>.</div>
+<div class="tk mt-4"><b>So:</b> acknowledge the source in your app, and ask for <b>one</b> explicit open licence, stated the same way in the graph (<code>dct:license</code>) and in the catalogue. The high-value-datasets benchmark is <b>CC BY 4.0 or less restrictive</b>.</div>
 
 </div>
 </div>
@@ -603,7 +606,7 @@ So: acknowledge the source, and ask for one machine-readable open licence, the s
 | The registers | <a href="https://eradis.era.europa.eu/">ERADIS</a> · <a href="https://eratv.era.europa.eu/Eratv">ERATV</a> · <a href="https://ersad.data.era.europa.eu/">ERSAD</a> · <a href="https://teleref.era.europa.eu/">telematics reference data</a> · <a href="https://rinf.data.era.europa.eu/">RINF platform</a> and <a href="https://rinf.data.era.europa.eu/data-stories">data stories</a> |
 | The model | <a href="https://rinf.data.era.europa.eu/era-vocabulary/">ERA Ontology</a> · <a href="https://rinf.data.era.europa.eu/era-vocabulary/rinf-appGuide/">RINF application guide</a> · <a href="https://data.europa.eu/data/catalogues/era?locale=en">ERA's catalogue</a> |
 | ERA's public GitLab | <a href="https://gitlab.com/era-europa-eu/public">gitlab.com/era-europa-eu/public</a>: the ontology, KG mappings, data-quality scripts, and the <a href="https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/rail-data-forum-2025">Rail Data Forum 2025 masterclasses</a> (SPARQL, SHACL, RDF-isation, telematics) |
-| Example apps | <a href="https://github.com/gatemezing/SemanticsCartoTchoo">Carto RINF</a> (MIT) · <a href="https://rinf-atlas.matdata.eu/">RINF Atlas</a> · <a href="https://gatemezing.github.io/onto-dissemination/">onto-dissemination tools</a> |
+| Apps on RINF | ERA's <a href="https://rinf.data.era.europa.eu/route-compatibility">Route Compatibility Check</a> · ERA's <a href="https://gatemezing.github.io/onto-dissemination/routebook.html">Route Book Elements</a> · <a href="https://gatemezing.github.io/onto-dissemination/rcc.html">RCC parameters</a> · <a href="https://rinf-atlas.matdata.eu/">RINF Atlas</a> · <a href="https://gatemezing.github.io/onto-dissemination/">more tools</a> |
 | Feedback to ERA | an issue on the relevant GitLab project · servicedesk@era.europa.eu |
 | Meet us | <b>Rail Data Forum 2027</b> · Mulhouse · 8–10 June 2027 |
 
@@ -611,15 +614,15 @@ So: acknowledge the source, and ask for one machine-readable open licence, the s
 
 <div class="grid grid-cols-3 gap-4 mt-4 text-sm">
 <div class="card"><b>1.</b> Run the curl from slide 10.</div>
-<div class="card"><b>2.</b> Open any IRI in Carto RINF's Describe tab.</div>
+<div class="card"><b>2.</b> Run the Route Book app on a line you know.</div>
 <div class="card"><b>3.</b> Build one map, one table, one answer.</div>
 </div>
 
 <!--
 [13:45 → 14:25]
-Everything you need is on this slide: the endpoint and its sister repositories, the registers themselves, the ontology and ERA's catalogue, and ERA's public GitLab, where the ontology, the graph's mappings and data-quality scripts live, along with the hands-on masterclasses from the last Rail Data Forum. Then three example apps, and where to send feedback.
+Everything you need is on this slide: the endpoint and its sister repositories, the registers themselves, the ontology and ERA's catalogue, and ERA's public GitLab, where the ontology, the graph's mappings and data-quality scripts live, along with the hands-on masterclasses from the last Rail Data Forum. Then the apps already running on RINF, and where to send feedback.
 And come and meet us: the third Rail Data Forum is in Mulhouse, 8 to 10 June 2027.
-Three steps: run the curl, open an IRI in the Describe tab, then build the smallest useful thing.
+Three steps: run the curl, run the Route Book app on a line you know, then build the smallest useful thing.
 -->
 
 ---
@@ -641,7 +644,7 @@ hideLogo: true
 |---|---|
 | Query the graph | <a href="https://graph.data.era.europa.eu/">graph.data.era.europa.eu</a> |
 | ERA Knowledge Graph | <a href="https://www.era.europa.eu/domains/registers/era-knowledge-graph">era.europa.eu/…/era-knowledge-graph</a> |
-| Carto RINF | <a href="https://github.com/gatemezing/SemanticsCartoTchoo">github.com/gatemezing/SemanticsCartoTchoo</a> · MIT |
+| Apps on RINF | <a href="https://rinf.data.era.europa.eu/route-compatibility">Route Compatibility Check</a> · <a href="https://gatemezing.github.io/onto-dissemination/routebook.html">Route Book Elements</a> |
 | ERA Ontology | <a href="https://rinf.data.era.europa.eu/era-vocabulary/">rinf.data.era.europa.eu/era-vocabulary</a> · EUPL 1.2 |
 | ERA on GitLab | <a href="https://gitlab.com/era-europa-eu/public">gitlab.com/era-europa-eu/public</a> |
 | See you in Mulhouse | <b>Rail Data Forum 2027</b> · 8–10 June 2027 |
@@ -687,7 +690,7 @@ The registers are open, and they're becoming one graph. The hard part is done. B
 
 <!--
 [backup]
-Where to find all this. ERA's own platform, rinf.data.era.europa.eu: search and a map explorer, a dataset explorer listing what each infrastructure manager published (with a JSON API behind it; Carto RINF's datasets dialog uses it), data stories, the route compatibility check, and the vocabulary.
+Where to find all this. ERA's own platform, rinf.data.era.europa.eu: search and a map explorer, a dataset explorer listing what each infrastructure manager published (with a JSON API behind it), data stories, the route compatibility check, and the vocabulary.
 And the EU's open data portal harvests ERA's catalogue: fourteen datasets, from the Knowledge Graph and the ontology to ERADIS and the safety indicators.
 (click) Honest note: those catalogue records lag the platform. The Knowledge Graph record points to an older SPARQL endpoint and to data-interop.era.europa.eu, which no longer resolves, and gives CC BY-SA 4.0; the ontology record is still v3.0.0. Metadata is data: if you find a gap, say so.
 Checked on 22 November 2026 with the data.europa.eu search API (catalogue "era").
@@ -695,23 +698,23 @@ Checked on 22 November 2026 with the data.europa.eu search API (catalogue "era")
 
 ---
 
-# Backup · Small on purpose
+# Backup · How the Route Book app works
 
 <div class="flow mt-4">
-<div class="box"><b>Browser</b><br>React · MapLibre GL<br><span class="muted">≈ 9k lines of TypeScript in all</span></div>
+<div class="box"><b>Browser</b><br>one static HTML page<br><span class="muted">queries the graph directly (CORS)</span></div>
 <i>→</i>
-<div class="box"><b>Node · Fastify</b><br>6 h cache · shared in-flight fetches<br>rate limits · input checks</div>
+<div class="box"><b>Phase 1 · places</b><br>sections of line and operational points<br>by kilometre post <b>or</b> section endpoint</div>
 <i>→</i>
 <div class="col">
-<div class="box era"><b>ERA SPARQL</b> · <code>rinf-plus</code><br>infrastructure, live</div>
-<div class="box wd"><b>Wikidata</b> query service<br>enrichment, cached separately</div>
+<div class="box era"><b>Phase 2 · elements</b> · <code>rinf-plus</code><br>D2 elements on those places, pinned with <code>VALUES</code></div>
+<div class="box wd"><b>Manager names</b> · <code>OCR-KG</code><br>the organisation codes register</div>
 </div>
 </div>
 
 <div class="grid grid-cols-3 gap-4 mt-7">
-<div class="hero"><div class="n">0</div><div class="l">databases, mirrors or ETL jobs</div></div>
-<div class="hero"><div class="n">6 h</div><div class="l">cache: RINF changes on a weeks/months cadence</div></div>
-<div class="hero"><div class="n">≈ 10–60 s</div><div class="l">a large country's layer, cold; instant after</div></div>
+<div class="hero"><div class="n">0</div><div class="l">servers, databases or ETL jobs</div></div>
+<div class="hero"><div class="n">64 s → 1.9 s</div><div class="l">German line 4000: one <code>UNION</code> query → places first, then <code>VALUES</code></div></div>
+<div class="hero"><div class="n">5.5 s</div><div class="l">end to end for that line: 29 of 46 D2 elements, 13,795 rows</div></div>
 </div>
 
 <style>
@@ -725,9 +728,9 @@ Checked on 22 November 2026 with the data.europa.eu search API (catalogue "era")
 
 <!--
 [backup]
-The architecture is deliberately small: a React and MapLibre front end, a thin Node server, and the two SPARQL endpoints.
-The server caches each country layer for six hours, because RINF changes on a weeks-to-months cadence, and concurrent requests for the same layer share one upstream query. Wikidata has its own cache.
-No database, no mirror, no ETL. The trade-off: a cold load of a big country takes time (measured 20 Nov 2026: France's points 13 s, its sections 19 s, Germany's primary locations 29 to 60 s), then it's instant from the cache.
+The route book app is a single HTML page that queries the graph from your browser: no server, no database, no ETL.
+It works in two phases. First the places on the line: sections of line and operational points, reached by kilometre post or by section endpoint, because countries publish one or the other. Then the D2 elements on exactly those places, pinned into the query with VALUES. The managers' names come from the organisation codes graph, OCR-KG.
+Why two phases: on German line 4000, the obvious query, one SELECT with a UNION per access path, took 64 seconds. Resolving the places once and pinning them into each branch takes 0.45 plus 1.4 seconds. End to end, that line takes 5.5 seconds: 29 of the 46 elements, 13,795 rows. Measured 22 August 2026. The RCC app went through the same change: 33 seconds to 3.6 on the same line.
 For an index of the whole register, RINF Atlas took the opposite path, mirroring into PostGIS: both are valid, and both exist because the data is open.
 -->
 
@@ -737,7 +740,7 @@ For an index of the whole register, RINF Atlas took the opposite path, mirroring
 
 <div class="rosetta mt-1">
 
-| What we met | Measured | What the app does |
+| What we met | Measured | How to handle it |
 |---|---|---|
 | Past, current and future **versions** of the same entity | Germany: 2025, 2026, 2027 versions of one uopid | keep unversioned + valid-today; open-ended windows count |
 | **Open-ended** validity windows | Switzerland: 3,308 of 3,310 points | treated as still running, not as expired |
@@ -754,21 +757,14 @@ For an index of the whole register, RINF Atlas took the opposite path, mirroring
 [backup]
 Developers trust honesty, so here's what real-world data looks like. 71 publishers, one model, but each with its habits.
 Versions: RINF keeps several dated versions of the same entity; Germany publishes one per calendar year. Open-ended windows: for Switzerland nearly every point has a start date and no end date, and treating that as expired emptied the map at first. Geometry in two places. Greece's EL versus GR. Croatia minting its own operational point types. And era:inCountry, missing on about half of non-OP elements: scope by the provider's named graph instead.
-Each of these was measured live and is covered by a regression test in the repo (docs/ROADMAP.md, "Data issues found and fixed").
+Each of these was measured live, in October 2026.
 -->
 
 ---
 
 # Backup · What a link brings in
 
-<div class="grid grid-cols-5 gap-5">
-<div class="col-span-2">
-<img src="/assets/carto-rinf-bern-wikidata.jpg" class="rounded-lg shot2" alt="Carto RINF popup for Bern: RINF record plus Wikidata accessibility, free Wi-Fi, 12 platforms, matched on UIC station code 8507000" />
-<div class="text-xs muted mt-1 text-center">Bern in Carto RINF: matched on UIC code 8507000</div>
-</div>
-<div class="col-span-3 text-sm">
-
-<div class="rosetta">
+<div class="rosetta text-sm">
 
 | On Wikidata stations with a PLC | Share | Adds |
 |---|---|---|
@@ -781,21 +777,16 @@ Each of these was measured live and is covered by a regression test in the repo 
 
 </div>
 
-<div class="card mt-3">Beyond stations: Wikidata <b>tunnels</b> paired by position (300 m) and length: DE 775 · AT 172 · FR 107 · NO 86 · IT 76 · ES 18, median 9–21 m. <b>Lines</b>: route number <code>P1671</code> joins DE 745 of 1,490, FR 315 of 892.</div>
-
+<div class="grid grid-cols-2 gap-4 mt-3 text-sm">
+<div class="card"><b>Bern</b>, matched on UIC station code 8507000: RINF gives the infrastructure; Wikidata adds wheelchair access, free Wi-Fi and its 12 platforms.</div>
+<div class="card">Beyond stations: Wikidata <b>tunnels</b> paired by position (300 m) and length: DE 775 · AT 172 · FR 107 · NO 86 · IT 76 · ES 18, median 9–21 m. <b>Lines</b>: route number <code>P1671</code> joins DE 745 of 1,490, FR 315 of 892.</div>
 </div>
-</div>
-
-<style>
-.shot2 { border: 1px solid var(--c-stroke); max-height: 375px; width: auto; margin: 0 auto; display: block; }
-</style>
 
 <!--
 [backup]
-What does the link bring? Bern, from RINF: its uopid, type, 384 sub-elements. From Wikidata: wheelchair accessible, free Wi-Fi, 12 platforms. And the popup says exactly how the match was made.
-The table: how often these properties appear on the 7,528 Wikidata items carrying a primary location code (measured 20 Nov 2026). State of use, operator, photo, the train services that call there, opening date, elevation. RINF doesn't have most of these; Wikidata doesn't have the infrastructure parameters. Together they're a much richer app.
-Same for tunnels, paired by position and length (Wikidata railway tunnels and bridges; bridges NO 36, EL 4), and for lines, where Wikidata's route number joins RINF's national line for 745 German and 315 French lines (measured; lines are not yet in the app).
-Free Wi-Fi is now shown explicitly: for example 70 French stations.
+What does the link bring? Take Bern, matched on its UIC station code: RINF gives its uopid, its type and the infrastructure; Wikidata adds wheelchair access, free Wi-Fi and its 12 platforms.
+The table: how often these properties appear on the 7,528 Wikidata items carrying a primary location code (measured 20 Nov 2026). State of use, operator, photo, the train services that call there, opening date, elevation. RINF doesn't have most of these; Wikidata doesn't have the infrastructure parameters. Together they make a much richer app.
+Same for tunnels, paired by position and length (Wikidata railway tunnels and bridges; bridges NO 36, EL 4), and for lines, where Wikidata's route number joins RINF's national line for 745 German and 315 French lines (measured).
 -->
 
 ---
@@ -811,8 +802,11 @@ Free Wi-Fi is now shown explicitly: for example 70 French stations.
 | Registers, ontology v3.3.4, Art. 4(8), EUPL 1.2 | <a href="https://www.era.europa.eu/domains/registers/era-knowledge-graph">ERA Knowledge Graph page</a> (updated 21 Sep 2026) |
 | Copyright notice | <a href="https://www.era.europa.eu/content/disclaimer-and-copyright-notice">ERA disclaimer and copyright notice</a> |
 | 52,677 uopids, 71 graphs, ≈ 42 M triples, licences, query timings, CORS | live SPARQL on <code>rinf-plus</code>, 20 Nov 2026 |
-| Provider variance | Carto RINF <code>docs/ROADMAP.md</code>, "Data issues found and fixed" (measured 2026-10) |
-| Fixes, matching, enrichment | Carto RINF, measured live 20–21 Nov 2026 against <code>rinf-plus</code> and query.wikidata.org |
+| Provider variance | measured live on <code>rinf-plus</code>, October 2026 |
+| Positions, scoping, Wikidata matching and enrichment | measured live 20–21 Nov 2026 against <code>rinf-plus</code> and query.wikidata.org |
+| ERA's Route Compatibility Check: route between two operational points for an ERATV vehicle type; Compatible, No Data, Unknown | <a href="https://rinf.data.era.europa.eu/route-compatibility">rinf.data.era.europa.eu/route-compatibility</a>, read 5 Dec 2026 |
+| 46 D2 elements, 42 published, 4 by no manager; 83 RCC parameters, 80 published; the D2 query (0.4 s) | live SPARQL on <code>rinf-plus</code>, 5 Dec 2026 |
+| Route Book timings (64 s → 0.45 + 1.4 s; 5.5 s end to end, DEU 4000) | the Route Book app's query-set README in onto-dissemination (<code>scripts/assets/routebook</code>), measured 22 Aug 2026 |
 | Wikidata property shares | 7,528 Wikidata items with <code>P12783</code>, 20 Nov 2026 |
 
 </div>

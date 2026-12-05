@@ -10,17 +10,15 @@ Build on the rail graph: Europe's rail registers as open linked data
 
 ## Abstract
 
-Europe's rail registers are public: the infrastructure of 28 countries (RINF: the 25 EU Member States
-with a railway, plus Norway, Switzerland and Liechtenstein), authorised vehicle types (ERATV), safety
-certificates, licences and EC declarations (ERADIS), the telematics codes for companies and locations,
+Europe's rail registers are public: the infrastructure of EU countries (RINF: the 25 EU Member States with a railway, plus Norway, Switzerland and Liechtenstein), authorised vehicle types (ERATV), safety
+certificates, licences and EC declarations (ERADIS), the telematics codes for companies and locations (ORG KG),
 and references to EU rail law (ERA-Lex). The European Union Agency for Railways (ERA) is bringing them
-into one knowledge graph, linked by shared identifiers. RINF is live, with about 42 million triples
+into one knowledge graph, linked by shared identifiers. RINF Knowledge graph (KG) is live, with about 42 million triples
 behind a public SPARQL endpoint and no key or account; organisation codes and legal references are
 already in, and ERADIS and ERATV are joining. Few developers know it's there.
 
-This talk shows what you can build on it, through Carto RINF, an MIT-licensed map that queries the graph
-live with no database of its own: a first query in five minutes, the quirks of data from 71 publishers,
-how linking to Wikidata took station enrichment from 12% to 38%, and app ideas that join the registers.
+This talk shows what you can build on it, some vibe coding ideas connecting RINF KG with Wikidata that queries the graph
+live with no database of its own: a first query in five minutes, the quirks of 105 data publishers,and application ideas that join the registers.
 
 ## Description
 
@@ -63,6 +61,7 @@ Links:
 - ERADIS, ERATV, ERSAD and the telematics reference data: <https://eradis.era.europa.eu/>,
   <https://eratv.era.europa.eu/Eratv>, <https://ersad.data.era.europa.eu/>, <https://teleref.era.europa.eu/>
 - ERA's public GitLab: <https://gitlab.com/era-europa-eu/public>
+-  RINF Unified search: <https://rinf.data.era.europa.eu/unified-search> 
 - Carto RINF (MIT): <https://github.com/gatemezing/SemanticsCartoTchoo>
 
 ## Notes for the organisers

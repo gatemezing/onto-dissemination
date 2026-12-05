@@ -15,8 +15,8 @@ const props = withDefaults(defineProps<{ current?: number; reveal?: number; onDa
 const stations = [
   { t: 'Open by law', s: "EU law, ERA's registers", m: '≈ 3½ min' },
   { t: 'A graph, not a file', s: 'your first query', m: '≈ 2 min' },
-  { t: 'Carto RINF', s: 'one app, 28 countries', m: '≈ 2 min' },
-  { t: 'Real-world lessons', s: 'fixes, links, feedback', m: '≈ 3 min' },
+  { t: 'Built on RINF', s: 'route checks, route books', m: '≈ 2 min' },
+  { t: 'Real-world lessons', s: 'gaps, links, feedback', m: '≈ 3 min' },
   { t: 'Your turn', s: 'why, what, licence', m: '≈ 3 min' },
 ]
 const X = (i: number) => 100 + i * 180
