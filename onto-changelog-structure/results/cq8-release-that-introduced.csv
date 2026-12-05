@@ -1,0 +1,2 @@
+release,issued,types,text
+v4.0.0,2026-11-23,added,"Added `era:CaseApplicability` (subclass of `era:TemporalFeature`) with `era:caseApplicability` on `era:VehicleRegistrationCase` and `era:VehicleTypeAuthorisationCase`, and `era:statusAcceptanceDate` (`xsd:date`), to record the date of change (`time:hasBeginning`) and the date of acceptance of a case; a change of owner case must not have `era:statusAcceptanceDate`. See issue [694](https://gitlab.com/era-europa-eu/private/OPDU/SOT/era-ontology/support-and-maintenance/-/work_items/694)."

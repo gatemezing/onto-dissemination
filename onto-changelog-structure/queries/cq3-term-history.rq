@@ -1,0 +1,40 @@
+# CQ3  What is the history of one term?
+#
+# Every change that names the term, oldest first, with the version that shipped it, and what the
+# ontology itself records about the term (dct:created, latest dct:modified, owl:deprecated).
+# Run on the change log together with the ontology (on ERA-Onto, its default graph is the union).
+# A term is named by chg:affectedClass, chg:affectedProperty, chg:affectedAnnotation or chg:affectedTerm, by its kind:
+# the path asks all four.
+# Parameter: the term in VALUES.
+
+PREFIX chg:   <http://data.europa.eu/dy6/def/chg/>
+PREFIX chgct: <http://data.europa.eu/dy6/id/concepts/change-types/>
+PREFIX chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/>
+PREFIX chgar: <http://data.europa.eu/dy6/id/concepts/application-areas/>
+PREFIX era:   <http://data.europa.eu/949/>
+PREFIX dcat:  <http://www.w3.org/ns/dcat#>
+PREFIX dct:   <http://purl.org/dc/terms/>
+PREFIX prov:  <http://www.w3.org/ns/prov#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+PREFIX owl:   <http://www.w3.org/2002/07/owl#>
+
+SELECT ?made ?release ?firstVersion (GROUP_CONCAT(DISTINCT ?type; separator=", ") AS ?types) ?text
+       (MAX(COALESCE(STR(?created), "")) AS ?termCreated) (MAX(COALESCE(SUBSTR(STR(?modified), 1, 10), "")) AS ?termLastModified) (MAX(COALESCE(STR(?dep), "")) AS ?termDeprecated)
+WHERE {
+  VALUES ?term { era:rbcID }                                                 # PARAM
+  ?change chg:affectedTerm|chg:affectedClass|chg:affectedProperty|chg:affectedAnnotation ?term ; dct:isPartOf ?set ; dct:description ?text ; chg:changeType/skos:notation ?type .
+  ?set chg:releasedIn ?rel .
+  ?rel dcat:version ?release ; dct:issued ?relIssued .
+  OPTIONAL { ?set chg:preReleasedIn/dcat:version ?rcVersion }
+  OPTIONAL { ?set dct:date ?setDate }
+  BIND(COALESCE(?setDate, ?relIssued) AS ?made)
+  BIND(COALESCE(?rcVersion, ?release) AS ?firstVersion)
+  # what the ontology itself says about the term
+  OPTIONAL { ?term dct:created ?created }
+  OPTIONAL { ?term dct:modified ?modified }
+  OPTIONAL { ?term owl:deprecated ?dep }
+}
+GROUP BY ?made ?release ?firstVersion ?text
+ORDER BY ?made

@@ -1,0 +1,67 @@
+# Records that break the rules of changelog-shapes.ttl on purpose: scripts/check.py requires every probe
+# below to be reported, with the severity in its comment. None of this is real data.
+
+@prefix chg:   <http://data.europa.eu/dy6/def/chg/> .
+@prefix chgct: <http://data.europa.eu/dy6/id/concepts/change-types/> .
+@prefix chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/> .
+@prefix chgcp: <http://data.europa.eu/dy6/id/concepts/changelog-components/> .
+@prefix chgar: <http://data.europa.eu/dy6/id/concepts/application-areas/> .
+@prefix dcat:  <http://www.w3.org/ns/dcat#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix probe: <https://example.org/probe/> .
+
+# probe:v1  Violation: a tag that is not vX.Y.Z, and two issue dates
+probe:v1 dcat:version "4.0" ; dct:issued "2026-01-01"^^xsd:date , "2026-01-02"^^xsd:date ;
+    dct:isVersionOf <http://data.europa.eu/949/> ; chg:releaseType chgrt:major ; prov:generatedAtTime "2026-01-02T10:00:00Z"^^xsd:dateTime .
+
+# probe:v2  Violation: issued before the version it follows
+probe:v2 dcat:version "v9.0.1" ; dct:issued "2020-01-01"^^xsd:date ; dcat:previousVersion probe:v3 ;
+    dct:isVersionOf <http://data.europa.eu/949/> ; chg:releaseType chgrt:patch ; prov:generatedAtTime "2020-01-01T10:00:00Z"^^xsd:dateTime .
+probe:v3 dcat:version "v9.0.0" ; dct:issued "2021-01-01"^^xsd:date ;
+    dct:isVersionOf <http://data.europa.eu/949/> ; chg:releaseType chgrt:major ; prov:generatedAtTime "2021-01-01T10:00:00Z"^^xsd:dateTime .
+
+# probe:v4  Warning: no publication time (no GitLab release)
+probe:v4 dcat:version "v9.1.0" ; dct:issued "2021-06-01"^^xsd:date ; dcat:previousVersion probe:v3 ;
+    dct:isVersionOf <http://data.europa.eu/949/> ; chg:releaseType chgrt:minor .
+
+# probe:set1  Violation: no date and no version: a change set with no time at all
+probe:set1 a chg:ChangeSet ; rdfs:label "probe" .
+
+# probe:set2  Warning: a revision dated after the release that published it
+probe:set2 a chg:ChangeSet ; rdfs:label "probe" ; dct:date "2021-02-01"^^xsd:date ; chg:releasedIn probe:v3 .
+
+# probe:set3  Warning: a revision dated before the previous release (it would be in that release)
+probe:set3 a chg:ChangeSet ; rdfs:label "probe" ; dct:date "2020-12-01"^^xsd:date ; chg:releasedIn probe:v4 .
+
+# probe:set4  Violation: pre-released in a candidate of another version; released in something that is not a version
+probe:set4 a chg:ChangeSet ; rdfs:label "probe" ; dct:date "2021-01-01"^^xsd:date ;
+    chg:releasedIn probe:notAVersion ; chg:preReleasedIn probe:v3 .
+
+# probe:c1  Violation: no description, no change type, in two change sets, a non-ERA term as affected term
+probe:c1 a chg:Change ; dct:isPartOf probe:set2 , probe:set3 ; chg:component chgcp:ontology ; chg:area chgar:rinf ;
+    chg:affectedTerm <http://www.w3.org/2001/XMLSchema#double> .
+
+# probe:c3  Violation: one term as an affected class and an affected property; an affected class outside ERA
+probe:c3 a chg:Change ; dct:isPartOf probe:set2 ; dct:description "Changed a class."@en ; chg:changeType chgct:changed ;
+    chg:component chgcp:ontology ; chg:area chgar:rinf ;
+    chg:affectedClass <http://data.europa.eu/949/SectionOfLine> , <http://www.w3.org/ns/prov#Activity> ;
+    chg:affectedProperty <http://data.europa.eu/949/SectionOfLine> .
+
+# probe:c4  Violation: an affected property repeated as an affected term
+probe:c4 a chg:Change ; dct:isPartOf probe:set2 ; dct:description "Changed a property."@en ; chg:changeType chgct:changed ;
+    chg:component chgcp:ontology ; chg:area chgar:rinf ;
+    chg:affectedProperty <http://data.europa.eu/949/rbcID> ; chg:affectedTerm <http://data.europa.eu/949/rbcID> .
+
+# probe:c5  Violation: an affected annotation property also given as an affected property, and one outside ERA
+probe:c5 a chg:Change ; dct:isPartOf probe:set2 ; dct:description "Changed an annotation property."@en ; chg:changeType chgct:changed ;
+    chg:component chgcp:ontology ; chg:area chgar:rinf ;
+    chg:affectedAnnotation <http://data.europa.eu/949/rinfIndex> , <http://www.w3.org/2004/02/skos/core#scopeNote> ;
+    chg:affectedProperty <http://data.europa.eu/949/rinfIndex> .
+
+# probe:c2  Violation: a change type outside the scheme, a description in French, an issue that is not a web link
+probe:c2 a chg:Change ; dct:isPartOf probe:set2 ; dct:description "Ajouté une propriété"@fr ;
+    chg:changeType <https://example.org/kind/new> ; chg:component chgcp:ontology ; chg:area chgar:rinf ;
+    chg:issue <urn:issue:42> .

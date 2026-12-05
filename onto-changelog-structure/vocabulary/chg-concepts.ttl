@@ -1,0 +1,154 @@
+# Controlled values of the ERA ontology change log - PROPOSAL, not published by ERA.
+#
+# Four concept schemes, following ERA's pattern for concept IRIs
+# ({base}/concepts/{scheme-slug}/{code}, scheme at {base}/concepts/{scheme-slug}/{SchemeName})
+# in dy6, ERA's namespace for non-regulated extension work:
+#   ChangeTypes       what a change does        (chg:changeType)   after Keep a Changelog 1.1.0
+#   ReleaseTypes      the kind of version       (chg:releaseType)  after Semantic Versioning 2.0.0
+#   Components        the part of the release   (chg:component)
+#   ApplicationAreas  the area of railway data  (chg:area)
+#
+# SKOS concepts rather than subclasses of chg:Change: a new value is a new concept, not a change
+# to the vocabulary, and "changed" can be queried with its narrower "renamed" and "moved" through
+# skos:broader*. The onto-annotation folder of this repository compares the two modellings.
+
+@prefix chgct: <http://data.europa.eu/dy6/id/concepts/change-types/> .
+@prefix chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/> .
+@prefix chgcp: <http://data.europa.eu/dy6/id/concepts/changelog-components/> .
+@prefix chgar: <http://data.europa.eu/dy6/id/concepts/application-areas/> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+
+# ---------------------------------------------------------------- change types
+
+chgct:ChangeTypes a skos:ConceptScheme ;
+    skos:prefLabel "Change types"@en ;
+    skos:definition "What a change to the ERA ontology does. The first five are the categories of Keep a Changelog 1.1.0 (without Security); renamed and moved are narrower than changed, as the ERA change log uses them for most backward-incompatible edits."@en ;
+    dct:source <https://keepachangelog.com/en/1.1.0/> ;
+    skos:hasTopConcept chgct:added , chgct:changed , chgct:deprecated , chgct:removed , chgct:fixed .
+
+chgct:added a skos:Concept ; skos:inScheme chgct:ChangeTypes ; skos:topConceptOf chgct:ChangeTypes ;
+    skos:notation "added" ; skos:prefLabel "Added"@en ;
+    skos:definition "A new term, shape, concept, constraint or annotation."@en .
+
+chgct:changed a skos:Concept ; skos:inScheme chgct:ChangeTypes ; skos:topConceptOf chgct:ChangeTypes ;
+    skos:notation "changed" ; skos:prefLabel "Changed"@en ;
+    skos:definition "An existing term, shape or concept now says or requires something else: a new domain, range, cardinality, datatype, definition or severity."@en ;
+    skos:narrower chgct:renamed , chgct:moved .
+
+chgct:renamed a skos:Concept ; skos:inScheme chgct:ChangeTypes ; skos:broader chgct:changed ;
+    skos:notation "renamed" ; skos:prefLabel "Renamed"@en ;
+    skos:definition "A term or concept gets a new IRI or local name; data and queries that use the old one have to follow."@en .
+
+chgct:moved a skos:Concept ; skos:inScheme chgct:ChangeTypes ; skos:broader chgct:changed ;
+    skos:notation "moved" ; skos:prefLabel "Moved"@en ;
+    skos:definition "A term, value or constraint moves to another class, scheme, register or file."@en .
+
+chgct:deprecated a skos:Concept ; skos:inScheme chgct:ChangeTypes ; skos:topConceptOf chgct:ChangeTypes ;
+    skos:notation "deprecated" ; skos:prefLabel "Deprecated"@en ;
+    skos:definition "A term or concept is marked owl:deprecated: kept for historical data, not to be used in new data."@en .
+
+chgct:removed a skos:Concept ; skos:inScheme chgct:ChangeTypes ; skos:topConceptOf chgct:ChangeTypes ;
+    skos:notation "removed" ; skos:prefLabel "Removed"@en ;
+    skos:definition "A term, axiom, shape, constraint or concept is taken out of the release."@en .
+
+chgct:fixed a skos:Concept ; skos:inScheme chgct:ChangeTypes ; skos:topConceptOf chgct:ChangeTypes ;
+    skos:notation "fixed" ; skos:prefLabel "Fixed"@en ;
+    skos:definition "An error is corrected: a typo, a wrong IRI or index, a SHACL constraint that validated the wrong thing."@en .
+
+# ---------------------------------------------------------------- release types
+
+chgrt:ReleaseTypes a skos:ConceptScheme ;
+    skos:prefLabel "Release types"@en ;
+    skos:definition "The kind of an ERA ontology version, from its Semantic Versioning number."@en ;
+    dct:source <https://semver.org/spec/v2.0.0.html> ;
+    skos:hasTopConcept chgrt:major , chgrt:minor , chgrt:patch , chgrt:release-candidate .
+
+chgrt:major a skos:Concept ; skos:inScheme chgrt:ReleaseTypes ; skos:topConceptOf chgrt:ReleaseTypes ;
+    skos:notation "major" ; skos:prefLabel "Major release"@en ;
+    skos:definition "X.0.0: may contain changes that are not backward compatible."@en .
+chgrt:minor a skos:Concept ; skos:inScheme chgrt:ReleaseTypes ; skos:topConceptOf chgrt:ReleaseTypes ;
+    skos:notation "minor" ; skos:prefLabel "Minor release"@en ;
+    skos:definition "X.Y.0: new terms and features."@en .
+chgrt:patch a skos:Concept ; skos:inScheme chgrt:ReleaseTypes ; skos:topConceptOf chgrt:ReleaseTypes ;
+    skos:notation "patch" ; skos:prefLabel "Patch release"@en ;
+    skos:definition "X.Y.Z with Z > 0: corrections."@en .
+chgrt:release-candidate a skos:Concept ; skos:inScheme chgrt:ReleaseTypes ; skos:topConceptOf chgrt:ReleaseTypes ;
+    skos:notation "rc" ; skos:prefLabel "Release candidate"@en ;
+    skos:definition "X.Y.Z-rc.N: a pre-release published for testing before the stable version X.Y.Z."@en .
+
+# ---------------------------------------------------------------- components
+
+chgcp:Components a skos:ConceptScheme ;
+    skos:prefLabel "Change log components"@en ;
+    skos:definition "The parts of an ERA ontology release that a change can touch."@en ;
+    skos:hasTopConcept chgcp:ontology , chgcp:shapes , chgcp:concept-schemes , chgcp:reference-data ,
+        chgcp:application-guides , chgcp:release-metadata , chgcp:tooling .
+
+chgcp:ontology a skos:Concept ; skos:inScheme chgcp:Components ; skos:topConceptOf chgcp:Components ;
+    skos:notation "ontology" ; skos:prefLabel "Ontology (OWL)"@en ;
+    skos:definition "Classes, properties and their axioms and annotations in ontology.ttl."@en .
+chgcp:shapes a skos:Concept ; skos:inScheme chgcp:Components ; skos:topConceptOf chgcp:Components ;
+    skos:notation "shapes" ; skos:prefLabel "Validation rules (SHACL)"@en ;
+    skos:definition "The SHACL shapes that validate RINF, ERATV, EVR and ERADIS data."@en .
+chgcp:concept-schemes a skos:Concept ; skos:inScheme chgcp:Components ; skos:topConceptOf chgcp:Components ;
+    skos:notation "concept-schemes" ; skos:prefLabel "Code lists (SKOS)"@en ;
+    skos:definition "The SKOS concept schemes and collections of allowed values."@en .
+chgcp:reference-data a skos:Concept ; skos:inScheme chgcp:Components ; skos:topConceptOf chgcp:Components ;
+    skos:notation "reference-data" ; skos:prefLabel "Reference data"@en ;
+    skos:definition "Data published with the ontology: countries, languages, legal acts (era-lex)."@en .
+chgcp:application-guides a skos:Concept ; skos:inScheme chgcp:Components ; skos:topConceptOf chgcp:Components ;
+    skos:notation "application-guides" ; skos:prefLabel "Application guides"@en ;
+    skos:definition "The generated RINF, ERATV, EVR and ERADIS application guides and other documentation."@en .
+chgcp:release-metadata a skos:Concept ; skos:inScheme chgcp:Components ; skos:topConceptOf chgcp:Components ;
+    skos:notation "release-metadata" ; skos:prefLabel "Release metadata"@en ;
+    skos:definition "The ontology header: version IRI, prior version, version info, change notes."@en .
+chgcp:tooling a skos:Concept ; skos:inScheme chgcp:Components ; skos:topConceptOf chgcp:Components ;
+    skos:notation "tooling" ; skos:prefLabel "Tooling and pipelines"@en ;
+    skos:definition "The software that builds parts of the release."@en ;
+    skos:narrower chgcp:telematics-pipeline , chgcp:xsd2rdf .
+chgcp:telematics-pipeline a skos:Concept ; skos:inScheme chgcp:Components ; skos:broader chgcp:tooling ;
+    skos:notation "telematics-pipeline" ; skos:prefLabel "Telematics pipeline"@en ;
+    skos:definition "The pipeline that builds the telematics (TAF, TAP, OSDM, NeTEx) ontology bundle."@en .
+chgcp:xsd2rdf a skos:Concept ; skos:inScheme chgcp:Components ; skos:broader chgcp:tooling ;
+    skos:notation "xsd2rdf" ; skos:prefLabel "xsd2rdf"@en ;
+    skos:definition "The converter from XML Schema to OWL, SHACL and SKOS used by the telematics pipeline."@en .
+
+# ---------------------------------------------------------------- application areas
+
+chgar:ApplicationAreas a skos:ConceptScheme ;
+    skos:prefLabel "Application areas"@en ;
+    skos:definition "The areas of railway data that a change to the ERA ontology can concern: ERA's registers and data sets, and the domains the ontology covers."@en ;
+    skos:hasTopConcept chgar:rinf , chgar:eratv , chgar:evr , chgar:eradis , chgar:telematics ,
+        chgar:legislation , chgar:organisations , chgar:ocr , chgar:general .
+
+chgar:rinf a skos:Concept ; skos:inScheme chgar:ApplicationAreas ; skos:topConceptOf chgar:ApplicationAreas ;
+    skos:notation "RINF" ; skos:prefLabel "RINF - infrastructure"@en ;
+    skos:definition "The Register of Infrastructure (Implementing Regulation (EU) 2019/777): sections of line, operational points, tracks, tunnels, platforms and their parameters."@en .
+chgar:eratv a skos:Concept ; skos:inScheme chgar:ApplicationAreas ; skos:topConceptOf chgar:ApplicationAreas ;
+    skos:notation "ERATV" ; skos:prefLabel "ERATV - vehicle types"@en ;
+    skos:definition "The European Register of Authorised Types of Vehicles."@en .
+chgar:evr a skos:Concept ; skos:inScheme chgar:ApplicationAreas ; skos:topConceptOf chgar:ApplicationAreas ;
+    skos:notation "EVR" ; skos:prefLabel "EVR - vehicles"@en ;
+    skos:definition "The European Vehicle Register (Implementing Decision (EU) 2018/1614): vehicle registrations, keepers, authorisations."@en .
+chgar:eradis a skos:Concept ; skos:inScheme chgar:ApplicationAreas ; skos:topConceptOf chgar:ApplicationAreas ;
+    skos:notation "ERADIS" ; skos:prefLabel "ERADIS - declarations and certificates"@en ;
+    skos:definition "EC declarations of verification and conformity, NoBo certificates and other evidence documents and permissions."@en .
+chgar:telematics a skos:Concept ; skos:inScheme chgar:ApplicationAreas ; skos:topConceptOf chgar:ApplicationAreas ;
+    skos:notation "Telematics" ; skos:prefLabel "Telematics - TAF, TAP, OSDM, NeTEx"@en ;
+    skos:definition "The telematics applications for freight and passengers and the related message standards."@en .
+chgar:legislation a skos:Concept ; skos:inScheme chgar:ApplicationAreas ; skos:topConceptOf chgar:ApplicationAreas ;
+    skos:notation "Legislation" ; skos:prefLabel "Legislation - TSIs and legal acts"@en ;
+    skos:definition "TSIs, interoperability constituents, subsystems and the legal acts they come from (era-lex)."@en .
+chgar:organisations a skos:Concept ; skos:inScheme chgar:ApplicationAreas ; skos:topConceptOf chgar:ApplicationAreas ;
+    skos:notation "Organisations" ; skos:prefLabel "Organisations and codes"@en ;
+    skos:definition "Organisations, their roles and the activities that change them. The register of their codes, locations and addresses is chgar:ocr."@en ;
+    skos:related chgar:ocr .
+chgar:ocr a skos:Concept ; skos:inScheme chgar:ApplicationAreas ; skos:topConceptOf chgar:ApplicationAreas ;
+    skos:notation "OCR" ; skos:prefLabel "OCR - organisation codes, locations and addresses"@en ;
+    skos:definition "The Organisation Codes Register (published as OCR-KG): the codes of railway organisations with their locations and addresses, modelled with the ISA Locations vocabulary (locn:Address, locn:fullAddress, locn:postCode, ...)."@en ;
+    skos:scopeNote "A change that names a locn: term or the OCR. Telematics location codes (TAF/TAP) are chgar:telematics; RINF primary locations are chgar:rinf."@en ;
+    skos:related chgar:organisations .
+chgar:general a skos:Concept ; skos:inScheme chgar:ApplicationAreas ; skos:topConceptOf chgar:ApplicationAreas ;
+    skos:notation "General" ; skos:prefLabel "General - all areas"@en ;
+    skos:definition "Changes to shared modelling, metadata or tooling that concern no single area."@en .

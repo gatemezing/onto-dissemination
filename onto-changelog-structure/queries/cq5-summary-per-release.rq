@@ -1,0 +1,40 @@
+# CQ5  How much changed in each release, and of what kind?
+#
+# One row per stable release: the number of changes, of breaking changes, and per change type, with the
+# number first published in a release candidate. The changes that only touch the build tooling are
+# counted apart. A change of several types counts once in each. Releases without entries (v3.1.0) are absent.
+
+PREFIX chg:   <http://data.europa.eu/dy6/def/chg/>
+PREFIX chgct: <http://data.europa.eu/dy6/id/concepts/change-types/>
+PREFIX chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/>
+PREFIX chgar: <http://data.europa.eu/dy6/id/concepts/application-areas/>
+PREFIX era:   <http://data.europa.eu/949/>
+PREFIX dcat:  <http://www.w3.org/ns/dcat#>
+PREFIX dct:   <http://purl.org/dc/terms/>
+PREFIX prov:  <http://www.w3.org/ns/prov#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+PREFIX chgcp: <http://data.europa.eu/dy6/id/concepts/changelog-components/>
+
+SELECT ?release ?issued (COUNT(?change) AS ?changes) (SUM(?isTooling) AS ?toolingOnly)
+       (SUM(?isBreaking) AS ?breaking) (SUM(?isAdded) AS ?added) (SUM(?isChanged) AS ?changed)
+       (SUM(?isDeprecated) AS ?deprecated) (SUM(?isRemoved) AS ?removed) (SUM(?isFixed) AS ?fixed)
+       (SUM(?isInRc) AS ?inReleaseCandidates)
+WHERE {
+  # one solution per change: each flag is 1 or 0
+  ?rel dcat:version ?release ; dct:issued ?issued ; chg:releaseType ?rt .
+  FILTER (?rt != chgrt:release-candidate)
+  ?set chg:releasedIn ?rel .
+  ?change dct:isPartOf ?set .
+  BIND(IF(EXISTS { ?change chg:component ?c . FILTER (?c NOT IN (chgcp:telematics-pipeline, chgcp:xsd2rdf)) }, 0, 1) AS ?isTooling)
+  BIND(IF(EXISTS { ?change chg:breakingChange true }, 1, 0) AS ?isBreaking)
+  BIND(IF(EXISTS { ?change chg:changeType chgct:added }, 1, 0) AS ?isAdded)
+  BIND(IF(EXISTS { ?change chg:changeType/skos:broader* chgct:changed }, 1, 0) AS ?isChanged)
+  BIND(IF(EXISTS { ?change chg:changeType chgct:deprecated }, 1, 0) AS ?isDeprecated)
+  BIND(IF(EXISTS { ?change chg:changeType chgct:removed }, 1, 0) AS ?isRemoved)
+  BIND(IF(EXISTS { ?change chg:changeType chgct:fixed }, 1, 0) AS ?isFixed)
+  BIND(IF(EXISTS { ?set chg:preReleasedIn ?rc }, 1, 0) AS ?isInRc)
+}
+GROUP BY ?release ?issued
+ORDER BY DESC(?issued)

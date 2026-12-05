@@ -1,0 +1,148 @@
+# SHACL shapes for the ERA ontology change log records - PROPOSAL.
+#
+# What a well-formed record looks like (the data-quality side; the OWL side is in vocabulary/chg.ttl and
+# commits to much less). Violations: structure. Warnings: dates that contradict the release history,
+# which a change log written by hand gets wrong now and then.
+#
+# Validate:  pyshacl -s shapes/changelog-shapes.ttl -e vocabulary/chg-concepts.ttl data/changelog.ttl
+
+@prefix chg:   <http://data.europa.eu/dy6/def/chg/> .
+@prefix chgsh: <http://data.europa.eu/dy6/def/chg/shapes/> .
+@prefix chgct: <http://data.europa.eu/dy6/id/concepts/change-types/> .
+@prefix chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/> .
+@prefix chgcp: <http://data.europa.eu/dy6/id/concepts/changelog-components/> .
+@prefix chgar: <http://data.europa.eu/dy6/id/concepts/application-areas/> .
+@prefix dcat:  <http://www.w3.org/ns/dcat#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+chgsh: sh:declare
+    [ sh:prefix "chg" ; sh:namespace "http://data.europa.eu/dy6/def/chg/"^^xsd:anyURI ] ,
+    [ sh:prefix "dct" ; sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ] ,
+    [ sh:prefix "dcat" ; sh:namespace "http://www.w3.org/ns/dcat#"^^xsd:anyURI ] ,
+    [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] .
+
+# ---------------------------------------------------------------- versions
+
+chgsh:Version a sh:NodeShape ;
+    rdfs:label "Ontology version"@en ;
+    sh:targetSubjectsOf dcat:version ;
+    sh:property [ sh:path dcat:version ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:pattern "^v[0-9]+\\.[0-9]+\\.[0-9]+(-rc\\.[0-9]+)?$" ;
+        sh:message "A version has one dcat:version, the git tag: vX.Y.Z or vX.Y.Z-rc.N."@en ] ;
+    sh:property [ sh:path dct:issued ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "A version has one dct:issued date (xsd:date)."@en ] ;
+    sh:property [ sh:path dct:isVersionOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue <http://data.europa.eu/949/> ;
+        sh:message "A version is a version of the ERA ontology, <http://data.europa.eu/949/>."@en ] ;
+    sh:property [ sh:path dcat:previousVersion ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+        sh:message "A version has at most one previous version, as an IRI."@en ] ;
+    sh:property [ sh:path chg:releaseType ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( chgrt:major chgrt:minor chgrt:patch chgrt:release-candidate ) ] ;
+    sh:property [ sh:path prov:generatedAtTime ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "Issued {?issued}, not after its previous version {?prev}, issued {?prevIssued}."@en ;
+        sh:prefixes chgsh: ;
+        sh:select """SELECT $this ?issued ?prev ?prevIssued WHERE {
+            $this dct:issued ?issued ; dcat:previousVersion ?prev .
+            ?prev dct:issued ?prevIssued .
+            FILTER (?issued <= ?prevIssued)
+        }""" ] .
+
+chgsh:VersionPublished a sh:NodeShape ;
+    rdfs:label "Version published"@en ;
+    sh:targetSubjectsOf dcat:version ;
+    sh:property [ sh:path prov:generatedAtTime ; sh:minCount 1 ; sh:severity sh:Warning ;
+        sh:message "No publication time: there is no GitLab release for this version, so its version IRI does not resolve."@en ] .
+
+# ---------------------------------------------------------------- change sets
+
+chgsh:ChangeSet a sh:NodeShape ;
+    rdfs:label "Change set"@en ;
+    sh:targetClass chg:ChangeSet ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ] ;
+    sh:property [ sh:path dct:date ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "A change set has at most one dct:date, the date of its revision or release candidate (xsd:date)."@en ] ;
+    sh:property [ sh:path chg:releasedIn ; sh:maxCount 1 ; sh:node chgsh:VersionReference ] ;
+    sh:property [ sh:path chg:preReleasedIn ; sh:maxCount 1 ; sh:node chgsh:VersionReference ] ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "A change set needs a time: a dct:date, or the version that released it."@en ;
+        sh:prefixes chgsh: ;
+        sh:select """SELECT $this WHERE {
+            FILTER NOT EXISTS { $this dct:date ?d }
+            FILTER NOT EXISTS { $this chg:releasedIn ?v }
+            FILTER NOT EXISTS { $this chg:preReleasedIn ?rc }
+        }""" ] ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "Pre-released in {?rcVersion}, which is not a release candidate of {?version}."@en ;
+        sh:prefixes chgsh: ;
+        sh:select """SELECT $this ?rcVersion ?version WHERE {
+            $this chg:preReleasedIn/dcat:version ?rcVersion ; chg:releasedIn/dcat:version ?version .
+            FILTER (!STRSTARTS(?rcVersion, CONCAT(?version, "-rc.")))
+        }""" ] .
+
+chgsh:VersionReference a sh:NodeShape ;
+    sh:nodeKind sh:IRI ;
+    sh:property [ sh:path dcat:version ; sh:minCount 1 ;
+        sh:message "Released in a resource that is not a recorded version (no dcat:version)."@en ] .
+
+chgsh:ChangeSetDates a sh:NodeShape ;
+    rdfs:label "Change set dates"@en ;
+    sh:targetClass chg:ChangeSet ;
+    sh:severity sh:Warning ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "Dated {?date}, after {?version} that released it on {?issued}."@en ;
+        sh:prefixes chgsh: ;
+        sh:select """SELECT $this ?date ?version ?issued WHERE {
+            $this dct:date ?date ; chg:releasedIn ?v .
+            ?v dct:issued ?issued ; dcat:version ?version .
+            FILTER NOT EXISTS { $this chg:preReleasedIn ?rc }
+            FILTER (?date > ?issued)
+        }""" ] ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "Dated {?date}, on or before {?prevVersion} ({?prevIssued}), the release before {?version}: the edits would be in {?prevVersion}."@en ;
+        sh:prefixes chgsh: ;
+        sh:select """SELECT $this ?date ?version ?prevVersion ?prevIssued WHERE {
+            $this dct:date ?date ; chg:releasedIn ?v .
+            ?v dcat:version ?version ; dcat:previousVersion ?prev .
+            ?prev dct:issued ?prevIssued ; dcat:version ?prevVersion .
+            FILTER NOT EXISTS { $this chg:preReleasedIn ?rc }
+            FILTER (?date <= ?prevIssued)
+        }""" ] .
+
+# ---------------------------------------------------------------- changes
+
+chgsh:Change a sh:NodeShape ;
+    rdfs:label "Change"@en ;
+    sh:targetClass chg:Change ;
+    sh:property [ sh:path dct:isPartOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class chg:ChangeSet ;
+        sh:message "A change is part of exactly one change set."@en ] ;
+    sh:property [ sh:path dct:description ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype rdf:langString ;
+        sh:languageIn ( "en" ) ;
+        sh:message "A change has one description, the text of the change log entry, in English."@en ] ;
+    sh:property [ sh:path chg:changeType ; sh:minCount 1 ;
+        sh:in ( chgct:added chgct:changed chgct:renamed chgct:moved chgct:deprecated chgct:removed chgct:fixed ) ] ;
+    sh:property [ sh:path chg:component ; sh:minCount 1 ;
+        sh:in ( chgcp:ontology chgcp:shapes chgcp:concept-schemes chgcp:reference-data chgcp:application-guides
+                chgcp:release-metadata chgcp:tooling chgcp:telematics-pipeline chgcp:xsd2rdf ) ] ;
+    sh:property [ sh:path chg:area ; sh:minCount 1 ;
+        sh:in ( chgar:rinf chgar:eratv chgar:evr chgar:eradis chgar:telematics chgar:legislation chgar:organisations chgar:ocr chgar:general ) ] ;
+    sh:property [ sh:path chg:breakingChange ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path chg:affectedTerm ; sh:nodeKind sh:IRI ; sh:pattern "^http://data\\.europa\\.eu/949/" ;
+        sh:message "An affected term is an ERA term (http://data.europa.eu/949/...); other vocabularies go in chg:mentions."@en ] ;
+    # The most specific of the four, once: a term is not both a class and a property, nor repeated on chg:affectedTerm.
+    # That the value is declared an owl:Class (or a property) needs the ontology of its release: scripts/check.py.
+    sh:property [ sh:path chg:affectedClass ; sh:nodeKind sh:IRI ; sh:pattern "^http://data\\.europa\\.eu/949/" ;
+        sh:disjoint chg:affectedProperty , chg:affectedAnnotation , chg:affectedTerm ;
+        sh:message "An affected class is an ERA class (http://data.europa.eu/949/...), stated once: not also as an affected property, annotation property or term."@en ] ;
+    sh:property [ sh:path chg:affectedProperty ; sh:nodeKind sh:IRI ; sh:pattern "^http://data\\.europa\\.eu/949/" ;
+        sh:disjoint chg:affectedAnnotation , chg:affectedTerm ;
+        sh:message "An affected property is an ERA object or datatype property (http://data.europa.eu/949/...), stated once: not also as an affected annotation property or term."@en ] ;
+    sh:property [ sh:path chg:affectedAnnotation ; sh:nodeKind sh:IRI ; sh:pattern "^http://data\\.europa\\.eu/949/" ;
+        sh:disjoint chg:affectedTerm ;
+        sh:message "An affected annotation property is an ERA annotation property (http://data.europa.eu/949/...), stated once: not also as an affected term."@en ] ;
+    sh:property [ sh:path chg:mentions ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path chg:issue ; sh:nodeKind sh:IRI ; sh:pattern "^https://" ] .

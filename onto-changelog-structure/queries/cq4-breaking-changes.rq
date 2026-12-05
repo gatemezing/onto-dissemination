@@ -1,0 +1,43 @@
+# CQ4  Which changes since a release can break my data, shapes or queries?
+#
+# The changes declared not backward compatible, plus the renames and removals of a term that the current
+# release no longer defines: whoever used the old term breaks, even when the change log does not say so.
+# (Removing a constraint is a "removed" change too, but it relaxes validation: it is not listed.)
+# ?declared tells the two apart; each term gone says whether it was a class, a property or an annotation property
+# (typed by the release before, where it last existed) or another term. Run on the change log with the current ontology, shapes and concept schemes.
+# Parameter: the version tag in VALUES.
+
+PREFIX chg:   <http://data.europa.eu/dy6/def/chg/>
+PREFIX chgct: <http://data.europa.eu/dy6/id/concepts/change-types/>
+PREFIX chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/>
+PREFIX chgcp: <http://data.europa.eu/dy6/id/concepts/changelog-components/>
+PREFIX chgar: <http://data.europa.eu/dy6/id/concepts/application-areas/>
+PREFIX era:   <http://data.europa.eu/949/>
+PREFIX dcat:  <http://www.w3.org/ns/dcat#>
+PREFIX dct:   <http://purl.org/dc/terms/>
+PREFIX prov:  <http://www.w3.org/ns/prov#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?release ?declared (GROUP_CONCAT(DISTINCT ?type; separator=", ") AS ?types)
+       (GROUP_CONCAT(DISTINCT COALESCE(CONCAT(STRAFTER(STR(?gone), "http://data.europa.eu/949/"), " (", ?kind, ")"), ""); separator=" ") AS ?termsGone) ?text
+WHERE {
+  VALUES ?sinceTag { "v3.3.4" }                                              # PARAM
+  ?since dcat:version ?sinceTag ; dct:issued ?sinceIssued .
+  ?change dct:isPartOf/chg:releasedIn ?rel ; dct:description ?text ; chg:changeType ?ct .
+  ?ct skos:notation ?type .
+  ?rel dcat:version ?release ; dct:issued ?issued .
+  FILTER (?issued > ?sinceIssued)
+  OPTIONAL { ?change chg:breakingChange ?b }
+  BIND(COALESCE(?b, false) AS ?declared)
+  OPTIONAL { VALUES (?affects ?kind) { (chg:affectedClass "class") (chg:affectedProperty "property")
+                                        (chg:affectedAnnotation "annotation property") (chg:affectedTerm "term") }
+             ?change ?affects ?gone .
+             FILTER (?ct IN (chgct:removed, chgct:renamed) && NOT EXISTS { ?gone a ?anyType }) }
+  FILTER (?declared || BOUND(?gone))
+  # not the changes that only touch the build tooling (telematics pipeline, xsd2rdf)
+  FILTER EXISTS { ?change chg:component ?c . FILTER (?c NOT IN (chgcp:telematics-pipeline, chgcp:xsd2rdf)) }
+}
+GROUP BY ?release ?declared ?text
+ORDER BY DESC(?declared) ?release

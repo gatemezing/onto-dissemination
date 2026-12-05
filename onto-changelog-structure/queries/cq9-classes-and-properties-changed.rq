@@ -1,0 +1,26 @@
+# CQ9  Which classes and which properties changed since a release, and how?
+#
+# For a modeller or a data publisher: per kind of term and change type, how many distinct classes, properties
+# (object and datatype) and annotation properties changed, and which. chg:affectedClass, chg:affectedProperty and
+# chg:affectedAnnotation carry the kind, so no join with the ontology is needed, and a removed term keeps the kind it had. Without the changes that only touch the
+# build tooling (telematics pipeline, xsd2rdf). Parameter: the version tag in VALUES.
+
+PREFIX chg:   <http://data.europa.eu/dy6/def/chg/>
+PREFIX chgcp: <http://data.europa.eu/dy6/id/concepts/changelog-components/>
+PREFIX dcat:  <http://www.w3.org/ns/dcat#>
+PREFIX dct:   <http://purl.org/dc/terms/>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?kind ?type (COUNT(DISTINCT ?term) AS ?terms)
+       (GROUP_CONCAT(DISTINCT STRAFTER(STR(?term), "http://data.europa.eu/949/"); separator=" ") AS ?names)
+WHERE {
+  VALUES ?sinceTag { "v3.3.4" }                                              # PARAM
+  VALUES (?affects ?kind) { (chg:affectedClass "class") (chg:affectedProperty "property") (chg:affectedAnnotation "annotation property") }
+  ?since dcat:version ?sinceTag ; dct:issued ?sinceIssued .
+  ?change ?affects ?term ; dct:isPartOf/chg:releasedIn ?rel ; chg:changeType/skos:notation ?type .
+  ?rel dct:issued ?issued .
+  FILTER (?issued > ?sinceIssued)
+  FILTER EXISTS { ?change chg:component ?c . FILTER (?c NOT IN (chgcp:telematics-pipeline, chgcp:xsd2rdf)) }
+}
+GROUP BY ?kind ?type
+ORDER BY ?kind DESC(?terms)

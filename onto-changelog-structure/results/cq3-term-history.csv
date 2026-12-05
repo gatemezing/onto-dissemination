@@ -1,0 +1,4 @@
+made,release,firstVersion,types,text,termCreated,termLastModified,termDeprecated
+2026-03-02,v3.1.8,v3.1.8,changed,"Made several ETCS properties, `geosparql:asWKT` and `era:rbcID` future-required (warning level).",2024-04-18,2025-02-18,
+2026-05-29,v3.3.1,v3.3.1,changed,Demoted severity of era:rbcID validation from Violation to Warning,2024-04-18,2025-02-18,
+2026-09-27,v4.0.0,v4.0.0-rc.1,changed,Changed the range of `era:rbcID` from `xsd:string` to `xsd:integer`. See issue [392](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/392).,2024-04-18,2025-02-18,

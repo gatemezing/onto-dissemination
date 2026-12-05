@@ -32,6 +32,7 @@ the same search live on request (see [Data snapshots](#data-snapshots)).
 | Primary Locations in RINF (every `era:PrimaryLocation` of the countries you pick, on a date, as CSV from one SPARQL query; or one country narrowed to national lines) | https://gatemezing.github.io/onto-dissemination/plc-extraction.html |
 | Organisation and location codes (the Reference Data Portal's search and Excel download, live from OCR-KG and RINF, as an element any page can embed: `<era-reference-codes>`) | https://gatemezing.github.io/onto-dissemination/reference-codes/ |
 | Synthetic RINF and EVR Data (realistic synthetic Turtle from the UAT SHACL shapes with RDFGraphGen. RINF: tracks, sidings, platform edges and tunnels linked to their sections and stations with `era:hasPart`/`era:isPartOf`, on a map. EVR + ERATV: vehicles with valid EVNs, vehicle types with ERATV numbers, type authorisations with EINs, invented keepers, owners and ECMs, and the `vpa:` chain from type authorisation to registration; graph, checks and export) | https://gatemezing.github.io/onto-dissemination/synthetic.html |
+| ERA Ontology Changes (what changed in the ERA ontology between two releases or two dates, by railway area — RINF, ERATV, EVR, ERADIS — with each term's history; from the structured change log) | https://gatemezing.github.io/onto-dissemination/ontology-changes.html |
 | SHACL Shape Viewer (ERA's PROD and UAT validation shapes, a PROD → UAT comparison, an OWL gap analysis of the UAT release candidate with the immediate actions to fix, or your own SHACL file, as a navigable diagram) | https://gatemezing.github.io/onto-dissemination/shapes.html |
 | Interoperable Europe reusability answers | https://gatemezing.github.io/onto-dissemination/interopable-eu-portal-answers.html |
 | Connected by data — ERA's answers, Graphwise AI Summit 2026 panel | https://gatemezing.github.io/onto-dissemination/connected-by-data.html |
@@ -520,6 +521,13 @@ in [interop-europe/answers.md](interop-europe/answers.md)).
   HermiT, JFact and Pellet, RDFS inference and SHACL on 24 cases, with a
   verdict on which modelling to use. `python3 onto-annotation/scripts/compare.py`
   reruns everything (needs Java, ROBOT, owlready2 and pyshacl).
+- `onto-changelog-structure/` — a proposal to publish the ERA ontology's
+  CHANGELOG.md as linked data: a small PROV-O/DCAT vocabulary (`chg:`), SKOS
+  change types, components and railway areas, SHACL shapes, the change log of
+  every release to v4.0.0 as Turtle, the competency queries (changes between two
+  dates, since a release, history of a term), how `ontology.ttl` links to it, and
+  the ERA Ontology Changes viewer. `python3 onto-changelog-structure/scripts/check.py`
+  reruns the validation (needs Java, ROBOT and pyshacl).
 - `website/` — draft text and architecture diagram for an ERA Knowledge Graph
   web page.
 - `.claude/skills/era-graph/` — what was measured about querying the ERA graph
