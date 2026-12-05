@@ -9,6 +9,7 @@ on:
       - 'scripts/assets/era-graph-explorer-app.html'
       - 'scripts/assets/era-rdf-exporter.html'
       - 'scripts/assets/era-rinf-value-explorer.html'
+      - 'rinf-value-source/build.mjs'
       - 'scripts/assets/era-interop-answers.html'
       - 'scripts/assets/era-rcc-parameters.html'
       - 'scripts/assets/era-route-book.html'
@@ -56,6 +57,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # The value explorer is built from rinf-value-source; never deploy a page that its sources
+      # would not build (a hand edit, or a source change without the rebuild).
+      - name: The value explorer is what its sources build
+        run: node rinf-value-source/build.mjs --check
 
       - name: Prepare site (app becomes the Pages root)
         run: |

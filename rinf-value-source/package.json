@@ -1,0 +1,19 @@
+{
+  "name": "rinf-value-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sources, build and tests of the ERA RINF Parameter Values explorer (scripts/assets/era-rinf-value-explorer.html, served as values.html).",
+  "license": "EUPL-1.2",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "test": "node --test test/*.test.mjs",
+    "test:live": "python3 test/live_check.py"
+  },
+  "devDependencies": {
+    "sparqljs": "3.7.3"
+  }
+}

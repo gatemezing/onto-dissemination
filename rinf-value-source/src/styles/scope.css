@@ -1,0 +1,24 @@
+  /* ---- scope ---- */
+  .quickActions{display:flex;gap:6px;}
+  button.mini{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);
+    padding:4px 10px;border-radius:20px;font-size:11px;cursor:pointer;font-family:inherit;}
+  button.mini:hover{background:rgba(255,255,255,.1);color:var(--paper);}
+
+  #countryGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px;
+    max-height:250px;overflow-y:auto;padding:4px;border:1px solid var(--line);border-radius:9px;
+    background:rgba(255,255,255,.02);}
+  .cy{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;cursor:pointer;
+    font-size:12.5px;border:1px solid transparent;}
+  .cy:hover{background:rgba(255,255,255,.05);}
+  .cy.on{border-color:rgba(91,155,213,.45);background:rgba(91,155,213,.1);}
+  .cy input{flex:none;margin:0;}
+  .cy .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cy .ds{font-size:10.5px;color:var(--dim);flex:none;}
+  #scopeOpts{margin-top:12px;}
+  #allParamsRow{margin-top:12px;}
+  #allParamsRow[hidden]{display:none;}
+  #allParamsNote{margin-top:7px;}
+
+  fieldset{border:none;padding:0;margin:0;}
+  legend{padding:0;}
+

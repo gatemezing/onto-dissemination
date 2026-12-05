@@ -1,0 +1,104 @@
+  /* ---- Leaflet: a plain light theme, not the app's own dark one ----
+     The map tiles (Esri, optionally OpenRailwayMap) are drawn for a light
+     background; forcing the app's dark panel colour underneath and around
+     them muddied the tiles and made some legend/segment colours hard to
+     tell apart from the basemap itself. This block is deliberately its own
+     light theme, scoped to the map only. */
+  .leaflet-container{background:#e9edf3;font-family:inherit;color:#1c2333;}
+  .leaflet-control-zoom a{background:#fff;color:#1c2333;border-color:#c7cddb !important;}
+  .leaflet-control-zoom a:hover{background:#eef1f6;}
+  .leaflet-bar{border-color:#c7cddb !important;box-shadow:0 6px 18px rgba(20,30,55,.18) !important;}
+  .leaflet-control-attribution{background:rgba(255,255,255,.85) !important;color:#4b5568 !important;
+    font-size:10.5px;}
+  .leaflet-control-attribution a{color:#2a5fb0;}
+  .leaflet-control-scale-line{background:rgba(255,255,255,.85) !important;color:#1c2333 !important;
+    border-color:#8b93a5 !important;}
+  .leaflet-tooltip.eraTip{background:rgba(255,255,255,.97);border:1px solid #c7cddb;color:#1c2333;
+    border-radius:7px;padding:7px 10px;font-size:12px;line-height:1.45;max-width:270px;
+    box-shadow:0 6px 18px rgba(20,30,55,.28);opacity:1;}
+  .leaflet-tooltip.eraTip.leaflet-tooltip-top:before{border-top-color:#c7cddb;}
+  .leaflet-tooltip.eraTip.leaflet-tooltip-bottom:before{border-bottom-color:#c7cddb;}
+  .leaflet-tooltip.eraTip.leaflet-tooltip-left:before{border-left-color:#c7cddb;}
+  .leaflet-tooltip.eraTip.leaflet-tooltip-right:before{border-right-color:#c7cddb;}
+  .leaflet-tooltip.eraTip b{color:#1c56a8;}
+  #mapLegend{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;}
+  #mapLegend[hidden]{display:none;}
+  .lg{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:20px;
+    padding:4px 11px;font-size:12px;cursor:pointer;background:rgba(255,255,255,.04);user-select:none;}
+  .lg .sw{width:16px;height:3px;border-radius:2px;flex:none;}
+  .lg .ct{color:var(--dim);font-variant-numeric:tabular-nums;}
+  .lg.off{opacity:.38;}
+  .lg:hover{border-color:var(--blue);}
+  #coverStrip{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px;}
+  #coverStrip[hidden]{display:none;}
+  .cov{display:inline-flex;align-items:center;gap:7px;border-radius:20px;padding:5px 12px;
+    font-size:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);}
+  .cov .ix{font-family:"SF Mono",Consolas,monospace;font-size:11px;color:var(--dim);}
+  .cov.has{background:rgba(122,195,106,.13);border-color:rgba(122,195,106,.42);}
+  .cov.has .n{color:#9ede8c;font-weight:600;}
+  .cov.none{background:rgba(240,168,58,.12);border-color:rgba(240,168,58,.4);}
+  .cov.none .n{color:#f3c073;font-weight:600;}
+  .cov.err{background:rgba(233,91,84,.12);border-color:rgba(233,91,84,.45);}
+  .cov.err .n{color:var(--danger);font-weight:600;}
+  .cov .where{color:var(--muted);}
+  tr.noData td{background:rgba(240,168,58,.07);color:#f3c073;font-style:italic;}
+  .statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px;margin-bottom:16px;}
+  .statTile{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:9px;padding:10px 12px;}
+  .statTile .n{font-size:20px;font-weight:700;}
+  .statTile .l{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:2px;}
+
+  .tableWrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;max-height:460px;overflow-y:auto;}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;}
+  th,td{text-align:left;padding:7px 11px;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap;}
+  th{position:sticky;top:0;background:#141d33;font-size:11px;text-transform:uppercase;letter-spacing:.4px;
+    color:var(--muted);cursor:pointer;user-select:none;z-index:2;}
+  th:hover{color:var(--paper);}
+  th .arrow{opacity:.5;font-size:9px;margin-left:3px;}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  td.val{font-family:"SF Mono",Consolas,monospace;max-width:340px;overflow:hidden;text-overflow:ellipsis;}
+  td.lbl{max-width:280px;overflow:hidden;text-overflow:ellipsis;}
+  tbody tr:hover{background:rgba(255,255,255,.035);}
+  .bar{display:inline-block;height:7px;background:linear-gradient(90deg,var(--blue),var(--teal));
+    border-radius:3px;vertical-align:middle;min-width:2px;}
+  .moreNote{font-size:11.5px;color:var(--muted);margin-top:9px;}
+  #overlapNote:not(:empty){color:var(--orange);}
+  #detailNote:not(:empty){color:var(--teal);}
+  button.btn[hidden]{display:none;}
+
+  .resultActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center;}
+  .resultActions .grow{flex:1;}
+
+  details{margin-top:14px;}
+  summary{cursor:pointer;font-size:12.5px;color:var(--muted);}
+  summary:hover{color:var(--paper);}
+  pre.code{background:#050810;border:1px solid var(--line);border-radius:8px;padding:12px;
+    font-size:11px;font-family:"SF Mono",Consolas,monospace;white-space:pre-wrap;word-break:break-word;
+    max-height:320px;overflow:auto;margin:10px 0 0;color:#b9c6ea;}
+
+  #deprPanel{margin-bottom:16px;}
+  #deprPanel summary{font-size:13px;color:var(--orange);font-weight:600;cursor:pointer;}
+  #deprPanel summary:hover{color:var(--paper);}
+  #deprPanel[open] summary{margin-bottom:12px;}
+  .deprLead{font-size:12.5px;color:var(--muted);line-height:1.55;margin:0 0 12px;max-width:78ch;}
+  .deprNote{font-size:11.5px;color:var(--muted);line-height:1.5;margin:10px 0 0;}
+  .scrollBox{overflow-x:auto;border:1px solid var(--line);border-radius:9px;max-height:260px;overflow-y:auto;}
+  #deprTable{border-collapse:collapse;width:100%;font-size:12.5px;}
+  #deprTable th,#deprTable td{text-align:left;padding:7px 11px;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap;}
+  #deprTable th{position:sticky;top:0;background:#141d33;font-size:11px;text-transform:uppercase;
+    letter-spacing:.4px;color:var(--muted);z-index:2;}
+  #deprTable td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  #deprTable td.params{white-space:normal;color:var(--muted);font-size:11.5px;max-width:420px;}
+
+  footer{font-size:11.5px;color:var(--muted);margin-top:24px;line-height:1.65;}
+  footer code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px;font-size:11px;}
+  footer p{margin:0 0 9px;}
+  a{color:var(--blue);}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
+  @media (max-width:560px){
+    #app{padding:20px 13px 44px;}
+    .statGrid{grid-template-columns:repeat(2,1fr);}
+    .opt{flex-wrap:wrap;gap:4px 10px;}
+    .opt .ix{min-width:0;}
+    #countryRow,#breakdownRow{margin-left:0;}
+  }

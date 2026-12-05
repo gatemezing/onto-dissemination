@@ -1,0 +1,47 @@
+name: RINF Value Explorer
+
+# Builds the explorer from rinf-value-source/src and checks that the committed page
+# (scripts/assets/era-rinf-value-explorer.html, served as values.html) is exactly what the
+# sources build, then runs the unit tests: every query the page can send must parse, the
+# validity and part-whole rules must hold, and the helpers must behave.
+#
+# The live browser check (npm run test:live) queries ERA's production endpoint and takes
+# minutes, so it is run by hand before a release, not on every push.
+
+on:
+  pull_request:
+    paths:
+      - 'rinf-value-source/**'
+      - 'scripts/assets/era-rinf-value-explorer.html'
+      - 'scripts/build-rinf-parameter-catalog.py'
+      - '.github/workflows/rinf-value-explorer.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'rinf-value-source/**'
+      - 'scripts/assets/era-rinf-value-explorer.html'
+      - 'scripts/build-rinf-parameter-catalog.py'
+      - '.github/workflows/rinf-value-explorer.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: rinf-value-source
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: rinf-value-source/package-lock.json
+      - run: npm ci
+      - name: The committed page is what the sources build
+        run: npm run check
+      - run: npm test
