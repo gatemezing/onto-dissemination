@@ -1,0 +1,31 @@
+# CQ8  In which release did a term appear, and what has happened to it since?
+#
+# The first change that adds the term, then every later change, with the release of each.
+# Parameter: the term in VALUES.
+
+PREFIX chg:   <http://data.europa.eu/dy6/def/chg/>
+PREFIX chgct: <http://data.europa.eu/dy6/id/concepts/change-types/>
+PREFIX chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/>
+PREFIX chgar: <http://data.europa.eu/dy6/id/concepts/application-areas/>
+PREFIX era:   <http://data.europa.eu/949/>
+PREFIX dcat:  <http://www.w3.org/ns/dcat#>
+PREFIX dct:   <http://purl.org/dc/terms/>
+PREFIX prov:  <http://www.w3.org/ns/prov#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?release ?issued (GROUP_CONCAT(DISTINCT ?type; separator=", ") AS ?types) ?text
+WHERE {
+  VALUES ?term { era:CaseApplicability }                                     # PARAM
+  ?change chg:affectedTerm|chg:affectedClass|chg:affectedProperty|chg:affectedAnnotation ?term ; dct:isPartOf ?set ; dct:description ?text ; chg:changeType/skos:notation ?type .
+  ?set chg:releasedIn ?rel . ?rel dcat:version ?release ; dct:issued ?issued .
+  {
+    SELECT ?term (MIN(?i) AS ?introduced) WHERE {
+      ?c chg:affectedTerm|chg:affectedClass|chg:affectedProperty|chg:affectedAnnotation ?term ; chg:changeType chgct:added ; dct:isPartOf/chg:releasedIn/dct:issued ?i .
+    } GROUP BY ?term
+  }
+  FILTER (?issued >= ?introduced)
+}
+GROUP BY ?release ?issued ?text
+ORDER BY ?issued

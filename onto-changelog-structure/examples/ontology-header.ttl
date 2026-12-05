@@ -1,0 +1,55 @@
+# How ontology.ttl links to its structured change log - PROPOSAL.
+#
+# The header of the ERA ontology v4.0.0 as published (owl:versionIRI, owl:priorVersion, owl:versionInfo,
+# dcterms:issued), with the proposed changes marked NEW and REPLACED. Everything added is an annotation:
+# the change log stays out of the ontology's logic, and nothing is imported.
+#
+# Why not owl:imports of the change log: a reasoner would load ~380 activities as individuals, the change
+# log's terms would enter the ontology's signature, and every release would have to import its own
+# history. The change log is metadata about the ontology, so it is linked, as PROV-AQ intends.
+
+@prefix adms:    <http://www.w3.org/ns/adms#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+<http://data.europa.eu/949/> a owl:Ontology ;
+    # as published in v4.0.0
+    owl:versionIRI <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/releases/v4.0.0> ;
+    owl:priorVersion <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/releases/v3.3.4> ;
+    owl:versionInfo "v4.0.0" ;
+    dcterms:issued "2024-04-18"^^xsd:date ;
+
+    # NEW - the version IRIs of the change log are these same owl:versionIRI values, so the header,
+    # the GitLab release and the change log records name a version with one IRI.
+
+    # NEW - where the change log is (PROV-AQ): the named graph that holds it on ERA-Onto, the SPARQL
+    # endpoint to query it, and the human-readable file it is generated with.
+    prov:has_provenance <http://data.europa.eu/949/graph/changelog> ;
+    prov:has_query_service <https://graph.data.era.europa.eu/repositories/ERA-Onto> ;
+    rdfs:seeAlso <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/CHANGELOG.md> ;
+
+    # NEW - v4.0.0 has 2 changes declared NOT BACKWARD COMPATIBLE (rc.2: the range of era:cantDeficiency,
+    # 12 RINF parameters required on running tracks) and renames and removes terms (CQ4). OWL 2 has the
+    # annotation for it.
+    owl:incompatibleWith <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/releases/v3.3.4> ;
+
+    # NEW - a short summary for people, in place of the long change note (ADMS, as for semantic assets
+    # in the EU catalogues). The figures come from the change log: CQ5.
+    adms:versionNotes "v4.0.0 (23 November 2026), after v3.3.4: 204 change log entries, all first published in release candidates rc.1 to rc.5, 85 of them about the build tooling only; 2 declared not backward compatible. Structured change log: named graph http://data.europa.eu/949/graph/changelog."@en ;
+
+    # REPLACED - the header carries today:
+    #   * one skos:changeNote of 49,005 characters (the text of the rc.5 entries), which no query can
+    #     take apart: the change log graph holds the same entries, one record each;
+    #   * 117 dcterms:modified values, one per past revision since 2024-04-18: a version history in
+    #     disguise. One value, the date of this version, is enough; the history is in the change log.
+    dcterms:modified "2026-11-23"^^xsd:date .
+
+# Declarations, so that the header stays in OWL 2 DL (PROV-AQ declares these as annotation properties).
+prov:has_provenance a owl:AnnotationProperty .
+prov:has_query_service a owl:AnnotationProperty .
+adms:versionNotes a owl:AnnotationProperty .
+dcterms:issued a owl:AnnotationProperty .
+dcterms:modified a owl:AnnotationProperty .

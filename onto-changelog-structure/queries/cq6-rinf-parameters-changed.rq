@@ -1,0 +1,30 @@
+# CQ6  Which RINF parameters changed since a release, and how?
+#
+# For a railway expert: the RINF index and label of each property a change names, with the change.
+# Joins the change log with the ontology (era:rinfIndex, rdfs:label). All four affected-term properties: a RINF index
+# is mostly on properties, but also on a class (era:SpecialTunnelArea). Parameter: the version tag.
+
+PREFIX chg:   <http://data.europa.eu/dy6/def/chg/>
+PREFIX chgct: <http://data.europa.eu/dy6/id/concepts/change-types/>
+PREFIX chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/>
+PREFIX chgar: <http://data.europa.eu/dy6/id/concepts/application-areas/>
+PREFIX era:   <http://data.europa.eu/949/>
+PREFIX dcat:  <http://www.w3.org/ns/dcat#>
+PREFIX dct:   <http://purl.org/dc/terms/>
+PREFIX prov:  <http://www.w3.org/ns/prov#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?rinfIndex ?label ?release (GROUP_CONCAT(DISTINCT ?type; separator=", ") AS ?types) ?text
+WHERE {
+  VALUES ?sinceTag { "v3.3.4" }                                              # PARAM
+  ?since dcat:version ?sinceTag ; dct:issued ?sinceIssued .
+  ?change chg:affectedTerm|chg:affectedClass|chg:affectedProperty|chg:affectedAnnotation ?p ; dct:isPartOf/chg:releasedIn ?rel ; dct:description ?text ; chg:changeType/skos:notation ?type .
+  ?rel dcat:version ?release ; dct:issued ?issued .
+  FILTER (?issued > ?sinceIssued)
+  ?p era:rinfIndex ?rinfIndex .
+  OPTIONAL { ?p rdfs:label ?label . FILTER (LANGMATCHES(LANG(?label), "en")) }
+}
+GROUP BY ?rinfIndex ?label ?release ?text
+ORDER BY ?rinfIndex

@@ -1,0 +1,30 @@
+# CQ2  What has changed since release vX.Y.Z?
+#
+# The changes released in the stable versions issued after the given one. Release candidates are not
+# counted on their own: their changes are counted once, in the stable release that shipped them.
+# "Since v4.0.0" is empty while v4.0.0 is the latest release; changes will appear with the next one.
+# Parameter: the version tag in VALUES.
+
+PREFIX chg:   <http://data.europa.eu/dy6/def/chg/>
+PREFIX chgct: <http://data.europa.eu/dy6/id/concepts/change-types/>
+PREFIX chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/>
+PREFIX chgar: <http://data.europa.eu/dy6/id/concepts/application-areas/>
+PREFIX era:   <http://data.europa.eu/949/>
+PREFIX dcat:  <http://www.w3.org/ns/dcat#>
+PREFIX dct:   <http://purl.org/dc/terms/>
+PREFIX prov:  <http://www.w3.org/ns/prov#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?release ?issued ?area ?type (COUNT(DISTINCT ?change) AS ?changes)
+WHERE {
+  VALUES ?sinceTag { "v4.0.0" }                                              # PARAM
+  ?since dcat:version ?sinceTag ; dct:issued ?sinceIssued .
+  ?rel dcat:version ?release ; dct:issued ?issued ; chg:releaseType ?rt .
+  FILTER (?rt != chgrt:release-candidate && ?issued > ?sinceIssued)
+  ?set chg:releasedIn ?rel .
+  ?change dct:isPartOf ?set ; chg:area/skos:notation ?area ; chg:changeType/skos:notation ?type .
+}
+GROUP BY ?release ?issued ?area ?type
+ORDER BY ?issued ?area ?type

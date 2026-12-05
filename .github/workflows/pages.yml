@@ -34,6 +34,7 @@ on:
       - 'carto-rinf-open-data-slides/**'
       - 'etcs-review/**'
       - 'era-ontology-webinar-intro/**'
+      - 'onto-changelog-structure/ontology-changes.html'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -85,6 +86,8 @@ jobs:
           cp scripts/assets/era-eradis-certificates.json.gz _site/era-eradis-certificates.json.gz
           cp scripts/assets/era-eratv-snapshot.json.gz _site/era-eratv-snapshot.json.gz
           cp graphwiseAI-summit2026/connected-by-data-answers.html _site/connected-by-data.html
+          # The ERA ontology change log viewer (its data is embedded; regenerate with onto-changelog-structure/scripts/build_changelog.py).
+          cp onto-changelog-structure/ontology-changes.html _site/ontology-changes.html
           # The embeddable <era-reference-codes> element and its page; other sites load the .js from here.
           mkdir -p _site/reference-codes
           cp reference-codes/index.html reference-codes/usage.html reference-codes/era-reference-codes.js reference-codes/era-reference-codes-core.js _site/reference-codes/

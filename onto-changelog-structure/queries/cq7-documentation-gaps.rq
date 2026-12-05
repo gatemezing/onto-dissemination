@@ -1,0 +1,36 @@
+# CQ7  Do the term annotations of the ontology agree with the change log?
+#
+# The terms that a change to the OWL ontology names in a period whose dct:modified (in the ontology) has no date in that period:
+# the change log says they changed, the term does not. Run on the change log together with the ontology.
+# It only checks the terms that carry dct:modified at all (shapes, concepts and the telematics terms do not), and only
+# classes and properties: chg:affectedClass and chg:affectedProperty say which terms are, without a join on rdf:type.
+# A term named by an entry is not always the term the entry modifies ("a new property with domain X"):
+# the rows are candidates to review, not defects.
+# Parameters: the period in VALUES.
+
+PREFIX chg:   <http://data.europa.eu/dy6/def/chg/>
+PREFIX chgct: <http://data.europa.eu/dy6/id/concepts/change-types/>
+PREFIX chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/>
+PREFIX chgar: <http://data.europa.eu/dy6/id/concepts/application-areas/>
+PREFIX era:   <http://data.europa.eu/949/>
+PREFIX dcat:  <http://www.w3.org/ns/dcat#>
+PREFIX dct:   <http://purl.org/dc/terms/>
+PREFIX prov:  <http://www.w3.org/ns/prov#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+PREFIX owl:   <http://www.w3.org/2002/07/owl#>
+PREFIX chgcp: <http://data.europa.eu/dy6/id/concepts/changelog-components/>
+
+SELECT ?term (MIN(?made) AS ?firstChange) (MAX(?made) AS ?lastChange) (MAX(COALESCE(SUBSTR(STR(?mod), 1, 10), "")) AS ?lastModified) (COUNT(DISTINCT ?change) AS ?changes)
+WHERE {
+  VALUES (?from ?to) { ("2026-09-01"^^xsd:date "2026-11-30"^^xsd:date) }   # PARAM
+  ?change chg:affectedClass|chg:affectedProperty ?term ; dct:isPartOf ?set ; chg:component chgcp:ontology .   # not shape-only or code-list-only edits
+  ?set dct:date ?made .
+  FILTER (?made >= ?from && ?made <= ?to)
+  FILTER EXISTS { ?term dct:modified ?any }     # only the terms that record their modifications at all
+  FILTER NOT EXISTS { ?term dct:modified ?m2 . FILTER (SUBSTR(STR(?m2), 1, 10) >= STR(?from) && SUBSTR(STR(?m2), 1, 10) <= STR(?to)) }
+  OPTIONAL { ?term dct:modified ?mod }
+}
+GROUP BY ?term
+ORDER BY ?term
