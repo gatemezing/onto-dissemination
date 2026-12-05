@@ -2,9 +2,9 @@
 # SPARQL behind one search of the "NoBo certificates" form: notified body in
 # Hungary, subsystem "Control-command and signalling", valid today.
 #
-# Measured 2026-11-19 against the dev endpoint: 77 certificates in 0.7 s, the
-# same 77 the page finds in its snapshot (78 on 2026-10-01, before the
-# reload). Every match, no LIMIT: all 43,615 current certificates take ~14 s
+# Measured 2026-12-05 against the dev endpoint: 77 certificates in 0.6 s, the
+# same 77 the page finds in its snapshot (77 on 2026-11-19, 78 on 2026-10-01,
+# before the November reload). Every match, no LIMIT: all 43,615 current certificates take ~13 s
 # live (the match, then the fields 1,000 at a time, 6 in flight).
 #
 # Shape: the inner SELECT says which certificates match; the UNION branches
@@ -35,7 +35,8 @@
 #   Manufacturer .............. dct:contributor (Manufacturer role) -> era:roleOf
 #   NoBo (name, NANDO) ........ dct:creator -> era:roleOf; era:role/era:nandoCode
 #   Date of issue ............. dct:issued (one per certificate since the reload)
-#   Valid from / until ........ dct:valid -> time:hasBeginning / time:hasEnd -> time:inXSDDate
+#   Valid from / until ........ vpa:valid (dct:valid before ERA's reload after 2026-11-19)
+#                               -> time:hasBeginning / time:hasEnd -> time:inXSDDate
 #   Statements, conditions .... era:resultStatement, era:validityStatement,
 #                               era:sequenceStatement; vpa:checkedCompliance/
 #                               vpa:withRestriction/era:nonCodedRestrictions (see cld-detail.rq)
@@ -45,7 +46,7 @@
 # era:state, otherwise from the validity window against today's date - in the
 # match when the form filters on it (as here), and by the page from ?state_,
 # ?validFrom_ and ?validUntil_ for display. The recorded state alone is no
-# guide: on 2026-11-19, 17,081 of the 41,101 current certificates recorded as
+# guide: on 2026-12-05, 17,338 of the 41,101 current certificates recorded as
 # "inForce" were past the end of their validity window.
 
 
@@ -99,11 +100,11 @@ WHERE {
 		# Notified body (dct:creator)
 		{ SELECT DISTINCT ?nbF WHERE { ?nbF org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/HUN> . } }   # the organisations first
 		?certificate dct:creator/era:roleOf ?nbF .
-		OPTIONAL { ?certificate dct:valid ?window .
+		OPTIONAL { ?certificate (vpa:valid|dct:valid) ?window .
 		OPTIONAL { ?window time:hasBeginning/time:inXSDDate ?validFromF }
 		OPTIONAL { ?window time:hasEnd/time:inXSDDate ?validUntilF } }
 		# validity, derived: withdrawn / suspended as recorded, otherwise from the
-	# dct:valid window against today's date (the recorded state says "inForce" for
+	# validity window against today's date (the recorded state says "inForce" for
 	# certificates long expired)
 	BIND(xsd:date(SUBSTR(STR(NOW()), 1, 10)) AS ?today)
 	BIND(IF(EXISTS { ?certificate era:state <http://data.europa.eu/949/concepts/evidence-document-states/withdrawn> }, "withdrawn",
@@ -119,8 +120,8 @@ WHERE {
 	UNION { ?certificate vpa:versionNumber ?ver }
 	UNION { ?certificate dct:type/skos:prefLabel ?type }
 	UNION { ?certificate era:state ?state }
-	UNION { ?certificate dct:valid/time:hasBeginning/time:inXSDDate ?validFrom }
-	UNION { ?certificate dct:valid/time:hasEnd/time:inXSDDate ?validUntil }
+	UNION { ?certificate (vpa:valid|dct:valid)/time:hasBeginning/time:inXSDDate ?validFrom }
+	UNION { ?certificate (vpa:valid|dct:valid)/time:hasEnd/time:inXSDDate ?validUntil }
 	UNION { ?certificate dct:issued ?issued }
 	UNION { ?certificate rdfs:seeAlso ?page }
 	UNION { ?certificate dct:creator/era:roleOf ?nbO }

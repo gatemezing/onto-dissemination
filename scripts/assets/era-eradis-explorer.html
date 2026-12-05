@@ -303,7 +303,7 @@
       <div class="row"><label for="cObject">Object of assessment</label><input type="text" id="cObject" placeholder="e.g. ETCS, Szajol, bogie"></div>
       <div class="row"><label>Validity today <span class="derived" title="Derived from the validity window and the recorded state">derived</span></label>
         <div class="inline" id="cValidity"></div>
-        <div class="hint">Taken from the certificate's validity window (<code>dct:valid</code>), with withdrawn and suspended as recorded. The recorded state alone is no guide: on 2026-11-19, 17,081 of the 41,101 current certificates recorded as “in force” were past the end of their window.</div></div>
+        <div class="hint">Taken from the certificate's validity window (<code>vpa:valid</code>), with withdrawn and suspended as recorded. The recorded state alone is no guide: on 2026-12-05, 17,338 of the 41,101 current certificates recorded as “in force” were past the end of their window.</div></div>
     </section>
 
     <section>
@@ -1096,6 +1096,21 @@ function certTitleSparql(L, text){
    The panel shows the two joined in one query. "Run live" runs the match
    alone, then the fields for 1,000 documents at a time, 6 in flight. */
 const ROLE = r => `<${ERA}concepts/organisation-roles/${r}>`;
+/* Applicant and authorised representative of a declaration. Since ERA's reload
+   after 2026-11-19, a declaration with an authorised representative records the
+   representative as dct:creator and the applicant as its dct:contributor in the
+   Applicant role (declarations of verification) or the Manufacturer role (of
+   conformity, of suitability for use). Without a representative, dct:creator is
+   the applicant. Checked against the public ERADIS pages (e.g. id=39685, 41005,
+   49110). Before that reload dct:creator was always the applicant. */
+const PARTY_ROLES = `${ROLE('Applicant')}, ${ROLE('Manufacturer')}`;
+const applicantOf = (s, v) => `{ ${s} dct:contributor ?${v}Role . ?${v}Role era:hasOrganisationRole ?${v}RoleType ; era:roleOf ?${v} . FILTER(?${v}RoleType IN (${PARTY_ROLES})) } UNION { ${s} dct:creator/era:roleOf ?${v} . FILTER NOT EXISTS { ${s} dct:contributor/era:hasOrganisationRole ?${v}Other . FILTER(?${v}Other IN (${PARTY_ROLES})) } }`;
+const representativeOf = (s, v) => `${s} dct:creator/era:roleOf ?${v} . FILTER EXISTS { ${s} dct:contributor/era:hasOrganisationRole ?${v}Other . FILTER(?${v}Other IN (${PARTY_ROLES})) }`;
+/* Since the same reload a declaration names its NoBo certificates through
+   dct:requires (dct:relation now holds only its own files), and a certificate's
+   validity window is vpa:valid (dct:valid before). The old spellings are kept. */
+const CERTS_OF = '(dct:requires|dct:relation)/rdfs:member';
+const VALID = '(vpa:valid|dct:valid)';
 const LOCAL = 'local';   // keep only the URI's last segment: ECDoV, inForce, DEU, dec-2002-731…
 const REF = 'ref';       // keep the URI after …/legislation/requirements/: reg/2013/321/WAG/3
 const DECL_FIELDS = [
@@ -1107,11 +1122,13 @@ const DECL_FIELDS = [
   ['page', 'rdfs:seeAlso ?page'],
   // organisations by key (resolved in the snapshot's table) and, for any the
   // snapshot does not know yet, by their recorded name and country
-  ['appO', 'dct:creator/era:roleOf ?appO', LOCAL],
-  ['app', 'dct:creator/era:roleOf/foaf:name ?app'],
-  ['appC', `dct:creator/era:roleOf/${COUNTRY_PATH} ?appC`, LOCAL],
-  ['arO', `dct:contributor ?arRole . ?arRole era:hasOrganisationRole ${ROLE('Manufacturer')} ; era:roleOf ?arO`, LOCAL],
-  ['ar', `dct:contributor ?arRoleN . ?arRoleN era:hasOrganisationRole ${ROLE('Manufacturer')} ; era:roleOf/foaf:name ?ar`],
+  // (applicant and representative: see applicantOf - a pattern may be a
+  // function of the subject when it needs a UNION of its own)
+  ['appO', s => applicantOf(s, 'appO'), LOCAL],
+  ['app', s => `${applicantOf(s, 'appN')} ?appN foaf:name ?app`],
+  ['appC', s => `${applicantOf(s, 'appK')} ?appK ${COUNTRY_PATH} ?appC`, LOCAL],
+  ['arO', s => representativeOf(s, 'arO'), LOCAL],
+  ['ar', s => `${representativeOf(s, 'arN')} ?arN foaf:name ?ar`],
   ['nbO', `dct:contributor ?nbRole . ?nbRole era:hasOrganisationRole ${ROLE('NOBO')} ; era:roleOf ?nbO`, LOCAL],
   ['nb', `dct:contributor ?nbRoleN . ?nbRoleN era:hasOrganisationRole ${ROLE('NOBO')} ; era:roleOf/foaf:name ?nb`],
   ['title', 'eli:title_short ?title'],
@@ -1125,8 +1142,8 @@ const CERT_FIELDS = [
   ['ver', 'vpa:versionNumber ?ver'],
   ['type', 'dct:type/skos:prefLabel ?type'],
   ['state', 'era:state ?state', LOCAL],
-  ['validFrom', 'dct:valid/time:hasBeginning/time:inXSDDate ?validFrom'],
-  ['validUntil', 'dct:valid/time:hasEnd/time:inXSDDate ?validUntil'],
+  ['validFrom', `${VALID}/time:hasBeginning/time:inXSDDate ?validFrom`],
+  ['validUntil', `${VALID}/time:hasEnd/time:inXSDDate ?validUntil`],
   ['issued', 'dct:issued ?issued'],
   ['page', 'rdfs:seeAlso ?page'],
   ['nbO', 'dct:creator/era:roleOf ?nbO', LOCAL],
@@ -1154,8 +1171,9 @@ const CERT_FIELDS = [
 const SEP = '|';
 const fieldAggregates = fields => fields.map(([k, , kind]) =>
   `${TAB}(GROUP_CONCAT(DISTINCT ${kind === LOCAL ? `REPLACE(STR(?${k}), "^.*/", "")` : kind === REF ? `REPLACE(STR(?${k}), "^.*/legislation/requirements/", "")` : `STR(?${k})`}; SEPARATOR="${SEP}") AS ?${k}_)`).join('\n');
-const fieldBranches = (s, fields) => `${TAB}{ ${s} ${fields[0][1]} }\n` +
-  fields.slice(1).map(([, p]) => `${TAB}UNION { ${s} ${p} }`).join('\n');
+const branch = (s, p) => typeof p === 'function' ? p(s) : `${s} ${p}`;
+const fieldBranches = (s, fields) => `${TAB}{ ${branch(s, fields[0][1])} }\n` +
+  fields.slice(1).map(([, p]) => `${TAB}UNION { ${branch(s, p)} }`).join('\n');
 const indent = lines => lines.map(l => TAB + l);
 /* The panel's query: match and fields joined, newest first. */
 function joinedSparql(header, s, match, fields){
@@ -1200,19 +1218,19 @@ ${TAB}FILTER NOT EXISTS { ?declaration dct:isReplacedBy ?newer }   # current ver
   L.push(`${TAB}VALUES ?type { ${f.types.map(t => '<' + TYPE_URI[t] + '>').join(' ')} }`);
   L.push(`${TAB}VALUES ?state { ${f.states.map(i => '<' + ERA + 'concepts/evidence-document-states/' + STATE_KEYS[i] + '>').join(' ')} }`);
   if(f.docId) L.push(`${TAB}FILTER(CONTAINS(LCASE(?documentId), ${lc(f.docId)}))`);
-  orgSparql(L, 'Applicant (dct:creator)', '?declaration dct:creator/era:roleOf ?appF .', 'appF', f.appCountry, f.appOrg, f.appName);
+  orgSparql(L, 'Applicant: the dct:contributor in the Applicant or Manufacturer role, otherwise the dct:creator', applicantOf('?declaration', 'appF'), 'appF', f.appCountry, f.appOrg, f.appName);
   if(f.appReg){
     const q = normReg(f.appReg);
     L.push(`${TAB}# Applicant registration number - embedded in the Document ID (CC/number/year/sequence), or recorded on the organisation`,
-      `${TAB}FILTER(CONTAINS(LCASE(STRBEFORE(STRAFTER(?documentId, "/"), "/")), ${lc(q)}) || EXISTS { ?declaration dct:creator/era:roleOf/(gr:legalNumber|gr:vatID) ?appReg . FILTER(CONTAINS(LCASE(REPLACE(?appReg, "[ .-]", "")), ${lc(q)})) })`);
+      `${TAB}FILTER(CONTAINS(LCASE(STRBEFORE(STRAFTER(?documentId, "/"), "/")), ${lc(q)}) || EXISTS { ${applicantOf('?declaration', 'appR')} ?appR gr:legalNumber|gr:vatID ?appReg . FILTER(CONTAINS(LCASE(REPLACE(?appReg, "[ .-]", "")), ${lc(q)})) })`);
   }
-  const arBind = `?declaration dct:contributor ?arRoleF . ?arRoleF era:hasOrganisationRole ${ROLE('Manufacturer')} ; era:roleOf ?arF .`;
-  orgSparql(L, 'Authorised representative = dct:contributor in the Manufacturer role', arBind, 'arF', f.arCountry, f.arOrg, f.arName);
+  const arBind = representativeOf('?declaration', 'arF');
+  orgSparql(L, 'Authorised representative: the dct:creator, when the applicant is a dct:contributor', arBind, 'arF', f.arCountry, f.arOrg, f.arName);
   if(f.arReg) L.push(`${TAB}FILTER EXISTS { ${arBind} ?arF gr:legalNumber|gr:vatID ?arRegF . FILTER(CONTAINS(LCASE(REPLACE(?arRegF, "[ .-]", "")), ${lc(normReg(f.arReg))})) }`);
   subsystemSparql(L, '?declaration', f.subsystem);
   if(f.title) L.push(`${TAB}FILTER EXISTS { ?declaration eli:title_short ?titleF . FILTER(CONTAINS(LCASE(?titleF), ${lc(f.title)})) }`);
   if(f.cert) L.push(`${TAB}# NoBo certificate issued for this declaration (era:CertificationLevelDocument)`,
-    `${TAB}FILTER EXISTS { ?declaration dct:relation/rdfs:member ?certF . ?certF a era:CertificationLevelDocument ; dct:identifier ?certIdF .`,
+    `${TAB}FILTER EXISTS { ?declaration ${CERTS_OF} ?certF . ?certF a era:CertificationLevelDocument ; dct:identifier ?certIdF .`,
     `${TAB}${TAB}FILTER(CONTAINS(LCASE(?certIdF), ${lc(f.cert)})) }`);
   refSparql(L, 'EC directives', '?declaration', 'dct:source', S.dirs, f.dir, false, 'dirF');
   refSparql(L, 'TSIs', '?declaration', 'eli:id_local', S.tsis, f.tsi, true, 'tsiF');
@@ -1252,12 +1270,12 @@ ${TAB}FILTER EXISTS { ?certificate era:state ?publishedState FILTER(?publishedSt
   orgSparql(L, 'Notified body (dct:creator)', '?certificate dct:creator/era:roleOf ?nbF .', 'nbF', f.nbCountry, f.nbOrg, '');
   const byValidity = f.validity.length < VALIDITY.length;
   if(byValidity || f.validOn) L.push(
-`${TAB}OPTIONAL { ?certificate dct:valid ?window .
+`${TAB}OPTIONAL { ?certificate ${VALID} ?window .
 ${TAB}${TAB}OPTIONAL { ?window time:hasBeginning/time:inXSDDate ?validFromF }
 ${TAB}${TAB}OPTIONAL { ?window time:hasEnd/time:inXSDDate ?validUntilF } }`);
   if(byValidity) L.push(
 `${TAB}# validity, derived: withdrawn / suspended as recorded, otherwise from the
-${TAB}# dct:valid window against today's date (the recorded state says "inForce" for
+${TAB}# validity window against today's date (the recorded state says "inForce" for
 ${TAB}# certificates long expired)
 ${TAB}BIND(xsd:date(SUBSTR(STR(NOW()), 1, 10)) AS ?today)
 ${TAB}BIND(IF(EXISTS { ?certificate era:state ${STATE('withdrawn')} }, "withdrawn",
@@ -1282,7 +1300,7 @@ ${TAB}FILTER(?validity IN (${f.validity.map(lit).join(', ')}))`);
   if(f.validOn) L.push(`${TAB}# validity window covers ${f.validOn}`,
     `${TAB}FILTER((!BOUND(?validFromF) || ?validFromF <= ${lit(f.validOn)}^^xsd:date) && (!BOUND(?validUntilF) || ?validUntilF >= ${lit(f.validOn)}^^xsd:date))`);
   if(f.cited){
-    const citing = `?certificate dct:replaces* ?anyVersion . ?citingDecl dct:relation/rdfs:member ?anyVersion ; era:state ?citingState .
+    const citing = `?certificate dct:replaces* ?anyVersion . ?citingDecl ${CERTS_OF} ?anyVersion ; era:state ?citingState .
 ${TAB}${TAB}GRAPH <http://data.europa.eu/949/graph/eradis> { ?citingDecl a era:ECDeclaration }
 ${TAB}${TAB}FILTER NOT EXISTS { ?citingDecl dct:isReplacedBy ?newerDecl }
 ${TAB}${TAB}VALUES ?citingState { ${PUBLISHED_DECL_STATES.map(STATE).join(' ')} }`;
@@ -1661,7 +1679,9 @@ WHERE {
 		BIND("version" AS ?section)
 	} UNION {
 		FILTER(?current)
-		?v dct:relation/rdfs:member ?ref .
+		# dct:requires since ERA's reload after 2026-11-19 (dct:relation before,
+		# which now holds only the declaration's own files)
+		?v (dct:requires|dct:relation)/rdfs:member ?ref .
 		?ref a era:CertificationLevelDocument ;
 			dct:identifier ?value .   # not rdfs:label, which most certificates lack
 		OPTIONAL { ?ref dct:type/skos:prefLabel ?extra }
@@ -1715,7 +1735,7 @@ WHERE {
 		?v dct:identifier ?number ; vpa:versionNumber ?value .
 		OPTIONAL { ?v era:state ?st }
 		OPTIONAL { ?v dct:issued ?date }
-		OPTIONAL { ?v dct:valid ?w . OPTIONAL { ?w time:hasBeginning/time:inXSDDate ?from } OPTIONAL { ?w time:hasEnd/time:inXSDDate ?until } }
+		OPTIONAL { ?v vpa:valid|dct:valid ?w . OPTIONAL { ?w time:hasBeginning/time:inXSDDate ?from } OPTIONAL { ?w time:hasEnd/time:inXSDDate ?until } }
 		BIND(CONCAT(?number, " · ", REPLACE(STR(?st), "^.*/", ""),
 			IF(BOUND(?from), CONCAT(" · valid ", STR(?from), IF(BOUND(?until), CONCAT(" to ", STR(?until)), " onwards")), "")) AS ?extra)
 		BIND("version" AS ?section)
@@ -1739,7 +1759,7 @@ WHERE {
 		# published declaration (rejected ones share the Document ID of the
 		# accepted resubmission, so they would show up twice)
 		?certificate dct:replaces* ?anyVersion .
-		?declaration dct:relation/rdfs:member ?anyVersion ;
+		?declaration (dct:requires|dct:relation)/rdfs:member ?anyVersion ;
 			dct:identifier ?value ;
 			era:state ?dst .
 		GRAPH <http://data.europa.eu/949/graph/eradis> { ?declaration a era:ECDeclaration }

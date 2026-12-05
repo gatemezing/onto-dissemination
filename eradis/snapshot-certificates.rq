@@ -23,7 +23,7 @@ SELECT ?certificate ?type ?typeLabel ?version ?validFrom ?validUntil ?eradisPage
 WHERE {
 	# Current version of each NoBo certificate (era:CertificationLevelDocument).
 	# Only unpublished drafts are left out: a certificate whose only state is
-	# "draft". Validity is judged from the dct:valid window, with withdrawn and
+	# "draft". Validity is judged from the validity window, with withdrawn and
 	# suspended as recorded - see the explorer. (Before the November 2026 reload
 	# 42,088 current certificates said "amended"; they now mostly say "inForce",
 	# whatever their window.)
@@ -38,7 +38,8 @@ WHERE {
 	OPTIONAL { ?certificate vpa:versionNumber ?version }
 	OPTIONAL { ?certificate dct:issued ?iss }
 	OPTIONAL { ?certificate dct:type ?type . OPTIONAL { ?type skos:prefLabel ?typeLabel } }
-	OPTIONAL { ?certificate dct:valid ?window .
+	# the validity window: vpa:valid since ERA's reload after 2026-11-19, dct:valid before
+	OPTIONAL { ?certificate vpa:valid|dct:valid ?window .
 		OPTIONAL { ?window time:hasBeginning/time:inXSDDate ?validFrom }
 		OPTIONAL { ?window time:hasEnd/time:inXSDDate ?validUntil } }
 	OPTIONAL { ?certificate rdfs:seeAlso ?eradisPage }

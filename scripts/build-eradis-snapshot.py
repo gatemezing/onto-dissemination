@@ -126,6 +126,55 @@ def run(endpoint, name, values=None):
 CELEX_TYPE = {"R": "reg", "L": "dir", "D": "dec"}
 
 
+def compare_coverage(path, key, records):
+    """ERA reloads ERADIS-KG without notice, and a renamed property silently
+    empties a field: no error, just fewer values (after the reload found on
+    2026-12-05: no declaration-certificate links and no validity windows).
+    Compare each field with the snapshot about to be replaced, and warn about
+    any that lost more than a tenth of its records. compact() drops empty
+    values, so a record carries a field when it has the key."""
+    if not path.exists():
+        return
+    def coverage(recs):
+        count = {}
+        for rec in recs:
+            for k in rec:
+                count[k] = count.get(k, 0) + 1
+        return count
+    before, after = coverage(json.loads(gzip.decompress(path.read_bytes()))[key]), coverage(records)
+    for k in sorted(before):
+        if after.get(k, 0) < 0.9 * before[k]:
+            print(f"WARNING: field {k!r} of the {key}: {before[k]:,} records carried it, now {after.get(k, 0):,}. "
+                  "Has ERA changed the model? See eradis/README.md", file=sys.stderr)
+
+
+def check_applicant_roles(decls, orgs):
+    """The applicant and the authorised representative have traded places once
+    already (dct:creator was the applicant until a reload after 2026-11-19, and is
+    the representative since), and nothing in the graph's structure tells which
+    is which. The Document ID embeds the applicant's national registration number
+    (CC/number/year/sequence). Where only one of the two organisations records
+    that number, it should mostly be the applicant (2026-12-05: applicant 93,
+    representative 39; 4 and 64 with the roles read the old way); warn when it
+    is not."""
+    def holds(o, number):
+        return o is not None and number in re.sub(r"[^0-9a-z]", "", (orgs[o][2] or "").lower())
+    applicant = representative = 0
+    for d in decls:
+        parts = d["id"].split("/")
+        number = parts[1].lstrip("0").lower() if len(parts) == 4 else ""
+        if "r" not in d or len(number) < 4:
+            continue
+        a, r = holds(d.get("a"), number), holds(d["r"], number)
+        applicant += a and not r
+        representative += r and not a
+    print(f"  Document ID registration number held by the applicant only: {applicant:,}, "
+          f"by the authorised representative only: {representative:,}", file=sys.stderr)
+    if representative > applicant:
+        print("WARNING: the authorised representative holds the Document ID's registration number more often than "
+              "the applicant. Has ERA swapped dct:creator and dct:contributor again? See eradis/README.md", file=sys.stderr)
+
+
 def act_of_key(key):
     """('2013/321', 'reg') for reg-2013-321 or reg/2013/321[/…]; None otherwise."""
     m = re.match(r"([a-z_]+)-(\d+)-(\d+)$", key)
@@ -522,6 +571,8 @@ def main():
         "dirs": refs["dir"],
         "decls": decls,
     }
+    compare_coverage(OUT, "decls", decls)
+    check_applicant_roles(decls, orgs)
     raw = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")).encode()
     OUT.write_bytes(gzip.compress(raw, 9, mtime=0))
     print(f"Wrote {OUT.relative_to(ROOT)}: {len(decls):,} declarations, {len(orgs):,} organisations, "
@@ -541,6 +592,7 @@ def main():
         "ics": ics,
         "certs": certs,
     }
+    compare_coverage(OUT_CERTS, "certs", certs)
     raw = json.dumps(cert_snapshot, ensure_ascii=False, separators=(",", ":")).encode()
     OUT_CERTS.write_bytes(gzip.compress(raw, 9, mtime=0))
     stamp_readme("eradis-declarations", f"{snapshot['generated']} — {len(decls):,} declarations")

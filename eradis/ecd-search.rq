@@ -4,9 +4,9 @@
 # force, all declaration types. Every field of the form adds one clause; the
 # page shows the query for the current search under "See the SPARQL query".
 #
-# Measured 2026-11-19 against the dev endpoint: 246 declarations in 0.8 s, the
+# Measured 2026-12-05 against the dev endpoint: 246 declarations in 0.5 s, the
 # same 246 the page finds in its snapshot (and the same count as on
-# 2026-10-01). Every match, no LIMIT: the match, then the fields 1,000 at a
+# 2026-10-01 and 2026-11-19). Every match, no LIMIT: the match, then the fields 1,000 at a
 # time, 6 in flight.
 #
 # Shape: the inner SELECT says which declarations match; the UNION branches
@@ -16,17 +16,21 @@
 #
 # How the form maps onto ERADIS-KG:
 #   Document ID number ........ dct:identifier
-#   Applicant ................. dct:creator -> era:roleOf -> organisation
+#   Applicant ................. the dct:contributor in the Applicant or
+#                               Manufacturer role when the declaration has one,
+#                               otherwise dct:creator; -> era:roleOf -> organisation
 #                               (name foaf:name; country via org:hasSite/
 #                               org:siteAddress/locn:adminUnitL1; registration
 #                               no. embedded in the Document ID, or gr:legalNumber
 #                               / gr:vatID where recorded)
-#   Authorised representative . dct:contributor in the Manufacturer role
-#                               (checked against the public ERADIS pages)
+#   Authorised representative . dct:creator, when the applicant is a dct:contributor
+#                               (since ERA's reload after 2026-11-19, which swapped
+#                               the two; checked against the public ERADIS pages)
 #   Type of subsystem ......... not in ERADIS-KG - derived from the TSIs cited
 #                               (eli:id_local), resolved in era-lex; see README.md
 #   Constituent / part ........ eli:title_short
-#   Certificate ID ............ dct:relation/rdfs:member, an era:CertificationLevelDocument,
+#   Certificate ID ............ dct:requires/rdfs:member (dct:relation before that
+#                               reload), an era:CertificationLevelDocument,
 #                               dct:identifier (two or three spellings on ~1,600 since the
 #                               November 2026 reload)
 #   To EC Directives .......... dct:source
@@ -84,9 +88,9 @@ WHERE {
 	FILTER NOT EXISTS { ?declaration dct:isReplacedBy ?newer }   # current version
 		VALUES ?type { <http://data.europa.eu/949/concepts/ecd-types/ECDoV> <http://data.europa.eu/949/concepts/ecd-types/ECDoC> <http://data.europa.eu/949/concepts/ecd-types/ECDoSU> }
 		VALUES ?state { <http://data.europa.eu/949/concepts/evidence-document-states/inForce> }
-		# Applicant (dct:creator)
+		# Applicant: the dct:contributor in the Applicant or Manufacturer role, otherwise the dct:creator
 		{ SELECT DISTINCT ?appF WHERE { ?appF org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/DNK> . } }   # the organisations first
-		?declaration dct:creator/era:roleOf ?appF .
+		{ ?declaration dct:contributor ?appFRole . ?appFRole era:hasOrganisationRole ?appFRoleType ; era:roleOf ?appF . FILTER(?appFRoleType IN (<http://data.europa.eu/949/concepts/organisation-roles/Applicant>, <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer>)) } UNION { ?declaration dct:creator/era:roleOf ?appF . FILTER NOT EXISTS { ?declaration dct:contributor/era:hasOrganisationRole ?appFOther . FILTER(?appFOther IN (<http://data.europa.eu/949/concepts/organisation-roles/Applicant>, <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer>)) } }
 		# Type of subsystem "Control-command and signalling" (Directive 2016/797 Annex II), derived from the TSIs cited
 		FILTER EXISTS { ?declaration eli:id_local ?subTsi . VALUES ?subTsi { <http://data.europa.eu/949/legislation/requirements/dec-2002-731> <http://data.europa.eu/949/legislation/requirements/dec-2004-447> <http://data.europa.eu/949/legislation/requirements/dec-2006-679> <http://data.europa.eu/949/legislation/requirements/dec-2006-860> <http://data.europa.eu/949/legislation/requirements/dec-2008-386> <http://data.europa.eu/949/legislation/requirements/dec-2009-561> <http://data.europa.eu/949/legislation/requirements/dec-2012-463> <http://data.europa.eu/949/legislation/requirements/dec-2012-696> <http://data.europa.eu/949/legislation/requirements/dec-2015-14> <http://data.europa.eu/949/legislation/requirements/reg-2016-919> <http://data.europa.eu/949/legislation/requirements/reg_impl-2020-420> <http://data.europa.eu/949/legislation/requirements/reg_impl-2023-1695> } }
 		FILTER(?issuedF >= "2024-01-01"^^xsd:date)
@@ -98,11 +102,11 @@ WHERE {
 	UNION { ?declaration vpa:versionNumber ?ver }
 	UNION { ?declaration dct:issued ?issued }
 	UNION { ?declaration rdfs:seeAlso ?page }
-	UNION { ?declaration dct:creator/era:roleOf ?appO }
-	UNION { ?declaration dct:creator/era:roleOf/foaf:name ?app }
-	UNION { ?declaration dct:creator/era:roleOf/org:hasSite/org:siteAddress/locn:adminUnitL1 ?appC }
-	UNION { ?declaration dct:contributor ?arRole . ?arRole era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer> ; era:roleOf ?arO }
-	UNION { ?declaration dct:contributor ?arRoleN . ?arRoleN era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer> ; era:roleOf/foaf:name ?ar }
+	UNION { { ?declaration dct:contributor ?appORole . ?appORole era:hasOrganisationRole ?appORoleType ; era:roleOf ?appO . FILTER(?appORoleType IN (<http://data.europa.eu/949/concepts/organisation-roles/Applicant>, <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer>)) } UNION { ?declaration dct:creator/era:roleOf ?appO . FILTER NOT EXISTS { ?declaration dct:contributor/era:hasOrganisationRole ?appOOther . FILTER(?appOOther IN (<http://data.europa.eu/949/concepts/organisation-roles/Applicant>, <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer>)) } } }
+	UNION { { ?declaration dct:contributor ?appNRole . ?appNRole era:hasOrganisationRole ?appNRoleType ; era:roleOf ?appN . FILTER(?appNRoleType IN (<http://data.europa.eu/949/concepts/organisation-roles/Applicant>, <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer>)) } UNION { ?declaration dct:creator/era:roleOf ?appN . FILTER NOT EXISTS { ?declaration dct:contributor/era:hasOrganisationRole ?appNOther . FILTER(?appNOther IN (<http://data.europa.eu/949/concepts/organisation-roles/Applicant>, <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer>)) } } ?appN foaf:name ?app }
+	UNION { { ?declaration dct:contributor ?appKRole . ?appKRole era:hasOrganisationRole ?appKRoleType ; era:roleOf ?appK . FILTER(?appKRoleType IN (<http://data.europa.eu/949/concepts/organisation-roles/Applicant>, <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer>)) } UNION { ?declaration dct:creator/era:roleOf ?appK . FILTER NOT EXISTS { ?declaration dct:contributor/era:hasOrganisationRole ?appKOther . FILTER(?appKOther IN (<http://data.europa.eu/949/concepts/organisation-roles/Applicant>, <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer>)) } } ?appK org:hasSite/org:siteAddress/locn:adminUnitL1 ?appC }
+	UNION { ?declaration dct:creator/era:roleOf ?arO . FILTER EXISTS { ?declaration dct:contributor/era:hasOrganisationRole ?arOOther . FILTER(?arOOther IN (<http://data.europa.eu/949/concepts/organisation-roles/Applicant>, <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer>)) } }
+	UNION { ?declaration dct:creator/era:roleOf ?arN . FILTER EXISTS { ?declaration dct:contributor/era:hasOrganisationRole ?arNOther . FILTER(?arNOther IN (<http://data.europa.eu/949/concepts/organisation-roles/Applicant>, <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer>)) } ?arN foaf:name ?ar }
 	UNION { ?declaration dct:contributor ?nbRole . ?nbRole era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/NOBO> ; era:roleOf ?nbO }
 	UNION { ?declaration dct:contributor ?nbRoleN . ?nbRoleN era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/NOBO> ; era:roleOf/foaf:name ?nb }
 	UNION { ?declaration eli:title_short ?title }
