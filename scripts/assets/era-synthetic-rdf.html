@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>Synthetic RINF Data</title>
-<meta name="description" content="Generate realistic synthetic RINF data in Turtle from ERA's SHACL shapes with RDFGraphGen: pick a class, a country and the properties, see the result on a map, check it against the shapes and export it.">
+<meta name="description" id="metaDesc" content="Generate realistic synthetic RINF data in Turtle from ERA's SHACL shapes with RDFGraphGen: pick a class, a country and the properties, see the result on a map, check it against the shapes and export it.">
 <!-- Third-party code, pinned and integrity-checked: Leaflet (map), N3.js (Turtle), Pyodide (runs RDFGraphGen). -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -167,6 +167,7 @@
         <div class="presets" id="registerBtns" role="tablist" aria-label="Register" style="margin:0 0 10px">
           <button class="btn on" data-register="rinf" role="tab" type="button" title="Infrastructure: the RINF application-guide shapes">RINF · infrastructure</button>
           <button class="btn" data-register="evr" role="tab" type="button" title="Vehicles, registrations, vehicle types and authorisations: the EVR and ERATV application-guide shapes">EVR + ERATV · vehicles</button>
+          <button class="btn" data-register="eradis" role="tab" type="button" title="EC declarations and notified-body certificates: the ERADIS application-guide shapes">ERADIS · declarations and certificates</button>
         </div>
         <input type="text" id="clsSearch" placeholder="Search a class, e.g. section, track, tunnel…" aria-label="Search a class" autocomplete="off">
         <div class="classList" id="classList" role="listbox" aria-label="Classes with a SHACL shape"><div class="hint" style="padding:8px">Loading the shapes…</div></div>
@@ -266,23 +267,18 @@
   </div>
 
   <footer>
-    <p><strong>What is real and what is not.</strong> Classes, properties, constraints and cardinalities come from ERA's
-      UAT shapes (<code>rinf-appGuide/shapes.ttl</code>). Coded values are real concepts from the ERA SKOS schemes, countries
-      and languages from the EU authority lists, and the infrastructure manager is the country's main IM role as published in RINF.
-      Positions follow the real network: sections and points are drawn near operational points sampled live from RINF, then
-      shifted by a few tens of metres. Names, identifiers (<code>FRS…</code>, the <code>S</code> marks them synthetic) and
-      IRIs are invented. Never mix this data with real RINF data.</p>
+    <p id="footReal"></p>
     <p><strong>Engine.</strong> RDFGraphGen 1.2.0 (MIT, Jovanovik et al.) runs unmodified in your browser through Pyodide
       0.28.3, with rdflib 7.6.0. The shapes are first stripped of what RDFGraphGen cannot read or does not use
       (<code>sh:not</code>, SHACL-SPARQL); see the How it works tab. The Pyodide loader is integrity-checked; the Python
       packages come from PyPI at pinned versions.</p>
     <p>← Back to the <a href="./">ERA Graph Explorer</a> · <a href="./shapes.html">SHACL Shape Viewer</a> ·
-      <a href="./skos.html">SKOS Explorer</a> · <a href="./values.html">RINF Parameter Values</a> · <a href="./rcc.html">RCC Parameters</a></p>
+      <a href="./skos.html">SKOS Explorer</a> · <a href="./values.html">RINF Parameter Values</a> · <a href="./rcc.html">RCC Parameters</a> · <a href="./eradis.html">ERADIS Explorer</a></p>
   </footer>
 </div>
 
 <script type="text/x-python" id="pySynth">
-# Synthetic RINF and EVR data: RDFGraphGen (rdf-graph-gen 1.2.0) run on ERA's SHACL shapes.
+# Synthetic RINF, EVR and ERADIS data: RDFGraphGen (rdf-graph-gen 1.2.0) run on ERA's SHACL shapes.
 # The page's planner turns every selected property into a rule; this module applies the rules in two layers:
 #  1. RDFGraphGen: instances, cardinalities, sh:in pools, numeric ranges, booleans, dates (its own generator).
 #  2. Realism layer. RINF: network layout and geometry, lengths from geometry, names, identifiers, weighted
@@ -290,7 +286,10 @@
 #     structure as RINF publishes it (tracks, sidings, platform edges, tunnels; era:hasPart and era:isPartOf both ways).
 #     EVR + ERATV: EVNs, ERATV type numbers and EINs with their check digits and formats, invented keepers, owners,
 #     ECMs and manufacturers, and the chain from type authorisation to vehicle registration (vpa: cases, requests, permissions).
+#     ERADIS: declarations and the notified-body certificates they rest on, with ERADIS's identifier formats, invented
+#     manufacturers and notified bodies, real TSIs and constituents of era-lex, validity intervals and dates that agree.
 import json, math, random
+from datetime import date, timedelta
 from copy import deepcopy
 from rdflib import Graph, URIRef, Literal, Namespace, RDF, RDFS, XSD
 from rdflib.namespace import SH
@@ -302,8 +301,11 @@ GEO = Namespace('http://www.opengis.net/ont/geosparql#')
 VPA = Namespace('https://w3id.org/vpa#')
 DCT = Namespace('http://purl.org/dc/terms/')
 FOAF = Namespace('http://xmlns.com/foaf/0.1/')
+TIME = Namespace('http://www.w3.org/2006/time#')
+ELI = Namespace('http://data.europa.eu/eli/ontology#')
 ORG = Namespace('http://www.w3.org/ns/org#')
 LOCN = Namespace('http://w3.org/ns/locn#')  # as ERA's shapes and ERATV-KG write it (the W3C namespace is http://www.w3.org/ns/locn#)
+LOCN_W3C = Namespace('http://www.w3.org/ns/locn#')  # the ERADIS shapes use the W3C namespace
 SH_IN, SH_OR, SH_AND, SH_XONE, SH_NOT = (URIRef(SH + k) for k in ('in', 'or', 'and', 'xone', 'not'))
 SH_CLASS = URIRef(SH + 'class')
 BORDER_POINT = URIRef('http://data.europa.eu/949/concepts/op-types/90')
@@ -558,9 +560,17 @@ class Run:
         self.vta_case = {}                     # vehicle type -> its type authorisation case
         self.type_nn = {}                      # vehicle type -> first two digits of its ERATV number (11 locomotives...)
         self.ein_seq = None                    # drawn on first use, so that RINF runs keep their random sequence
+        self.ed = plan.get('eradis') or {}     # ERADIS: the TSI catalogue, certificate sets, concept bases
+        self.lexpick, self.dates, self.cld_kind, self.ecd_type, self.state_of = {}, {}, {}, {}, {}
+        self.version_of, self.applicant_of, self.nobo_info, self.body_c, self.reg_seq = {}, {}, {}, {}, {}
+
+    ED_SLUG = {'ECDeclaration': 'ecd', 'CertificationLevelDocument': 'cld', 'CABEvidence': 'cab-evidence', 'CABAssessmentCheck': 'cab-check',
+               'CABRestriction': 'cab-restriction'}
 
     def slug(self, cls):
         local = cls.rstrip('/').split('/')[-1].split('#')[-1]
+        if self.register == 'eradis' and local in self.ED_SLUG:
+            return self.ED_SLUG[local]
         return local[0].lower() + local[1:]
 
     def mint(self, cls):
@@ -618,11 +628,17 @@ class Run:
                 elif lay == 'mfgYear':
                     out.add((s, P, Literal(str(self.mfg_year(s)), datatype=XSD.gYear)))
                 elif lay == 'org':
-                    out.add((s, P, self.party.get((s, o['role'])) or self.org(o['role'])))
+                    r = self.applicant(s) if o['role'] == 'Applicant' else (self.party.get((s, o['role'])) or self.org(o['role']))
+                    self.party.setdefault((s, o['role']), r)
+                    out.add((s, P, r))
                 elif lay == 'national':
                     self.national(s, optional=rnd.randint(1, 2))
+                elif self.register == 'eradis':
+                    self.eradis_layout(s, P, o, lay, cplan['class'])
             if self.register == 'evr':
                 self.settle_category(s, props)
+            elif self.register == 'eradis':
+                self.eradis_finish(s, cplan['class'])
             if cplan.get('label') and (s, RDFS.label, None) not in out:
                 nm = self.name_of.get(s)
                 ident = out.value(s, URIRef(cplan['labelFrom'])) if cplan.get('labelFrom') else None
@@ -634,8 +650,14 @@ class Run:
                 else:   # the English class label and an identifier: English text
                     if ident is None:
                         ident = self.next_name() if self.register == 'rinf' else str(s).rsplit('-', 1)[-1]
-                    lbl = '%s %s' % (cplan.get('classLabel', self.slug(cplan['class'])), ident)
-                    out.add((s, RDFS.label, Literal(lbl, lang='en')))
+                    cl = cplan.get('classLabel', self.slug(cplan['class']))
+                    if self.register == 'eradis' and cplan['class'] == str(ERA.ECDeclaration):   # the ontology's label names a third kind, the declaration of verification
+                        cl = 'EC declaration of ' + ('suitability for use' if self._ecd_type(s) == 'ECDoSU' else 'conformity')
+                    elif self.register == 'eradis' and cplan['class'] == str(ERA.CertificationLevelDocument):
+                        cl = self.CLD_LABEL.get(self._cld_kind(s)[0], 'EC certificate')
+                    lbl = '%s %s' % (cl, ident)
+                    # the ERADIS shapes ask for one xsd:string label; the others for a language-tagged one
+                    out.add((s, RDFS.label, Literal(lbl, datatype=XSD.string) if self.register == 'eradis' else Literal(lbl, lang='en')))
         for p, o in props.items():  # a geometry-valued property mirrors the instance's own geometry
             if o.get('layout') == 'wkt':
                 for s in subjects:
@@ -1008,6 +1030,8 @@ class Run:
             self.build_register(iris)            # vehicles' numbers, years and parties follow from them
         elif self.evr.get('chain') == 'type':
             self.authorise_types(iris)
+        elif self.evr.get('chain') in ('ecd', 'cld'):  # ERADIS: certificates and declarations, with the organisations, first
+            self.build_eradis(iris, self.evr['chain'])
         kids = self.apply(iris, main, 0)
         if main['class'] == str(ERA.VehicleKeeperMarking):  # keeper markings generated on their own: each its keeper's role
             for s in iris:
@@ -1042,6 +1066,8 @@ class Run:
                 out += ref
         if self.register == 'rinf':
             self._english_names()
+        if self.register == 'eradis':
+            self.eradis_reference()
         _tidy_numbers(out)
         return iris
 
@@ -1166,32 +1192,38 @@ class Run:
         letters = 'ABCDEFGHIJKLMNOPRSTUVWZ'
         return self._unique(lambda: ''.join(self.rnd.choice(letters) for _ in range(self.rnd.choice((3, 4, 4, 4, 5)))))
 
-    def _company_name(self, role):
-        ev = self.evr
+    def _company_name(self, role, ev=None):
+        ev = ev or self.evr
         return '%s %s %s' % (self.next_name(), self.rnd.choice(ev['orgWords'][role]), ev['legalForm'])
 
-    def _body(self, role):
-        """An invented company: its era:Body, and the site and address ERA's combined shapes ask of every body."""
-        out, ev, rnd = self.out, self.evr, self.rnd
+    def _body(self, role, country=None):
+        """An invented company: its era:Body, and the site and address ERA's combined shapes ask of every body.
+        country: another country's organisation data (an ERADIS notified body abroad)."""
+        out, rnd = self.out, self.rnd
+        loc = LOCN_W3C if self.register == 'eradis' else LOCN
+        ev = dict(self.evr, **country) if country else self.evr
         body = self.mint(str(ERA.Body))
-        name = self._company_name(role)
+        self.body_c[body] = ev
+        name = self._company_name(role, ev)
         self.body_name[body] = name
         out.add((body, RDF.type, ERA.Body))
         out.add((body, RDFS.label, Literal(name, datatype=XSD.string)))  # the Body shape: one xsd:string label
         out.add((body, FOAF.name, Literal(name)))
-        site, addr = self.mint(str(ORG.Site)), self.mint(str(LOCN.Address))
+        if self.register == 'eradis':  # the national registration number ERADIS embeds in a declaration's ID: invented, "S" and 8 digits
+            out.add((body, ORG.identifier, Literal(self._unique(lambda: 'S%08d' % rnd.randint(0, 99999999)), datatype=XSD.string)))
+        site, addr = self.mint(str(ORG.Site)), self.mint(str(loc.Address))
         town, street = self.next_name(), '%s %d' % (ev['street'], rnd.randint(1, 120))
         code = '%0*d' % (ev['postDigits'], rnd.randint(10 ** (ev['postDigits'] - 1), 10 ** ev['postDigits'] - 1))
         out.add((body, ORG.hasSite, site))
         out.add((site, RDF.type, ORG.Site))
         out.add((site, RDFS.label, Literal('Registered office', datatype=XSD.string)))
         out.add((site, ORG.siteAddress, addr))
-        out.add((addr, RDF.type, LOCN.Address))
-        out.add((addr, LOCN.thoroughfare, Literal(street, datatype=XSD.string)))
-        out.add((addr, LOCN.postCode, Literal(code, datatype=XSD.string)))
-        out.add((addr, LOCN.postName, Literal(town, datatype=XSD.string)))
-        out.add((addr, LOCN.adminUnitL1, URIRef(ev['country'])))
-        out.add((addr, LOCN.fullAddress, Literal('%s, %s %s' % (street, code, town), datatype=XSD.string)))
+        out.add((addr, RDF.type, loc.Address))
+        out.add((addr, loc.thoroughfare, Literal(street, datatype=XSD.string)))
+        out.add((addr, loc.postCode, Literal(code, datatype=XSD.string)))
+        out.add((addr, loc.postName, Literal(town, datatype=XSD.string)))
+        out.add((addr, loc.adminUnitL1, URIRef(ev['country'])))
+        out.add((addr, loc.fullAddress, Literal('%s, %s %s' % (street, code, town), datatype=XSD.string)))
         return body
 
     def as_role(self, r, body, role):
@@ -1204,6 +1236,11 @@ class Run:
         out.add((r, ERA.hasOrganisationRole, URIRef(ev['roles'][role])))
         if (r, RDFS.label, None) not in out:
             out.add((r, RDFS.label, Literal('%s, %s' % (self.body_name[body], ev['roleLabel'][role]), lang='en')))
+        if role == 'NOBO' and self.register == 'eradis':  # a notified body: an invented NANDO number, outside the real range (NB 9000-9999)
+            num = self._unique(lambda: 9000 + self.rnd.randint(0, 999))
+            out.add((r, ERA.nandoCode, Literal('NB %d' % num, datatype=XSD.string)))
+            c = self.body_c.get(body, ev)
+            self.nobo_info[r] = {'num': num, 'iso2': c['iso2'], 'lang': c.get('lang', 'EN'), 'ccn': self.rnd.randint(1, 3)}
         if role == 'Keeper':
             out.add((r, RDF.type, ERA.VehicleKeeperMarking))
             for P, v in ((ERA.vkmCode, lambda: Literal(self._new_vkm(), datatype=XSD.string)), (ERA.vkmStatus, lambda: URIRef(ev['vkmInUse'])),
@@ -1218,7 +1255,10 @@ class Run:
         if body is None and len(pool) >= self.evr['pool'].get(role, 2):
             return self.rnd.choice(pool)
         r = self.mint(str(ERA.VehicleKeeperMarking) if role == 'Keeper' else str(ERA.OrganisationRole))
-        pool.append(self.as_role(r, body if body is not None else self._body(role), role))
+        abroad = None
+        if body is None and role == 'NOBO' and self.register == 'eradis' and self.ed.get('noboCountries') and self.rnd.random() < 0.4:
+            abroad = self.rnd.choice(self.ed['noboCountries'])   # a notified body is not always of the applicant's country
+        pool.append(self.as_role(r, body if body is not None else self._body(role, abroad), role))
         return r
 
     def national(self, s, optional=0):
@@ -1358,6 +1398,256 @@ class Run:
                             'class': str(ERA.Vehicle), 'instances': n})
 
 
+    # ---------- ERADIS: EC declarations and notified-body certificates ----------
+    CLD_LABEL = {'1': 'EC type-examination certificate', '2': 'EC design-examination certificate', '4': 'Quality management system approval',
+                 '7': 'EC certificate of suitability for use'}
+
+    def applicant(self, s):
+        """The Applicant role of the manufacturer's company: in ERADIS-KG the same company is applicant and manufacturer."""
+        mf = self.party.get((s, 'Manufacturer')) or self.org('Manufacturer')
+        self.party.setdefault((s, 'Manufacturer'), mf)
+        if mf not in self.applicant_of:
+            self.applicant_of[mf] = self.org('Applicant', self.out.value(mf, ERA.roleOf))
+        return self.applicant_of[mf]
+
+    def _lex(self, s):
+        """The TSI and interoperability constituent (real resources of era-lex) a declaration or certificate cites; chosen once."""
+        if s not in self.lexpick:
+            cat = self.ed['catalog']
+            e = self.rnd.choices(cat, [c['w'] for c in cat])[0]
+            self.lexpick[s] = (e, self.rnd.choice(e['ics']))
+        return self.lexpick[s]
+
+    @staticmethod
+    def _end(d0):
+        """Last day of a five-year validity starting on d0."""
+        try:
+            return d0.replace(year=d0.year + 5) - timedelta(days=1)
+        except ValueError:  # 29 February
+            return d0.replace(year=d0.year + 5, day=28) - timedelta(days=1)
+
+    def _set_dates(self, s, issued):
+        cap = date.fromisoformat(self.ed['today'])
+        created = min(cap, issued + timedelta(days=self.rnd.randint(0, 25)))
+        self.dates[s] = {'issued': issued, 'created': created, 'available': min(cap, created + timedelta(days=self.rnd.randint(0, 14)))}
+
+    def _dates(self, s):
+        if s not in self.dates:   # on its own: issued between 2017 and autumn 2025
+            self._set_dates(s, date(2017, 1, 1) + timedelta(days=self.rnd.randint(0, 3194)))
+        return self.dates[s]
+
+    def _ecd_type(self, s):
+        if s not in self.ecd_type:
+            w = self.ed['typeW']
+            self.ecd_type[s] = self.rnd.choices(sorted(w), [w[k] for k in sorted(w)])[0]
+        return self.ecd_type[s]
+
+    def _cld_kind(self, s):
+        """(type digit, module) of a certificate: the pair the chain chose, or a pair of an ECDoC set."""
+        if s not in self.cld_kind:
+            sets = self.ed['sets']['ECDoC']
+            self.cld_kind[s] = self.rnd.choice(self.rnd.choices(sets, [c['w'] for c in sets])[0]['certs'])
+        return self.cld_kind[s]
+
+    def _state(self, s, cld):
+        if s not in self.state_of:
+            w = self.ed['stateW']
+            st = self.rnd.choices(sorted(w), [w[k] for k in sorted(w)])[0]
+            if cld and st == 'inForce' and self._end(self._dates(s)['issued']) < date.fromisoformat(self.ed['today']):
+                st = 'expired'   # the validity has ended
+            self.state_of[s] = st
+        return self.state_of[s]
+
+    def _version(self, s):
+        if s not in self.version_of:
+            self.version_of[s] = self.rnd.choices([1, 2, 3], [70, 20, 10])[0]
+        return self.version_of[s]
+
+    def _instant(self, d):
+        iri = URIRef('%sday-%s' % (self.base, d.strftime('%Y%m%d')))
+        if (iri, RDF.type, None) not in self.out:
+            self.out.add((iri, RDF.type, TIME.Instant))
+            self.out.add((iri, TIME.inXSDDate, Literal(d.isoformat(), datatype=XSD.date)))
+        return iri
+
+    def _validity(self, s, d0):
+        """vpa:valid: a time:ProperInterval with its beginning, end and duration (five years), as ERADIS-KG writes it."""
+        d1 = self._end(d0)
+        iv = URIRef('%svalidity-from-%s-until-%s' % (self.base, d0.strftime('%Y%m%d'), d1.strftime('%Y%m%d')))
+        if (iv, RDF.type, None) not in self.out:
+            dur = URIRef(self.base + 'duration-5Y')
+            self.out.add((dur, RDF.type, TIME.DurationDescription))
+            self.out.add((dur, TIME.years, Literal(5, datatype=XSD.nonNegativeInteger)))
+            self.out.add((iv, RDF.type, TIME.ProperInterval))
+            self.out.add((iv, TIME.hasBeginning, self._instant(d0)))
+            self.out.add((iv, TIME.hasEnd, self._instant(d1)))
+            self.out.add((iv, TIME.hasDurationDescription, dur))
+        self.out.add((s, VPA.valid, iv))
+
+    def _initials(self, s):
+        mf = self.party.get((s, 'Manufacturer')) or self.org('Manufacturer')
+        self.party.setdefault((s, 'Manufacturer'), mf)
+        words = [w for w in self.body_name.get(self.out.value(mf, ERA.roleOf), 'X X X').split() if w[:1].isalpha()]
+        letters = ''.join(w[0].upper() for w in words[:3] if w[0].isascii())
+        return (letters + 'XXX')[:3]
+
+    def eradis_layout(self, s, P, o, lay, cls):
+        """The layouts of ERADIS properties: identifiers, dates, types, states, the TSIs cited, sites, checks."""
+        out, rnd, ed, ecd = self.out, self.rnd, self.ed, cls == str(ERA.ECDeclaration)
+        if lay == 'ecdId':   # CC/registration number (14 characters)/year/number
+            mf = self.party.get((s, 'Manufacturer')) or self.org('Manufacturer')
+            self.party.setdefault((s, 'Manufacturer'), mf)
+            body = out.value(mf, ERA.roleOf)
+            reg, year = str(out.value(body, ORG.identifier)), self._dates(s)['issued'].year
+            n = self.reg_seq[(reg, year)] = self.reg_seq.get((reg, year), rnd.randint(0, 40)) + rnd.randint(1, 30)
+            out.add((s, P, Literal('%s/%s/%d/%06d' % (self.body_c[body]['iso2'], reg.rjust(14, '0'), year, n), datatype=XSD.string)))
+        elif lay == 'cldId':  # NNNN/N/CCN/YYYY/AAA/LL/NNNN/VNN
+            nb = self.party.get((s, 'NOBO')) or self.org('NOBO')
+            self.party.setdefault((s, 'NOBO'), nb)
+            info, (typ, mod) = self.nobo_info[nb], self._cld_kind(s)
+            ident = self._unique(lambda: '%d/%s/%s%d/%d/%s/%s/%04d/V%02d' % (info['num'], typ, info['iso2'], info['ccn'], self._dates(s)['issued'].year,
+                                                                           self._initials(s), info['lang'], rnd.randint(1, 9999), self._version(s)))
+            out.add((s, P, Literal(ident, datatype=XSD.string)))
+        elif lay == 'edate':
+            out.add((s, P, Literal(self._dates(s)[o['what']].isoformat(), datatype=XSD.date)))
+        elif lay == 'ecdType':
+            out.add((s, P, URIRef(ed['ecdTypes'] + self._ecd_type(s))))
+        elif lay == 'cldType':
+            out.add((s, P, URIRef(ed['cldTypes'] + self._cld_kind(s)[0])))
+        elif lay == 'state':
+            st = self._state(s, not ecd)
+            out.add((s, P, URIRef(ed['states'] + (ed['statusOf'][st] if P == VPA.documentStatus else st))))
+        elif lay == 'version':
+            out.add((s, P, Literal(self._version(s), datatype=XSD.integer)))
+        elif lay == 'lex':
+            e, ic = self._lex(s)
+            if o['what'] == 'coverage':
+                out.add((s, P, URIRef(e['tsi'])))
+            elif o['what'] == 'source':
+                out.add((s, P, URIRef(ed['directive']))); out.add((s, P, URIRef(e['eli'])))
+            else:
+                out.add((s, P, URIRef(ic['iri'])))
+                if not ecd:
+                    out.add((s, P, URIRef(e['tsi'])))
+        elif lay == 'site':
+            mf = self.party.get((s, 'Manufacturer')) or self.org('Manufacturer')
+            self.party.setdefault((s, 'Manufacturer'), mf)
+            site = out.value(out.value(mf, ERA.roleOf), ORG.hasSite)
+            if site is not None:
+                out.add((s, P, site))
+        elif lay == 'seeAlso':
+            n = self._unique(lambda: 900000 + rnd.randint(0, 99999))   # beyond the document numbers ERADIS has assigned
+            out.add((s, P, Literal('%s%s?id=%d' % (ed['pub'], 'ecDecl/view.aspx' if ecd else 'NoBoCert/view.aspx', n), datatype=XSD.anyURI)))
+        elif lay == 'cldDesc':
+            e, ic = self._lex(s)
+            out.add((s, P, Literal('%s: %s' % (self.CLD_LABEL.get(self._cld_kind(s)[0], 'EC certificate'), ic['title']), datatype=XSD.string)))
+        elif lay == 'checks':   # one assessment check per certificate: what was checked, the result and a restriction
+            e, ic = self._lex(s)
+            chk, res = self.mint(str(ERA.CABAssessmentCheck)), self.mint(str(ERA.CABRestriction))
+            out.add((s, P, chk)); out.add((chk, RDF.type, ERA.CABAssessmentCheck))
+            out.add((chk, VPA.checkedRequirement, URIRef(ic['iri'])))
+            if e.get('sections'):
+                out.add((chk, VPA.checkedSection, URIRef(rnd.choice(e['sections']))))
+            out.add((chk, RDFS.comment, Literal(rnd.choice(ed['evidenceText']), lang='en')))
+            out.add((chk, VPA.isCompliant, Literal(True)))
+            out.add((chk, RDFS.seeAlso, Literal('%sdocument/test-report-%04d.pdf' % (self.base, rnd.randint(1, 9999)), datatype=XSD.anyURI)))
+            out.add((chk, VPA.withRestriction, res)); out.add((res, RDF.type, ERA.CABRestriction))
+            out.add((res, ERA.nonCodedRestrictions, Literal(rnd.choice(ed['restrictions']), datatype=XSD.string)))
+
+    def eradis_finish(self, s, cls):
+        """What the shapes ask of ERADIS resources through rules rather than properties: a certificate's module and validity
+        interval (SHACL-SPARQL and the validity shapes), a declaration's state (era:state, which ERADIS-KG carries)."""
+        out = self.out
+        if cls == str(ERA.CertificationLevelDocument):
+            out.add((s, DCT.conformsTo, URIRef(self.ed['cldModules'] + self._cld_kind(s)[1])))
+            # the shapes also ask for an era:Document in dct:conformsTo (ERA technical document 000MRA1044); ERA's graphs hold none, so a stand-in
+            doc = URIRef(self.base + 'document-000MRA1044')
+            if (doc, RDF.type, None) not in out:
+                out.add((doc, RDF.type, ERA.Document))
+                out.add((doc, RDFS.label, Literal('ERA technical document 000MRA1044 (stand-in: ERA\'s graphs hold no such resource)', lang='en')))
+                out.add((doc, DCT.identifier, Literal('000MRA1044', datatype=XSD.string)))
+            out.add((s, DCT.conformsTo, doc))
+            self._validity(s, self._dates(s)['issued'])
+        elif cls == str(ERA.ECDeclaration) and (s, ERA.state, None) not in out:
+            out.add((s, ERA.state, URIRef(self.ed['states'] + self._state(s, False))))
+
+    def build_eradis(self, mains, kind):
+        """The ERADIS chain. A declaration (ECDoC or ECDoSU) rests on 1 or 2 certificates of one notified body, issued to the
+        manufacturer who declares: an EC type-examination certificate (module CB) and a QMS approval (CD), a design examination
+        with its QMS approval (CH1)... The certificates are valid for five years from their issue; the declaration is issued
+        within the validity of every certificate it cites, after they were issued. All cite one real TSI and one of its constituents."""
+        ed, rnd, out = self.ed, self.rnd, self.out
+        today, cat = date.fromisoformat(ed['today']), ed['catalog']
+        cls_ecd, cls_cld, cls_ev = str(ERA.ECDeclaration), str(ERA.CertificationLevelDocument), str(ERA.CABEvidence)
+
+        def certs_of(t):
+            lst = ed['sets'][t]
+            return rnd.choices(lst, [c['w'] for c in lst])[0]['certs']
+        sets = []
+        if kind == 'ecd':
+            for e in mains:
+                sets.append({'ecd': e, 'certs': certs_of(self._ecd_type(e))})
+            clds = [self.mint(cls_cld) for _ in range(sum(len(x['certs']) for x in sets))]
+            it = iter(clds)
+            for x in sets:
+                x['clds'] = [next(it) for _ in x['certs']]
+        else:
+            i = 0
+            while i < len(mains):
+                w = ed['typeW']
+                t = rnd.choices(sorted(w), [w[k] for k in sorted(w)])[0]
+                certs = certs_of(t)[:len(mains) - i]
+                sets.append({'type': t, 'certs': certs, 'clds': mains[i:i + len(certs)]})
+                i += len(certs)
+            ecds = [self.mint(cls_ecd) for _ in sets]
+            for x, e in zip(sets, ecds):
+                x['ecd'] = e
+                self.ecd_type[e] = x['type']
+        evs = []
+        for x in sets:
+            e, clds = x['ecd'], x['clds']
+            mf = self.org('Manufacturer')
+            if mf not in self.applicant_of:
+                self.applicant_of[mf] = self.org('Applicant', out.value(mf, ERA.roleOf))
+            ap, nb = self.applicant_of[mf], self.org('NOBO')
+            entry = rnd.choices(cat, [c['w'] for c in cat])[0]
+            pick = (entry, rnd.choice(entry['ics']))
+            self.party[(e, 'Manufacturer')], self.party[(e, 'NOBO')], self.lexpick[e] = mf, nb, pick
+            base = date(2017, 1, 1) + timedelta(days=rnd.randint(0, 3194))
+            for c, kd in zip(clds, x['certs']):
+                self.party[(c, 'Manufacturer')], self.party[(c, 'Applicant')], self.party[(c, 'NOBO')] = mf, ap, nb
+                self.lexpick[c], self.cld_kind[c] = pick, tuple(kd)
+                self._set_dates(c, base + timedelta(days=rnd.randint(0, 120)))
+            first = max(self.dates[c]['issued'] for c in clds)
+            last = min(self._end(self.dates[c]['issued']) for c in clds)
+            self._set_dates(e, min(today, last - timedelta(days=1), first + timedelta(days=rnd.randint(7, 240))))
+            ev = self.mint(cls_ev)
+            out.add((ev, RDF.type, ERA.CABEvidence))
+            for c in clds:
+                out.add((ev, RDFS.member, c))
+            out.add((e, DCT.requires, ev))
+            evs.append(ev)
+        for cls, iris in ((cls_cld, [c for x in sets for c in x['clds']]), (cls_ecd, [x['ecd'] for x in sets])):
+            iris = [i for i in iris if i not in mains]   # the main instances are generated by the caller
+            for r in iris:
+                self.cls_of[r] = cls
+            if iris:
+                self.materialise(cls, iris, 1, 'certificates (ERADIS)' if cls == cls_cld else 'declarations (ERADIS)', tmpl=self.evr.get('templates', {}).get(cls))
+        self.layers.append({'layer': 'register chain', 'how': '%d declarations, %d certificates, %d manufacturers, %d notified bodies' % (
+            len(sets), sum(len(x['clds']) for x in sets), len(self.orgs.get('Manufacturer', [])), len(self.orgs.get('NOBO', []))),
+            'class': cls_ecd, 'instances': len(sets)})
+
+    def eradis_reference(self):
+        """Reference data copied from era-lex, so that sh:class holds in the file: the TSIs and constituents cited, with their types and titles."""
+        out = self.out
+        for e, ic in {(id(p[0]), id(p[1])): p for p in self.lexpick.values()}.values():
+            if any((None, None, URIRef(r)) in out for r in (e['tsi'], ic['iri'])):
+                out.add((URIRef(e['tsi']), RDF.type, ERA.TSI))
+                out.add((URIRef(ic['iri']), RDF.type, ERA.InteroperabilityConstituent))
+                out.add((URIRef(ic['iri']), RDF.type, ERA.InteroperableConstituent))
+                out.add((URIRef(ic['iri']), ELI.title, Literal(ic['title'])))
+
+
 def generate(plan_json):
     plan = json.loads(plan_json)
     st = STATE['sets'].get(plan.get('register', 'rinf'))
@@ -1379,25 +1669,56 @@ def convert(nt, fmt):
 'use strict';
 /* ====================================================================== constants */
 const UAT_VOCAB = 'https://rinf.uat.data.test-era.europa.eu/era-vocabulary/';
-/* Two registers, each with its application-guide shapes (UAT, CORS-open). EVR and ERATV are read together: vehicles
+/* Three registers, each with its application-guide shapes (UAT, CORS-open). EVR and ERATV are read together: vehicles
    point to vehicle types, registrations to type authorisations. Their shapes equal those of ERA's combined era-shapes.ttl
-   (36 of 42 node shapes identical; the other 6 add only what other registers merge into the same shape). */
+   (36 of 42 node shapes identical; the other 6 add only what other registers merge into the same shape).
+   Per register: the text that leaks nowhere else. im: the country list shows the infrastructure manager code (RINF only);
+   classes: the classes offered (ERADIS: the shapes also cover safety and ECM certificates, which this page does not generate);
+   skipShapes: shapes read but not used (ERADIS: the declaration of conformity to a vehicle type, a different document). */
 const REGISTERS = {
-  rinf: { name: 'RINF', title: 'Synthetic RINF Data', shapes: [UAT_VOCAB + 'rinf-appGuide/shapes.ttl'], defaultCls: 'SectionOfLine',
+  rinf: { name: 'RINF', title: 'Synthetic RINF Data', shapes: [UAT_VOCAB + 'rinf-appGuide/shapes.ttl'], shapesLabel: 'RINF', defaultCls: 'SectionOfLine',
     base: 'https://example.org/rinf-synthetic/', core: ['RINF core', 'Required + every RINF parameter'], indexName: 'RINF parameters',
-    search: 'Search a class, e.g. section, track, tunnel…', country: 'Country', groups: null,
+    search: 'Search a class, e.g. section, track, tunnel…', country: 'Country', groups: null, im: true,
+    meta: 'Generate realistic synthetic RINF data in Turtle from ERA\'s SHACL shapes with RDFGraphGen: pick a class, a country and the properties, see the result on a map, check it against the shapes and export it.',
     lede: `Generate realistic, clearly synthetic RINF data from ERA's SHACL shapes with
       <a href="https://github.com/etnc/RDFGraphGen" target="_blank" rel="noopener">RDFGraphGen</a>. Pick a class and a country,
       choose the properties, and get Turtle you can map, check against the shapes and download. Real ERA vocabularies,
-      a layout on the real network, invented names and identifiers.` },
-  evr: { name: 'EVR', title: 'Synthetic EVR Data', shapes: [UAT_VOCAB + 'evr-appGuide/shapes.ttl', UAT_VOCAB + 'eratv-appGuide/shapes.ttl'],
+      a layout on the real network, invented names and identifiers.`,
+    real: `<strong>What is real and what is not.</strong> Classes, properties, constraints and cardinalities come from ERA's
+      UAT shapes (<code>rinf-appGuide/shapes.ttl</code>). Coded values are real concepts from the ERA SKOS schemes, countries
+      and languages from the EU authority lists, and the infrastructure manager is the country's main IM role as published in RINF.
+      Positions follow the real network: sections and points are drawn near operational points sampled live from RINF, then
+      shifted by a few tens of metres. Names, identifiers (<code>FRS…</code>, the <code>S</code> marks them synthetic) and
+      IRIs are invented. Never mix this data with real RINF data.` },
+  evr: { name: 'EVR', title: 'Synthetic EVR Data', shapes: [UAT_VOCAB + 'evr-appGuide/shapes.ttl', UAT_VOCAB + 'eratv-appGuide/shapes.ttl'], shapesLabel: 'EVR and ERATV',
     defaultCls: 'Vehicle', base: 'https://example.org/evr-synthetic/', core: ['EVR + ERATV core', 'Required + every EVR and ERATV parameter'],
     indexName: 'EVR and ERATV parameters', search: 'Search a class, e.g. vehicle, type, registration…', country: 'Registering country',
     groups: ['EVR · vehicles and their registration', 'ERATV · vehicle types and their authorisation'],
+    meta: 'Generate realistic synthetic vehicle data (EVR) and vehicle types with their authorisations (ERATV) in Turtle from ERA\'s SHACL shapes with RDFGraphGen: valid EVNs and ERATV numbers, a linked register chain, graph, checks and export.',
     lede: `Generate realistic, clearly synthetic vehicle data for the European Vehicle Register (EVR) and the register of authorised
       vehicle types (ERATV), from ERA's SHACL shapes for both with <a href="https://github.com/etnc/RDFGraphGen" target="_blank" rel="noopener">RDFGraphGen</a>.
       Vehicles get valid EVNs, types ERATV numbers, authorisations EINs, and the chain from type authorisation to registration is linked
-      as in ERA's knowledge graphs. Real ERA vocabularies, invented companies and numbers.` },
+      as in ERA's knowledge graphs. Real ERA vocabularies, invented companies and numbers.`,
+    real: `<strong>What is real and what is not.</strong> Classes, properties, constraints and cardinalities come from ERA's
+      UAT shapes (<code>evr-appGuide/shapes.ttl</code> and <code>eratv-appGuide/shapes.ttl</code>). Coded values are real concepts from the ERA SKOS
+      schemes, countries and languages from the EU authority lists. Number formats (EVN, ERATV type number, EIN) and value ranges follow ERATV-KG and VKM-KG on UAT.
+      Companies, keepers, owners, markings, numbers and IRIs are invented. Never mix this data with real EVR or ERATV data.` },
+  eradis: { name: 'ERADIS', title: 'Synthetic ERADIS Data', shapes: [UAT_VOCAB + 'eradis-appGuide/shapes.ttl'], shapesLabel: 'ERADIS',
+    defaultCls: 'ECDeclaration', base: 'https://example.org/eradis-synthetic/', core: ['ERADIS core', 'Required + what the register chain links'],
+    labels: { ECDeclaration: 'EC declaration (conformity, suitability for use)', CertificationLevelDocument: 'Notified-body certificate (Certification Level Document)' },
+    indexName: 'ERADIS properties', coreProps: ['contributor', 'source', 'description'], search: 'Search a class, e.g. declaration, certificate…', country: 'Country of the applicant',
+    classes: ['ECDeclaration', 'CertificationLevelDocument'], groups: ['ERADIS · declarations and certificates'],
+    skipShapes: ['http://data.europa.eu/949/shapes/DC2TeclarationShape'],
+    meta: 'Generate realistic synthetic ERADIS data in Turtle from ERA\'s SHACL shapes with RDFGraphGen: EC declarations and notified-body certificates linked to each other, with invented organisations, the real TSIs they cite, graph, checks and export.',
+    lede: `Generate realistic, clearly synthetic data for ERADIS, the register of EC declarations and notified-body certificates, from ERA's SHACL shapes
+      with <a href="https://github.com/etnc/RDFGraphGen" target="_blank" rel="noopener">RDFGraphGen</a>. A declaration gets the certificates it rests on, issued by an
+      invented notified body to an invented manufacturer, for a real TSI and interoperability constituent, with identifiers in ERADIS's formats and dates that
+      agree (a certificate is valid before the declaration that cites it). Real ERA vocabularies, invented organisations and numbers.`,
+    real: `<strong>What is real and what is not.</strong> Classes, properties, constraints and cardinalities come from ERA's UAT shapes
+      (<code>eradis-appGuide/shapes.ttl</code>). Coded values (certificate types, modules, states, organisation roles) are real concepts from the ERA SKOS schemes, countries
+      from the EU authority lists. The TSIs and interoperability constituents cited, and the legal acts, are real era-lex resources (IRIs and titles copied from era-lex, as measured
+      on 2026-12-05). Organisations (manufacturers, notified bodies, the numbers <code>NB 9xxx</code>), declaration and certificate numbers, dates, ERADIS links and IRIs are invented;
+      a declaration is not a statement about any real product. Never mix this data with real ERADIS data.` },
 };
 const REG = () => REGISTERS[S.register];
 const ONTO_EP = 'https://graph.uat.data.test-era.europa.eu/repositories/ERA-Onto';
@@ -1524,10 +1845,15 @@ const LEGAL_FORM = { AUT: 'GmbH', BEL: 'NV', BGR: 'EOOD', HRV: 'd.o.o.', CZE: 's
    these links itself: the shapes' vehicleType, rdfs:member, vpa:concerns, vpa:constitutedBy, vpa:requestedIn, dct:requires. */
 const CHAIN_LINKS = new Set([ERA + 'vehicleType', RDFS + 'member', VPA + 'concerns', VPA + 'constitutedBy', VPA + 'requestedIn', DCT + 'requires']);
 const CHAIN_OF = {
-  Vehicle: ['VehicleType', 'VehicleTypeAuthorisationCase', 'VehicleTypeAuthorisationApplication', 'VehicleTypeAuthorisation',
-    'VehicleSet', 'VehicleRegistrationCase', 'VehicleRegistrationApplication', 'VehicleRegistration'],
-  VehicleType: ['VehicleTypeAuthorisationCase', 'VehicleTypeAuthorisationApplication', 'VehicleTypeAuthorisation'],
+  evr: {
+    Vehicle: ['VehicleType', 'VehicleTypeAuthorisationCase', 'VehicleTypeAuthorisationApplication', 'VehicleTypeAuthorisation',
+      'VehicleSet', 'VehicleRegistrationCase', 'VehicleRegistrationApplication', 'VehicleRegistration'],
+    VehicleType: ['VehicleTypeAuthorisationCase', 'VehicleTypeAuthorisationApplication', 'VehicleTypeAuthorisation'],
+  },
+  // ERADIS: a declaration brings the certificates it rests on, a certificate the declaration that cites it (their evidence set, checks and organisations are built by the chain itself)
+  eradis: { ECDeclaration: ['CertificationLevelDocument'], CertificationLevelDocument: ['ECDeclaration'] },
 };
+const chainOf = lname => (CHAIN_OF[S.register] || {})[lname];
 /* What the chain's resources (and linked vehicle types) carry besides what the shapes require. For vehicle types: the ERATV
    parameters at least 70 % of the 4,471 types in ERATV-KG carry (UAT, measured 2026-11-13). */
 const LINKED_CORE = {
@@ -1540,6 +1866,36 @@ const LINKED_CORE = {
   VehicleRegistrationCase: ['registeringMemberState', 'registrationCaseType'],
   VehicleRegistration: ['permissionStatus'],
 };
+/* ---------- ERADIS ---------- */
+const LEX = ERA + 'legislation/requirements/', ELI = 'http://data.europa.eu/eli/', ELI_DIRECTIVE = ELI + 'dir/2016/797/oj';
+const ERADIS_PUB = 'https://eradis.era.europa.eu/interop_docs/';
+/* The TSIs and interoperability constituents a declaration or certificate can cite: real resources of era-lex (dev, measured 2026-12-05;
+   IRIs LEX + tsi, and LEX + tsi + '/' + n for a constituent, titles as era-lex has them). w: weight; sections: TSI sections (ERA SKOS) the CCS TSI has. */
+const TSI_CATALOG = [
+  { tsi: 'reg/2014/1302/LOCPAS', act: 'reg/2014/1302', w: 30, ics: [[10, 'Pantograph'], [11, 'Contact strips'], [12, 'Main circuit breaker'], [6, 'Head lamps'], [8, 'Tail lamps'],
+    [9, 'Horns'], [5, 'WSP (wheel slide protection system)'], [4, 'Wheels'], [1, 'Automatic centre buffer coupler'], [2, 'Manual end coupling']] },
+  { tsi: 'reg/2013/321/WAG', act: 'reg/2013/321', w: 25, ics: [[1, 'Running gear'], [2, 'Wheelset'], [3, 'Wheel'], [4, 'Axle'], [5, 'Rear-end signal']] },
+  { tsi: 'reg_impl/2023/1695/CCO', act: 'reg_impl/2023/1695', w: 15, sections: ['ccs-2023-section-4.2.2', 'ccs-2023-section-4.2.6.3', 'ccs-2023-section-4.2.4.1'],
+    ics: [[1, 'ETCS on-board'], [2, 'Odometry equipment'], [3, 'Standardised interface STM'], [4, 'GSM-R voice cab radio'], [5, 'GSM-R data radio'], [6, 'GSM-R SIM card'], [7, 'ATO On-Board']] },
+  { tsi: 'reg_impl/2023/1695/CCT', act: 'reg_impl/2023/1695', w: 10, sections: ['ccs-2023-section-4.2.3', 'ccs-2023-section-4.2.5.2', 'ccs-2023-section-4.2.10'],
+    ics: [[1, 'RBC'], [2, 'Radio infill unit'], [3, 'Eurobalise'], [4, 'Euroloop'], [5, 'LEU Eurobalise'], [7, 'Axle Counter'], [8, 'Marker Board'], [9, 'ATO Trackside']] },
+  { tsi: 'reg/2014/1299/INF', act: 'reg/2014/1299', w: 10, ics: [[1, 'The rail'], [2, 'The rail fastening systems'], [3, 'Track sleepers']] },
+  { tsi: 'reg/2014/1301/ENE', act: 'reg/2014/1301', w: 10, ics: [[1, 'Overhead contact line']] },
+];
+/* The certificates a declaration rests on: [CLD type, module] pairs as ERADIS-KG pairs them (type 1 EC type examination with module CB, 2 EC design
+   examination with CH1, 4 QMS approval with CD, CH or CH1, 7 suitability for use with CV; measured 2026-12-05). w: weight. */
+const ECD_SETS = {
+  ECDoC: [{ w: 50, certs: [['1', 'CB'], ['4', 'CD']] }, { w: 20, certs: [['2', 'CH1'], ['4', 'CH1']] }, { w: 15, certs: [['4', 'CH']] }, { w: 15, certs: [['1', 'CB']] }],
+  ECDoSU: [{ w: 1, certs: [['7', 'CV']] }],
+};
+const ECD_TYPE_W = { ECDoC: 93, ECDoSU: 7 };
+const DOC_STATE_W = { inForce: 88, suspended: 5, revoked: 4, withdrawn: 3 };   // ERADIS-KG: inForce 44,108 of 48,117 CLDs; the others are assumptions
+const DOC_STATUS_OF = { inForce: 'valid', suspended: 'suspended', revoked: 'revoked', withdrawn: 'invalid', expired: 'expired' };
+const ERADIS_TODAY = '2026-12-01';  // fixed, so that the same seed gives the same data on any day
+const RESTRICTIONS = ['Use only within the conditions stated in the examination report.', 'Valid for the configurations listed in the technical file.',
+  'The conditions of use in section 7 of the certificate apply.', 'No further restriction beyond those of the TSI.'];
+const EVIDENCE_TEXT = ['The constituent was shown to comply with the assessment requirements.', 'The assessment found the constituent in conformity with the TSI.',
+  'Type examination and production quality system found in conformity.'];
 /* Parameters for exceptional cases, left out of the core preset (a previous EVN only after a change of number; the national
    registration properties a country requires are added by the register chain anyway). */
 const EVR_RARE = new Set(['previousVehicleNumber', 'hasNationalRegistrationProperty', 'vehicleDependentCondition', 'additionalVehicleConditions',
@@ -1705,6 +2061,11 @@ function indexShapes(ttls) {  // one or several shape documents (EVR + ERATV); a
     // running tracks that are part of a section of line must carry 13 more parameters (or declare them not applicable)
     const tgt = one(ns, SH + 'target'), affected = lit(one(ns, ERA + 'affectedClass'));
     const sel = tgt ? lit(one(tgt, SH + 'select')) || '' : '';
+    // ERADIS: ECDeclarationShape is selected by SELECT ?this WHERE { ?this a <…ECDeclaration> ; dct:type ?t FILTER(?t IN (…)) }: its class is the one named there
+    if (!shape.targets.length && !affected) {
+      const m = /\?this\s+a\s+<([^>]+)>/.exec(sel);
+      if (m) { shape.targets.push(m[1]); shape.viaSelect = true; if (!S.byTarget.has(m[1])) S.byTarget.set(m[1], []); S.byTarget.get(m[1]).push(shape); }
+    }
     if (!shape.targets.length && affected && /era:isPartOf|era:hasPart/.test(sel))
       for (const whole of Object.keys(PART_TREE))
         if (whole !== localName(affected) && new RegExp('a\\s+era:' + whole + '\\b').test(sel)) S.partShapes[localName(affected) + '|' + whole] = shape;
@@ -1930,6 +2291,52 @@ function evrRule(model, m, dt, R) {
       { make: c => ({ in: [GAUGE_BY_COUNTRY[c.country.iso3] || '1435mm', 'Bogie / axle change'].map(str), weights: [97, 3] }) });
   return null;
 }
+/* ERADIS: declarations (era:ECDeclaration) and notified-body certificates (era:CertificationLevelDocument): identifiers in ERADIS's formats,
+   organisations, dates, the TSIs cited and the states, all set by the register chain (layouts below; see the Python class Run). */
+function eradisRule(model, m, dt, R) {
+  const local = localName(m.path), cls = localName(model.cls), p = m.path, ecd = cls === 'ECDeclaration', cld = cls === 'CertificationLevelDocument';
+  if (!ecd && !cld) return null;
+  const str = v => ({ v, dt: XSD + 'string' }), langs = dt === RDF + 'langString';
+  const text = (badge, list, title) => R('text', badge, title || 'A readable, clearly synthetic sentence.', { make: () => ({ in: list.map(v => langs ? { v, lang: 'en' } : str(v)) }) });
+  if (p === DCT + 'identifier')
+    return ecd ? R('id', 'CC/registration no./year/number', 'The Document ID, as the shape\'s pattern requires and ERADIS writes it: the applicant\'s country, its national registration number padded with zeros to 14 characters ' +
+        '(an invented one: "S" and 8 digits), the year of issue and a 6-digit number. Unique in the run.', { layout: 'ecdId', labelFrom: true })
+      : R('id', 'NoBo/type/CC/year/ABC/LL/number', 'The CLD identifier NNNN/N/CCN/YYYY/AAA/LL/NNNN/VNN (the shape\'s pattern): the notified body\'s number (an invented NB 9xxx), the certificate type digit, ' +
+        'its country and a digit, the year, three letters of the applicant\'s name, the language, a number and the version. Unique in the run.', { layout: 'cldId', labelFrom: true });
+  if (p === DCT + 'issued' || p === DCT + 'created' || p === DCT + 'available')
+    return R('date', ecd ? 'after its certificates' : 'start of its validity', ecd ? 'Issued within the validity of every certificate the declaration cites, and after they were issued; created and available follow.'
+      : 'Issued on the first day of the validity interval; created and available follow.', { layout: 'edate', what: local });
+  if (p === DCT + 'type') return R('skos', ecd ? 'ECDoC · ECDoSU' : 'CLD type · module', ecd ? 'Declaration of conformity (93 %) or of suitability for use of interoperability constituents (the shape allows these two).'
+    : 'The certificate type (EC type examination, design examination, QMS approval, suitability for use) the declaration\'s combination asks for, with its module (dct:conformsTo).', { layout: ecd ? 'ecdType' : 'cldType' });
+  if (p === ERA + 'state' || p === VPA + 'documentStatus')
+    return R('skos', 'state of the document', 'In force for most; some suspended, revoked or withdrawn. A certificate whose validity has ended is expired. Document statuses (valid, suspended, revoked, invalid) follow the state.', { layout: 'state' });
+  if (p === DCT + 'creator')
+    return ecd ? R('org', 'invented manufacturer', 'The manufacturer, an era:OrganisationRole (role Manufacturer, as the shape requires) of an invented company with its era:Body.', { layout: 'org', role: 'Manufacturer' })
+      : R('org', 'invented notified body', 'The notified body issuing the certificate: an era:OrganisationRole (role NOBO) of an invented body, with an invented NANDO code NB 9xxx.', { layout: 'org', role: 'NOBO' });
+  if (p === DCT + 'contributor')
+    return ecd ? R('org', 'the notified body', 'The notified body that issued the certificates the declaration rests on.', { layout: 'org', role: 'NOBO' })
+      : R('org', 'invented manufacturer', 'The manufacturer, an era:OrganisationRole (role Manufacturer) of the same invented company as the applicant.', { layout: 'org', role: 'Manufacturer' });
+  if (cld && p === DCT + 'audience') return R('org', 'the applicant', 'The applicant: the Applicant role of the manufacturer\'s invented company.', { layout: 'org', role: 'Applicant' });
+  if (ecd && p === DCT + 'coverage') return R('lex', 'TSI (era-lex)', 'The TSI the constituent is assessed against: a real era:TSI of era-lex (a vpa:Requirement).', { layout: 'lex', what: 'coverage' });
+  if (p === DCT + 'subject') return R('lex', ecd ? 'interoperability constituent (era-lex)' : 'constituent and TSI (era-lex)', ecd ? 'A real interoperability constituent of the TSI, with its era-lex IRI and title.'
+    : 'The interoperability constituent (at most one, as the rules ask) and its TSI: real resources of era-lex.', { layout: 'lex', what: 'subject' });
+  if (cld && p === DCT + 'source') return R('lex', 'ELI of the legal acts', 'Directive (EU) 2016/797 and the TSI\'s regulation, as ELI IRIs of the Publications Office (the shape\'s pattern); never the TSI itself.', { layout: 'lex', what: 'source' });
+  if (ecd && p === DCT + 'requires') return R('chain', 'the certificates (CAB evidence)', 'An era:CABEvidence set whose rdfs:member are the certificates the declaration rests on, all from one notified body (as the shape\'s rule asks).', { layout: 'chain' });
+  if (cld && p === VPA + 'checkedCompliance') return R('chain', 'assessment check', 'One era:CABAssessmentCheck per certificate: the requirement and section checked, a comment, the result and a restriction.', { layout: 'checks' });
+  if (cld && p === DCT + 'spatial') return R('site', 'site of the manufacturer', 'The registered office (org:Site) of the manufacturer\'s invented company.', { layout: 'site' });
+  if (p === VPA + 'versionNumber') return R('number', '1 to 3', 'Mostly version 1; the identifier of a certificate ends with it. Earlier versions are not generated.', { layout: 'version' });
+  if (p === RDFS + 'seeAlso') return R('uri', 'ERADIS page (invented number)', 'A link in ERADIS\'s pattern with a document number from 900000 up, beyond the numbers ERADIS has assigned: it points to no real document.', { layout: 'seeAlso' });
+  if (cld && local === 'description') return R('text', 'type and constituent', 'The certificate type and the constituent it covers.', { layout: 'cldDesc' });
+  if (p === DCT + 'replaces' || p === DCT + 'isReplacedBy')
+    return R('iri', 'not generated', 'Earlier and later versions are not generated; the shapes ask isReplacedBy of every certificate, which only superseded versions can have.', { unusable: true });
+  if (p === RDFS + 'comment') return text('synthetic note', [ecd ? 'Synthetic declaration for illustration: not a real document.' : 'Synthetic certificate for illustration: not a real document.']);
+  if (local === 'resultStatement') return text('assessment result', EVIDENCE_TEXT);
+  if (local === 'sequenceStatement') return text('stages', ['The assessment stages were completed in the order the module requires.']);
+  if (local === 'validityStatement') return text('validity', ['The certificate is valid for five years from the date of issue.']);
+  if (local === 'resultReport') return text('report', ['Examination report TR-S-001']);
+  if (local === 'resultAnnex') return text('annex', ['Annex A: test results (synthetic)']);
+  return null;
+}
 function ruleFor(model, m) {
   const path = m.path, local = localName(path), o = m.onto || {};
   const unit = o.unit ? localName(o.unit) : null;
@@ -1941,6 +2348,7 @@ function ruleFor(model, m) {
   const R = (kind, badge, title, extra = {}) => ({ kind, badge, title, ...extra });
   const scheme = schemeOf(m);
   if (S.register === 'evr') { const r = evrRule(model, m, dt, R); if (r) return r; }
+  if (S.register === 'eradis') { const r = eradisRule(model, m, dt, R); if (r) return r; }
   // a country: a code list of EU authority countries, or a pattern on their IRIs
   if ((scheme && scheme.replace(/\/$/, '') + '/' === EU_COUNTRY) || m.patterns.some(p => /publications\\?\.europa\\?\.eu\/resource\/authority\/country/.test(p)))
     return local === 'manufacturingCountry'
@@ -1950,7 +2358,8 @@ function ruleFor(model, m) {
       : R('country', 'selected country', 'The EU authority IRI of the selected country.', { make: c => ({ in: [{ iri: c.country.iri }] }) });
   if (path === GEO + 'hasGeometry') return R('geometry', model.geomKind === 'point' ? 'point near the network' : 'line along the network',
     'Drawn near operational points sampled live from RINF, shifted by a few tens of metres. Needed for the map.', { layout: 'geometry' });
-  if (path === RDFS + 'label') return R('label', 'synthetic name', 'An invented, language-tagged name (for sections: "start – end").', { layout: 'label' });
+  if (path === RDFS + 'label') return S.register === 'rinf' ? R('label', 'synthetic name', 'An invented, language-tagged name (for sections: "start – end").', { layout: 'label' })
+    : R('label', 'class and identifier', S.register === 'eradis' ? 'The class and the document\'s identifier, as one xsd:string (the shapes allow one).' : 'The class and the vehicle\'s or document\'s identifier.', { layout: 'label' });
   if (isSol && local === 'opStart') return R('layout', 'start of the section', 'Set by the network layout: the operational point where the section starts.', { layout: 'opStart', link: ERA + 'OperationalPoint' });
   if (isSol && local === 'opEnd') return R('layout', 'end of the section', 'Set by the network layout: the operational point where the section ends.', { layout: 'opEnd', link: ERA + 'OperationalPoint' });
   if (isSol && local === 'nationalLine') return R('layout', 'line of the layout', 'One synthetic national line for a connected layout, a few for scattered sections.', { layout: 'nationalLine' });
@@ -1981,7 +2390,7 @@ function ruleFor(model, m) {
     return R('length', 'from the geometry (' + (unit === 'KiloM' ? 'km' : 'm') + ')', 'Computed from the drawn line, so length and geometry agree.', { layout: 'length', unit: unit === 'KiloM' ? 'km' : 'm', dt: dt || XSD + 'double' });
   if (dt === RDF + 'langString' && /name/i.test(local)) return R('name', 'synthetic place name', 'An invented name in the country\'s language.', { layout: 'name' });
   if (local === 'inCountry') return R('country', 'selected country', 'The EU authority IRI of the selected country.', { make: c => ({ in: [{ iri: c.country.iri }] }) });
-  if (local === 'infrastructureManager') return R('im', 'national IM role', 'The organisation role of the country\'s main infrastructure manager in RINF, e.g. …/organisationRole/0087_IM.', { make: c => ({ in: [{ iri: IM_ROLE + c.country.im + '_IM' }] }) });
+  if (local === 'infrastructureManager' && S.register === 'rinf') return R('im', 'national IM role', 'The organisation role of the country\'s main infrastructure manager in RINF, e.g. …/organisationRole/0087_IM.', { make: c => ({ in: [{ iri: IM_ROLE + c.country.im + '_IM' }] }) });
   if (local === 'operatingLanguage') return R('language', 'national language', 'The EU authority IRI of the country\'s language.', { make: c => ({ in: [{ iri: EU_LANG + c.country.langCode }] }) });
   if (dt === GEO + 'wktLiteral') return R('wkt', 'own geometry (WKT)', 'The instance\'s own geometry as WKT.', { layout: 'wkt' });
   if (m.in && m.in.length) return R('shape-in', 'shape sh:in · ' + m.in.length, 'Values listed by the shape; RDFGraphGen picks from them.',
@@ -2054,7 +2463,7 @@ function presetSelection(model, preset) {
     const req = m.required || m.minCount > 0;
     const extra = m.path === GEO + 'hasGeometry' || m.path === RDFS + 'label';
     if (req || extra) sel.add(m.path);
-    else if (preset === 'core' && (m.index || m.rule.kind === 'part') && !META.has(local) && !EVR_RARE.has(local)) sel.add(m.path);
+    else if (preset === 'core' && (m.index || m.rule.kind === 'part' || (REG().coreProps || []).includes(local)) && !META.has(local) && !EVR_RARE.has(local)) sel.add(m.path);
     else if (preset === 'all' && !META.has(local)) sel.add(m.path);
   }
   return sel;
@@ -2103,13 +2512,14 @@ const ICON = { sol: '〰', line: '〰', point: '•' };
 function classGroups() {
   // ERA classes with at least one property shape: the EVR guide targets era:FreightWagon, era:TractionVehicle… with empty
   // node shapes (and SHACL-SPARQL rules), and the ontology does not define them; nothing to generate there
-  const list = [...S.byTarget.keys()].filter(c => c.startsWith(ERA) && S.byTarget.get(c).some(s => s.props.length));
+  const only = REG().classes;  // a register can offer some of its classes only
+  const list = [...S.byTarget.keys()].filter(c => c.startsWith(ERA) && S.byTarget.get(c).some(s => s.props.length) && (!only || only.includes(localName(c))));
   const groups = REG().groups;
-  const models = list.map(c => ({ c, label: (S.ontoClasses[c] || {}).label || localName(c), feature: (S.byTarget.get(c) || []).length,
+  const models = list.map(c => ({ c, label: (REG().labels || {})[localName(c)] || (S.ontoClasses[c] || {}).label || localName(c), feature: (S.byTarget.get(c) || []).length,
     n: (S.byTarget.get(c) || []).reduce((a, s) => a + s.props.length, 0), geo: geoKindQuick(c),
     // EVR + ERATV: grouped by the guide that shapes the class first (a class in both, e.g. Vehicle, is EVR's)
     grp: groups ? groups[Math.min(...(S.byTarget.get(c) || []).map(s => s.src))] : null }));
-  return models.sort((a, b) => groups ? groups.indexOf(a.grp) - groups.indexOf(b.grp) || a.label.localeCompare(b.label)
+  return models.sort((a, b) => groups ? groups.indexOf(a.grp) - groups.indexOf(b.grp) || (only ? only.indexOf(localName(a.c)) - only.indexOf(localName(b.c)) : a.label.localeCompare(b.label))
     : (a.geo ? 0 : 1) - (b.geo ? 0 : 1) || a.label.localeCompare(b.label));
 }
 function geoKindQuick(c) {
@@ -2143,7 +2553,7 @@ async function selectClass(cls, keepSelection) {
   if (!keepSelection) { S.selected = presetSelection(S.model, S.preset === 'custom' ? 'core' : S.preset); if (S.preset === 'custom') S.preset = 'core'; }
   const info = S.ontoClasses[cls] || {};
   const req = S.model.props.filter(m => m.required || m.minCount > 0).length;
-  $('clsInfo').innerHTML = `<b>${esc(info.label || localName(cls))}</b> · ${S.model.own.length + S.model.inherited.length} shape(s), ${S.model.props.length} properties, ${req} required${S.model.closed ? ', closed shape' : ''}.
+  $('clsInfo').innerHTML = `<b>${esc((REG().labels || {})[localName(cls)] || info.label || localName(cls))}</b> · ${S.model.own.length + S.model.inherited.length} shape(s), ${S.model.props.length} properties, ${req} required${S.model.closed ? ', closed shape' : ''}.
     ${info.comment ? '<br>' + esc(info.comment.split(/(?<=\.)\s/)[0]) : ''}
     ${S.model.geomKind || S.register !== 'rinf' ? '' : '<br><span class="warnc">No geometry in the shapes: the map stays empty; see the Turtle tab.</span>'}`;
   renderPartOf(); renderChain();
@@ -2161,17 +2571,26 @@ function renderPartOf() {
     renderPartOf(); renderProps(); saveHash();
   }));
   $('layoutRow').hidden = !(S.model.geomKind === 'sol' || (chain && chain[chain.length - 1] === 'SectionOfLine'));
+  if (S.register !== 'rinf') { $('partOfRow').hidden = true; $('layoutRow').hidden = true; }  // layout and part-whole are about the network
 }
-/* EVR: the register chain around vehicles (types, authorisations, sets, registrations) or vehicle types (authorisations). */
+/* The register chain around the class: EVR: vehicles (types, authorisations, sets, registrations) or vehicle types (authorisations);
+   ERADIS: declarations (their certificates, evidence set, checks and organisations) or certificates (the declarations citing them). */
 function renderChain() {
-  const lname = localName(S.cls), on = S.register === 'evr' && !!CHAIN_OF[lname];
+  const lname = localName(S.cls), on = !!chainOf(lname);
   $('chainRow').hidden = !on;
   if (!on) return;
   $('chain').checked = S.chain;
-  $('chainTxt').textContent = lname === 'Vehicle' ? 'Register them: types, type authorisations, registrations' : 'Authorise them: case, application, authorisation';
-  $('chainHint').innerHTML = lname === 'Vehicle'
-    ? 'One vehicle type per six vehicles or so (ERATV shapes), each with its type authorisation. The vehicles of a type are registered in sets of 1 to 8, each set with its registration case, application and registration (EVR shapes), linked through <code>vpa:</code> as in ERA\'s knowledge graphs.'
-    : 'Each type gets a type authorisation case that <code>vpa:concerns</code> it, an application and the authorisation it requests, with an EIN, as in ERATV-KG.';
+  const T = {
+    evr: { Vehicle: ['Register them: types, type authorisations, registrations',
+      'One vehicle type per six vehicles or so (ERATV shapes), each with its type authorisation. The vehicles of a type are registered in sets of 1 to 8, each set with its registration case, application and registration (EVR shapes), linked through <code>vpa:</code> as in ERA\'s knowledge graphs.'],
+      VehicleType: ['Authorise them: case, application, authorisation', 'Each type gets a type authorisation case that <code>vpa:concerns</code> it, an application and the authorisation it requests, with an EIN, as in ERATV-KG.'] },
+    eradis: { ECDeclaration: ['Add what they rest on: certificates, evidence, checks, organisations',
+      'Each declaration gets the 1 to 2 certificates its type asks for (EC type examination with module CB, QMS approval with CD…), all issued by one invented notified body to the invented manufacturer who declares, collected in a <code>era:CABEvidence</code> set (<code>dct:requires</code>/<code>rdfs:member</code>), each with its assessment check and a validity interval that contains the declaration\'s date. They cite a real TSI and interoperability constituent of era-lex.'],
+      CertificationLevelDocument: ['Add the declarations that cite them, with the organisations',
+        'The certificates are grouped as ERADIS groups them (a type examination with its QMS approval); each group gets the declaration of the manufacturer that rests on it, issued within their validity, with the notified body and manufacturer as invented organisations.'] },
+  }[S.register][lname];
+  $('chainTxt').textContent = T[0];
+  $('chainHint').innerHTML = T[1];
 }
 
 /* ====================================================================== registers */
@@ -2182,6 +2601,11 @@ async function setRegister(key, wantCls) {
   const reg = REG();
   document.querySelectorAll('[data-register]').forEach(b => { b.classList.toggle('on', b.dataset.register === key); b.setAttribute('aria-selected', String(b.dataset.register === key)); });
   $('title').textContent = reg.title; document.title = reg.title; $('lede').innerHTML = reg.lede;
+  $('metaDesc').content = reg.meta; $('footReal').innerHTML = reg.real;
+  // the country list: only RINF has a use for the infrastructure manager code, so only RINF shows it
+  const keep = $('country').value || 'FRA';
+  $('country').innerHTML = COUNTRIES.map(c => `<option value="${c.iso3}">${esc(c.name)}${reg.im ? ' · IM ' + c.im : ''}</option>`).join('');
+  $('country').value = COUNTRIES.some(c => c.iso3 === keep) ? keep : 'FRA';
   $('clsSearch').placeholder = reg.search; $('clsSearch').value = ''; $('countryLbl').textContent = reg.country;
   $('corePreset').textContent = reg.core[0]; $('corePreset').title = reg.core[1];
   if (Object.values(REGISTERS).some(r => r.base === $('base').value.trim()) || !$('base').value.trim()) $('base').value = reg.base;
@@ -2197,7 +2621,7 @@ async function loadRegister(wantCls) {
   try {
     let set = S.sets[key];
     if (!set) {
-      setEngine('busy', `Loading the ${reg.name}${key === 'evr' ? ' and ERATV' : ''} shapes (UAT)…`);
+      setEngine('busy', `Loading the ${reg.shapesLabel} shapes (UAT)…`);
       const docs = await Promise.all(reg.shapes.map(async u => {
         const res = await fetch(u, { cache: 'no-cache' });
         if (!res.ok) throw new Error('HTTP ' + res.status + ' from ' + new URL(u).host);
@@ -2205,6 +2629,10 @@ async function loadRegister(wantCls) {
       }));
       S.nodeShapes = new Map(); S.byTarget = new Map(); S.propShapes = new Map(); S.partShapes = {};
       indexShapes(docs.map(d => d.ttl));
+      for (const skip of reg.skipShapes || []) {  // read, but not used (ERADIS: the declaration of conformity to a vehicle type)
+        S.nodeShapes.delete(skip);
+        for (const [t, list] of S.byTarget) { const k = list.filter(x => x.iri !== skip); if (k.length) S.byTarget.set(t, k); else S.byTarget.delete(t); }
+      }
       set = { ttls: docs.map(d => d.ttl), modified: docs.map(d => d.modified).filter(Boolean).sort((a, b) => new Date(a) - new Date(b)).pop() || null,
         nodeShapes: S.nodeShapes, byTarget: S.byTarget, propShapes: S.propShapes, partShapes: S.partShapes };
       setEngine('busy', 'Reading the ontology (UAT ERA-Onto)…');
@@ -2214,9 +2642,9 @@ async function loadRegister(wantCls) {
     if (tok !== S.regTok) return false;  // another register was picked meanwhile
     Object.assign(S, { nodeShapes: set.nodeShapes, byTarget: set.byTarget, propShapes: set.propShapes, partShapes: set.partShapes, shapesTtl: set.ttls, shapesModified: set.modified });
     const day = set.modified ? ' · ' + esc(new Date(set.modified).toISOString().slice(0, 10)) : '';
-    $('sources').innerHTML = key === 'rinf'
-      ? `<span>Shapes: UAT rinf-appGuide${day} · ${S.nodeShapes.size} node shapes</span><span>Ontology + SKOS: UAT ERA-Onto</span><span>Anchors: RINF operational points</span>`
-      : `<span>Shapes: UAT evr-appGuide + eratv-appGuide${day} · ${S.nodeShapes.size} node shapes</span><span>Ontology + SKOS: UAT ERA-Onto</span><span>Numbers and formats: ERATV-KG, VKM-KG (UAT)</span>`;
+    const srcs = { rinf: ['rinf-appGuide', 'Anchors: RINF operational points'], evr: ['evr-appGuide + eratv-appGuide', 'Numbers and formats: ERATV-KG, VKM-KG (UAT)'],
+      eradis: ['eradis-appGuide', 'TSIs and constituents: era-lex · formats: ERADIS-KG (dev)'] }[key];
+    $('sources').innerHTML = `<span>Shapes: UAT ${srcs[0]}${day} · ${S.nodeShapes.size} node shapes</span><span>Ontology + SKOS: UAT ERA-Onto</span><span>${srcs[1]}</span>`;
     await selectClass(S.byTarget.has(wantCls) ? wantCls : ERA + reg.defaultCls);
     if (S.py) { setEngine('ok', 'Engine ready.'); renderHow(); }
     else if (S.engine) setEngine('busy', 'Shapes ready. The Python engine is still starting…');
@@ -2309,7 +2737,7 @@ function planClass(model, selection, ctx, depth) {
     const counts = countFor(m, r);
     if (r.link && (r.own || depth > 0)) { cp.props[m.path] = { layout: 'own', linkClass: r.link, ...counts }; continue; }
     if (r.layout && r.layout !== 'own') { cp.props[m.path] = { layout: r.layout, ...(r.unit ? { unit: r.unit } : {}), ...(r.dt ? { dt: r.dt } : {}),
-      ...(r.role ? { role: r.role } : {}), ...(r.of ? { of: r.of } : {}) }; continue; }
+      ...(r.role ? { role: r.role } : {}), ...(r.of ? { of: r.of } : {}), ...(r.what ? { what: r.what } : {}) }; continue; }
     const j = r.make ? r.make(ctx) : {};
     if (j === null) continue;
     cp.props[m.path] = { ...j, ...counts };
@@ -2356,9 +2784,9 @@ async function buildPlan() {
     .map(([k, shape]) => ({ key: k, part: ERA + k.split('|')[0], whole: ERA + k.split('|')[1], paths: shape.props.map(x => x.path).filter(Boolean), model: classModel(ERA + k.split('|')[0]) }));
   const needLinks = needs.flatMap(nd => nd.model.props.filter(m => nd.paths.includes(m.path) && m.rule.link).map(m => m.rule.link));
   // EVR: the register chain around vehicles or vehicle types; its resources are generated from their own shapes
-  const evr = S.register === 'evr', lname = localName(model.cls);
-  const chainKind = evr && S.chain && CHAIN_OF[lname] ? (lname === 'Vehicle' ? 'vehicle' : 'type') : null;
-  const chainModels = chainKind ? CHAIN_OF[lname].filter(c => S.byTarget.has(ERA + c)).map(c => Object.assign(classModel(ERA + c), { depth: 1 })) : [];
+  const evr = S.register === 'evr', eradis = S.register === 'eradis', lname = localName(model.cls);
+  const chainKind = (evr || eradis) && S.chain && chainOf(lname) ? (evr ? (lname === 'Vehicle' ? 'vehicle' : 'type') : (lname === 'ECDeclaration' ? 'ecd' : 'cld')) : null;
+  const chainModels = chainKind ? chainOf(lname).filter(c => S.byTarget.has(ERA + c)).map(c => Object.assign(classModel(ERA + c), { depth: 1 })) : [];
   const chainLinks = chainModels.flatMap(cm => cm.props.filter(m => (m.required || m.minCount > 0) && m.rule.link && !CHAIN_LINKS.has(m.path)).map(m => m.rule.link));
   let frontier = [...model.props.filter(m => S.selected.has(m.path) && m.rule.link).map(m => m.rule.link),
     ...pw.classes.filter(c => c !== top), ...topLinks, ...needLinks, ...chainLinks];
@@ -2378,12 +2806,13 @@ async function buildPlan() {
   const schemes = new Set();
   for (const mod of allModels) for (const m of mod.props) { const sc = schemeOf(m); if (sc && !EU_COUNTRY.startsWith(sc)) schemes.add(sc); }
   const usesIm = [model, ...linkedModels, ...wholeModels].some(mod => mod.props.some(m => m.rule.kind === 'im' && (mod === model ? S.selected.has(m.path) : m.required || m.minCount > 0)));
-  setStatus(evr ? 'Fetching the code lists…' : 'Fetching the code lists, network anchors and reference data…');
-  const [anchors, refNt, national] = await Promise.all([evr ? { pts: [], real: false } : loadAnchors(country), usesIm ? loadImRole(country) : '',
+  const rinf = S.register === 'rinf';  // network anchors and the IM role are RINF's: no other register fetches them
+  setStatus(rinf ? 'Fetching the code lists, network anchors and reference data…' : 'Fetching the code lists…');
+  const [anchors, refNt, national] = await Promise.all([rinf ? loadAnchors(country) : { pts: [], real: false }, rinf && usesIm ? loadImRole(country) : '',
     evr ? loadNationalProps(country) : [], loadConcepts([...schemes]).then(() => loadSchemeCounts([...schemes]))]);
   for (const mod of new Set(allModels)) for (const m of mod.props) m.rule = ruleFor(mod, m);
   const main = planClass(model, S.selected, ctx, 0);
-  if (evr) main.label = true;  // the EVR shapes ask for no label; the class and the EVN (or other identifier) make one
+  if (evr || eradis) main.label = true;  // the EVR shapes ask for no label; the class and the EVN (or other identifier) make one
   const linked = {};
   const mandatoryAndName = lm => {
     const sel = presetSelection(lm, 'mandatory');
@@ -2420,10 +2849,22 @@ async function buildPlan() {
     street: STREET[country.lang] || STREET.en, postDigits: POST_DIGITS[country.iso3] || 5,
     ordered: [['designMassWorkingOrder', 'designMassNormalPayload'], ['staticAxleLoadWorkingOrder', 'staticAxleLoadNormalPayload']].map(x => x.map(y => ERA + y)),
     pool: { Keeper: Math.max(1, Math.ceil(n / 12)), Owner: Math.max(1, Math.ceil(n / 25)), ECM: Math.max(1, Math.ceil(n / 20)), Manufacturer: Math.min(3, Math.ceil(n / 15)) } };
+  // ERADIS: the organisation toolkit the EVR chain also uses (roles, company names, addresses), and the chain's own data
+  const orgPlan = c => ({ iso2: c.iso2, country: c.iri, legalForm: LEGAL_FORM[c.iso3] || 'S.A.', street: STREET[c.lang] || STREET.en, postDigits: POST_DIGITS[c.iso3] || 5, lang: c.lang.toUpperCase() });
+  const eradisPlan = !eradis ? null : { catalog: TSI_CATALOG.map(t => ({ ...t, tsi: LEX + t.tsi, eli: ELI + t.act + '/oj', ics: t.ics.map(([k, title]) => ({ iri: LEX + t.tsi + '/' + k, title })),
+      sections: (t.sections || []).map(x => ERA + 'concepts/tsi-sections/' + x) })), directive: ELI_DIRECTIVE, sets: ECD_SETS, typeW: ECD_TYPE_W, stateW: DOC_STATE_W, statusOf: DOC_STATUS_OF,
+    today: ERADIS_TODAY, restrictions: RESTRICTIONS, evidenceText: EVIDENCE_TEXT, pub: ERADIS_PUB, ecdTypes: ERA + 'concepts/ecd-types/', cldTypes: ERA + 'concepts/cld-types/',
+    cldModules: ERA + 'concepts/cld-modules/', states: ERA + 'concepts/evidence-document-states/',
+    noboCountries: ['DEU', 'FRA', 'ITA', 'ESP', 'CZE', 'POL', 'NLD', 'AUT', 'BEL', 'CHE'].filter(x => x !== country.iso3).map(x => orgPlan(COUNTRIES.find(c => c.iso3 === x))) };
+  const toolkit = !eradis ? null : { ...orgPlan(country), chain: chainKind, templates, roles: Object.fromEntries(['Manufacturer', 'Applicant', 'NOBO'].map(r => [r, ERA + 'concepts/organisation-roles/' + r])),
+    roleLabel: { Manufacturer: 'manufacturer', Applicant: 'applicant', NOBO: 'notified body' },
+    orgWords: { Manufacturer: ['Rail Components', 'Railway Systems', 'Signalling Systems', 'Traction Equipment', 'Rail Technology'], Applicant: ['Rail Components'],
+      NOBO: ['Rail Certification', 'Railway Conformity', 'Rail Assessment', 'Type Testing and Certification'] },
+    pool: { Manufacturer: Math.max(1, Math.ceil(n / 6)), NOBO: Math.max(1, Math.min(4, Math.ceil(n / 15))) } };
   return {
     plan: { register: S.register, seed, base, count: n, iso2: country.iso2, lang: ctx.lang, label: main.label, geometry: geomOn ? model.geomKind : null,
       layoutMode: S.layoutMode, lineKm: LINE_KM[localName(model.cls)] || [0.5, 5], anchors: anchors.pts, names: makeNames(country.lang, n * 4 + 40, rand),
-      main, linked, pools, generateLinked: $('linked').checked, maxDepth: MAX_DEPTH, refNt, partWhole, evr: evrPlan },
+      main, linked, pools, generateLinked: $('linked').checked, maxDepth: MAX_DEPTH, refNt, partWhole, evr: toolkit || evrPlan, eradis: eradisPlan },
     meta: { register: S.register, country, n, seed, base, anchorsReal: anchors.real, anchorsN: anchors.pts.length, refFromRinf: /roleOf/.test(refNt), chain: chainKind },
   };
 }
@@ -2539,13 +2980,19 @@ function writeTurtle(r) {
   r.mainSet = new Set(r.main);
   // N3.js does not abbreviate local names that start with a digit (concept codes, IM roles), so no prefixes for those
   const prefixes = { syn: r.plan.base, era: ERA, rdfs: RDFS, xsd: XSD, geo: GEO, country: EU_COUNTRY, language: EU_LANG,
-    ...(r.meta.register === 'evr' ? { vpa: VPA, dct: DCT, foaf: FOAF, org: 'http://www.w3.org/ns/org#', locn: 'http://w3.org/ns/locn#' } : {}) };
+    ...(r.meta.register === 'evr' ? { vpa: VPA, dct: DCT, foaf: FOAF, org: 'http://www.w3.org/ns/org#', locn: 'http://w3.org/ns/locn#' } : {}),
+    ...(r.meta.register === 'eradis' ? { vpa: VPA, dct: DCT, org: 'http://www.w3.org/ns/org#', locn: 'http://www.w3.org/ns/locn#', time: 'http://www.w3.org/2006/time#', eli: 'http://data.europa.eu/eli/ontology#', foaf: FOAF } : {}) };
   const predRank = p => p === RDF + 'type' ? 0 : p === RDFS + 'label' ? 1 : 2;
   const sorted = [...r.quads].sort((a, b) => groupOf(a.subject.value, r) - groupOf(b.subject.value, r)
     || (r.mainSet.has(a.subject.value) && r.mainSet.has(b.subject.value) ? r.main.indexOf(a.subject.value) - r.main.indexOf(b.subject.value) : a.subject.value.localeCompare(b.subject.value))
     || predRank(a.predicate.value) - predRank(b.predicate.value) || a.predicate.value.localeCompare(b.predicate.value) || a.object.value.localeCompare(b.object.value));
   const reg = REGISTERS[r.meta.register], when = new Date().toISOString().slice(0, 16).replace('T', ' ');
-  const head = (reg === REGISTERS.rinf ? [
+  const head = (r.meta.register === 'eradis' ? [
+    `# Synthetic ERADIS data — NOT real data. Do not mix with ERADIS. Organisations, numbers, dates and links are invented; the TSIs and constituents cited are real era-lex resources.`,
+    `# ${r.meta.n} × ${curie(r.cls)} for applicants in ${r.meta.country.name}, generated ${when} UTC by RDFGraphGen 1.2.0 (rdf-graph-gen, MIT)`,
+    `# Shapes: ${reg.shapes.join(' + ')}${r.shapesModified ? ' (Last-Modified ' + r.shapesModified + ')' : ''}`,
+    `# Code lists: ERA SKOS (UAT ERA-Onto) · identifier formats and certificate/module pairs measured in ERADIS-KG (dev) · TSIs and constituents: era-lex (dev, 2026-12-05) · seed ${r.meta.seed}`,
+  ] : reg === REGISTERS.rinf ? [
     `# Synthetic RINF data — NOT real data. Do not mix with RINF.`,
     `# ${r.meta.n} × ${curie(r.cls)} in ${r.meta.country.name}, generated ${when} UTC by RDFGraphGen 1.2.0 (rdf-graph-gen, MIT)`,
     `# Shapes: ${reg.shapes.join(' + ')}${r.shapesModified ? ' (Last-Modified ' + r.shapesModified + ')' : ''}`,
@@ -2834,6 +3281,54 @@ function evrChecks(r, st) {
   ids(vkms, 'Vehicle keeper markings: 2 to 5 capital letters, unique', x => /^[A-Z]{2,5}$/.test(x));
   return { fail, html: rows.length ? `<h3 style="font-size:13px;margin:18px 0 6px">Register structure (EVR + ERATV)</h3><table class="chkt"><tbody>${rows.join('')}</tbody></table>` : '' };
 }
+/* ERADIS: what the register chain promises, checked on the data: identifier formats, the notified body's number inside a certificate's identifier, the
+   registration number inside a declaration's, the declaration inside the validity of every certificate it cites, one notified body per evidence set. */
+function eradisChecks(r, st) {
+  const base = r.plan.base, rows = [], T = N3.DataFactory.namedNode;
+  let fail = 0;
+  const all = c => st.getSubjects(RDF + 'type', ERA + c, null).map(t => t.value).filter(x => x.startsWith(base));
+  const val = (s, p) => (st.getObjects(s, p, null)[0] || {}).value;
+  const vals = (s, p) => st.getObjects(s, p, null).map(o => o.value);
+  const add = (ok, what, detail) => { if (!ok) fail++; rows.push(`<tr><td>${ok ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>'}</td><td>${what}</td><td>${detail}</td></tr>`); };
+  const ids = (list, label, test) => {
+    if (!list.length) return;
+    const bad = list.filter(x => !test(x)).length, dup = list.length - new Set(list).size;
+    add(!bad && !dup, label, bad || dup ? `${bad} malformed, ${dup} duplicate(s) of ${list.length}` : `${list.length} checked, all valid and unique`);
+  };
+  const ecds = all('ECDeclaration'), clds = all('CertificationLevelDocument');
+  const regOf = e => { const role = val(e, DCT + 'creator'), body = role && val(role, ERA + 'roleOf'); return body && val(body, 'http://www.w3.org/ns/org#identifier'); };
+  ids(ecds.flatMap(e => vals(e, DCT + 'identifier')), 'Declaration IDs: CC/14 characters/year/6 digits', x => /^[A-Z]{2}\/[A-Z0-9]{14}\/\d{4}\/\d{6}$/.test(x));
+  const off = ecds.filter(e => { const id = val(e, DCT + 'identifier'), reg = regOf(e), y = (val(e, DCT + 'issued') || '').slice(0, 4);
+    return id && reg && (id.split('/')[1] !== reg.padStart(14, '0') || id.split('/')[2] !== y || id.slice(0, 2) !== r.meta.country.iso2); }).length;
+  if (ecds.some(e => regOf(e))) add(!off, 'The ID carries the manufacturer\'s registration number, the year of issue and the applicant\'s country', off ? `${off} declaration(s) off` : `${ecds.length} declarations`);
+  const noboNo = c => { const role = val(c, DCT + 'creator'); return role && (val(role, ERA + 'nandoCode') || '').replace(/^NB /, ''); };
+  ids(clds.flatMap(c => vals(c, DCT + 'identifier')), 'Certificate IDs: NNNN/N/CCN/YYYY/AAA/LL/NNNN/VNN', x => /^\d{4}\/\d\/[A-Z]{2}\d\/\d{4}\/[A-Z]{3}\/[A-Z]{2}\/\d{4}(\/V\d+)?$/.test(x));
+  const offId = clds.filter(c => { const id = val(c, DCT + 'identifier'), n = noboNo(c); return id && n && (id.split('/')[0] !== n || id.split('/')[3] !== (val(c, DCT + 'issued') || '').slice(0, 4)); }).length;
+  if (clds.some(c => noboNo(c))) add(!offId, 'The ID carries the notified body\'s number (its NANDO code, an invented NB 9xxx) and the year of issue', offId ? `${offId} certificate(s) off` : `${clds.length} certificates`);
+  const roleOk = (list, p, role) => list.filter(x => vals(x, p).some(rl => val(rl, ERA + 'hasOrganisationRole') !== ERA + 'concepts/organisation-roles/' + role)).length;
+  const badRole = roleOk(ecds, DCT + 'creator', 'Manufacturer') + roleOk(clds, DCT + 'creator', 'NOBO') + roleOk(clds, DCT + 'audience', 'Applicant') + roleOk(ecds, DCT + 'contributor', 'NOBO');
+  add(!badRole, 'Organisation roles: manufacturer declares, notified body issues, applicant receives', badRole ? `${badRole} role(s) wrong` : 'declaration creator Manufacturer, certificate creator NOBO, audience Applicant');
+  const vint = c => { const iv = val(c, VPA + 'valid'); return iv && { b: val(val(iv, 'http://www.w3.org/2006/time#hasBeginning'), 'http://www.w3.org/2006/time#inXSDDate'),
+    e: val(val(iv, 'http://www.w3.org/2006/time#hasEnd'), 'http://www.w3.org/2006/time#inXSDDate'), y: val(val(iv, 'http://www.w3.org/2006/time#hasDurationDescription'), 'http://www.w3.org/2006/time#years') }; };
+  if (clds.length) {
+    const bad = clds.filter(c => { const v = vint(c); return !v || !v.b || !v.e || v.b !== val(c, DCT + 'issued') || +v.y !== 5 || (Date.parse(v.e) - Date.parse(v.b)) / 864e5 < 1824 || (Date.parse(v.e) - Date.parse(v.b)) / 864e5 > 1827; }).length;
+    add(!bad, 'Validity: an interval from the day of issue, five years, with beginning, end and duration', bad ? `${bad} certificate(s) off` : `${clds.length} intervals`);
+    const noCheck = clds.filter(c => !vals(c, VPA + 'checkedCompliance').length || !vals(c, DCT + 'conformsTo').length).length;
+    add(!noCheck, 'Each certificate has a module and an assessment check', noCheck ? `${noCheck} without` : `${clds.length} certificates`);
+  }
+  if (ecds.length) {
+    const evOf = e => vals(e, DCT + 'requires').flatMap(ev => vals(ev, RDFS + 'member'));
+    const lone = ecds.filter(e => !evOf(e).length).length;
+    add(!lone, 'Each declaration rests on certificates: dct:requires → era:CABEvidence → rdfs:member', lone ? `${lone} declaration(s) without` : `${ecds.length} declarations, ${new Set(ecds.flatMap(evOf)).size} certificates cited`);
+    const early = ecds.filter(e => { const d = val(e, DCT + 'issued'); return evOf(e).some(c => { const v = vint(c); return !v || d < v.b || d > v.e; }); }).length;
+    if (ecds.some(e => evOf(e).length)) add(!early, 'The declaration is issued within the validity of every certificate it cites (and after they were issued)', early ? `${early} declaration(s) outside` : 'every date agrees');
+    const mixed = ecds.filter(e => new Set(evOf(e).map(noboNo)).size > 1).length;
+    if (ecds.some(e => evOf(e).length)) add(!mixed, 'One notified body per evidence set (the shape\'s rule: same NoBo number prefix)', mixed ? `${mixed} set(s) with several` : 'each set from one notified body');
+    const subj = ecds.filter(e => evOf(e).some(c => !vals(c, DCT + 'subject').includes(val(e, DCT + 'subject')))).length;
+    if (ecds.some(e => evOf(e).length)) add(!subj, 'The declaration and its certificates cite the same interoperability constituent', subj ? `${subj} declaration(s) differ` : 'same constituent');
+  }
+  return { fail, html: rows.length ? `<h3 style="font-size:13px;margin:18px 0 6px">Register structure (ERADIS)</h3><table class="chkt"><tbody>${rows.join('')}</tbody></table>` : '' };
+}
 function renderChecks() {
   const r = S.result, st = r.store, model = r.model, rows = [];
   let pass = 0, fail = 0, warn = 0;
@@ -2895,7 +3390,7 @@ function renderChecks() {
     if (n) iriNotes.push(`${n} ${localName(t)} IRI(s) do not match ${pat} (${curie(sh.iri)}): expected, synthetic IRIs stay outside data.europa.eu/949. Set the IRI base to that namespace only if you need them to conform.`);
   }
   if (nsNotes.size) iriNotes.push(`The values of ${[...nsNotes].join(', ')} are synthetic IRIs: the shapes' patterns ask for the data.europa.eu/949 namespace. Expected, as above.`);
-  const evr = r.meta.register === 'evr' ? evrChecks(r, st) : null;
+  const evr = r.meta.register === 'evr' ? evrChecks(r, st) : r.meta.register === 'eradis' ? eradisChecks(r, st) : null;
   if (evr) fail += evr.fail;
   const rules = model.sparqlRules.filter(x => x.message);
   const HANDLED = [[/border point.*uopid|uopid.*EU/i, 'respected: border points get an "EU" uopid'], [/SOLnature of type Link|nature \(1\.1\.0\.0\.0\.6\)/i, 'respected: generated tracks carry no 1.1.1.1–1.1.1.3 parameters'],
@@ -3002,8 +3497,30 @@ function howEvr() {
       Not generated: restrictions, configurations and parameter sets. Vehicles are not typed with <code>era:FreightWagon</code>,
       <code>era:TractionVehicle</code>… : the shapes target these classes, but the ontology does not define them.</p>`;
 }
+function howEradis() {
+  return `<h3>ERADIS: declarations and certificates</h3>
+    <p>The shapes of the ERADIS application guide describe EC declarations (<code>era:ECDeclaration</code>, selected by a SPARQL target on <code>dct:type</code>: the shape
+      for declarations of conformity and of suitability for use is used here) and the notified-body certificates (<code>era:CertificationLevelDocument</code>) they rest on.
+      The guide also shapes safety and ECM certificates; this page does not generate them.</p>
+    <ul>
+      <li><b>Identifiers</b> follow the shapes' patterns: <code>CC/NNNNNNNNNNNNNN/YYYY/NNNNNN</code> for a declaration (the applicant's country, its national registration number
+        padded with zeros to 14 characters, the year, a number) and <code>NNNN/N/CCN/YYYY/AAA/LL/NNNN/VNN</code> for a certificate (the notified body's number, the certificate type,
+        its country, the year, three letters of the applicant, the language, a number, the version). The registration numbers are invented ("S" and 8 digits), the notified bodies'
+        numbers too (<code>NB 9000</code> to <code>NB 9999</code>, outside the range of real NANDO numbers), and the ERADIS links use document numbers from 900000 up.</li>
+      <li><b>Organisations</b> are invented: the manufacturer (the creator of a declaration, the contributor of its certificates; the same company is the applicant) and the notified
+        body (the creator of the certificates), each an <code>era:OrganisationRole</code> with its role concept and its <code>era:Body</code>; some notified bodies are in another country.</li>
+      <li><b>The chain</b> (declarations): each declaration gets the certificates its type asks for, as ERADIS-KG pairs types and modules (EC type examination with CB, QMS approval with CD,
+        design examination with CH1…), collected in an <code>era:CABEvidence</code> set (<code>dct:requires</code>, <code>rdfs:member</code>) from one notified body. Each certificate has a
+        module (<code>dct:conformsTo</code>), a five-year validity interval (<code>vpa:valid</code>, a <code>time:ProperInterval</code> with beginning, end and duration), an assessment check with
+        a restriction, and a state. The declaration is issued after the certificates and within their validity. With the chain off, a class gets its own dates and organisations only.</li>
+      <li><b>TSIs and constituents</b> are real resources of era-lex (IRIs and titles copied, with their types, into the file): a declaration cites an interoperability constituent
+        (e.g. Pantograph of the LOC&amp;PAS TSI) and its TSI; a certificate also the legal acts as ELI IRIs.</li>
+    </ul>
+    <p>Not generated: earlier and later versions (<code>dct:replaces</code>, <code>dct:isReplacedBy</code>), declarations of verification (ERADIS-KG holds them, the guide's shapes do not),
+      declarations of conformity to a vehicle type, activities (<code>prov:Activity</code>) and the files of a document.</p>`;
+}
 function renderHow() {
-  const i = S.engineInfo && S.engineInfo[S.register], reg = REG();
+  const i = S.engineInfo && S.engineInfo[S.register], reg = REG(), rinf = S.register === 'rinf';
   $('pane-how').innerHTML = `
     <h3>Three layers</h3>
     <ol>
@@ -3011,12 +3528,13 @@ function renderHow() {
         ontology (range, unit, concept scheme) and your country, and turns them into a rule. The tag next to each property shows the rule.</li>
       <li><b>RDFGraphGen 1.2.0</b> runs unmodified in Pyodide. The rules are injected into its own shape dictionary as <code>sh:in</code> pools and ranges, and
         its generator (<code>dictionary_to_rdf_graph</code>) creates the instances, applies the cardinalities and draws the values.</li>
-      <li><b>Realism layer.</b> RDFGraphGen knows no geography or identifiers, so this step adds the network layout (sections chained through shared operational
-        points), geometry, lengths computed from the geometry, names, uopids, the instance's own sub-resources, the linked resources and the part-whole structure. It also re-draws a few code
+      <li><b>Realism layer.</b> RDFGraphGen knows no ${rinf ? 'geography or ' : ''}identifiers, so this step adds ${rinf ? `the network layout (sections chained through shared operational
+        points), geometry, lengths computed from the geometry, names, uopids, the instance's own sub-resources, the linked resources and the part-whole structure.`
+        : S.register === 'evr' ? 'identifiers with their check digits, invented organisations and the register chain.' : 'identifiers in ERADIS\'s formats, invented organisations, dates that agree and the register chain.'} It also re-draws a few code
         lists with realistic frequencies, because RDFGraphGen draws <code>sh:in</code> uniformly.</li>
     </ol>
-    ${S.register === 'evr' ? howEvr() : ''}
-    <h3>Part-whole structure${S.register === 'evr' ? ' (RINF)' : ''}</h3>
+    ${S.register === 'evr' ? howEvr() : S.register === 'eradis' ? howEradis() : ''}
+    ${rinf ? `<h3>Part-whole structure</h3>
     <p>RINF links infrastructure elements with <code>era:hasPart</code> and, always, <code>era:isPartOf</code> back (BEL, FRA and DEU: not one
       link without its inverse). Sections of line have running tracks (1 or 2, sometimes up to 14); operational points have tracks and sidings depending on
       their type; tracks have platform edges (in stations) and tunnels. This page builds that tree with counts measured in RINF:</p>
@@ -3028,21 +3546,23 @@ function renderHow() {
       <li><b>isPartOf</b> on a track, a siding, a platform edge or a tunnel puts each instance in a generated whole, chosen under "Part of": a
         section of line (drawn on the network, tracks along it) or an operational point of a fitting type (tracks through it, sidings beside, platforms along the tracks).</li>
     </ul>
-    <p>As in RINF, parts carry no geometry of their own when they are not the class you generate: they are located through their whole.</p>
+    <p>As in RINF, parts carry no geometry of their own when they are not the class you generate: they are located through their whole.</p>` : ''}
     <h3>Why the planner is needed</h3>
     <p>RDFGraphGen generates realistic values only for some schema.org classes. Everything else comes out as random strings or numbers:
       a <code>xsd:double</code> or <code>rdf:langString</code> becomes an untyped string, and an IRI-valued property without <code>sh:class</code> becomes a literal.
-      In the RINF shapes, coded values (<code>era:solNature</code>, <code>era:opType</code>…) carry no <code>sh:in</code>; the allowed concepts are checked by
-      SHACL-SPARQL. The planner supplies the real concepts from the ontology's <code>era:inSkosConceptScheme</code>.</p>
+      ${rinf ? `In the RINF shapes, coded values (<code>era:solNature</code>, <code>era:opType</code>…) carry no <code>sh:in</code>; the allowed concepts are checked by
+      SHACL-SPARQL.` : `In the ${reg.name} shapes, many coded values name no <code>sh:in</code>; the allowed concepts are checked by SHACL-SPARQL or come from a code list the shape names.`}
+      The planner supplies the real concepts from the ontology's <code>era:inSkosConceptScheme</code>.</p>
     <h3>Shapes, as RDFGraphGen sees them</h3>
     <p>${i ? `${i.triples.toLocaleString()} triples, ${i.nodeShapes} node shapes. Removed before generation: ${i.removed['sh:not']} <code>sh:not</code>
       (RDFGraphGen reads it as an RDF list, but SHACL gives it a single shape, which makes it fail) and ${i.removed['sh:sparql']} SHACL-SPARQL constraints, which RDFGraphGen does not use.` : 'Load the engine to see the details.'}
       Property shapes with a non-predicate path (an <code>sh:alternativePath</code>) are left out, since RDFGraphGen reads predicate paths only.</p>
     <h3>Sources</h3>
     <p>Shapes: ${reg.shapes.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(UAT_VOCAB, ''))}</a>`).join(' and ')} (UAT${S.shapesModified ? ', ' + esc(S.shapesModified) : ''}).
-      Ontology and code lists: UAT ERA-Onto SPARQL endpoint. ${S.register === 'rinf' ? `Network anchors: RINF (<code>rinf-plus</code>), the operational points of the selected country.
-      Main IM per country: the role with the most sections of line in RINF.` : `Formats, value ranges and the authorisation chain: ERATV-KG and VKM-KG on the UAT
-      endpoint (EVR-KG is not open to anonymous queries).`}</p>`;
+      Ontology and code lists: UAT ERA-Onto SPARQL endpoint. ${rinf ? `Network anchors: RINF (<code>rinf-plus</code>), the operational points of the selected country.
+      Main IM per country: the role with the most sections of line in RINF.` : S.register === 'evr' ? `Formats, value ranges and the authorisation chain: ERATV-KG and VKM-KG on the UAT
+      endpoint (EVR-KG is not open to anonymous queries).` : `Identifier formats, certificate and module pairs and the share of states: ERADIS-KG on the development endpoint; the TSIs and
+      constituents: era-lex (same server), measured on 2026-12-05 and kept in the page.`}</p>`;
 }
 
 /* ====================================================================== exports + link */
@@ -3098,7 +3618,7 @@ function showTab(name) {
 
 /* ====================================================================== wiring + start */
 function wire() {
-  $('country').innerHTML = COUNTRIES.map(c => `<option value="${c.iso3}">${esc(c.name)} · IM ${c.im}</option>`).join('');
+  $('country').innerHTML = COUNTRIES.map(c => `<option value="${c.iso3}">${esc(c.name)}</option>`).join('');  // setRegister adds what the register shows (RINF: the IM)
   $('country').value = 'FRA';
   $('clsSearch').addEventListener('input', renderClassList);
   document.querySelectorAll('#presets .btn').forEach(b => b.addEventListener('click', () => {
