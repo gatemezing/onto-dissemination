@@ -44,7 +44,9 @@ WHERE {
 	UNION { ?declaration eli:title_short ?value . BIND("title" AS ?kind) }
 	UNION { ?declaration eli:id_local ?value . BIND("tsi" AS ?kind) }
 	UNION { ?declaration dct:source ?value . BIND("dir" AS ?kind) }
-	UNION { ?declaration dct:relation/rdfs:member ?cert .
+	# dct:requires since ERA's reload after 2026-11-19 (dct:relation before,
+	# which now holds only the declaration's own files)
+	UNION { ?declaration (dct:requires|dct:relation)/rdfs:member ?cert .
 	        ?cert a era:CertificationLevelDocument ; dct:identifier ?value .
 	        OPTIONAL { ?cert dct:issued ?extra }
 	        BIND(?cert AS ?ref) BIND("cert" AS ?kind) }

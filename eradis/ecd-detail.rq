@@ -10,7 +10,8 @@
 #
 # Sections:
 #   version      one row per version: state, date issued, date accepted
-#   certificate  NoBo certificate number, certificate type (cld-types), date issued;
+#   certificate  NoBo certificate number, certificate type (cld-types), date issued,
+#                through dct:requires (dct:relation before ERA's reload after 2026-11-19);
 #                ?ref is the certificate, which since the November 2026 reload can
 #                carry two or three spellings of its number (one row each)
 #   restriction  conditions of use / restrictions text (current version)
@@ -44,7 +45,9 @@ WHERE {
 		BIND("version" AS ?section)
 	} UNION {
 		FILTER(?current)
-		?v dct:relation/rdfs:member ?ref .
+		# dct:requires since ERA's reload after 2026-11-19 (dct:relation before,
+		# which now holds only the declaration's own files)
+		?v (dct:requires|dct:relation)/rdfs:member ?ref .
 		?ref a era:CertificationLevelDocument ;
 			dct:identifier ?value .   # not rdfs:label, which most certificates lack
 		OPTIONAL { ?ref dct:type/skos:prefLabel ?extra }

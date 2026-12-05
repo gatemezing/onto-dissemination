@@ -43,7 +43,7 @@ minute) and writes two files:
 
 The dev endpoint is open for anonymous reads and answers a page on any origin
 (it returns the request's `Origin` in `Access-Control-Allow-Origin`; measured
-2026-11-19). It was not always so: until October 2026 it sent no CORS headers,
+2026-11-19 and 2026-12-05). It was not always so: until October 2026 it sent no CORS headers,
 and from 2026-10-12 it asked for a login. The page therefore searches a
 snapshot built by the same queries, generates the **same search as SPARQL**
 for every submission, and runs it live on request: "Run live on ERADIS-KG"
@@ -62,10 +62,64 @@ NANDO codes; constituent names through its constituent table (they are in
 era-lex, not ERADIS-KG). The snapshot holds **no signatory names** (personal
 data) and no contact details, so the two signatory fields only work live.
 
-**Checked 2026-11-19**, after ERA reloaded ERADIS-KG: 5 declaration searches
-and 12 certificate searches return the same documents live and from the
-snapshot, and the same values field by field - all 43,615 certificates
-included (live in ~14 s).
+**Checked 2026-12-05**, after ERA reloaded ERADIS-KG a second time (below): 8
+declaration searches and 6 certificate searches return the same documents live
+and from the snapshot, and the same values field by field - all 22,256
+declarations (live in ~6 s) and all 43,615 certificates (~13 s) included. Live
+rows leave out what the page takes from the snapshot or the full record: a
+declaration's versions, certificates and full description, a certificate's
+earlier numbers and citations.
+
+**Every rebuild compares itself with the snapshot it replaces.**
+`build-eradis-snapshot.py` warns about any field that lost more than a tenth of
+its records (ERA reloads ERADIS-KG without notice, and a renamed property
+empties a field without any error), and about an applicant/representative swap
+(below).
+
+## The reload found on 2026-12-05
+
+Between 19 November and 5 December 2026 ERA reloaded ERADIS-KG again (13.2
+million statements; the server also holds an `ERADIS-KG-Frozen` repository,
+"frozen on 2026-11-09", which asks for a login). Declarations and certificates
+kept their URIs and their counts (22,256 and 43,615), and every field the
+explorer shows kept its values once the queries followed three changes:
+
+- **Declaration → certificates**: `dct:requires` → an `era:CABEvidence` set
+  (`…/ecd/cld-evidence/N`) → `rdfs:member`. `dct:relation` now leads only to the
+  declaration's own files. The queries accept both.
+- **A certificate's validity window**: `vpa:valid`, no longer `dct:valid` (the
+  same `time:ProperInterval`). The queries accept both. Declarations now carry a
+  `dct:valid` window of their own, which the explorer does not use.
+- **The applicant and the authorised representative traded places.** A
+  declaration with an authorised representative now records the representative
+  as `dct:creator`, and the applicant as its `dct:contributor` in the `Applicant`
+  role (declarations of verification) or the `Manufacturer` role (of conformity,
+  of suitability for use). Without a representative, `dct:creator` is still the
+  applicant. Each declaration has one `dct:creator` and at most one such
+  contributor. Nothing in the graph's structure says which is which, so the rule
+  was checked against the public ERADIS pages: on 25 declarations with two
+  organisations (22 sampled at random), the old rule never matched ERADIS better,
+  and wherever the two names can be told apart the ERADIS applicant is the
+  contributor (e.g. id=39685, 41005, 49110). A few pages (39095, 46403) show no
+  representative although the graph records a second organisation; the explorer
+  shows it. With the new rule all 22,256 applicants and 22,201 representatives
+  are the organisations of 19 November. The other 55 declarations used to name
+  the applicant a second time as its own representative and now name it once.
+
+Two changes need no code: module G is no longer cited by any certificate, and
+one organisation lost its NANDO code.
+
+**A check for the next swap.** The Document ID embeds the applicant's national
+registration number. Where only one of the two organisations records that
+number, it is the applicant on 93 declarations and the representative on 39:
+the same 93/39 as on 19 November under the old rule, and 4/64 had the old rule
+been kept on the new data. The build prints these two counts and warns when the
+representative has more.
+
+**A gap, before and after the reload**: some declarations name one organisation
+where ERADIS shows two. ERADIS page 5845 gives STRABAG Infrastructure & Safety
+Solutions as applicant and CRRC Zhuzhou as representative; ERADIS-KG has only
+CRRC Zhuzhou, as `dct:creator`, and the explorer shows it as the applicant.
 
 ## Scope
 
@@ -88,12 +142,12 @@ included (live in ~14 s).
 | Form field | ERADIS-KG |
 |---|---|
 | Document ID number | `dct:identifier` (`CC/registration/year/sequence`) |
-| Applicant | `dct:creator` → `era:roleOf` |
+| Applicant | the `dct:contributor` in the `Applicant` or `Manufacturer` role when the declaration has one, otherwise `dct:creator`; → `era:roleOf` (`dct:creator` before December 2026) |
 | Applicant country | `org:hasSite/org:siteAddress/locn:adminUnitL1` of that organisation |
 | Applicant national registration no. | embedded in the Document ID (zero-padded); `gr:legalNumber`/`gr:vatID` is recorded for only 383 of 903 applicants |
-| Authorised representative | `dct:contributor` whose role is `organisation-roles/Manufacturer`, checked against ERADIS pages 13438 and 15513 |
+| Authorised representative | `dct:creator`, when the applicant is a `dct:contributor`; checked against ERADIS pages 39685, 41005 and 49110 (before December 2026: the `dct:contributor` in the `Manufacturer` role, checked against 13438 and 15513) |
 | Type of subsystem | **not recorded on declarations**, derived as described below |
-| Certificate of conformity ID | `dct:relation/rdfs:member` → an `era:CertificationLevelDocument`, `dct:identifier`. Not `rdfs:label`, which most certificates lack. |
+| Certificate of conformity ID | `dct:requires/rdfs:member` (`dct:relation/rdfs:member` before December 2026) → an `era:CertificationLevelDocument`, `dct:identifier`. Not `rdfs:label`, which most certificates lack. |
 | To EC Directives / To TSIs | `dct:source` / `eli:id_local` |
 | Signatories | `prov:wasAttributedTo` → `foaf:givenName` / `foaf:familyName`, leaving out the ERADIS account that submitted the declaration (see below) |
 | Restrictions recorded | `vpa:checkedCompliance/vpa:withRestriction` → `era:nonCodedRestrictions` (directly `vpa:withRestriction` before the reload) |
@@ -199,23 +253,24 @@ Unchanged rules:
 - **Scope.** The current version of each certificate in `graph/eradis`
   (43,615). Only unpublished drafts are dropped, i.e. certificates whose only
   state is "draft". 297 certificates are "submitted".
-- **Validity is derived.** The recorded state is no guide: on 2026-11-19,
-  17,081 of the 41,101 current certificates recorded as "inForce" were past the
-  end of their validity window (before the reload, 42,088 said "amended"). The
-  explorer uses withdrawn and suspended as recorded, and otherwise the
-  `dct:valid` window (`time:hasBeginning` / `time:hasEnd`) against today's
-  date. On 2026-11-19 this gives 24,518 valid today, 17,724 expired, 713
-  suspended, 656 withdrawn and 4 not yet valid. The SPARQL computes the same
+- **Validity is derived.** The recorded state is no guide: on 2026-12-05,
+  17,338 of the 41,101 current certificates recorded as "inForce" were past the
+  end of their validity window (before the November reload, 42,088 said
+  "amended"). The explorer uses withdrawn and suspended as recorded, and
+  otherwise the validity window (`vpa:valid`, `dct:valid` before December 2026;
+  `time:hasBeginning` / `time:hasEnd`) against today's date. On 2026-12-05 this
+  gives 24,259 valid today, 17,983 expired, 713 suspended, 656 withdrawn and 4
+  not yet valid. The SPARQL computes the same
   value with `NOW()`.
 - **Dates of issue.** Each certificate records one `dct:issued` since the
   reload (1,631 recorded several before, sometimes the validity end). The
   explorer still picks the latest that is neither the validity end nor in the
   future, and the date filter matches any recorded date.
-- **Versions and citations.** 1,833 of 34,034 declaration → certificate links
+- **Versions and citations.** 1,785 of 34,102 declaration → certificate links
   point at an older version of the certificate. The replacement chains are not
   always closed, so a citation counts for every current certificate whose
   `dct:replaces*` chain reaches the cited version, exactly as in the SPARQL;
-  1,710 citations reach two current certificates. 17,097 certificates are cited
+  1,725 citations reach two current certificates. 17,112 certificates are cited
   by at least one published declaration. The two registers link both ways.
 - **Modules.** `dct:conformsTo` also points at Decision 2010/713 (the modules
   decision itself) on 4,844 certificates; it is not offered as a module.

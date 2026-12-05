@@ -29,7 +29,7 @@ WHERE {
 		?v dct:identifier ?number ; vpa:versionNumber ?value .
 		OPTIONAL { ?v era:state ?st }
 		OPTIONAL { ?v dct:issued ?date }
-		OPTIONAL { ?v dct:valid ?w . OPTIONAL { ?w time:hasBeginning/time:inXSDDate ?from } OPTIONAL { ?w time:hasEnd/time:inXSDDate ?until } }
+		OPTIONAL { ?v vpa:valid|dct:valid ?w . OPTIONAL { ?w time:hasBeginning/time:inXSDDate ?from } OPTIONAL { ?w time:hasEnd/time:inXSDDate ?until } }
 		BIND(CONCAT(?number, " · ", REPLACE(STR(?st), "^.*/", ""),
 			IF(BOUND(?from), CONCAT(" · valid ", STR(?from), IF(BOUND(?until), CONCAT(" to ", STR(?until)), " onwards")), "")) AS ?extra)
 		BIND("version" AS ?section)
@@ -53,7 +53,7 @@ WHERE {
 		# published declaration (rejected ones share the Document ID of the
 		# accepted resubmission, so they would show up twice)
 		?certificate dct:replaces* ?anyVersion .
-		?declaration dct:relation/rdfs:member ?anyVersion ;
+		?declaration (dct:requires|dct:relation)/rdfs:member ?anyVersion ;
 			dct:identifier ?value ;
 			era:state ?dst .
 		GRAPH <http://data.europa.eu/949/graph/eradis> { ?declaration a era:ECDeclaration }

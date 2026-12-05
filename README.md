@@ -55,8 +55,8 @@ the scripts that build each extract, so they stay current with the files.
 | Extract | Used by | Latest extraction | Built by |
 |---|---|---|---|
 | RINF parameter catalogue — every ERA property with a RINF index, with per-country coverage | RINF Parameter Values explorer | <!-- extract:rinf-catalog -->2026-12-05 — 293 properties (221 populated), 27 countries, 100 datasets<!-- /extract:rinf-catalog --> | `scripts/build-rinf-parameter-catalog.py`, checked nightly (see [below](#keeping-the-rinf-parameter-snapshot-fresh)) |
-| ERADIS EC declarations, organisations, TSIs and directives | ERADIS Explorer | <!-- extract:eradis-declarations -->2026-11-19 — 22,256 declarations<!-- /extract:eradis-declarations --> | `scripts/build-eradis-snapshot.py` |
-| ERADIS NoBo certificates | ERADIS Explorer | <!-- extract:eradis-certificates -->2026-11-19 — 43,615 certificates<!-- /extract:eradis-certificates --> | `scripts/build-eradis-snapshot.py` |
+| ERADIS EC declarations, organisations, TSIs and directives | ERADIS Explorer | <!-- extract:eradis-declarations -->2026-12-05 — 22,256 declarations<!-- /extract:eradis-declarations --> | `scripts/build-eradis-snapshot.py` |
+| ERADIS NoBo certificates | ERADIS Explorer | <!-- extract:eradis-certificates -->2026-12-05 — 43,615 certificates<!-- /extract:eradis-certificates --> | `scripts/build-eradis-snapshot.py` |
 | ERATV vehicle types: the search index and every type's values per configuration, with property names and ERATV numbers from the ERA ontology release | ERATV Explorer, when ERATV-KG cannot be read | <!-- extract:eratv -->2026-11-25, 4,149 vehicle types<!-- /extract:eratv --> | `scripts/build-eratv-snapshot.js` |
 
 Everything else — the Eurostat extracts included — is queried live when you run
@@ -209,8 +209,10 @@ when its tab is opened. The dev endpoint is open for anonymous reads and
 answers browsers on any origin again (it sent no CORS headers until October
 2026, and asked for a login from 2026-10-12 until November 2026), so "Run live"
 works from GitHub Pages; the snapshot keeps the page working when it doesn't.
-On 2026-11-19 snapshot and live answers matched document for document and
-field by field. ERA reloaded ERADIS-KG in November 2026 with a new certificate
+On 2026-12-05 snapshot and live answers matched document for document and
+field by field, every declaration and certificate included, after a second ERA
+reload moved the certificate links and validity windows and swapped the
+applicant and the authorised representative. ERA had first reloaded ERADIS-KG in November 2026 with a new certificate
 model (new URIs, recorded subsystem, acts cited four ways, constituents named
 in era-lex); both the snapshot and the live queries follow it. Some values are
 derived rather than recorded — a declaration's "type of subsystem" (from its

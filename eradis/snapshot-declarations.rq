@@ -32,11 +32,20 @@ WHERE {
 		vpa:versionNumber ?version ;
 		dct:issued ?issued .
 	OPTIONAL { ?declaration rdfs:seeAlso ?eradisPage }
-	# Applicant = dct:creator; authorised representative = dct:contributor in the
-	# Manufacturer role (checked against the public ERADIS pages, e.g. id=15513).
-	OPTIONAL { ?declaration dct:creator/era:roleOf ?applicantOrg }
-	OPTIONAL { ?declaration dct:contributor ?ar .
-		?ar era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer> ;
-			era:roleOf ?authorisedRepOrg }
+	# Applicant and authorised representative. Since ERA's reload after
+	# 2026-11-19, a declaration with an authorised representative records the
+	# representative as dct:creator and the applicant as its dct:contributor in
+	# the Applicant role (declarations of verification) or the Manufacturer role
+	# (of conformity, of suitability for use). Without a representative,
+	# dct:creator is the applicant. Checked against the public ERADIS pages
+	# (e.g. id=39685, 41005, 49110). Each declaration has one dct:creator and at
+	# most one such contributor.
+	OPTIONAL { ?declaration dct:creator/era:roleOf ?creatorOrg }
+	OPTIONAL { ?declaration dct:contributor ?party .
+		?party era:hasOrganisationRole ?partyRole ; era:roleOf ?partyOrg .
+		FILTER(?partyRole IN (<http://data.europa.eu/949/concepts/organisation-roles/Applicant>,
+		                      <http://data.europa.eu/949/concepts/organisation-roles/Manufacturer>)) }
+	BIND(COALESCE(?partyOrg, ?creatorOrg) AS ?applicantOrg)
+	BIND(IF(BOUND(?partyOrg), ?creatorOrg, ?noRepresentative) AS ?authorisedRepOrg)
 	OPTIONAL { ?declaration dct:description ?description }
 }
