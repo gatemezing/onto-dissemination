@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.3.1: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.3.1
+issued: 2026-05-29
+released_at: 2026-05-29T16:02:16.029Z
+change_sets:
+  - changes:
+      - text: >-
+          Added infrastructureManager cardinality [1..1] for SectionOfLine, Siding, PlatformEdge, Tunnel and RunningTrack.
+        type: [added]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:infrastructureManager
+          - era:SectionOfLine
+          - era:PlatformEdge
+          - era:RunningTrack
+      - text: Removed non-rinf properties from the rinf application guide
+        type: [removed]
+        components: [ontology, application-guides]
+        areas: [rinf]
+      - text: >-
+          Added /130 "1950 mm (Type 1)" and /140 "1600 mm (GB, CTRL, FR)" to the OtherPantographHeads concept scheme
+        type: [added]
+        components: [concept-schemes]
+        areas: [eratv, rinf]
+        terms:
+          - era-opth:OtherPantographHeads
+      - text: >-
+          Minor fix of improper SRS version on property era:etcsMVersion to 7.5.1.79
+        type: [fixed]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:etcsMVersion
+      - text: >-
+          add missing operational point types to related concept scheme: /20 "small station", /110 "technical change"
+          and /150 "over crossing"
+        type: [added]
+        components: [concept-schemes]
+        areas: [general]
+      - text: Demoted severity of era:rbcID validation from Violation to Warning
+        type: [changed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era:rbcID
+      - text: removed non-existing eratv index references.
+        type: [removed]
+        components: [ontology]
+        areas: [eratv]
+      - text: >-
+          removed /Level_1, /Level_2, /Level_3 and /None concepts from ETCSEquipmentLevels concept scheme.
+        type: [removed]
+        components: [concept-schemes]
+        areas: [eratv, evr]
+        terms:
+          - era-eeobl:ETCSEquipmentLevels
+      - text: enforce uri pattern for era:infrastructureManager values with warnings.
+        type: [changed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era:infrastructureManager
+      - text: >-
+          added concepts /229 "ESC-FR-38-LGVSE", /300 "ESC-FR-39-LGVSE" and /301 "ESC-FR-40-LGVSE" to ETCSSystemCompatibilities
+          concept scheme.
+        type: [added]
+        components: [concept-schemes]
+        areas: [eratv, rinf]
+        terms:
+          - era-esc:ETCSSystemCompatibilities

@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.1.5: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.1.5
+issued: 2025-12-17
+released_at: 2025-12-18T14:17:02.387Z
+change_sets:
+  - revision: 2025-11-27
+    changes:
+      - text: >-
+          Changed the domain of era:organisationCode from era:OrganisationRole to era:Body according to internal
+          ERA decision on November 26th, 2025.
+        type: [changed]
+        components: [ontology]
+        areas: [organisations, rinf]
+        terms:
+          - era:organisationCode
+          - era:OrganisationRole
+          - era:Body
+  - revision: 2025-11-25
+    changes:
+      - text: Added era:maxPermittedTrainLength and the respective SHACL shapes
+        type: [added]
+        components: [shapes]
+        areas: [general]
+        terms:
+          - era:maxPermittedTrainLength
+  - revision: 2025-11-21
+    changes:
+      - text: Added missing owl:SubClassOf from era:NetRelation and era:Feature.
+        type: [added]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:NetRelation
+          - era:Feature
+        mentions:
+          - owl:SubClassOf
+  - revision: 2025-11-19
+    changes:
+      - text: >-
+          Removed rdf:type owl:FunctionalProperty from era:wheelSetGauge and era:gaugingCheckLocation (issue 205)
+        type: [removed]
+        components: [ontology]
+        areas: [rinf, eratv, evr]
+        terms:
+          - era:wheelSetGauge
+          - era:gaugingCheckLocation
+        mentions:
+          - rdf:type
+          - owl:FunctionalProperty
+  - revision: 2025-11-17
+    changes:
+      - text: >-
+          Created era:partOfTENT, era:typeOfTraffic, and era:europeanTransportCorridor
+        type: [added]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:partOfTENT
+          - era:typeOfTraffic
+          - era:europeanTransportCorridor
+  - revision: 2025-11-12
+    changes:
+      - text: Added era:XMLName annotations to new properties
+        type: [added]
+        components: [ontology]
+        areas: [general]
+        terms:
+          - era:XMLName
+  - revision: 2025-10-31
+    changes:
+      - text: >-
+          Created the TrainDetectionSystemsSpecificChecks SKOS ConceptScheme and the respective SKOS Concepts
+        type: [added]
+        components: [concept-schemes]
+        areas: [rinf]
+        terms:
+          - era-tdssc:TrainDetectionSystemsSpecificChecks
+  - revision: 2025-10-29
+    changes:
+      - text: >-
+          Added era:exemptSpecialVehiclesFromATO, era:exemptSpecialVehiclesFromRMR, and era:exemptSpecialVehiclesFromETCS,
+          along with the respective SHACL shapes
+        type: [added]
+        components: [shapes]
+        areas: [general]
+        terms:
+          - era:exemptSpecialVehiclesFromATO
+          - era:exemptSpecialVehiclesFromRMR
+          - era:exemptSpecialVehiclesFromETCS
+  - revision: 2025-10-22
+    changes:
+      - text: Added shapes for missing classes
+        type: [added]
+        components: [shapes]
+        areas: [general]
+      - text: Added shapes for time related classes and property
+        type: [added]
+        components: [shapes]
+        areas: [general]
+      - text: Renamed metadata version for v3.1.5
+        type: [renamed]
+        components: [release-metadata]
+        areas: [general]

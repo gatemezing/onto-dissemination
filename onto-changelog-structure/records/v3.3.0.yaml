@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.3.0: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.3.0
+issued: 2026-05-19
+released_at: 2026-05-19T09:46:54.747Z
+change_sets:
+  - revision: 2026-05-18
+    changes:
+      - text: >-
+          Changed `era:protectionLegacySystem` `era:inSkosConceptScheme` to `http://data.europa.eu/949/concepts/train-protection-legacy-systems/TrainProtectionLegacySystems`.
+        type: [changed]
+        components: [concept-schemes]
+        areas: [rinf, eratv, evr]
+        terms:
+          - era:protectionLegacySystem
+        mentions:
+          - era:inSkosConceptScheme
+      - text: Removed ERATV-specific rules from the RINF application guide.
+        type: [removed]
+        components: [application-guides]
+        areas: [rinf, eratv]
+      - text: >-
+          Added missing Spain specific concepts to `era-tdssc:TrainDetectionSystemsSpecificChecks`.
+        type: [added]
+        components: [concept-schemes]
+        areas: [rinf]
+        terms:
+          - era-tdssc:TrainDetectionSystemsSpecificChecks
+      - text: integrated first version of evr and eradis extensions
+        type: [added]
+        components: [ontology]
+        areas: [evr, eradis]
+  - revision: 2026-05-12
+    changes:
+      - text: >-
+          Removed `rdf:type owl:FunctionalProperty` from `era:trainDetectionSystemSpecificCheck`.
+        type: [removed]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:trainDetectionSystemSpecificCheck
+        mentions:
+          - rdf:type
+          - owl:FunctionalProperty
+      - text: >-
+          Removed `era:XMLName` for `era:maxFlangeHeight` and `era:maxDistConsecutiveAxle` as deprecated in RINF.
+        type: [removed]
+        components: [ontology]
+        areas: [rinf, eratv]
+        terms:
+          - era:maxFlangeHeight
+          - era:maxDistConsecutiveAxle
+        mentions:
+          - era:XMLName

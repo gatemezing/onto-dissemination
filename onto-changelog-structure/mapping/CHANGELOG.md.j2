@@ -1,0 +1,35 @@
+{#- CHANGELOG.md, built from the YAML records by scripts/changelog_records.py. The layout is the one ERA's
+    CHANGELOG.md has used since v3.1.0: release, release candidate, register or tool section, dated revision.
+    The headings each block needs are worked out in Python (markdown_model); this template only prints. -#}
+<!-- GENERATED from the YAML change log records by changelog_records.py. Edit the records, then rebuild: an edit here is lost. -->
+# Change Log
+
+All notable changes to this project will be documented in this file, specifically the ones related to the releases of the ontology.
+
+---
+{% for r in releases %}
+
+## [{{ r.version }}] - {{ r.date }}
+{% if r.notes %}
+
+See notes [here]({{ r.notes }})
+{% endif %}
+{% for b in r.blocks %}
+{% for h in b.headings %}
+
+{{ h }}
+{% endfor %}
+
+{% if b.table %}
+| Change | Reported by | Fixed in |
+| --- | --- | --- |
+{% for c in b.changes %}
+| {{ c.text }} | {{ c.reported_by }} | {{ c.fixed_in }} |
+{% endfor %}
+{% else %}
+{% for c in b.changes %}
+- {{ c.text }}
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% endfor %}

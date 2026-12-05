@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.1.4: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.1.4
+issued: 2025-10-17
+released_at: 2025-10-17T16:14:22.847Z
+change_sets:
+  - revision: 2025-10-17
+    changes:
+      - text: >-
+          Added era:RunningTrack as domain of era:vehiclesCompatibleTrafficLoad and era:vehicleTypesCompatibleTrafficLoad
+        type: [added]
+        components: [ontology]
+        areas: [eratv, rinf]
+        terms:
+          - era:RunningTrack
+          - era:vehiclesCompatibleTrafficLoad
+          - era:vehicleTypesCompatibleTrafficLoad
+      - text: Added shapes for era:subsidiaryLocationCode
+        type: [added]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era:subsidiaryLocationCode
+  - revision: 2025-10-08
+    changes:
+      - text: >-
+          Added missing annotations of deprecated properties with dcterms:isReplacedBy for era:passesThroughTunnel
+          and era:platformEdge.
+        type: [added]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:passesThroughTunnel
+          - era:platformEdge
+        mentions:
+          - dct:isReplacedBy
+  - revision: 2025-10-07
+    changes:
+      - text: >-
+          Modified range of era:offsetFromOrigin to be xsd:double (see issue Gitlab #165)
+        type: [changed]
+        components: [ontology]
+        areas: [general]
+        terms:
+          - era:offsetFromOrigin
+        mentions:
+          - xsd:double
+      - text: Updated the appropriate SHACL file
+        type: [changed]
+        components: [shapes]
+        areas: [general]
+  - revision: 2025-09-21
+    changes:
+      - text: Added era:inNUTS3 and era:passengerFlag with domain era:PrimaryLocation.
+        type: [added]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:inNUTS3
+          - era:passengerFlag
+          - era:PrimaryLocation
+      - text: >-
+          Added corresponding shapes in the file era-shacl/RINF-primary-location.ttl
+        type: [added]
+        components: [shapes]
+        areas: [rinf]
+  - revision: 2025-09-22
+    changes:
+      - text: Created SHACL validation for era:permitUseReflectivePlates
+        type: [added]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era:permitUseReflectivePlates
+  - revision: 2025-09-10
+    changes:
+      - text: >-
+          Added skos:altLabel, new comment, and dcterms:source to era:redLightsRequired
+        type: [added]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:redLightsRequired
+        mentions:
+          - skos:altLabel
+          - dct:source
+  - revision: 2025-09-08
+    changes:
+      - text: >-
+          Added missing era:leagalDeadline for era:lineNationalId, era:startLocation, era:lineReferenceTunnelEnd,
+          era:contactStripMaterialMetallicContent, era:hasEtcsNationalPacket44, and era:maximumInterferenceCurrentEvaluation
+        type: [added]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:leagalDeadline
+          - era:lineNationalId
+          - era:startLocation
+          - era:lineReferenceTunnelEnd
+          - era:contactStripMaterialMetallicContent
+          - era:hasEtcsNationalPacket44
+          - era:maximumInterferenceCurrentEvaluation

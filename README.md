@@ -531,8 +531,13 @@ in [interop-europe/answers.md](interop-europe/answers.md)).
   change types, components and railway areas, SHACL shapes, the change log of
   every release to v4.0.0 as Turtle, the competency queries (changes between two
   dates, since a release, history of a term), how `ontology.ttl` links to it, and
-  the ERA Ontology Changes viewer. `python3 onto-changelog-structure/scripts/check.py`
-  reruns the validation (needs Java, ROBOT and pyshacl).
+  the ERA Ontology Changes viewer. One YAML record per release
+  (`records/`, checked by a JSON Schema) is the single source: a JSON-LD
+  context maps it to `changelog.ttl` and templates render `CHANGELOG.md`, so the
+  two cannot disagree. `python3 onto-changelog-structure/scripts/changelog_records.py build`
+  regenerates every output and `... check` (run by CI) refuses a stale one;
+  `python3 onto-changelog-structure/scripts/check.py` reruns the OWL and SHACL
+  validation (needs Java, ROBOT and pyshacl).
 - `website/` — draft text and architecture diagram for an ERA Knowledge Graph
   web page.
 - `.claude/skills/era-graph/` — what was measured about querying the ERA graph

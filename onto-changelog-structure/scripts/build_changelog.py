@@ -3,9 +3,15 @@
 DCTERMS and the chg: vocabulary of this folder, plus the same records as JSON for the viewer.
 
 Usage (from anywhere):
-    python3 -I scripts/build_changelog.py --fetch     download the sources at the pinned tag, then build
-    python3 -I scripts/build_changelog.py             build from the sources already in .sources/
+    python3 -I scripts/build_changelog.py --fetch     download the sources at the pinned tag, then report
+    python3 -I scripts/build_changelog.py             report on the sources already in .sources/
+    python3 -I scripts/build_changelog.py --data      also write data/changelog.ttl and the viewer from CHANGELOG.md
+
+In this folder the YAML records (records/, scripts/changelog_records.py) are the source of data/ and of the
+viewer, so by default this script writes only results/build-report.md. It is the path for a change log still
+written as Markdown, and `changelog_records.py migrate` uses it to bootstrap the records.
 Options:
+    --data               write data/changelog.ttl and ontology-changes.html too (from CHANGELOG.md)
     --ref v4.0.0         the git ref of the ERA ontology repository to read (default: the pinned tag)
     --sources DIR        where the downloaded sources are kept (default: .sources/ in this folder)
     --date YYYY-MM-DD    the date recorded for this conversion (default: today), so a rerun is reproducible
@@ -796,16 +802,18 @@ def main():
     ap.add_argument("--ref", default=PINNED_REF)
     ap.add_argument("--sources", type=pathlib.Path, default=HERE / ".sources")
     ap.add_argument("--date", default=datetime.date.today().isoformat())
+    ap.add_argument("--data", action="store_true", help="also write data/changelog.ttl and the viewer from CHANGELOG.md")
     a = ap.parse_args()
     if a.fetch:
         fetch(a.ref, a.sources)
     src = load_sources(a.sources)
     g, payload, findings, stats, header = build(src, a.date)
-    write_turtle(g)
-    write_viewer(payload)
+    if a.data:
+        write_turtle(g)
+        write_viewer(payload)
     write_report(payload, findings, stats, header)
     print(f"{len(payload['versions'])} versions, {len(payload['sets'])} change sets, {stats['changes']} changes, "
-          f"{len(g)} triples -> data/changelog.ttl, {VIEWER.name}, results/build-report.md")
+          f"{len(g)} triples -> " + (f"data/changelog.ttl, {VIEWER.name}, " if a.data else "") + "results/build-report.md")
 
 
 if __name__ == "__main__":

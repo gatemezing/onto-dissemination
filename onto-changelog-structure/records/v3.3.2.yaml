@@ -1,0 +1,142 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.3.2: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.3.2
+issued: 2026-06-25
+released_at: 2026-06-26T09:12:10.390Z
+change_sets:
+  - changes:
+      - text: >-
+          Introduced ERATV `era:minInServiceWheelDiameter` property to distinguish RINF and ERATV semantics.
+        type: [added]
+        components: [ontology]
+        areas: [rinf, eratv]
+        terms:
+          - era:minInServiceWheelDiameter
+      - text: Update Application Guide ERA/ERTMS/033281 v5.0 link.
+        type: [changed]
+        components: [application-guides]
+        areas: [general]
+      - text: >-
+          Fixed `era-sh:AccelerationLevelCrossingApplicability` (1.1.1.1.7.3) SPARQL constraint to require the value
+          only when `era:hasLevelCrossings` is `true`, instead of whenever the boolean had any value ([#755](https://gitlab.com/era-europa-eu/private/OPDU/SOT/era-ontology/support-and-maintenance/-/issues/755)).
+        type: [fixed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era-sh:AccelerationLevelCrossingApplicability
+          - era:hasLevelCrossings
+        issues:
+          - https://gitlab.com/era-europa-eu/private/OPDU/SOT/era-ontology/support-and-maintenance/-/issues/755
+      - text: Fix `era-sh:GaugingCheckLocationShape` pattern to allow negative values.
+        type: [fixed]
+        components: [shapes]
+        areas: [general]
+        terms:
+          - era-sh:GaugingCheckLocationShape
+      - text: Added `:541` (ZOV 7) to `GaugingProfiles` concept scheme.
+        type: [added]
+        components: [concept-schemes]
+        areas: [eratv, evr, rinf]
+        terms:
+          - era-gaugings:GaugingProfiles
+      - text: Added `:0` (0 mm) back to `PlatformHeights` concept scheme.
+        type: [added]
+        components: [concept-schemes]
+        areas: [eratv, rinf]
+        terms:
+          - era-ph:PlatformHeights
+      - text: More precise scope note for `era:atoGradeAutomation`.
+        type: [changed]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:atoGradeAutomation
+      - text: Clarify applicability of ERA principles for ontology extensions.
+        type: [changed]
+        components: [ontology]
+        areas: [general]
+      - text: Removed RINF-specific classes from the EVR application guide.
+        type: [removed]
+        components: [ontology, application-guides]
+        areas: [rinf, evr]
+      - text: Enforce [1..1] cardinality for era:inCountry for era:SectionOfLine.
+        type: [changed]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:inCountry
+          - era:SectionOfLine
+      - text: >-
+          Removed `skos:altLabel` values from concepts that they were redundant with their respective `skos:prefLabel`.
+        type: [removed]
+        components: [concept-schemes]
+        areas: [general]
+        mentions:
+          - skos:altLabel
+          - skos:prefLabel
+      - text: Added `:80` (760 mm) to `NominalTrackGauges` concept scheme.
+        type: [added]
+        components: [concept-schemes]
+        areas: [eratv, evr, rinf]
+        terms:
+          - era-ntg:NominalTrackGauges
+      - text: Added `:revocationRequested` to the `DocStates` concept scheme.
+        type: [added]
+        components: [concept-schemes]
+        areas: [organisations]
+        terms:
+          - era-doc-states:DocStates
+      - text: Completed the `OrgRoles` concept scheme with missing roles.
+        type: [added]
+        components: [concept-schemes]
+        areas: [organisations]
+        terms:
+          - era-organisation-roles:OrgRoles
+      - text: Regenerated the `VehicleTypeConfigurations` concept scheme.
+        type: [changed]
+        components: [concept-schemes]
+        areas: [eratv]
+        terms:
+          - era-vtc:VehicleTypeConfigurations
+      - text: Relaxed cardinality validation on era:Body properties.
+        type: [changed]
+        components: [shapes, ontology]
+        areas: [organisations]
+        terms:
+          - era:Body
+      - text: Added the `ComplianceCheckResult` concept scheme.
+        type: [added]
+        components: [concept-schemes]
+        areas: [general]
+        terms:
+          - era-compliance:ComplianceCheckResult
+      - text: Adapted ERADIS shapes to comply with Article 7.
+        type: [changed]
+        components: [shapes]
+        areas: [eradis]
+      - text: >-
+          Adapted `PermissionTypes` concept scheme to follow API/APOM modelling for EVR and ERADIS.
+        type: [changed]
+        components: [concept-schemes]
+        areas: [evr, eradis]
+        terms:
+          - era-permission-types:PermissionTypes
+      - text: Added new case constraints for EVR and ERADIS.
+        type: [added]
+        components: [shapes]
+        areas: [evr, eradis]
+      - text: >-
+          Added constraint to enforce era:validity consistency between parent and child infrastructure elements.
+        type: [added]
+        components: [shapes]
+        areas: [general]
+        terms:
+          - era:validity
+      - text: Deprecated `era:conditionsUseReflectivePlates`
+        type: [deprecated]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:conditionsUseReflectivePlates

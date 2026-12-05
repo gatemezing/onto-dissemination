@@ -1,0 +1,300 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.1.8: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.1.8
+issued: 2026-03-03
+released_at: 2026-03-03T11:05:35.970Z
+change_sets:
+  - revision: 2026-03-03
+    changes:
+      - text: >-
+          Fixed `HasPartTrackOP` SPARQL constraint: replaced broken `UNION`/`FILTER` pattern with `rdf:type/rdfs:subClassOf*`
+          property path for matching `era:Track` and its subclasses.
+        type: [fixed]
+        components: [shapes, ontology]
+        areas: [rinf]
+        terms:
+          - era:Track
+          - era-sh:HasPartTrackOP
+        mentions:
+          - rdf:type
+      - text: >-
+          Added `era-op-types:140` (domestic border points) to the exclusion list in `HasPartTrackOP` SPARQL constraint.
+        type: [added]
+        components: [shapes, concept-schemes]
+        areas: [rinf]
+        terms:
+          - era-op-types:140
+          - era-sh:HasPartTrackOP
+  - revision: 2026-03-02
+    changes:
+      - text: >-
+          Made several ETCS properties, `geosparql:asWKT` and `era:rbcID` future-required (warning level).
+        type: [changed]
+        components: [shapes, ontology]
+        areas: [rinf]
+        terms:
+          - era:rbcID
+        mentions:
+          - geosparql:asWKT
+      - text: >-
+          Added missing SHACL shape for `era:existenceOfIndustrialRisk` (1.1.0.0.1.1) targeting `SectionOfLine`
+          and `CommonCharacteristicsSubset`.
+        type: [added]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era:existenceOfIndustrialRisk
+          - era:SectionOfLine
+          - era:CommonCharacteristicsSubset
+  - revision: 2026-02-27
+    changes:
+      - text: >-
+          Updated domain definitions of properties with `era:rinfIndex` in the range 1.1.1.3.2.1–1.1.1.3.2.15 and
+          1.1.1.3.2.16.1–1.1.1.3.2.16.13 (excluding 1.1.1.3.2.16): replaced `era:Track`/`era:RunningTrack` with
+          `era:ETCS` in `owl:unionOf` domain expressions.
+        type: [changed]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:Track
+          - era:RunningTrack
+          - era:ETCS
+        mentions:
+          - era:rinfIndex
+          - owl:unionOf
+      - text: Changed `rdfs:range` of `era:canonicalURI` to `rdfs:Resource`.
+        type: [changed]
+        components: [ontology]
+        areas: [general]
+        terms:
+          - era:canonicalURI
+        mentions:
+          - rdfs:range
+          - rdfs:Resource
+  - revision: 2026-02-26
+    changes:
+      - text: >-
+          Moved `rdfs:label` SHACL constraint to `era:InfrastructureElement` level, removing redundant per-subclass
+          bindings (Bridge, LevelCrossing, SpecialArea, SpecialTunnelArea, Switch) and replacing the dedicated LinearPositioningSystem
+          Label shape with the generic RdfsLabel shape.
+        type: [moved]
+        components: [shapes, ontology]
+        areas: [rinf]
+        terms:
+          - era:InfrastructureElement
+          - era:LevelCrossing
+          - era:SpecialArea
+          - era:SpecialTunnelArea
+          - era:LinearPositioningSystem
+          - era-sh:RdfsLabel
+        mentions:
+          - rdfs:label
+      - text: >-
+          Added RINF concept `era-lrs:100` "None" and renamed `era-lrs-eratv:None` prefLabel to "None - eratv" to
+          disambiguate RINF and ERATV None concepts in LegacyRadioSystems.
+        type: [added, renamed]
+        components: [concept-schemes]
+        areas: [rinf, eratv, evr]
+        terms:
+          - era-lrs:100
+          - era-lrs-eratv:None
+          - era-lrs:LegacyRadioSystems
+  - revision: 2026-02-25
+    changes:
+      - text: >-
+          Restricted `MaxPermittedTrainLengthApplicability` SPARQL constraint to only check tracks that are part
+          of a `era:SectionOfLine` ([#285](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/285)).
+        type: [changed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era:SectionOfLine
+          - era-sh:MaxPermittedTrainLengthApplicability
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/285
+      - text: Corrected URIs of referenced concept schemes from the ERA Ontology.
+        type: [fixed]
+        components: [concept-schemes]
+        areas: [general]
+      - text: Corrected URIs of referenced shapes from the ERA Ontology.
+        type: [fixed]
+        components: [shapes]
+        areas: [general]
+      - text: Added missing backward relationships to ERA Ontology from shapes.
+        type: [added]
+        components: [shapes]
+        areas: [general]
+  - revision: 2026-02-24
+    changes:
+      - text: Removed `dcterms:relation` to non-existing `era:bridgeWindRestriction`.
+        type: [removed]
+        components: [ontology]
+        areas: [general]
+        terms:
+          - era:bridgeWindRestriction
+        mentions:
+          - dct:relation
+      - text: >-
+          Fixed `REGEX` type error in SKOS concept scheme SPARQL constraints: wrapped IRI-typed `?concept` in `STR()`
+          so `REGEX` receives an `xsd:string` as required by SPARQL 1.1 ([#276](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/276)).
+        type: [fixed]
+        components: [shapes, concept-schemes]
+        areas: [general]
+        mentions:
+          - xsd:string
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/276
+      - text: >-
+          Fixed `SolNatureApplicability` SPARQL constraint to also match tracks linked via `era:hasPart` (not only
+          the deprecated `era:track`) ([#275](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/275)).
+        type: [fixed]
+        components: [shapes, ontology]
+        areas: [rinf]
+        terms:
+          - era:hasPart
+          - era:track
+          - era-sh:SolNatureApplicability
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/275
+      - text: >-
+          Fixed `EddyCurrentBrakingConditionsDocumentApplicability` SPARQL constraint to use concept URIs from the
+          `eddy-current-braking` scheme instead of `magnetic-braking` ([#273](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/273)).
+        type: [fixed]
+        components: [shapes, concept-schemes]
+        areas: [rinf]
+        terms:
+          - era-sh:EddyCurrentBrakingConditionsDocumentApplicability
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/273
+      - text: >-
+          Fixed `NoRepeatedTrackIdsSoL` SPARQL constraint: removed wrongful `a era:OperationalPoint` type checks,
+          as the constraint targets `era:SectionOfLine` subjects ([#270](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/270)).
+        type: [fixed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era:OperationalPoint
+          - era:SectionOfLine
+          - era-sh:NoRepeatedTrackIdsSoL
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/270
+      - text: >-
+          Added "passenger stop" (`era-op-types:70`) to the exclusion list in `HasPartTrackOP` SPARQL constraint
+          ([#269](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/269)).
+        type: [added]
+        components: [shapes, concept-schemes]
+        areas: [rinf]
+        terms:
+          - era-op-types:70
+          - era-sh:HasPartTrackOP
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/269
+      - text: >-
+          Removed `owl:FunctionalProperty` from `era:lineReferenceTunnelStart` and `era:lineReferenceTunnelEnd`,
+          and removed the corresponding `sh:maxCount 1` SHACL constraints, as tunnels may span multiple tracks ([#263](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/263)).
+        type: [removed]
+        components: [shapes, ontology]
+        areas: [rinf]
+        terms:
+          - era:lineReferenceTunnelStart
+          - era:lineReferenceTunnelEnd
+        mentions:
+          - owl:FunctionalProperty
+          - sh:maxCount
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/263
+  - revision: 2026-02-23
+    changes:
+      - text: >-
+          Fixed SPARQL constraint messages: ensure `?label`-like variables are always bound using `COALESCE`, preventing
+          message construction failures when no label exists ([#264](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/264)).
+        type: [fixed]
+        components: [shapes]
+        areas: [general]
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/264
+      - text: >-
+          Added `?path` binding to all SPARQL constraint `SELECT` clauses, enabling SHACL result paths to be reported
+          in validation results ([#265](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/265)).
+        type: [added]
+        components: [shapes]
+        areas: [general]
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/265
+      - text: >-
+          Moved `sh:severity` from `sh:SPARQLConstraint` instances to `sh:NodeShape` definitions to comply with
+          the SHACL specification (domain of `sh:severity` is `sh:Shape`). Created dedicated `*SPARQLWarning` NodeShapes
+          for constraints with `sh:Warning` severity ([#280](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/280)).
+        type: [moved]
+        components: [shapes]
+        areas: [general]
+        mentions:
+          - sh:severity
+          - sh:SPARQLConstraint
+          - sh:NodeShape
+          - sh:Shape
+          - sh:Warning
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/280
+      - text: >-
+          Fixed `conditionsAppliedRegenerativeBraking` applicability constraint to also check the `conditionalRegenerativeBrake`
+          value, excluding cases where regenerative braking is not applicable or not present ([#268](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/268)).
+        type: [fixed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era:conditionsAppliedRegenerativeBraking
+          - era:conditionalRegenerativeBrake
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/268
+      - text: >-
+          Fixed `NoRepeatedPlatformIdsOP` SPARQL constraint to correctly detect duplicate `platformId` values ([#271](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/271)).
+        type: [fixed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era-sh:NoRepeatedPlatformIdsOP
+          - era:platformId
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/271
+      - text: >-
+          Fixed `NoRepeatedSidingIds` SPARQL constraint to correctly detect duplicate `sidingId` values ([#272](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/272)).
+        type: [fixed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era-sh:NoRepeatedSidingIds
+          - era:sidingId
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/272
+      - text: >-
+          Fixed HABD SPARQL constraints: added missing `$this` in SELECT clauses ([#274](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/274)).
+        type: [fixed]
+        components: [shapes]
+        areas: [general]
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/274
+      - text: >-
+          Fixed `SoLTrackDirectionMaxCount` SPARQL constraint to use `STR()` for IRI comparison in duplicate track
+          direction filter ([#277](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/277)).
+        type: [fixed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era-sh:SoLTrackDirectionMaxCount
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/277
+      - text: >-
+          Fixed unbound variables in SPARQL constraint `SELECT` clauses: bound `?uopid` in `ReferenceBorderPointApplicability`,
+          removed unbound `?value` from `NoRepeatedTrackIdsSoL`, and fixed `?opLabel` to `?slLabel` with `COALESCE`
+          in `SubsidiaryLocationTypeSKOS` ([#278](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/278)).
+        type: [fixed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era-sh:ReferenceBorderPointApplicability
+          - era-sh:NoRepeatedTrackIdsSoL
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/278

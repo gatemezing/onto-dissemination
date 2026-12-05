@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.1.7: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.1.7
+issued: 2026-02-20
+released_at: 2026-02-20T15:27:45.313Z
+change_sets:
+  - revision: 2026-02-19
+    changes:
+      - text: >-
+          Removed restriction 1:1 for `era:linesideDistanceIndicationAppearance` and updated the list of SKOS values
+          ([#252](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/252)).
+        type: [removed, changed]
+        components: [concept-schemes]
+        areas: [general]
+        terms:
+          - era:linesideDistanceIndicationAppearance
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/issues/252
+  - revision: 2026-02-17
+    changes:
+      - text: >-
+          Created rdfs:seeAlso for mentions of see: inside skos:scopeNote to streamline the references.
+        type: [added]
+        components: [ontology]
+        areas: [general]
+        mentions:
+          - rdfs:seeAlso
+          - skos:scopeNote
+      - text: >-
+          Fixed missing era:applicable values for era:platformHeight and era:rbcPhone.
+        type: [fixed]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:platformHeight
+          - era:rbcPhone
+        mentions:
+          - era:applicable
+  - revision: 2026-02-16
+    changes:
+      - text: Added the property era:alternativeCode for managing RISC code for OCR+.
+        type: [added]
+        components: [ontology]
+        areas: [organisations, ocr]
+        terms:
+          - era:alternativeCode
+  - revision: 2026-02-13
+    changes:
+      - text: >-
+          Introduced class era:Activity as subclass of prov:Activity to support ERA-specific activity modelling.
+        type: [added]
+        components: [ontology]
+        areas: [general]
+        terms:
+          - era:Activity
+        mentions:
+          - prov:Activity
+      - text: >-
+          Introduced SKOS concept scheme era-act:Activities for typing ERA activities.
+        type: [added]
+        components: [concept-schemes]
+        areas: [general]
+        terms:
+          - era-act:Activities
+      - text: >-
+          Added concept era-act:RevocationCodeActivity to classify revocation events.
+        type: [added]
+        components: [concept-schemes]
+        areas: [organisations]
+        terms:
+          - era-act:RevocationCodeActivity
+      - text: >-
+          Added object property era:changeActivity to link ERA resources (e.g. Body) to change activities.
+        type: [added]
+        components: [ontology]
+        areas: [general]
+        terms:
+          - era:changeActivity
+      - text: >-
+          Added datatype property era:revokedCode (xsd:string) to represent the revoked organisation code value.
+        type: [added]
+        components: [ontology]
+        areas: [organisations]
+        terms:
+          - era:revokedCode
+        mentions:
+          - xsd:string
+      - text: Adopted dct:valid to express the effective date of the revocation.
+        type: [changed]
+        components: [ontology]
+        areas: [organisations]
+        mentions:
+          - dct:valid
+      - text: >-
+          Clarified alignment with PROV-O (activities correspond to prov:Activity).
+        type: [changed]
+        components: [ontology]
+        areas: [general]
+        mentions:
+          - prov:Activity
+  - revision: 2026-02-04
+    changes:
+      - text: >-
+          Added vs:term_status \"unstable\" to era:exemptSpecialVehiclesFromATO, era:exemptSpecialVehiclesFromETCS
+          and era:exemptSpecialVehiclesFromRMR.
+        type: [added]
+        components: [ontology]
+        areas: [general]
+        terms:
+          - era:exemptSpecialVehiclesFromATO
+          - era:exemptSpecialVehiclesFromETCS
+          - era:exemptSpecialVehiclesFromRMR
+        mentions:
+          - vs:term_status
+      - text: >-
+          Added skos:editorialNote indicating that these three properties will be reviewed after the vote of the
+          CCS TSI next amendment.
+        type: [added]
+        components: [ontology]
+        areas: [legislation]
+        mentions:
+          - skos:editorialNote
+  - revision: 2026-01-28
+    changes:
+      - text: Changed the range of era:trainIntegrityOnBoardRequired to xsd:boolean.
+        type: [changed]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:trainIntegrityOnBoardRequired
+        mentions:
+          - xsd:boolean
+      - text: >-
+          Removed the legacy enumerated values (\"Y\",\"N\",\"Optional\") from the ontology.
+        type: [removed]
+        components: [ontology]
+        areas: [general]
+      - text: Updated SHACL validation to require a boolean value (true/false).
+        type: [changed]
+        components: [shapes]
+        areas: [general]
+      - text: >-
+          Aligned the parameter with its RINF definition as a binary required / not required indication.
+        type: [changed]
+        components: [ontology]
+        areas: [rinf]
+      - text: Updated version number to v3.1.7 and prior version to v3.1.6
+        type: [changed]
+        components: [release-metadata]
+        areas: [general]

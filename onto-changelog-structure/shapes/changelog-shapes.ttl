@@ -7,6 +7,7 @@
 # Validate:  pyshacl -s shapes/changelog-shapes.ttl -e vocabulary/chg-concepts.ttl data/changelog.ttl
 
 @prefix chg:   <http://data.europa.eu/dy6/def/chg/> .
+@prefix adms:  <http://www.w3.org/ns/adms#> .
 @prefix chgsh: <http://data.europa.eu/dy6/def/chg/shapes/> .
 @prefix chgct: <http://data.europa.eu/dy6/id/concepts/change-types/> .
 @prefix chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/> .
@@ -34,8 +35,15 @@ chgsh:Version a sh:NodeShape ;
     sh:property [ sh:path dcat:version ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
         sh:pattern "^v[0-9]+\\.[0-9]+\\.[0-9]+(-rc\\.[0-9]+)?$" ;
         sh:message "A version has one dcat:version, the git tag: vX.Y.Z or vX.Y.Z-rc.N."@en ] ;
-    sh:property [ sh:path dct:issued ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ;
-        sh:message "A version has one dct:issued date (xsd:date)."@en ] ;
+    sh:property [ sh:path dct:issued ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "A version has at most one dct:issued date (xsd:date)."@en ] ;
+    # A version is issued, or it is still being prepared: the change log built between two releases records the
+    # changes of the next one under a version without a date, marked with the ADMS status "under development".
+    sh:xone (
+        [ sh:path dct:issued ; sh:minCount 1 ]
+        [ sh:path adms:status ; sh:hasValue <http://purl.org/adms/status/UnderDevelopment> ]
+    ) ;
+    sh:message "A version has a dct:issued date, or, while it is prepared, adms:status UnderDevelopment: one of the two."@en ;
     sh:property [ sh:path dct:isVersionOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue <http://data.europa.eu/949/> ;
         sh:message "A version is a version of the ERA ontology, <http://data.europa.eu/949/>."@en ] ;
     sh:property [ sh:path dcat:previousVersion ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;

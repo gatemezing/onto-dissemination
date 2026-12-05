@@ -192,10 +192,15 @@ def main():
             q = "\n".join(l.replace(*swap) if "# PARAM" in l else l for l in q.splitlines())
         rows = list(g.query(q))
         out = RESULTS / f"{name}{'-' + label.split()[-1] if swap else ''}.csv"
+        names = [str(v) for v in g.query(q).vars]
+        def cell(var, x):
+            # GROUP_CONCAT has no order in SPARQL 1.1: sort the list cells, so that the answer does not change with
+            # the order in which the triples were loaded
+            return "" if x is None else " ".join(sorted(str(x).split(" "))) if var == "names" else str(x)
         with out.open("w", newline="") as fh:
             w = csv.writer(fh)
-            w.writerow([str(v) for v in g.query(q).vars])
-            w.writerows([["" if x is None else str(x) for x in r] for r in rows])
+            w.writerow(names)
+            w.writerows([[cell(v, x) for v, x in zip(names, r)] for r in rows])
         cq.append((name, label, rows, out.name))
         print(f"      {name} ({label}): {len(rows)} rows -> results/{out.name}")
     write_readme(cq, warn)
