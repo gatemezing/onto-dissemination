@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live browser check of the RINF Value Explorer (scripts/assets/era-rinf-value-explorer.html),
+"""Live browser check of the RINF Value Explorer (built into scripts/assets/era-rinf-value-explorer.html),
 against graph.data.era.europa.eu:
 
 - the map follows the parameter: change it and run again, and the map is redrawn for the
@@ -13,12 +13,12 @@ against graph.data.era.europa.eu:
 The failures are injected (HTTP 503) for chosen queries; everything else is live.
 Needs Playwright (pip install playwright && playwright install chromium).
 
-Usage: python3 scripts/tests/value_explorer_check.py
+Usage: python3 rinf-value-source/test/live_check.py     (or, in rinf-value-source: npm run test:live)
 """
 import datetime, functools, http.server, json, pathlib, socketserver, sys, threading, urllib.request
 from playwright.sync_api import sync_playwright
 
-ASSETS = pathlib.Path(__file__).resolve().parent.parent / "assets"
+ASSETS = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "assets"
 ENDPOINT = "https://graph.data.era.europa.eu/repositories/rinf-plus"
 
 

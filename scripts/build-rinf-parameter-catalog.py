@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the parameter catalogue embedded in era-rinf-value-explorer.html.
+"""Rebuild the parameter catalogue of the RINF Value Explorer.
 
 The app ships with a snapshot of every ERA property that carries an
 era:rinfIndex, plus the country -> national-dataset map, so that it opens
@@ -8,16 +8,20 @@ Re-run this when ERA publishes new parameters or a new IM starts reporting:
 
     python3 scripts/build-rinf-parameter-catalog.py
 
-It rewrites the `const META/COUNTRIES/CATALOG` block in place and prints a
-diff summary. Nothing else in the file is touched.
+It rewrites the generated data file of the app's sources,
+rinf-value-source/src/data/catalog.generated.js (the `const META/COUNTRIES/
+DEPRECATED/CATALOG` block), rebuilds the page with
+`node rinf-value-source/build.mjs`, and prints a diff summary.
 """
 import csv, io, json, re, subprocess, sys, collections, datetime, pathlib
 import concurrent.futures as futures
 
 EP = "https://graph.data.era.europa.eu/repositories/rinf-plus"
-APP = pathlib.Path(__file__).resolve().parent / "assets" / "era-rinf-value-explorer.html"
+REPO = pathlib.Path(__file__).resolve().parent.parent
+DATA = REPO / "rinf-value-source" / "src" / "data" / "catalog.generated.js"
+BUILD = REPO / "rinf-value-source" / "build.mjs"
 
-README = APP.parent.parent.parent / "README.md"
+README = REPO / "README.md"
 
 
 def stamp_readme(key, text):
@@ -274,12 +278,9 @@ SELECT ?c ?label WHERE {
              "const DEPRECATED = " + json.dumps(deprecated, separators=(",", ":"), ensure_ascii=False) + ";\n"
              "const CATALOG = " + json.dumps(catalog, separators=(",", ":"), ensure_ascii=False) + ";\n")
 
-    html = APP.read_text()
-    pattern = re.compile(r"const META = .*?\nconst CATALOG = .*?;\n", re.S)
-    m = pattern.search(html)
-    if not m:
-        sys.exit("could not find the data block in " + str(APP))
-    prev = m.group(0)
+    prev = DATA.read_text(encoding="utf-8")
+    if not re.fullmatch(r"const META = .*?\nconst CATALOG = .*?;\n", prev, re.S):
+        sys.exit("unexpected content in " + str(DATA))
 
     # A daily unattended run must never quietly replace a good snapshot with a
     # gutted one — a half-answered endpoint would otherwise look like "most
@@ -295,14 +296,18 @@ SELECT ?c ?label WHERE {
                      f"Re-run when the endpoint is healthy, or pass --allow-shrink "
                      f"if the drop is real.")
 
-    APP.write_text(pattern.sub(lambda _: block, html, count=1))
+    DATA.write_text(block, encoding="utf-8")
+    # Rebuild the page from its sources, so the two never disagree (CI checks it with --check).
+    built = subprocess.run(["node", str(BUILD)], capture_output=True, text=True)
+    if built.returncode:
+        sys.exit("the page build failed: " + (built.stderr or built.stdout)[:600])
     stamp_readme("rinf-catalog", f"{meta['snapshot']} — {len(catalog)} properties "
                  f"({sum(1 for e in catalog if e['s'])} populated), {len(countries)} countries, "
                  f"{meta['datasets']} datasets")
     before_cat = const_of(prev, "CATALOG")
     added = {e["n"] for e in catalog} - {e["n"] for e in before_cat}
     removed = {e["n"] for e in before_cat} - {e["n"] for e in catalog}
-    print(f"\nwrote {APP.name}: {len(catalog)} properties "
+    print(f"\nwrote {DATA.name} and rebuilt the page: {len(catalog)} properties "
           f"({sum(1 for e in catalog if e['s'])} populated), {len(countries)} countries, "
           f"{meta['datasets']} datasets")
     print(f"     was {len(before_cat)} properties "
@@ -314,7 +319,7 @@ SELECT ?c ?label WHERE {
         print("     gone: " + ", ".join(sorted(removed)[:12]))
     if not added and not removed:
         print("     no parameters added or removed")
-    print("Re-run the Playwright checks before committing.")
+    print("Re-run the checks before committing: in rinf-value-source, npm test && npm run test:live")
 
 
 if __name__ == "__main__":

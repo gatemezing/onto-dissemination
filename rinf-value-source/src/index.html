@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERA RINF Parameter Values</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+<!-- @styles -->
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>ERA RINF Parameter Values</h1>
+    <p>Pick any RINF parameter — every ERA property that carries an <code>era:rinfIndex</code> — pick any set of
+       countries, and extract every distinct value actually reported, with how many resources carry it. Export as
+       CSV or Excel, optionally with a full-data sheet listing every location: country, start and end operational
+       point, that section's length, and the value. Queries <a href="https://graph.data.era.europa.eu/repositories/rinf-plus" target="_blank" rel="noopener">graph.data.era.europa.eu</a> live from your browser. The network map additionally loads
+       a plain Esri basemap, and an <a href="https://www.openrailwaymap.org/" target="_blank" rel="noopener">OpenRailwayMap</a> overlay if you turn it on, when you draw it; nothing else is sent anywhere.</p>
+  </header>
+
+  <div class="panel">
+    <h2><span class="step">1</span> RINF parameter</h2>
+    <div class="fieldHead">
+      <label class="fieldLabel" for="paramSearch">Search by RINF index, name or URI</label>
+      <label class="chk"><input type="checkbox" id="showEmpty"> include the <span id="emptyCount"></span> with no data</label>
+    </div>
+    <div id="paramWrap">
+      <input id="paramSearch" type="text" spellcheck="false" autocomplete="off" role="combobox"
+             aria-expanded="false" aria-controls="paramList" aria-autocomplete="list"
+             placeholder="Search by RINF index (1.1.1.1.2.2), name, or URI — pick as many as you need…">
+      <div id="paramList" role="listbox" aria-label="Matching RINF parameters" hidden></div>
+    </div>
+    <div id="paramChips" hidden></div>
+
+    <div id="selCard" hidden>
+      <div class="ttl" id="selTitle"></div>
+      <div class="uri" id="selUri"></div>
+      <div class="chips" id="selChips"></div>
+      <div class="def" id="selDef"></div>
+    </div>
+    <div id="paramCount"></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="step">2</span> Countries</h2>
+    <div class="fieldHead">
+      <span class="fieldLabel" id="countrySummary" aria-live="polite"></span>
+      <span class="quickActions">
+        <button type="button" class="mini" id="selAll">Select all</button>
+        <button type="button" class="mini" id="selNone">Clear</button>
+        <button type="button" class="mini" id="selInvert">Invert</button>
+      </span>
+    </div>
+    <div id="countryGrid" role="group" aria-label="Countries to include"></div>
+
+    <div id="allParamsRow" hidden>
+      <button type="button" class="btn" id="allParamsBtn">Extract every RINF parameter for this country</button>
+      <div class="moreNote" id="allParamsNote"></div>
+    </div>
+
+    <div id="scopeOpts">
+      <label class="chk"><input type="checkbox" id="breakdown" checked>
+        Per-country breakdown — one column per country, plus a matrix sheet in Excel</label>
+      <label class="chk"><input type="checkbox" id="wantDetail" checked>
+        Full-data sheet — one row per location, with country, start OP, end OP and value</label>
+    </div>
+
+    <button class="btn primary" id="runBtn" style="margin-top:16px;">Extract distinct values</button>
+    <div id="statusArea"></div>
+  </div>
+
+  <div class="panel" id="resultPanel" hidden>
+    <h2><span class="step">3</span> Results</h2>
+    <div class="statGrid">
+      <div class="statTile"><div class="n" id="statValues">–</div><div class="l" id="statValuesLabel">Distinct values</div></div>
+      <div class="statTile"><div class="n" id="statResources">–</div><div class="l">Value assignments</div></div>
+      <div class="statTile"><div class="n" id="statScope">–</div><div class="l">Scope</div></div>
+      <div class="statTile"><div class="n" id="statTime">–</div><div class="l">Query time</div></div>
+    </div>
+    <div id="coverStrip" hidden></div>
+    <div class="tableWrap"><table id="resultTable"><thead></thead><tbody></tbody></table></div>
+    <div class="moreNote" id="moreNote"></div>
+    <div class="moreNote" id="overlapNote"></div>
+    <div class="moreNote" id="detailNote"></div>
+    <div class="resultActions">
+      <button class="btn csv" id="csvBtn">Download CSV</button>
+      <button class="btn csv" id="detailCsvBtn" hidden title="One row per location, one column per RINF parameter">By location (CSV)</button>
+      <button class="btn xls" id="xlsBtn">Download Excel (.xlsx)</button>
+      <span class="grow"></span>
+      <button class="btn" id="linkBtn" title="Copy a link that reopens this exact query">Copy shareable link</button>
+    </div>
+    <details>
+      <summary>Show the SPARQL query that produced this</summary>
+      <pre class="code" id="sparqlOut"></pre>
+    </details>
+  </div>
+
+  <div class="panel" id="mapPanel" hidden>
+    <h2><span class="step">4</span> Network map</h2>
+    <div class="mapBar">
+      <span class="fieldLabel" style="margin:0">Colour the network by</span>
+      <div id="mapParamPicks" class="mapParamPicks" role="group" aria-label="Parameters to draw on the map"></div>
+      <button class="btn" id="mapBtn">Draw map</button>
+      <label class="chk" style="margin:0"><input type="checkbox" id="mapBase"> Railway overlay</label>
+      <span class="grow"></span>
+      <button type="button" class="mini" id="mapPopBtn" hidden>Open in new window ↗</button>
+      <button type="button" class="mini" id="mapReset" hidden>Reset view</button>
+    </div>
+    <div id="mapStatus" class="moreNote"></div>
+    <div id="mapWrap" hidden>
+      <div id="mapCanvas"></div>
+    </div>
+    <div id="mapLegend" hidden></div>
+    <p class="moreNote" id="mapNote"></p>
+  </div>
+
+  <details id="deprPanel" class="panel">
+    <summary id="deprSummary"></summary>
+    <p class="deprLead">Parameters marked <code>owl:deprecated</code> in the ERA ontology are no longer
+      permitted, so they are excluded from the parameter list above &mdash; you cannot select one by
+      accident. They have not disappeared from the data, though. This is what is still published,
+      measured at the catalogue snapshot.</p>
+    <div class="scrollBox"><table id="deprTable"><thead></thead><tbody></tbody></table></div>
+    <p class="deprNote" id="deprNote"></p>
+  </details>
+
+  <footer>
+    <p><strong>How “country” is defined here.</strong> RINF is published as national datasets, one named graph per
+      infrastructure manager. A country’s scope is the union of its IMs’ graphs — <span id="fMapNote"></span>.
+      This is used rather than the per-resource <code>era:inCountry</code> property because many parameters sit on
+      sub-objects that carry no country of their own: querying <code>era:maximumPermittedSpeed</code> for Austria by
+      <code>era:inCountry</code> returns <em>zero</em> values, while the dataset scope returns the real 43.</p>
+    <p><strong>An empty result is a fact, not a failure — and the tool now says which.</strong> Coverage is very
+      uneven: <em>Estonia</em> publishes <strong>56</strong> of the 294 live RINF parameters, against Ireland's 82,
+      Germany's 112, Spain's 126 and France's 148. So for most parameters a single sparse country returns nothing,
+      which used to look identical to a broken query. Every run now reports one chip per selected parameter saying
+      either how many values it found or <em>no data</em> and where, empty parameters appear as explicit rows in the
+      table rather than being omitted, and a parameter whose query got no answer is labelled <em>query failed</em>
+      so the two can never be confused — the rest of the run is still shown. The <em>By location</em> export writes
+      <code>no data</code> into the cell for the same reason.</p>
+    <p><strong>Only what is in force today.</strong> Infrastructure managers republish ahead of time: DB InfraGO
+      already carries a second copy of nearly every German section, operational point and track, valid from
+      1 January 2027, so without a rule Germany counted twice (36,441 tracks with a maximum permitted speed, of
+      which 18,215 are in force) and next year's values read as current. Every query therefore leaves out a resource
+      whose validity begins after the day you run it. Nothing else is removed: resources with no validity (ten
+      countries publish none) and ended windows stay. ETCS, contact-line, train-detection and hot-axle-box
+      sub-objects carry no validity of their own, so for those the tracks pointing at them decide.</p>
+    <p><strong>Both full-data sheets are the same rows seen two ways</strong> — long, one row per value, and wide,
+      one row per location with the parameters pivoted into columns — so they share their location block, their
+      value/label naming and their rule for dropping a column nobody filled in. A parameter that hangs off an
+      operational point leaves <em>Start OP</em> and <em>End OP</em> empty on every row, and one that hangs off a
+      section of line leaves <em>Operational point</em> empty; that column is dropped rather than shipped blank.
+      Each parameter's value column is named after the parameter itself, with a <em>— label</em> column beside it
+      wherever the ontology labels those values — which matters more than it sounds: nominal track gauge
+      <code>80</code> is the concept's identifier, and <code>760</code> is the gauge in millimetres.</p>
+    <p><strong><em>Start OP</em> and <em>End OP</em> are always <code>era:opName</code>, verbatim.</strong> For an
+      unstaffed junction, that is not always a place name: France's SNCF Réseau names 38 of its junction operational
+      points after the two lines that cross there (e.g. <code>001379-1/979000-1</code>) rather than giving them one
+      of their own — confirmed against the live graph, and unique to junctions there, never a real station. It looks
+      unusual next to a row reading <code>Haussmann-St-Lazare</code>, but it is exactly what the infrastructure
+      manager published, not a labelling failure in this tool.</p>
+    <p><strong>The network map is topology, not alignment.</strong> Sections of line now publish their own geometry
+      almost everywhere — 80,286 of 80,287 live sections, not just Croatia's 583 any more — and
+      <strong>every operational point does too</strong>, through
+      <code>era:netReference/geo:hasGeometry</code>: 101 of 101 in Estonia, 28,344 of 28,344 in Germany. This map
+      draws each section as the straight chord between its two operational points regardless, rather than that
+      now-available real curve — a simplification carried over from before section geometry was widely published,
+      not a limit of today's data. Each country is fetched on its own, with its own row cap, so one large
+      network can never crowd the others off the map, and a track's value reaches its section whichever way the
+      publisher links the two (<code>era:isPartOf</code> or <code>era:hasPart</code> — Austria, Croatia, Lithuania
+      and Luxembourg only publish the latter). It is drawn on
+      <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>, over a plain Esri basemap; the
+      “Railway overlay” checkbox adds the <a href="https://www.openrailwaymap.org/" target="_blank" rel="noopener">OpenRailwayMap</a>
+      <em>standard</em> layer for real track, station and line-number context, off by default so its own colours
+      never compete with the parameter colours you're there to read. Unlike the rest of the tool, this panel is not
+      offline and not third-party-free: it fetches map tiles from arcgisonline.com and, if you turn the overlay
+      on, openrailwaymap.org as you pan and zoom.</p>
+    <p><strong>Known limits.</strong> One dataset is not single-country: Austria’s <code>0081</code> is 99.76 % Austrian
+      (13 of 5 402 country-tagged resources are Liechtenstein, Swiss or German border objects). Liechtenstein and the
+      United Kingdom appear in the data but publish no dataset of their own, so they have no country entry. The shared
+      <code>borders</code> graph (248 border-point geometries) is counted only under “All countries”.
+      “Resources” counts distinct subjects carrying the value inside the selected scope.</p>
+    <p><strong>The full-data sheet.</strong> One row per location where the value applies. A running track hangs off
+      a section of line, giving its start and end operational point and that section's own length
+      (<code>era:lengthOfSectionOfLine</code>, RINF 1.1.0.0.0.5) alongside whichever parameter you actually picked;
+      a station track hangs off an operational point, which is named instead and carries no section length. The
+      part-whole link is read in either direction, since publishers assert one or the other. Where a
+      value sits on a shared sub-object — a contact line system, ETCS equipment, a train
+      detection system, or a trackside hot axle box detector, reused across many tracks — the row reports the track that points at it, since the
+      sub-object carries no location of its own. 216 of the 227 populated parameters have such a path; the rest
+      have the option greyed out. The row budget is split evenly across the countries you pick, so a large
+      selection never drops one of them entirely.</p>
+    <p><strong>Parameter list snapshot <span id="fSnap"></span></strong> — <span id="fCounts"></span>.
+      Value counts shown next to each parameter are RINF-wide and were measured at that snapshot; every extraction
+      you run is live against the endpoint.</p>
+    <p>← Back to the <a href="./">ERA Graph Explorer</a> (bubble-graph &ldquo;follow your nose&rdquo; demo)
+      · <a href="./exporter.html">RDF Exporter</a> (export any resource URI as RDF/XML)
+      · <a href="./rcc.html">RCC Parameters</a> (route-compatibility parameters along one national line, by kilometre)
+      · <a href="./routebook.html">Route Book</a> (TSI OPE Appendix D2 elements for one national line)
+      · <a href="./ask.html">Ask the Graph</a> (plain-language / voice questions, typed or spoken)
+      · <a href="./eurostat.html">Eurostat Exporter</a> (sections of line and TEN-T / corridor flags as CSV).</p>
+  </footer>
+</div>
+<script>
+<!-- @data -->
+<!-- @scripts -->
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-/* Tests for the RINF Value Explorer (scripts/assets/era-rinf-value-explorer.html,
+/* Tests for the RINF Value Explorer (built into scripts/assets/era-rinf-value-explorer.html,
    served as values.html): the SPARQL it sends to the ERA endpoint and the
    geometry it reads back.
 
@@ -7,43 +7,15 @@
    syntax error fails here rather than on the endpoint. What each rule is for,
    with the figures measured on the live graph, is in the page's comments.
 
-   Run:  npm install --no-save sparqljs@3.7.3 && node --test scripts/tests/value-explorer.test.js
-   The live check, in a browser against the endpoint:
-         python3 scripts/tests/value_explorer_check.py */
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('fs'), path = require('path'), vm = require('vm');
-const {Parser} = require('sparqljs');
+   Run, in rinf-value-source:  npm ci && npm test
+   The live check, in a browser against the endpoint:  npm run test:live */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import sparqljs from 'sparqljs';
+import {loadPage} from './harness.mjs';
 
-/* An element that accepts whatever the page does to it while it loads. */
-function stubElement(){
-  const store = {classList: {add(){}, remove(){}, toggle(){}, contains: () => false}, style: {}, dataset: {}};
-  return new Proxy(store, {
-    get(t, k){
-      if(k in t) return t[k];
-      if(k === 'querySelectorAll') return () => [];
-      if(k === 'querySelector' || k === 'closest') return () => stubElement();
-      if(typeof k === 'string' && /^(add|remove|set|append|insert|focus|blur|click|scroll|dispatch)/.test(k)) return () => {};
-      return undefined;
-    },
-    set(t, k, v){ t[k] = v; return true; },
-  });
-}
-const elements = new Map();
-const document = {
-  getElementById: id => elements.get(id) || elements.set(id, stubElement()).get(id),
-  addEventListener(){}, querySelector: () => null, querySelectorAll: () => [],
-  createElement: () => stubElement(), body: stubElement(), activeElement: null,
-};
-const window = {addEventListener(){}, open: () => null};
-const html = fs.readFileSync(path.join(__dirname, '../assets/era-rinf-value-explorer.html'), 'utf8');
-const ctx = vm.createContext({document, window, location: {hash: '', href: 'http://localhost/values.html'},
-  history: {replaceState(){}}, navigator: {onLine: true, clipboard: {}}, console, URL, URLSearchParams,
-  setTimeout, clearTimeout, performance, AbortController, fetch: () => Promise.reject(new Error('offline'))});
-vm.runInContext([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n'), ctx);
-const V = name => vm.runInContext(name, ctx);   // top-level const/let/function of the page
-const run = src => vm.runInContext(src, ctx);
-const parse = q => new Parser().parse(q);
+const {V, run, ctx} = loadPage();
+const parse = q => new sparqljs.Parser().parse(q);
 
 const DAY = '2026-11-26';
 const param = n => run('CATALOG').find(x => x.n === n);

@@ -491,7 +491,12 @@ in [interop-europe/answers.md](interop-europe/answers.md)).
   Member State) and `era-rinf-value-explorer-v0.html` (the first version of the
   value explorer, kept for reference). None of the three is deployed.
 - `scripts/build-rinf-parameter-catalog.py` — regenerates the parameter and
-  country/dataset snapshot embedded in the Value Explorer; see below.
+  country/dataset snapshot of the Value Explorer; see below.
+- `rinf-value-source/` — the sources, build and tests of the Value Explorer.
+  The page in `scripts/assets/era-rinf-value-explorer.html` is built from them
+  (`node rinf-value-source/build.mjs`) and is not edited by hand; CI and the
+  Pages deploy check that the two agree. See
+  [rinf-value-source/README.md](rinf-value-source/README.md).
 - `scripts/build-eradis-snapshot.py` — rebuilds the two ERADIS snapshots
   from ERADIS-KG and era-lex, with the queries in `eradis/` (about a minute,
   anonymous access to the development endpoint), and links organisations to
@@ -539,8 +544,9 @@ in [interop-europe/answers.md](interop-europe/answers.md)).
 ## Keeping the RINF parameter snapshot fresh
 
 `python3 scripts/build-rinf-parameter-catalog.py` re-derives the whole
-parameter/country catalogue from the live endpoint (~80 s) and rewrites it in
-place, reproducibly.
+parameter/country catalogue from the live endpoint (~80 s), writes it to
+`rinf-value-source/src/data/catalog.generated.js` and rebuilds the page,
+reproducibly.
 [.github/workflows/refresh-rinf-catalog.yml](.github/workflows/refresh-rinf-catalog.yml)
 runs it nightly and only commits when something actually changed — a quiet
 night leaves a "checked — no change" note rather than an empty commit. A commit

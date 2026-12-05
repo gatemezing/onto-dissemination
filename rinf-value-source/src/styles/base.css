@@ -1,0 +1,36 @@
+  :root{
+    --bg1:#0b1220; --bg2:#111a2e; --accent:#e8604f;
+    --blue:#5b9bd5; --green:#7ac36a; --teal:#5fd0ae; --orange:#f0a83a;
+    --paper:#eef2ff; --panel:rgba(16,22,38,.92); --line:rgba(255,255,255,.14);
+    --muted:#aebbdd; --danger:#f26d6d; --dim:#7d8bb0;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--bg1);}
+  body{margin:0;padding:0;min-height:100vh;
+    background-color:var(--bg1);
+    background-image:radial-gradient(1400px 900px at 50% 0%, var(--bg2), var(--bg1) 70%);
+    background-repeat:no-repeat;
+    font-family:"Segoe UI",Arial,sans-serif;color:var(--paper);}
+  #app{max-width:960px;margin:0 auto;padding:28px 20px 70px;}
+
+  header h1{font-size:23px;margin:0 0 6px;font-weight:700;
+    background:linear-gradient(90deg,#8fe3c7,#8fb3ff,#e8604f);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  header p{margin:0 0 22px;color:var(--muted);font-size:13.5px;line-height:1.55;max-width:72ch;}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);margin-bottom:16px;}
+  .panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);
+    margin:0 0 14px;font-weight:700;display:flex;align-items:center;gap:9px;}
+  .step{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;flex:none;
+    border-radius:50%;background:rgba(91,155,213,.18);border:1px solid rgba(91,155,213,.5);
+    color:var(--blue);font-size:11px;font-weight:700;letter-spacing:0;}
+
+  label.fieldLabel{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;
+    color:var(--muted);margin-bottom:8px;}
+
+  input[type=text],input[type=number],select{width:100%;background:rgba(255,255,255,.06);
+    border:1px solid var(--line);color:var(--paper);padding:10px 12px;border-radius:8px;font-size:13.5px;
+    font-family:inherit;}
+  input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:1px;}
+  select option{background:#141d33;color:var(--paper);}
+
