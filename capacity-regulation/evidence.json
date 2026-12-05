@@ -1,0 +1,634 @@
+{
+  "assessment_date": "2026-11-11",
+  "legal_baseline": {
+    "instrument": "Regulation (EU) 2026/1184",
+    "url": "https://eur-lex.europa.eu/eli/reg/2026/1184/oj/eng"
+  },
+  "ontology_baseline": {
+    "release": "v4.0.0-rc.4",
+    "released_at": "2026-10-27T19:19:49.000Z",
+    "commit": "ff594d55c447a11291a63228a10e7ce1b2318600",
+    "release_url": "https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/releases/v4.0.0-rc.4",
+    "source_url": "https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/raw/ff594d55c447a11291a63228a10e7ce1b2318600/ontology.ttl",
+    "sha256": "79fdc91d86615b18e48b77c2c7714e6dd879a16b62229b3a7a9448f63df20d4a",
+    "bytes": 3176854,
+    "triples": 57505,
+    "owl_classes": 2078,
+    "owl_object_properties": 1558,
+    "owl_datatype_properties": 1985
+  },
+  "skos_baseline": {
+    "source_url": "https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/raw/ff594d55c447a11291a63228a10e7ce1b2318600/era-skos.ttl",
+    "sha256": "78d26b86f74c5a62d6efc434e6345faf5cbea5061efeabcab46f05df7ecb4061",
+    "triples": 72502,
+    "roles": {
+      "IM": {
+        "iri": "http://data.europa.eu/949/concepts/organisation-roles/IM",
+        "declared_concept": true,
+        "scheme": [
+          "http://data.europa.eu/949/concepts/organisation-roles/OrgRoles"
+        ]
+      },
+      "ALBO": {
+        "iri": "http://data.europa.eu/949/concepts/organisation-roles/ALBO",
+        "declared_concept": true,
+        "scheme": [
+          "http://data.europa.eu/949/concepts/organisation-roles/OrgRoles"
+        ]
+      },
+      "Applicant": {
+        "iri": "http://data.europa.eu/949/concepts/organisation-roles/Applicant",
+        "declared_concept": true,
+        "scheme": [
+          "http://data.europa.eu/949/concepts/organisation-roles/OrgRoles"
+        ],
+        "scope_assessment": {
+          "existing_definition_scope": "Authorisation and ERTMS technical approval under Directive (EU) 2016/797.",
+          "capacity_applicant_scope": "Infrastructure capacity procurement under Article 3(19) of Directive 2012/34/EU.",
+          "recommendation": "Introduce a separate capacity-applicant SKOS role concept using the existing OrganisationRole pattern; do not assert exactMatch."
+        }
+      },
+      "RU": {
+        "iri": "http://data.europa.eu/949/concepts/organisation-roles/RU",
+        "declared_concept": true,
+        "scheme": [
+          "http://data.europa.eu/949/concepts/organisation-roles/OrgRoles"
+        ]
+      },
+      "REGB": {
+        "iri": "http://data.europa.eu/949/concepts/organisation-roles/REGB",
+        "declared_concept": true,
+        "scheme": [
+          "http://data.europa.eu/949/concepts/organisation-roles/OrgRoles"
+        ]
+      },
+      "NSA": {
+        "iri": "http://data.europa.eu/949/concepts/organisation-roles/NSA",
+        "declared_concept": true,
+        "scheme": [
+          "http://data.europa.eu/949/concepts/organisation-roles/OrgRoles"
+        ]
+      },
+      "SFO": {
+        "iri": "http://data.europa.eu/949/concepts/organisation-roles/SFO",
+        "declared_concept": true,
+        "scheme": [
+          "http://data.europa.eu/949/concepts/organisation-roles/OrgRoles"
+        ]
+      }
+    }
+  },
+  "relevant_declared_terms": {
+    "Body": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        {
+          "unionOf": [
+            "http://www.w3.org/ns/org#Organization",
+            "http://xmlns.com/foaf/0.1/Person"
+          ]
+        }
+      ]
+    },
+    "OrganisationRole": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "InfrastructureManager": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        "http://www.w3.org/ns/org#Organization"
+      ],
+      "http://www.w3.org/2002/07/owl#deprecated": [
+        "true"
+      ],
+      "http://purl.org/dc/terms/isReplacedBy": [
+        "http://data.europa.eu/949/Body"
+      ]
+    },
+    "role": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#ObjectProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        "http://data.europa.eu/949/Body"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://data.europa.eu/949/OrganisationRole"
+      ]
+    },
+    "roleOf": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#ObjectProperty",
+        "http://www.w3.org/2002/07/owl#FunctionalProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        "http://data.europa.eu/949/OrganisationRole"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://data.europa.eu/949/Body"
+      ]
+    },
+    "hasOrganisationRole": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#ObjectProperty",
+        "http://www.w3.org/2002/07/owl#FunctionalProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        "http://data.europa.eu/949/OrganisationRole"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://www.w3.org/2004/02/skos/core#Concept"
+      ]
+    },
+    "infrastructureManager": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#ObjectProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        {
+          "unionOf": [
+            "http://data.europa.eu/949/CommonCharacteristicsSubset",
+            "http://data.europa.eu/949/InfrastructureElement"
+          ]
+        }
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://data.europa.eu/949/OrganisationRole"
+      ]
+    },
+    "organisationCode": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#DatatypeProperty",
+        "http://www.w3.org/2002/07/owl#FunctionalProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        "http://data.europa.eu/949/Body"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://www.w3.org/2001/XMLSchema#string"
+      ]
+    },
+    "Feature": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        "http://www.opengis.net/ont/geosparql#Feature"
+      ]
+    },
+    "TemporalFeature": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        {
+          "unionOf": [
+            "http://www.w3.org/2006/time#TemporalDuration",
+            "http://www.w3.org/2006/time#TemporalEntity"
+          ]
+        }
+      ]
+    },
+    "validity": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#ObjectProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        "http://data.europa.eu/949/Feature"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://data.europa.eu/949/TemporalFeature"
+      ]
+    },
+    "validityStartDate": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        "http://data.europa.eu/949/InfrastructureElement"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://www.w3.org/2001/XMLSchema#date"
+      ],
+      "http://www.w3.org/2002/07/owl#deprecated": [
+        "true"
+      ]
+    },
+    "validityEndDate": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#DatatypeProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        "http://data.europa.eu/949/InfrastructureElement"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://www.w3.org/2001/XMLSchema#date"
+      ],
+      "http://www.w3.org/2002/07/owl#deprecated": [
+        "true"
+      ]
+    },
+    "netReference": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#ObjectProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        {
+          "unionOf": [
+            "http://data.europa.eu/949/InfrastructureElement",
+            "http://data.europa.eu/949/LinearPositioningSystem"
+          ]
+        }
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://data.europa.eu/949/NetBasicReference"
+      ]
+    },
+    "NetBasicReference": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        "http://data.europa.eu/949/Feature"
+      ]
+    },
+    "NetLinearReference": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        "http://data.europa.eu/949/NetBasicReference"
+      ]
+    },
+    "NetAreaReference": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        "http://data.europa.eu/949/NetBasicReference"
+      ]
+    },
+    "OperationalPoint": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        "http://data.europa.eu/949/InfrastructureElement"
+      ]
+    },
+    "SectionOfLine": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        "http://data.europa.eu/949/InfrastructureElement",
+        {
+          "anonymous_expression": true
+        },
+        {
+          "anonymous_expression": true
+        },
+        {
+          "anonymous_expression": true
+        }
+      ]
+    },
+    "RunningTrack": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        "http://data.europa.eu/949/Track"
+      ]
+    },
+    "PrimaryLocation": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        "http://data.europa.eu/949/InfrastructureElement",
+        {
+          "anonymous_expression": true
+        }
+      ]
+    },
+    "PathRequestMessage": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "PathDetailsMessage": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "PathConfirmedMessage": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "PathDetailsRefusedMessage": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "PathCanceledMessage": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "PathNotAvailableMessage": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "PathInformation": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "pathInformation": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#ObjectProperty",
+        "http://www.w3.org/2002/07/owl#FunctionalProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        {
+          "unionOf": [
+            "http://data.europa.eu/949/PathDetailsMessage",
+            "http://data.europa.eu/949/PathRequestMessage"
+          ]
+        }
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://data.europa.eu/949/PathInformation"
+      ]
+    },
+    "Calendar": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "PlannedCalendar": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "RequestedCalendar": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "plannedCalendar": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#ObjectProperty",
+        "http://www.w3.org/2002/07/owl#FunctionalProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        {
+          "unionOf": [
+            "http://data.europa.eu/949/AffectedSection",
+            "http://data.europa.eu/949/PathInformation",
+            "http://data.europa.eu/949/TrainInformation"
+          ]
+        }
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://data.europa.eu/949/PlannedCalendar"
+      ]
+    },
+    "PlannedJourneyLocation": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        "http://data.europa.eu/949/PrimaryLocation",
+        "http://data.europa.eu/949/StatusOfHarmonization"
+      ]
+    },
+    "plannedJourneyLocation": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#ObjectProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        {
+          "unionOf": [
+            "http://data.europa.eu/949/PathInformation",
+            "http://data.europa.eu/949/TrainInformation"
+          ]
+        }
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://data.europa.eu/949/PlannedJourneyLocation"
+      ]
+    },
+    "timetableYear": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#DatatypeProperty",
+        "http://www.w3.org/2002/07/owl#FunctionalProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        {
+          "unionOf": [
+            "http://data.europa.eu/949/CompositIdentifierOperationalType",
+            "http://data.europa.eu/949/CompositIdentifierPlannedType"
+          ]
+        }
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://www.w3.org/2001/XMLSchema#integer"
+      ]
+    },
+    "Train": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        "http://data.europa.eu/949/OperationalTrainNumberIdentifier"
+      ]
+    },
+    "OperationalTrainNumberIdentifier": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "capacity": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#DatatypeProperty",
+        "http://www.w3.org/2002/07/owl#FunctionalProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        "http://data.europa.eu/949/HandicapCardType"
+      ]
+    },
+    "capacityIndicator": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#ObjectProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://www.w3.org/2004/02/skos/core#Concept"
+      ]
+    },
+    "AllocationType": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "Restriction": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+        "https://w3id.org/vpa#Restriction"
+      ]
+    },
+    "Facility": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "TerminalType": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#Class"
+      ]
+    },
+    "preArrangedPath": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#DatatypeProperty",
+        "http://www.w3.org/2002/07/owl#FunctionalProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        "http://data.europa.eu/949/PlannedJourneyLocation"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://www.w3.org/2001/XMLSchema#string"
+      ]
+    },
+    "responsibleApplicant": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#DatatypeProperty",
+        "http://www.w3.org/2002/07/owl#FunctionalProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        "http://data.europa.eu/949/PlannedJourneyLocation"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://www.w3.org/2001/XMLSchema#string"
+      ]
+    },
+    "maximumPermittedSpeed": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#DatatypeProperty",
+        "http://www.w3.org/2002/07/owl#FunctionalProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        {
+          "unionOf": [
+            "http://data.europa.eu/949/CommonCharacteristicsSubset",
+            "http://data.europa.eu/949/RunningTrack"
+          ]
+        }
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://www.w3.org/2001/XMLSchema#integer"
+      ]
+    },
+    "maxPermittedTrainLength": {
+      "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": [
+        "http://www.w3.org/2002/07/owl#DatatypeProperty",
+        "http://www.w3.org/2002/07/owl#FunctionalProperty"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#domain": [
+        "http://data.europa.eu/949/RunningTrack"
+      ],
+      "http://www.w3.org/2000/01/rdf-schema#range": [
+        "http://www.w3.org/2001/XMLSchema#double"
+      ]
+    }
+  },
+  "exact_era_class_names_not_declared": [
+    "CapacityRight",
+    "CapacityRightVersion",
+    "CapacitySpecification",
+    "TrainPath",
+    "CapacityStrategy",
+    "CapacityModel",
+    "CapacitySupplyPlan",
+    "CapacityPlanningObject",
+    "CapacityRestriction",
+    "WorkingTimetable",
+    "CapacityRequest",
+    "InfrastructureUtilisationDeclaration",
+    "CapacityConflict",
+    "FrameworkAgreement",
+    "ManagedRailNetwork",
+    "ServiceFacility"
+  ],
+  "assessment_limits": [
+    "Absence of an exact name does not alone prove a semantic gap.",
+    "Inventory covers the pinned aggregate ontology and SKOS; no live production graph or full source-message conformance was assessed.",
+    "Proposal represents a bounded draft application profile, not a complete regulation implementation."
+  ],
+  "attachment_profile": {
+    "source_path": "/Users/gatemezing/Downloads/list-of-nsas.csv",
+    "sha256": "1487df6df21b461e65ac358232cf18e8932059086b56158482f58e280c097868",
+    "grouped_rows": 892,
+    "db_country_values": 22,
+    "distinct_raw_labels": 678,
+    "sum_n_vehicle_rows": 1840735,
+    "sum_n_vehicle_rows_with_empty_or_whitespace_label": 521329,
+    "empty_label_share_percent": 28.32,
+    "interpretation": "Counts in a supplied aggregation, not verified counts of unique vehicles or authorities."
+  },
+  "draft_validation": {
+    "positive_example_conforms": true,
+    "negative_cases_rejected": {
+      "missing_holder": true,
+      "nsa_as_capacity_applicant": true,
+      "authorisation_applicant_as_capacity_applicant": true,
+      "inverted_interval": true,
+      "wrong_right_refinement": true
+    },
+    "scope": "Draft profile only; not full ERA/TSI or legal compliance validation",
+    "engine": "pyshacl 0.40.2, rdflib 7.6.0; RDFS inference with the draft ontology"
+  },
+  "draft_external_era_references": {
+    "checked": 22,
+    "undeclared_in_pinned_ontology_or_skos": [],
+    "iris": [
+      "http://data.europa.eu/949/Body",
+      "http://data.europa.eu/949/InfrastructureElement",
+      "http://data.europa.eu/949/NetAreaReference",
+      "http://data.europa.eu/949/NetBasicReference",
+      "http://data.europa.eu/949/NetLinearReference",
+      "http://data.europa.eu/949/OrganisationRole",
+      "http://data.europa.eu/949/PathRequestMessage",
+      "http://data.europa.eu/949/PrimaryLocation",
+      "http://data.europa.eu/949/concepts/organisation-roles/ALBO",
+      "http://data.europa.eu/949/concepts/organisation-roles/Applicant",
+      "http://data.europa.eu/949/concepts/organisation-roles/IM",
+      "http://data.europa.eu/949/concepts/organisation-roles/RU",
+      "http://data.europa.eu/949/concepts/organisation-roles/RU-1",
+      "http://data.europa.eu/949/concepts/organisation-roles/RU-2",
+      "http://data.europa.eu/949/concepts/organisation-roles/RU-3",
+      "http://data.europa.eu/949/concepts/organisation-roles/RU-4",
+      "http://data.europa.eu/949/concepts/organisation-roles/RU-5",
+      "http://data.europa.eu/949/concepts/organisation-roles/RU-6",
+      "http://data.europa.eu/949/concepts/organisation-roles/RU-7",
+      "http://data.europa.eu/949/hasOrganisationRole",
+      "http://data.europa.eu/949/role",
+      "http://data.europa.eu/949/roleOf"
+    ]
+  },
+  "draft_graph_triples": {
+    "proposal.ttl": 244,
+    "example.ttl": 92,
+    "shapes.ttl": 258
+  }
+}

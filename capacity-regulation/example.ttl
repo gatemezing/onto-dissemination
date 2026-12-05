@@ -1,0 +1,81 @@
+# Worked example (fictional) for the draft capacity terms: timetable period 2031 (X = 2030-12-14), the first one governed by the regulation (Art. 81(2)(c)).
+# IMs are the real RINF organisation roles; everything else is invented under ex:.
+@prefix era:  <http://data.europa.eu/949/> .
+@prefix ex:   <https://example.org/capacity/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix role: <http://data.europa.eu/949/concepts/organisation-roles/> .
+@prefix im:   <http://data.europa.eu/949/body/organisation/organisationRole/> .
+@prefix am:   <http://data.europa.eu/949/concepts/capacity-allocation-methods/> .
+@prefix st:   <http://data.europa.eu/949/concepts/rail-transport-service-types/> .
+@prefix imp:  <http://data.europa.eu/949/concepts/capacity-restriction-impacts/> .
+@prefix cause: <http://data.europa.eu/949/concepts/capacity-restriction-causes/> .
+@prefix wt:   <http://data.europa.eu/949/concepts/infrastructure-work-types/> .
+@prefix us:   <http://data.europa.eu/949/concepts/capacity-utilisation-statuses/> .
+@prefix os:   <http://data.europa.eu/949/concepts/capacity-object-statuses/> .
+@prefix sig:  <http://data.europa.eu/949/concepts/capacity-change-significance/> .
+
+# ---- actors (organisation roles, existing pattern era:Body / era:OrganisationRole)
+im:0087_IM a era:OrganisationRole ; era:hasOrganisationRole role:IM .
+im:0088_IM a era:OrganisationRole ; era:hasOrganisationRole role:IM .
+ex:shipperRole a era:OrganisationRole ; rdfs:label "LogiFret SA as capacity applicant"@en ; era:hasOrganisationRole role:CAPP ; era:roleOf ex:shipper .
+ex:ruRole a era:OrganisationRole ; rdfs:label "RailCargo Nord as railway undertaking"@en ; era:hasOrganisationRole role:RU ; era:roleOf ex:ru .
+ex:spoc a era:OrganisationRole ; era:hasOrganisationRole role:SPOC .
+
+# ---- time
+ex:wtt2031 a era:WorkingTimetablePeriod ; rdfs:label "Working timetable period 2031"@en ;
+    era:timetableChangeDate "2030-12-14"^^xsd:date ;
+    time:hasBeginning [ a time:Instant ; time:inXSDDate "2030-12-14"^^xsd:date ] ;
+    time:hasEnd [ a time:Instant ; time:inXSDDate "2031-12-13"^^xsd:date ] .
+
+# ---- strategic planning (Annex I §2: X–36, X–18, X–11)
+ex:cs2031 a era:CapacityStrategy ; dct:publisher im:0087_IM ; era:forWorkingTimetablePeriod ex:wtt2031 ; dct:issued "2027-12-01"^^xsd:date .
+ex:cm2031 a era:CapacityModel ; dct:publisher im:0087_IM ; era:forWorkingTimetablePeriod ex:wtt2031 ; dct:issued "2029-06-01"^^xsd:date ; era:refines ex:cs2031 .
+ex:csp2031 a era:CapacitySupplyPlan ; dct:publisher im:0087_IM ; era:forWorkingTimetablePeriod ex:wtt2031 ; dct:issued "2030-01-05"^^xsd:date ;
+    era:refines ex:cm2031 ; era:includesCapacityObject ex:cpoFreight , ex:cpoDetour .
+ex:cpoFreight a era:CapacityPlanningObject ; rdfs:label "Pre-planned freight paths Lille – Metz"@en ;
+    era:capacityObjectStatus os:AVAILABLE ; era:transportServiceType st:FRE ; era:numberOfPaths 24 ; era:onPlanningSection ex:psLilleMetz .
+ex:cpoDetour a era:CapacityPlanningObject ; rdfs:label "Alternative capacity via Reims during the works"@en ;
+    era:capacityObjectStatus os:AVAILABLE ; era:transportServiceType st:FRE ; era:numberOfPaths 8 .
+ex:psLilleMetz a era:PlanningSection ; era:fromNode ex:opLille ; era:toNode ex:opMetz .
+ex:opLille a era:OperationalPoint . ex:opMetz a era:OperationalPoint .
+
+# ---- framework agreement: capacity specifications only, over several periods
+ex:fa1 a era:FrameworkAgreement ; rdfs:label "Framework agreement LogiFret – SNCF Réseau 2031-2035"@en ;
+    era:agreementPeriod [ a time:ProperInterval ; time:hasBeginning [ a time:Instant ; time:inXSDDate "2030-12-14"^^xsd:date ] ;
+                                                  time:hasEnd [ a time:Instant ; time:inXSDDate "2035-12-14"^^xsd:date ] ] ;
+    era:grantsCapacityRight ex:spec1 .
+ex:spec1 a era:CapacitySpecification ; rdfs:label "Daily freight slot Lille – Metz, departure window 21:00-23:00"@en ;
+    era:capacityRightHolder ex:shipperRole ; era:appointedRailwayUndertaking ex:ruRole ; era:grantedBy im:0087_IM ;
+    era:forWorkingTimetablePeriod ex:wtt2031 ; era:transportServiceType st:FRE ; era:convertedInto ex:path1 .
+ex:path1 a era:TrainPath ; era:capacityRightHolder ex:shipperRole ; era:appointedRailwayUndertaking ex:ruRole ; era:grantedBy im:0087_IM ;
+    era:forWorkingTimetablePeriod ex:wtt2031 ; era:pathDescription ex:path1info .
+ex:path1info a era:PathInformation .   # route and timing as in the TAF path details message
+
+# ---- ad hoc allocation: train paths only
+ex:adhoc1 a era:CapacityAllocation ; era:allocationMethod am:AH ; era:grantsCapacityRight ex:path2 ; era:inResponseTo ex:req2 .
+ex:req2 a era:CapacityRequest ; era:conveyedBy ex:msgPR2 .
+ex:msgPR2 a era:PathRequestMessage .
+ex:path2 a era:TrainPath ; era:capacityRightHolder ex:ruRole ; era:grantedBy im:0087_IM ; era:forWorkingTimetablePeriod ex:wtt2031 .
+
+# ---- multi-network capacity right Lille – Antwerp across two IMs
+ex:mn1 a era:MultiNetworkCapacityRight ; era:comprisesCapacityRight ex:path2 , ex:path3 ; era:singlePointOfContact ex:spoc .
+ex:path3 a era:TrainPath ; era:capacityRightHolder ex:ruRole ; era:grantedBy im:0088_IM ; era:forWorkingTimetablePeriod ex:wtt2031 .
+
+# ---- capacity restriction with major impact (45 days, 60 % of traffic)
+ex:tcr1 a era:CapacityRestriction ; rdfs:label "Track renewal Thionville – Metz"@en ;
+    era:restricts ex:psLilleMetz ; era:restrictionCause cause:WORKS ; era:causedByWork ex:work1 ;
+    era:restrictionDurationDays 45 ; era:affectedTrafficShare 0.60 ; era:impactCategory imp:MAJOR ; era:alternativeCapacity ex:cpoDetour .
+ex:work1 a era:RailwayInfrastructureWork ; era:workType wt:RENEWAL .
+
+# ---- congestion declaration
+ex:elemMetz a era:InfrastructureCapacityElement ; rdfs:label "Metz node"@en ; era:comprisesInfrastructure ex:solMetz .
+ex:solMetz a era:SectionOfLine .
+ex:decl1 a era:CapacityUtilisationDeclaration ; era:declaredElement ex:elemMetz ; era:forWorkingTimetablePeriod ex:wtt2031 ;
+    era:declaredTimePeriod [ a time:ProperInterval ; rdfs:label "Weekdays 06:00-09:00"@en ] ; era:utilisationStatus us:CONGESTED ; era:capacityUtilisation 0.97 .
+
+# ---- change by the IM after allocation, with a penalty
+ex:chg1 a era:CapacityRightChange ; era:changedRight ex:path1 ; era:initiatedBy im:0087_IM ; era:changeSignificance sig:SIGNIFICANT .
+ex:pen1 a era:CapacityPenalty ; era:penaltyFor ex:chg1 ; era:basePenaltyRate 4.5 ; era:affectedPathLength 182.0 .
