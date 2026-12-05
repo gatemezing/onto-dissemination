@@ -51,18 +51,24 @@ function inline(template, marker, text){
   return template.replace(line, () => text);
 }
 
-export function build(){
-  // Only the closing tag of its own element ends an inlined block early: </style> in a script string is fine.
-  const files = [...STYLES.map(s => [join(SRC, 'styles', s), /<\/style/i]), ...SCRIPTS.map(s => [join(SRC, 'js', s), /<\/script/i])];
-  for(const [f, closing] of files){
+export function build(src = SRC){
+  // What the HTML parser reads inside an inlined block, whatever the JavaScript or CSS around it:
+  // the element's own closing tag ends it early (</style> in a script string is fine), and in a
+  // script an HTML comment opener followed later by a script tag in a string makes the parser
+  // swallow the real closing tag, so the whole script silently never runs.
+  const files = [...STYLES.map(s => [join(src, 'styles', s), /<\/style/i]),
+                 ...SCRIPTS.map(s => [join(src, 'js', s), /<\/script|<!--/i])];
+  for(const [f, forbidden] of files){
     const text = read(f);
-    if(!text.endsWith('\n')) throw new Error(relative(HERE, f) + ' must end with a newline');
-    if(closing.test(text)) throw new Error(relative(HERE, f) + ' contains ' + closing.source.replace(/\\/g, '') + ', which would end the inlined block early');
+    if(!text.endsWith('\n')) throw new Error(relative(dirname(src), f) + ' must end with a newline');
+    const m = text.match(forbidden);
+    if(m) throw new Error(relative(dirname(src), f) + ', line ' + text.slice(0, m.index).split('\n').length + ': "' + m[0] +
+      '" in an inlined block changes how the page is parsed; split it in strings, e.g. "<\\/script>" or "<" + "!--"');
   }
-  let html = read(join(SRC, 'index.html'));
-  html = inline(html, 'styles', STYLES.map(s => read(join(SRC, 'styles', s))).join(''));
-  html = inline(html, 'data', read(join(SRC, 'data', DATA)));
-  html = inline(html, 'scripts', SCRIPTS.map(s => read(join(SRC, 'js', s))).join(''));
+  let html = read(join(src, 'index.html'));
+  html = inline(html, 'styles', STYLES.map(s => read(join(src, 'styles', s))).join(''));
+  html = inline(html, 'data', read(join(src, 'data', DATA)));
+  html = inline(html, 'scripts', SCRIPTS.map(s => read(join(src, 'js', s))).join(''));
   return html;
 }
 

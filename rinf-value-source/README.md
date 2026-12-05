@@ -37,7 +37,7 @@ python3 -m http.server -d ../scripts/assets 8000   # then open http://localhost:
 | `src/data/catalog.generated.js` | **Generated**: the parameter catalogue, countries, datasets and retired parameters (`META`, `COUNTRIES`, `DEPRECATED`, `CATALOG`). Written by `scripts/build-rinf-parameter-catalog.py`, never by hand |
 | `src/js/*.js` | Scripts, inlined into the one `<script>` after the data, in the order of `SCRIPTS` in `build.mjs` |
 | `build.mjs` | The build (`--check` compares, `--out` writes elsewhere) |
-| `test/` | `build.test.mjs` (the build's contract), `helpers.test.mjs`, `queries.test.mjs` (every query parses; validity and part-whole rules), `harness.mjs` (runs the page in a vm with a stand-in DOM), `live_check.py` (browser, live endpoint) |
+| `test/` | `build.test.mjs` (the build's contract), `helpers.test.mjs`, `popout.test.mjs` (data in the pop-out map stays data), `queries.test.mjs` (every query parses; validity and part-whole rules), `harness.mjs` (runs the page in a vm with a stand-in DOM), `live_check.py` (browser, live endpoint) |
 
 The scripts, in load order:
 
@@ -64,8 +64,10 @@ The scripts, in load order:
   one declares. This is how the page has always worked, and it keeps the built page identical to what was tested.
   `build.test.mjs` fails if a file is missing from the build list, if two files declare the same top-level name, or
   if a file does not compile on its own.
-- **No `</script>` in a script, no `</style>` in a style.** It would end the inlined block. The build refuses it; write
-  `<\/script>` in strings.
+- **No `</script>` or `<!--` in a script, no `</style>` in a style.** The HTML parser reads inlined blocks before
+  JavaScript does: a closing tag ends the block early, and a comment opener followed by a script tag in a string (the
+  pop-out map builds one) makes it skip the real closing tag, so the page loads without its script and without an
+  error. The build refuses both, with the file and line; write `<\/script>` and `'<' + '!--'` in strings.
 - **Escape everything that comes from the data.** Values, labels and IRIs come from many publishers. Put them in HTML
   only through `esc()` (or `xesc()` for XLSX XML). Put text in the status line with `textContent`.
 - **Every query goes through `safeUri` and `safeDay`.** Nothing that is not an IRI or a date reaches a query string.

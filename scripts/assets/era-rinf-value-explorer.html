@@ -2411,9 +2411,18 @@ function popoutSegments(){
   return out;
 }
 
+/* JSON is not safe inside an inline script element: a string holding its closing tag ends the block
+   and the rest is parsed as HTML, and an HTML comment opener changes how the block is parsed. Writing
+   every "<" (and the two line separators old engines treat as line ends) as a \u escape keeps the data
+   data. It matters because the pop-out runs from a blob: URL, with this page's origin, and the values
+   come from RINF's publishers. */
+const inlineJSON = v => JSON.stringify(v)
+  .replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+
 function buildPopoutHTML(){
   const segs = popoutSegments();
-  const legend = legendItems().map(it => ({label: it.label, count: it.count, color: it.color}));
+  // the pop-out puts legend labels into innerHTML, and a label can be a raw value from the data
+  const legend = legendItems().map(it => ({label: esc(it.label), count: it.count, color: it.color}));
   // What the map shows, not how many parameters the run had.
   const shown = mapData.mode === 'single' ? [mapData.param] : mapData.origIndex.map(i => mapData.params[i]);
   const title = shown.length === 1
@@ -2421,7 +2430,7 @@ function buildPopoutHTML(){
     : shown.length + ' parameters';
   const note = $('mapNote').innerHTML;
   const baseChecked = $('mapBase').checked;
-  const payload = JSON.stringify({segs, legend, title, note, baseChecked, osmAttrib: OSM_ATTRIB, ormAttrib: ORM_ATTRIB});
+  const payload = inlineJSON({segs, legend, title, note, baseChecked, osmAttrib: OSM_ATTRIB, ormAttrib: ORM_ATTRIB});
   return '<!doctype html><html><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<title>' + xesc(title) + ' \u2014 ERA RINF network map</title>' +

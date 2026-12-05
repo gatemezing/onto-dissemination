@@ -2,7 +2,8 @@
    in scripts/assets is exactly what the sources build. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readdirSync, readFileSync} from 'node:fs';
+import {cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
@@ -57,4 +58,35 @@ test('the page is one file: styles and scripts inline, nothing left of the templ
   const external = [...html.matchAll(/<(?:script|link)[^>]+(?:src|href)="(https?:[^"]+)"[^>]*>/g)].map(m => m[0]);
   assert.equal(external.length, 4);
   for(const tag of external) assert.match(tag, /unpkg\.com\/leaflet@1\.9\.4\/[\s\S]*integrity="sha256-/);
+});
+
+/* The vm tests read the script out of the page with a regular expression; the browser's HTML parser does not.
+   Inside a script element it ends the block at the first closing tag, and an HTML comment opener followed by a
+   script tag in a string (the pop-out map builds one) makes it skip the real closing tag: the page then loads
+   with no error and no script. Both must be impossible in what is built. */
+test('the inline script holds nothing the HTML parser would act on', () => {
+  const html = build();
+  const start = html.search(/^<script>$/m) + '<script>'.length;
+  const end = html.indexOf('\n</script>', start);
+  const script = html.slice(start, end);
+  assert.ok(script.length > 200000, 'the inline script is ' + script.length + ' characters');
+  assert.ok(!/<\/script/i.test(script), 'a closing script tag inside the inline script');
+  assert.ok(!script.includes('<!--'), 'an HTML comment opener inside the inline script');
+});
+
+test('the build refuses a source that would change how the page is parsed', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rinf-value-src-'));
+  try{
+    cpSync(SRC, dir, {recursive: true});
+    const f = join(dir, 'js', 'helpers.js'), clean = read(f);
+    for(const bad of ['// a comment with <!-- in it\n', "const x = '</script>';\n", "const y = '</SCRIPT >';\n"]){
+      writeFileSync(f, clean + bad);
+      assert.throws(() => build(dir), /js\/helpers\.js, line \d+: .* changes how the page is parsed/, JSON.stringify(bad));
+    }
+    writeFileSync(f, clean + "const z = '</style>';\n");   // only a style block's own closing tag matters there
+    assert.doesNotThrow(() => build(dir));
+    const css = join(dir, 'styles', 'base.css');
+    writeFileSync(css, read(css) + '/* </style> */\n');
+    assert.throws(() => build(dir), /styles\/base\.css, line \d+/);
+  }finally{ rmSync(dir, {recursive: true, force: true}); }
 });
