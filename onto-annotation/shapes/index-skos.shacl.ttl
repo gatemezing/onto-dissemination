@@ -1,0 +1,49 @@
+# SHACL constraints on ex:index when its values are SKOS concepts (ontology A, and variant C).
+#
+# OWL gives ex:index no checkable meaning (an annotation property range is not used by
+# DL reasoners), so the rules that its values must obey live here. Validate the
+# ontology merged with the concept scheme, so that the concepts' types, schemes and
+# deprecation flags are in the data graph.
+
+@prefix ex:   <https://example.org/rail/def/> .
+@prefix exsh: <https://example.org/rail/shapes/> .
+@prefix idx:  <https://example.org/rail/id/concepts/parameter-index/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+exsh:IndexedTermShape
+    a sh:NodeShape ;
+    rdfs:label "A term annotated with ex:index"@en ;
+    sh:targetSubjectsOf ex:index ;
+    # the index annotates ontology terms, not instance data
+    sh:or (
+        [ sh:class owl:Class ]
+        [ sh:class owl:ObjectProperty ]
+        [ sh:class owl:DatatypeProperty ]
+    ) ;
+    sh:message "ex:index annotates ontology terms (classes and properties) only."@en ;
+    sh:property exsh:IndexValueShape .
+
+exsh:IndexValueShape
+    a sh:PropertyShape ;
+    sh:path ex:index ;
+    sh:nodeKind sh:IRI ;
+    sh:class skos:Concept ;
+    sh:node exsh:CurrentIndexEntryShape ;
+    sh:message "The value of ex:index must be a current concept of the parameter index."@en .
+
+exsh:CurrentIndexEntryShape
+    a sh:NodeShape ;
+    rdfs:label "A current entry of the parameter index"@en ;
+    sh:property [
+        sh:path skos:inScheme ;
+        sh:hasValue idx: ;
+        sh:message "The index entry is not in the parameter-index scheme."@en
+    ] ;
+    sh:property [
+        sh:path owl:deprecated ;
+        sh:in ( false ) ;
+        sh:message "The index entry is deprecated: use its dct:isReplacedBy."@en
+    ] .

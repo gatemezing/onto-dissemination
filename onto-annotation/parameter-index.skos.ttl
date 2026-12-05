@@ -1,0 +1,101 @@
+# The parameter index as a SKOS concept scheme, imported by rail-index-skos.ttl.
+#
+# OWL 2 DL typing of the SKOS terms used here follows the SKOS RDF schema
+# (http://www.w3.org/2004/02/skos/core): skos:Concept and skos:ConceptScheme are
+# classes, skos:inScheme / skos:topConceptOf / skos:hasTopConcept / skos:broader
+# / skos:narrower are object properties, skos:notation is a data property, and
+# the labelling and documentation properties are annotation properties. Only the
+# terms used are declared; the full SKOS RDF is not imported, because parts of it
+# (e.g. skos:memberList, ranged on rdf:List) are outside OWL 2 DL.
+#
+# Concepts are therefore ordinary OWL individuals of skos:Concept. They carry
+# their own labels, definitions, hierarchy and lifecycle (owl:deprecated,
+# dct:isReplacedBy). IRIs are built from the notation for readability here; for a
+# numbering that can change, opaque IRIs are the safer choice (see README).
+
+@prefix idx:  <https://example.org/rail/id/concepts/parameter-index/> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<https://example.org/rail/ontology/parameter-index>
+    a owl:Ontology ;
+    owl:versionIRI <https://example.org/rail/ontology/parameter-index/1.0.0> ;
+    owl:versionInfo "1.0.0" ;
+    dct:title "Parameter index (sample SKOS concept scheme)"@en .
+
+#################################################################
+# SKOS vocabulary, typed as in the SKOS RDF schema
+#################################################################
+
+dct:title a owl:AnnotationProperty .
+dct:isReplacedBy a owl:AnnotationProperty .
+skos:prefLabel a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+
+skos:Concept a owl:Class .
+skos:ConceptScheme a owl:Class .
+# SKOS Reference, S9: skos:ConceptScheme is disjoint with skos:Concept.
+skos:ConceptScheme owl:disjointWith skos:Concept .
+
+skos:inScheme a owl:ObjectProperty ; rdfs:range skos:ConceptScheme .
+skos:hasTopConcept a owl:ObjectProperty ; rdfs:domain skos:ConceptScheme ; rdfs:range skos:Concept .
+skos:topConceptOf a owl:ObjectProperty ; rdfs:subPropertyOf skos:inScheme ; owl:inverseOf skos:hasTopConcept .
+skos:broader a owl:ObjectProperty .
+skos:narrower a owl:ObjectProperty ; owl:inverseOf skos:broader .
+skos:notation a owl:DatatypeProperty .
+
+#################################################################
+# The concept scheme
+#################################################################
+
+idx:
+    a owl:NamedIndividual , skos:ConceptScheme ;
+    skos:prefLabel "Parameter index"@en , "Index des paramètres"@fr ;
+    skos:definition "Sample numbering of railway parameters, in the style of a regulation annex."@en .
+
+idx:1
+    a owl:NamedIndividual , skos:Concept ;
+    skos:notation "1" ;
+    skos:prefLabel "Line parameters"@en , "Paramètres de la ligne"@fr ;
+    skos:inScheme idx: ;
+    skos:topConceptOf idx: .
+
+idx:1.1
+    a owl:NamedIndividual , skos:Concept ;
+    skos:notation "1.1" ;
+    skos:prefLabel "National line identification"@en , "Identification nationale de la ligne"@fr ;
+    skos:inScheme idx: ;
+    skos:broader idx:1 .
+
+idx:1.2
+    a owl:NamedIndividual , skos:Concept ;
+    skos:notation "1.2" ;
+    skos:prefLabel "Maximum permitted speed"@en , "Vitesse maximale autorisée"@fr ;
+    skos:inScheme idx: ;
+    skos:broader idx:1 .
+
+idx:1.3
+    a owl:NamedIndividual , skos:Concept ;
+    skos:notation "1.3" ;
+    skos:prefLabel "Operational points on the line"@en , "Points d'exploitation de la ligne"@fr ;
+    skos:inScheme idx: ;
+    skos:broader idx:1 .
+
+# A retired entry, kept so that old data still resolves.
+idx:1.4
+    a owl:NamedIndividual , skos:Concept ;
+    skos:notation "1.4" ;
+    skos:prefLabel "Line speed (retired)"@en ;
+    skos:inScheme idx: ;
+    skos:broader idx:1 ;
+    owl:deprecated true ;
+    dct:isReplacedBy idx:1.2 .
+
+idx:2
+    a owl:NamedIndividual , skos:Concept ;
+    skos:notation "2" ;
+    skos:prefLabel "Operational point parameters"@en , "Paramètres du point d'exploitation"@fr ;
+    skos:inScheme idx: ;
+    skos:topConceptOf idx: .

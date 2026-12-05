@@ -1,0 +1,6 @@
+@prefix ex:   <https://example.org/rail/def/> .
+@prefix exd:  <https://example.org/rail/id/> .
+@prefix idx:  <https://example.org/rail/id/concepts/parameter-index/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+# L1: a line used as an operational point (domain/range + disjointness).
+exd:line-4711 ex:hasOperationalPoint exd:line-4712 .

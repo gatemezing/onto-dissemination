@@ -1,0 +1,10 @@
+# CQ1 on ontology B: which ontology terms implement an entry under section 1 of the index?
+# The hierarchy is only in the string, so this matches its prefix; there is no entry name to read.
+PREFIX ex: <https://example.org/rail/def/>
+
+SELECT ?term ?notation
+WHERE {
+  ?term ex:index ?notation .
+  FILTER(?notation = "1" || STRSTARTS(?notation, "1."))
+}
+ORDER BY ?notation

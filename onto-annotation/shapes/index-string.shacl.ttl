@@ -1,0 +1,39 @@
+# SHACL constraints on ex:index when its values are strings (ontology B).
+#
+# A string carries no type, scheme or lifecycle, so two kinds of check are possible:
+# the form of the number (sh:pattern), and membership in a list of valid numbers
+# that has to be copied into the shape (sh:in) and maintained there by hand.
+
+@prefix ex:   <https://example.org/rail/def/> .
+@prefix exsh: <https://example.org/rail/shapes/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+exsh:IndexedTermShape
+    a sh:NodeShape ;
+    rdfs:label "A term annotated with ex:index"@en ;
+    sh:targetSubjectsOf ex:index ;
+    # the index annotates ontology terms, not instance data
+    sh:or (
+        [ sh:class owl:Class ]
+        [ sh:class owl:ObjectProperty ]
+        [ sh:class owl:DatatypeProperty ]
+    ) ;
+    sh:message "ex:index annotates ontology terms (classes and properties) only."@en ;
+    sh:property exsh:IndexFormShape , exsh:IndexListShape .
+
+exsh:IndexFormShape
+    a sh:PropertyShape ;
+    sh:path ex:index ;
+    sh:datatype xsd:string ;
+    sh:pattern "^[1-9][0-9]*(\\.[1-9][0-9]*)*$" ;
+    sh:message "The value of ex:index must be an index number such as \"1.2\", as an xsd:string."@en .
+
+exsh:IndexListShape
+    a sh:PropertyShape ;
+    sh:path ex:index ;
+    # the index, copied from wherever it is maintained; 1.4 is retired and left out
+    sh:in ( "1" "1.1" "1.2" "1.3" "2" ) ;
+    sh:message "The value of ex:index is not a current number of the parameter index."@en .

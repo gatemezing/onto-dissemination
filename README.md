@@ -508,6 +508,11 @@ in [interop-europe/answers.md](interop-europe/answers.md)).
   documents what was wrong with the original and the measured runtimes.
 - `sample-data/` — example SPARQL query + RDF/XML result pairs, with the
   engineering rationale in `sample-data/README.md`.
+- `onto-annotation/` — two sample railway ontologies that differ only in how
+  an `index` annotation is typed (a SKOS concept or a string), tested with
+  HermiT, JFact and Pellet, RDFS inference and SHACL on 24 cases, with a
+  verdict on which modelling to use. `python3 onto-annotation/scripts/compare.py`
+  reruns everything (needs Java, ROBOT, owlready2 and pyshacl).
 - `website/` — draft text and architecture diagram for an ERA Knowledge Graph
   web page.
 - `.claude/skills/era-graph/` — what was measured about querying the ERA graph
