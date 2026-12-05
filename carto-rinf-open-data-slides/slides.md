@@ -339,7 +339,7 @@ layout: section
 <li>coverage: <b>42 of 46</b> published by at least one manager, <b>4</b> by none · CSV, Excel, network map</li>
 </ul></div>
 
-<div class="card mt-3">And more: <a href="https://rinf-atlas.matdata.eu/">RINF Atlas</a> by Matdata, the whole register in one index; ERA's <a href="https://rinf.data.era.europa.eu/">platform</a>: search, map explorer, data stories.</div>
+<div class="card mt-3">And more, by Matdata (open source, MIT): <a href="https://routebook.matdata.eu/">RouteBook</a> routes between two stations on RINF's track topology and shows signals, speeds, gradients, tunnels and switches on the way; <a href="https://rinf-atlas.matdata.eu/">RINF Atlas</a>, the whole register in one index. ERA's <a href="https://rinf.data.era.europa.eu/">platform</a>: search, map explorer, data stories.</div>
 
 </div>
 </div>
@@ -351,7 +351,7 @@ layout: section
 You don't have to imagine applications on RINF: some already run, and they answer questions the law itself asks.
 Left: ERA's Route Compatibility Check, on ERA's RINF platform. Pick an origin and a destination operational point and a vehicle type, which comes from ERATV. It calculates candidate routes and checks every track against the type: compatible, no data, or unknown. Two registers, one model. Next to it, the RCC parameters app lists every parameter route compatibility uses along the lines you pick: 83 parameters carry that flag in the ontology, and 80 of them are published by at least one manager.
 Right: ERA's Route Book Elements app. The Operation TSI, Appendix D2, lists 46 elements an infrastructure manager owes a railway undertaking for the route book. Pick countries and lines; it collects each element along the line, in kilometre order, and tells you what is covered: 42 of the 46 are published by at least one manager, four by none.
-And others: RINF Atlas by Matdata indexes the whole register; ERA's platform has search, a map explorer and data stories.
+And others. Matdata, a company outside ERA, built two on the same open data, both open source: RouteBook routes between two stations on RINF's track-level topology and shows the signals, speeds, gradients, tunnels and switches along the way, the ground of the route book; RINF Atlas indexes the whole register. ERA's platform has search, a map explorer and data stories.
 (point to the card) Neither app carries its own list: the ontology does. Measured live on 5 December 2026.
 -->
 
@@ -606,7 +606,7 @@ So: acknowledge the source, and ask for one machine-readable open licence, the s
 | The registers | <a href="https://eradis.era.europa.eu/">ERADIS</a> · <a href="https://eratv.era.europa.eu/Eratv">ERATV</a> · <a href="https://ersad.data.era.europa.eu/">ERSAD</a> · <a href="https://teleref.era.europa.eu/">telematics reference data</a> · <a href="https://rinf.data.era.europa.eu/">RINF platform</a> and <a href="https://rinf.data.era.europa.eu/data-stories">data stories</a> |
 | The model | <a href="https://rinf.data.era.europa.eu/era-vocabulary/">ERA Ontology</a> · <a href="https://rinf.data.era.europa.eu/era-vocabulary/rinf-appGuide/">RINF application guide</a> · <a href="https://data.europa.eu/data/catalogues/era?locale=en">ERA's catalogue</a> |
 | ERA's public GitLab | <a href="https://gitlab.com/era-europa-eu/public">gitlab.com/era-europa-eu/public</a>: the ontology, KG mappings, data-quality scripts, and the <a href="https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/rail-data-forum-2025">Rail Data Forum 2025 masterclasses</a> (SPARQL, SHACL, RDF-isation, telematics) |
-| Apps on RINF | ERA's <a href="https://rinf.data.era.europa.eu/route-compatibility">Route Compatibility Check</a> · ERA's <a href="https://gatemezing.github.io/onto-dissemination/routebook.html">Route Book Elements</a> · <a href="https://gatemezing.github.io/onto-dissemination/rcc.html">RCC parameters</a> · <a href="https://rinf-atlas.matdata.eu/">RINF Atlas</a> · <a href="https://gatemezing.github.io/onto-dissemination/">more tools</a> |
+| Apps on RINF | ERA's <a href="https://rinf.data.era.europa.eu/route-compatibility">Route Compatibility Check</a> · ERA's <a href="https://gatemezing.github.io/onto-dissemination/routebook.html">Route Book Elements</a> · <a href="https://gatemezing.github.io/onto-dissemination/rcc.html">RCC parameters</a> · Matdata's <a href="https://routebook.matdata.eu/">RouteBook</a> and <a href="https://rinf-atlas.matdata.eu/">RINF Atlas</a> · <a href="https://gatemezing.github.io/onto-dissemination/">more tools</a> |
 | Feedback to ERA | an issue on the relevant GitLab project · servicedesk@era.europa.eu |
 | Meet us | <b>Rail Data Forum 2027</b> · Mulhouse · 8–10 June 2027 |
 
