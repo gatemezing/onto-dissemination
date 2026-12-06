@@ -1,0 +1,552 @@
+holder,corridor_countries_covered,operations
+"""PKP INTERCITY"" SPÓŁKA AKCYJNA",DE,DE:Passenger
+AIXrail GmbH,DE,DE:Freight/Passenger
+ART - Altmann Rail Traction S.r.l.,IT,IT:Freight
+ART Altmann Rail Traction GmbH,AT DE IT,AT:Freight/Passenger; DE:Freight/Passenger; IT:Freight/Passenger
+Aarsleff Rail A/S,DK,DK:Freight/Other
+Abellio Rail Mitteldeutschland GmbH,DE,DE:Passenger
+Adesso Rail GmbH,AT DE IT,AT:Freight/Passenger; DE:Freight/Passenger; IT:Freight
+Adriafer Srl,IT,IT:Freight/Other
+Albert Fischer Gesellschaft mit beschränkter Haftung,DE,DE:Freight
+Albtal-Verkehrs-Gesellschaft mbH,DE,DE:Freight/Passenger
+Alstom Transport AB,SE,SE:Shunting Only
+Alstom Transportation Germany GmbH,DE,DE:Freight/Passenger
+Altmark-Rail GmbH,DE,DE:Freight/Passenger
+Am Zehnhoff-Söns GmbH International Railway Services,DE,DE:Freight/Other
+Anhaltinisch-Brandenburgische Eisenbahngesellschaft mbH,DE,DE:Freight/Passenger
+Anschlussbahn-Servicegesellschaft Pressnitztalbahn mbH,DE,DE:Freight
+ArcelorMittal Eisenhüttenstadt Transport GmbH,DE,DE:Freight
+ArcticRail Oy,FI SE,FI:Freight; SE:Freight
+Arriva Italia Rail S.r.l.,IT,IT:Passenger
+Arriva Personenvervoer Nederland BV,DE,DE:Passenger
+Arverio Baden-Württemberg GmbH,DE,DE:Passenger
+Arverio Bayern GmbH,DE,DE:Passenger
+Arvidsjaurs järnvägsförening,SE,SE:Passenger
+Augsburger Localbahn GmbH,DE,DE:Freight
+Aurora Rail Oy,FI,FI:Shunting Only
+BASF SE,DE,DE:Freight/Other
+BBL Consulting GmbH,DE,DE:Freight/Other
+BBL Logistik GmbH,DE,DE:Freight
+BDG Bahnservice- und Dienstleistungsgesellschaft mbH & Co. KG,DE,DE:Freight
+BDX Rail AB,SE,SE:Freight
+BEHALA - Berliner Hafen- und Lagerhausgesellschaft mbH,DE,DE:Freight/Other
+BLG RailTec GmbH,DE,DE:Freight
+BLP Wiebe Logistik GmbH,DE,DE:Freight
+BLS AG,IT,IT:Other/Passenger
+BLS Cargo AG,DE IT,DE:Freight; IT:Freight
+BLS Cargo Italia S.r.l.,IT,IT:Freight
+BLS Cargo Nord NV,DE,DE:Freight
+BM Bahndienste GmbH,DE,DE:Freight
+BS Verkstäder AB,SE,SE:Shunting Only
+BSAS EisenbahnVerkehrs GmbH & CO. KG,DE,DE:Freight/Other
+BTE BahnTouristikExpress GmbH,DE,DE:Passenger
+BUDAMAR WEST GmbH,AT DE IT,AT:Freight/Other; DE:Freight/Other; IT:Freight/Other
+BUG Vermietungsgesellschaft mbH,DE,DE:Freight
+Bahn PT GmbH,DE,DE:Freight/Passenger
+BahnLog Bahnlogistik und Service GmbH,DE,DE:Freight/Other
+Bahnbetrieb Gera GmbH,DE,DE:Freight/Passenger
+Bahnlogistik24 GmbH,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+Bahnoperator Polska sp. z o.o.,DE,DE:Freight
+Bayerische Oberlandbahn GmbH,AT DE,AT:Passenger; DE:Passenger
+Bayerische Regiobahn GmbH,DE,DE:Passenger
+BayernBahn GmbH,DE,DE:Freight/Passenger
+Bentheimer Eisenbahn AG,DE,DE:Freight/Other/Passenger
+Bestges Bau GmbH,DE,DE:Freight
+Billerud Sweden AB,SE,SE:Shunting Only
+Bocholter Eisenbahngesellschaft mbH,DE,DE:Freight
+Boliden Mineral AB,SE,SE:Shunting Only
+Bombardier Transportation Sweden AB,SE,SE:Passenger
+Brohltal-Schmalspureisenbahn Betriebs-GmbH,DE,DE:Freight
+C Rail Safety ApS,DK,DK:Freight/Other
+CARGO TRAIN SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight/Passenger
+CER Austria Cargo GmbH,AT,AT:Freight
+CER Cargo Traction GmbH,AT DE IT,AT:Freight; DE:Freight/Other; IT:Freight
+CER POLAND SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight/Other
+CFI - Compagnia Ferroviaria Italiana SPA,AT IT,AT:Freight; IT:Freight
+CFL cargo Deutschland GmbH,DE,DE:Freight/Other
+CFL cargo S.A.,AT DE IT,AT:Freight/Other; DE:Freight/Other; IT:Freight
+CL Cargo Logistics spółka z ograniczoną odpowiedzialnością,DE,DE:Freight
+CLIP INTERMODAL SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight
+CRW ADRIA d.o.o.,IT,IT:Freight
+CTL LOGISTICS SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOSCIĄ,DE,DE:Freight
+CTL Logistics GmbH,DE,DE:Freight
+Captrain Deutschland CargoWest GmbH,AT DE,AT:Freight; DE:Freight
+Captrain Italia srl,IT,IT:Freight
+Captrain Polska spółka z ograniczoną odpowiedzialnością,DE,DE:Freight
+Cargo Logistik Rail-Service GmbH,DE,DE:Freight/Passenger
+"Cargo Przewozy Towarowe, Transport spółka z ograniczoną odpowiedzialnością sp. k.",DE,DE:Other
+Cargo Rail Italy Srl,IT,IT:Freight
+Cargo Rail Solutions GmbH,DE,DE:Freight/Other
+Cargo Service GmbH,AT DE IT,AT:Freight/Other; DE:Freight/Other; IT:Freight/Other
+CargoNet AS,NO SE,NO:Freight; SE:Freight
+Centralbahn GmbH,DE,DE:Freight/Other/Passenger
+Certis Belchim B.V. Niederlassung Deutschland,DE,DE:Freight
+Chemion Logistik GmbH,DE,DE:Freight
+City Air Terminal Betriebsgesellschaft m.b.H.,AT,AT:Passenger
+City-Bahn Chemnitz GmbH,DE,DE:Passenger
+"CityRail, a.s.",AT DE,AT:Freight/Passenger; DE:Freight/Passenger
+Co-Schweisstechnik GmbH,AT DE,AT:Freight; DE:Freight
+Contec Rail ApS,DK,DK:Freight
+D & D Eisenbahngesellschaft mbH,DE,DE:Freight
+DB Bahnbau Gruppe GmbH,DE,DE:Freight
+DB CARGO ITALIA,IT,IT:Freight/Other
+DB Cargo Aktiengesellschaft,AT DE,AT:Freight; DE:Freight/Other
+"DB Cargo Czechia, s.r.o.",AT DE IT,AT:Freight; DE:Freight; IT:Freight
+DB Cargo Nederland N.V.,DE,DE:Freight
+DB Cargo Polska S.A.,DE,DE:Freight
+DB Cargo Scandinavia A/S,DK SE,DK:Freight/Other; SE:Freight
+DB Cargo Spedkol spółka z ograniczoną odpowiedzialnością,DE,DE:Freight
+DB Fahrwegdienste GmbH,DE,DE:Freight
+DB Fahrzeuginstandhaltung GmbH,DE,DE:Freight/Passenger
+DB Fernverkehr AG,AT DE,AT:Passenger; DE:Passenger
+DB Regio AG,AT DE,AT:Passenger; DE:Passenger
+DB RegioNetz Verkehrs GmbH,DE,DE:Passenger
+DB Systemtechnik GmbH,DE,DE:Freight/Other/Passenger
+DINAZZANO PO SpA,IT,IT:Freight
+DPB Rail Infra Service GmbH,AT DE IT,AT:Freight/Passenger; DE:Freight; IT:Freight
+DSB SOV,DK,DK:Passenger
+DeltaRail GmbH,DE,DE:Freight
+Destia Oy,FI,FI:Other
+Dettmer Train Europe GmbH,DE,DE:Freight
+Deutsche Bahn AG,DE,DE:Freight/Passenger
+Die Länderbahn GmbH DLB,DE,DE:Passenger
+Diepholzer Kreisbahn EVU GmbH,DE,DE:Freight
+Dinlok Rail GmbH,DE,DE:Freight
+Dortmunder Eisenbahn GmbH,DE,DE:Freight
+Draglok AB,SE,SE:Passenger
+EH Güterverkehr GmbH,DE,DE:Freight
+EHB Eisenbahn- und Hafenbetriebsgesellschaft Region Osnabrück mbH,DE,DE:Freight
+ELG GmbH,DE,DE:Freight
+ENTE AUTONOMO VOLTURNO SRL,IT,IT:Passenger
+EP Cargo Deutschland AG,DE,DE:Freight
+ERC.D GmbH,DE,DE:Freight/Other/Passenger
+ERMES Rail Srl,IT,IT:Freight/Other
+ESL GmbH Eisenbahnverkehrsunternehmen,DE,DE:Freight
+EUROGATE Rail Hungary Zrt.,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+EUROPE EXPRESS,AT DE IT,AT:Passenger; DE:Passenger; IT:Passenger
+EUROVIA Infrastructure GmbH,DE,DE:Freight
+EVM RAIL S.r.l.,IT,IT:Freight
+EfW-Verkehrsgesellschaft mbH,DE,DE:Freight
+Eifelbahn Verkehrsgesellschaft mbH,DE,DE:Freight/Passenger
+Eiffage Infra-Nordwest GmbH,DE,DE:Freight/Other
+Eiffage Infra-Rail GmbH,DE,DE:Freight
+Eiffage Infra-Süd GmbH,DE,DE:Freight
+Eisenbahn-Bau- und Betriebsgesellschaft Pressnitztalbahn mbH,DE,DE:Freight/Passenger
+Eisenbahn-Güterlogistik GmbH,DE,DE:Freight
+Eisenbahnen und Verkehrsbetriebe Elbe-Weser GmbH,DE,DE:Freight/Other/Passenger
+Eisenbahngesellschaft Ostfriesland-Oldenburg mbH,DE,DE:Freight/Other
+Eisenbahngesellschaft Potsdam mbH,DE,DE:Freight
+Emons Bahntransporte GmbH,DE,DE:Freight
+Engelsberg Norbergs Järnvägshistoriska Förening,SE,SE:Passenger
+Erfurter Bahn GmbH,DE,DE:Freight/Passenger
+Erfurter Bahnservice GmbH,DE,DE:Freight/Other/Passenger
+Erfurter Gleisbau GmbH,DE,DE:Freight/Other
+Esercizio Raccordi Ferroviari di Porto Marghera S.p.A.,IT,IT:Shunting Only
+Essinge Rail AB,SE,SE:Shunting Only
+Eurasian Railway Carrier Sp. z o.o.,DE,DE:Freight
+EuroMaint Rail AB,SE,SE:Shunting Only
+European Trust Rail B.V.,DE,DE:Freight/Other
+European Vision Rail GmbH,DE,DE:Freight/Other
+Europorte Deutschland GmbH,DE,DE:Freight
+FGG Finngas GmbH sivuliike Suomessa,FI,FI:Shunting Only
+FOXrail Zártkörűen Működő Részvénytársaság,AT DE,AT:Freight; DE:Freight/Other
+FRACHTbahn Traktion GmbH,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+FREIGHTLINER PL SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight/Passenger
+FS Sud Est S.r.l,IT,IT:Passenger
+FS Treni Turistici Italiani S.r.l.,IT,IT:Passenger
+Fahrzeugwerk Karsdorf GmbH & CoKG,DE,DE:Freight
+Fenniarail Oy,FI SE,FI:Freight; SE:Shunting Only
+Ferrotramviaria S.p.A. - Divisione Trasporto,IT,IT:Freight/Passenger
+Ferrovie del Gargano Srl,IT,IT:Passenger
+Ferrovie del sud est e servizi automobilistici srl,IT,IT:Passenger
+Fertilog Oy,FI,FI:Shunting Only
+Flex Bahndienstleistungen GmbH,DE,DE:Freight/Passenger
+FlixTrain GmbH,DE,DE:Passenger
+Flytoget AS,NO,NO:Passenger
+Forail S.r.l.,IT,IT:Freight
+FoxRail Logistics Oy,FI,FI:Shunting Only
+Franz Kassecker GmbH,DE,DE:Freight
+Franz Plasser Dienstleistungsgesellschaft m.b.H.,AT,AT:Freight
+Freightliner DE GmbH,DE,DE:Freight/Other
+Fränkische Museums-Eisenbahn e.V. Nürnberg,DE,DE:Freight/Passenger
+FuoriMuro Impresa Ferroviaria s.r.l.,IT,IT:Freight/Other
+FuoriMuro Servizi di Manovra s.r.l.,IT,IT:Shunting Only
+Föreningen Sörmlands Veteranjärnväg,SE,SE:Passenger
+GB RAIL SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight
+GEVD Gesellschaft für Eisenbahnverkehrsdienstleistungen mbH,AT,AT:Freight
+GRK Suomi Oy,FI,FI:Other
+GTS Rail S.p.A.,DE IT,DE:Freight; IT:Freight
+Geiger + Schüle Bau GmbH & Co. KG,DE,DE:Freight/Other
+Gleisbau-Busching-Wagner GmbH,DE,DE:Freight
+Go-Ahead Norge AS,NO,NO:Passenger
+Graf Railservice GmbH,AT,AT:Freight
+Grandi Treni Espressi Srl,IT,IT:Passenger
+Graz-Köflacher Bahn und Busbetrieb GmbH,AT,AT:Freight/Passenger
+Green Cargo AB,DK NO SE,DK:Freight; NO:Freight; SE:Freight
+Grenland Rail AB,SE,SE:Passenger
+Grenland Rail AS,NO,NO:Freight
+Gunvor Deutschland GmbH,DE,DE:Freight
+Győr-Sopron-Ebenfurti Vasút Zártkörűen Működő Részvénytársaság,AT,AT:Other
+H. F. Wiebe GmbH & Co. KG,DE,DE:Freight
+HAM Rail Port GmbH,DE,DE:Freight/Other
+HBC Hanseatisches Bahn Contor GmbH,DE,DE:Freight/Other
+HEXAFRET,DE IT,DE:Freight/Other; IT:Freight/Other
+HFM Managementgesellschaft für Hafen und Markt mbH,DE,DE:Freight/Other
+HGB -Hessische Güterbahn GmbH,DE,DE:Freight
+HLB Hessenbahn GmbH,DE,DE:Freight/Passenger
+HSL Logistik Austria GmbH,AT,AT:Freight
+HSL Logistik GmbH,DE,DE:Freight
+HSL POLSKA SPÓŁKA Z OGRANICZONA ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight
+Haapamäen museoveturiyhdistys ry,FI,FI:Other
+Hafen Krefeld GmbH & Co. KG,DE,DE:Freight
+Hamburger Rail Service GmbH & Co. KG,DE,DE:Freight
+Hans Kaiser GmbH & Co. KG,DE,DE:Freight
+"Hans Strube Gleisbau, Hochbau, Tiefbau GmbH",DE,DE:Freight
+Hanseatische Eisenbahn GmbH,DE,DE:Passenger
+Hansebahn Bremen GmbH,DE,DE:Freight/Other
+"Hartung Bau, Ingenieur- Tief- und Straßenbau GmbH",DE,DE:Freight
+Havelländische Eisenbahn AG,DE,DE:Freight
+Heavy Haul Power International GmbH,DE,DE:Freight/Other
+Hector Rail AB,DK FI NO SE,DK:Freight/Other/Passenger; FI:Other/Shunting Only; NO:Freight/Other/Passenger; SE:Freight/Other/Passenger
+Hector Rail GmbH,DE,DE:Freight/Passenger
+Hering Bahndienste GmbH,DE,DE:Freight/Other
+Holzlogistik und Güterbahn GmbH (HLG),AT DE,AT:Freight; DE:Freight
+Hupac SpA,IT,IT:Freight
+IGT - lnbetriebnahmegesellschaft Transporttechnik mbH,DE,DE:Freight/Other
+IPZ GmbH,DE,DE:Freight
+ITALO - Nuovo Trasporto Viaggiatori S.p.A.,IT,IT:Other/Passenger
+ITB Industrietransportgesellschaft mbH Brandenburg EVU,DE,DE:Freight/Passenger
+ITL Eisenbahngesellschaft mbH,DE,DE:Freight
+InRail S.p.A.,IT,IT:Freight
+InfraLeuna GmbH,DE,DE:Freight
+Infrakraft Sverige AB,SE,SE:Freight
+Infranord AB,SE,SE:Freight
+Inlandståg AB,SE,SE:Freight/Passenger
+IntEgro Verkehr GmbH,DE,DE:Freight/Other/Passenger
+Interporto Bologna SpA,IT,IT:Shunting Only
+Interporto Servizi Cargo S.p.A.,IT,IT:Freight
+JAXAN KOLEJ SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight/Passenger
+K-Rail GmbH,DE,DE:Freight
+KAF Falkenhahn Bau AG,DE,DE:Freight
+KGT Gleis- und Tiefbau GmbH,DE,DE:Freight/Other
+KOLEJE DOLNOŚLĄSKIE SPÓŁKA AKCYJNA,DE,DE:Passenger
+KSW Kreisbahn Siegen-Wittgenstein GmbH,DE,DE:Freight
+Kalmar Veterantåg,SE,SE:Passenger
+Keitele-Museo Oy,FI,FI:Other/Passenger
+KombiRail Europe B.V.,DE,DE:Freight
+KombiRail Europe GmbH,DE,DE:Freight
+Kommanditgesellschaft EMS-Gleisbau (GmbH & Co.),DE,DE:Freight
+Kommanditgesellschaft S.H.G. Gleis- und Tiefbau GmbH & Co.,DE,DE:Freight
+Kreate Oy,FI,FI:Other
+Köhnke Geräte und Bau GmbH,DE,DE:Freight/Other
+Kübler Heavy Rail GmbH,DE,DE:Freight
+LEG Leipziger Eisenbahnverkehrsgesellschaft mbH,DE,DE:Freight
+LEONHARD WEISS Eisenbahnverkehrsunternehmen GmbH,DE,DE:Freight
+LEONHARD WEISS GmbH & Co. KG,DE,DE:Freight
+LGM Logistikgesellschaft mbH,DE,DE:Freight/Other
+LKAB Malmtrafik AB,NO SE,NO:Freight; SE:Freight
+LLOB GmbH,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+LOG RAIL.SI d.o.o.,IT,IT:Freight
+LTE Austria GmbH,AT,AT:Freight
+LTE Germany GmbH,DE,DE:Freight
+LTE Italia S.r.l.,IT,IT:Freight/Other
+LTE Netherlands B.V.,DE,DE:Freight/Other
+LTE Schweiz GmbH,DE IT,DE:Freight; IT:Freight
+LTG Cargo Polska spółka z ograniczoną odpowiedzialnością,DE,DE:Freight
+Land Steiermark – Steiermärkische Landesbahnen,AT,AT:Freight
+Leo Express Global a.s.,DE,DE:Passenger
+Lineas NV SA,DE,DE:Freight
+Lok-Partner Betriebsgesellschaft mbH & Co. KG,DE,DE:Freight/Other/Passenger
+Lokaltog A/S,DK,DK:Freight/Passenger
+Lokomotion Gesellschaft für Schienentraktion mbH,AT DE IT,AT:Freight; DE:Freight/Other; IT:Freight
+Longitude Holding S.r.l.,IT,IT:Passenger
+MEDWAY ITALIA SRL,AT DE IT,AT:Freight/Other; DE:Freight/Other; IT:Freight/Other
+METRANS ADRIA d.o.o,IT,IT:Freight
+METRANS Rail (Deutschland) GmbH,DE,DE:Freight
+"METRANS Rail Slovakia, s.r.o.",AT,AT:Other
+METRANS Rail s.r.o.,AT DE,AT:Other; DE:Freight
+METRANS Railprofi Austria GmbH,AT IT,AT:Freight; IT:Freight
+MEV Eisenbahn-Verkehrsgesellschaft mbH,DE,DE:Freight
+MEV Independent Railway Services GmbH,AT,AT:Freight/Passenger
+"MHEL Müchelner Hoch-, Erd- und Leitungsbau GmbH",DE,DE:Freight
+MZ Eisenbahndienstleistungen GmbH,DE,DE:Freight/Passenger
+Malmbanans Vänner,SE,SE:Other/Passenger
+Mansfelder Bergwerksbahn e.V.,DE,DE:Freight/Other/Passenger
+Mantena Sverige AB,SE,SE:Shunting Only
+Mantsinen Group Ltd Oy,FI,FI:Shunting Only
+Matthäi Trimodalbau GmbH & Co. KG,DE,DE:Freight/Other
+Mdrivers B.V.,DE,DE:Freight
+Medway Austria GmbH,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+Medway Belgium,DE,DE:Freight
+Medway Shunting S.r.l.,IT,IT:Shunting Only
+Mercitalia Rail,IT,IT:Freight
+Mercitalia Shunting & Terminal S.r.l.,IT,IT:Freight/Other
+Mertz Rail AB,SE,SE:Shunting Only
+Metsä Board Simpele Oyj,FI,FI:Shunting Only
+Midtjyske Jernbaner Drift A/S,DK,DK:Passenger
+Mindener Kreisbahnen GmbH,DE,DE:Freight
+Mitteldeutsche Eisenbahn GmbH,DE,DE:Freight
+Montafonerbahn Aktiengesellschaft,AT,AT:Freight/Passenger
+Muldental-Eisenbahnverkehrsgesellschaft mbH,DE,DE:Freight
+Museiföreningen Gefle-Dala Jernväg,SE,SE:Other/Passenger
+Museiföreningen Östra Skånes Järnvägar,SE,SE:Passenger
+NBE nordbahn Eisenbahngesellschaft mbH & Co. KG,DE,DE:Passenger
+NEB Betriebsgesellschaft mbH,DE,DE:Passenger
+NRC Group Finland Oy,FI,FI:Other
+National Express Rail GmbH,DE,DE:Passenger
+NeSA Eisenbahn-Betriebsgesellschaft Neckar-Schwarzwald-Alb mbH,DE,DE:Freight/Other/Passenger
+Neo Lox GmbH,DE,DE:Freight
+Netzwerkbahn Sachsen GmbH,DE,DE:Freight/Passenger
+Niederrheinische Verkehrsbetriebe AG NIAG,DE,DE:Freight
+Niederösterreichische Verkehrsorganisationsges.m.b.H.,AT,AT:Passenger
+NordOstBayerische Eisenbahndienstleistungen - Kurt Reinold,DE,DE:Freight/Other
+NordWestBahn GmbH,DE,DE:Passenger
+Nordic Rail Service GmbH,DE,DE:Freight
+Nordic Railway Construction Sverige AB,SE,SE:Freight
+Nordic Tamping Service AB,SE,SE:Other
+Nordiska Tåg AB,SE,SE:Freight
+Nordjyske Jernbaner A/S,DK,DK:Passenger
+Nordlandrail GmbH,DE,DE:Freight
+Norsk jernbanemuseum,NO,NO:Passenger
+North Rail Oy,FI,FI:Freight
+Nässjö Järnvägsmuseum,SE,SE:Passenger
+ODEG Ostdeutsche Eisenbahn GmbH,DE,DE:Passenger
+OLAVION SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight/Other
+ORION RAIL LOGISTICS SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ SPÓŁKA KOMANDYTOWA,DE,DE:Freight/Other
+ORLEN Kolej sp. z o.o.,DE,DE:Freight
+Oceanogate Italia S.r.l.,IT,IT:Freight/Other
+OnRail AS,NO SE,NO:Freight; SE:Freight
+Orsa Jernvägsförening,SE,SE:Passenger
+Ost-West Logistic Poland Sp. z o.o.,DE,DE:Freight/Other
+PCC Intermodal GmbH,DE,DE:Freight
+PKP CARGO SPÓŁKA AKCYJNA,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+PKP Cargo International SI d.o.o.,IT,IT:Freight
+POL-MIEDŹ TRANS SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight/Other
+POLREGIO SPÓŁKA AKCYJNA,DE,DE:Passenger
+PORR AUSTRIARAIL GmbH,AT,AT:Freight
+PRZEDSIĘBIORSTWO USŁUG KOLEJOWYCH KOLPREM SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight/Other
+Pieksämäen Höyryveturiyhdistys ry,FI,FI:Other
+Pohjois-Suomen Rautatieharrastajat ry,FI,FI:Other/Passenger
+Porvoon Museorautatie ry,FI,FI:Other
+Pro-Lok GmbH,AT,AT:Freight/Passenger
+ProTrain Trafik AB,NO SE,NO:Freight; SE:Freight
+Projektbahn Mobility GmbH,DE,DE:Freight/Passenger
+Prorata Oy,FI,FI:Other
+QUADRANTE SERVIZI SRL,IT,IT:Shunting Only
+RAIL CARGO CARRIER - POLAND SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight
+RAIL FORCE ONE POLAND SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight
+RAIL POLSKA SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight
+RBH Logistics GmbH,DE,DE:Freight/Other
+RDC AUTOZUG Sylt GmbH,DE,DE:Freight/Passenger
+RSE Rhein-Sieg-Eisenbahn GmbH,DE,DE:Freight
+RTB CARGO AUSTRIA GmbH,AT DE IT,AT:Freight; DE:Freight/Other; IT:Freight
+RTB CARGO GmbH,DE,DE:Freight
+RTS Rail Transport Service GmbH,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+Raab-Oedenburg-Ebenfurter Eisenbahn Aktiengesellschaft,AT,AT:Passenger
+Raaberbahn Cargo GmbH,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+Rail & Sea Traction GmbH,AT DE,AT:Freight; DE:Freight/Other
+Rail & Service GmbH,DE,DE:Freight
+Rail Cargo Austria Aktiengesellschaft,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+Rail Cargo Carrier - Czech Republic s.r.o.,DE,DE:Freight
+Rail Cargo Carrier - Italy s.r.l.,IT,IT:Freight/Other/Passenger
+Rail Cargo Carrier-Germany GmbH,DE,DE:Freight
+Rail Cargo Group - Benelux B.V.,DE,DE:Freight
+Rail Force One Germany GmbH,DE,DE:Freight/Other
+Rail Power Systems GmbH,DE,DE:Freight
+Rail STM sp. z o.o.,DE,DE:Freight
+Rail Traction Company spa,AT DE IT,AT:Freight/Other; DE:Freight/Other; IT:Freight/Other
+Rail Unit GmbH,DE,DE:Freight
+RailAdventure GmbH,DE,DE:Freight/Passenger
+Railcare T AB,FI NO SE,FI:Shunting Only; NO:Freight; SE:Freight/Other
+Raildox GmbH & Co.KG,AT DE,AT:Freight/Other; DE:Freight/Other
+Railflex GmbH,DE,DE:Freight/Passenger
+Railsystems RP GmbH,DE,DE:Freight
+Railtrans International DE-AT GmbH,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+"Railtrans International, a.s.",AT DE,AT:Freight/Other; DE:Freight/Other
+Railtraxx NV,DE,DE:Freight/Other
+Ratarahti Oy,FI,FI:Shunting Only
+Real Rail Sweden AB,SE,SE:Freight
+Regio Infra Service Sachsen GmbH,DE,DE:Freight
+RegioJet AT GmbH,AT DE,AT:Freight/Other/Passenger; DE:Freight/Other/Passenger
+RegioTram Gesellschaft mbH,DE,DE:Passenger
+Regiobahn Bitterfeld Berlin GmbH,DE,DE:Freight/Other
+Regiobahn Fahrbetriebsgesellschaft mit beschränkter Haftung,DE,DE:Passenger
+Regionalverkehr Münsterland GmbH,DE,DE:Freight
+Regionalverkehr Ruhr-Lippe GmbH,DE,DE:Freight
+Rennsteigbahn Gesellschaft mbH & Co. KG,DE,DE:Freight/Passenger
+RheinCargo GmbH & Co. KG,DE,DE:Freight
+Rheinische Bahnpersonal- und Verkehrsgesellschaft mbH,DE,DE:Freight
+Rhenus Rail St Ingbert GmbH,DE,DE:Freight
+Rhomberg Sersa Bahntechnik GmbH,AT DE,AT:Freight; DE:Freight/Other
+Rhomberg Sersa RailTec GmbH,DE,DE:Freight
+Rotterdam Rail Feeding B.V.,DE,DE:Freight
+Rund ums Gleis GmbH,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+S-Bahn Hamburg GmbH,DE,DE:Passenger
+S-RAIL POLSKA SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight
+S-Rail Adria d.o.o.,IT,IT:Freight
+S-Rail GmbH,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+SAD - Trasporto Locale SpA,IT,IT:Passenger
+SANGRITANA S.p.A.,IT,IT:Freight
+SBB CARGO ITALIA S.r.l,IT,IT:Freight
+SBB Cargo Deutschland GmbH,DE,DE:Freight
+SBB Cargo International AG,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+SBB GmbH,DE,DE:Passenger
+SES Aus- und Fortbildung e. K.,DE,DE:Freight
+SGL - Schienen Güter Logistik GmbH,DE,DE:Freight
+SHN cargo AB,SE,SE:Freight
+SILVA LS SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight
+SJ AB,DK NO SE,DK:Passenger; NO:Passenger; SE:Passenger
+SJ Norge AS,NO,NO:Passenger
+SLG SPITZKE LOGISTIK GmbH,DE,DE:Freight
+SNCF VOYAGES DEUTSCHLAND GmbH,DE,DE:Passenger
+SNCF Voyages Italia,IT,IT:Passenger
+SNCF Voyageurs,IT,IT:Passenger
+SNCF Voyageurs Sud Azur,IT,IT:Passenger
+SO.G.RA.F S.r.l,IT,IT:Shunting Only
+SOCIETA' FERROVIE UDINE CIVIDALE srl,IT,IT:Freight/Passenger
+SPITZKE SE,DE DK,DE:Freight; DK:Freight
+SPL Eisenbahnverkehr GmbH,DE,DE:Freight
+SSAB EMEA AB Luleå,SE,SE:Shunting Only
+SSAB Europe Oy,FI,FI:Shunting Only
+STRABAG BahnLogistik GmbH,AT,AT:Freight
+STRABAG Rail Fahrleitungen GmbH,DE,DE:Freight
+STRABAG Rail Transportation GmbH,DE,DE:Freight/Other
+SVG Schienenverkehrsgesellschaft mbH,DE,DE:Passenger
+SWEG Südwestdeutsche Landesverkehrs-GmbH,DE,DE:Freight/Passenger
+Saalasti Rails Oy,FI,FI:Freight
+Saar Rail GmbH,DE,DE:Freight
+Saarbahn GmbH,DE,DE:Passenger
+Safety4You Baustellenlogistik GmbH,AT,AT:Freight
+Schienen Komplex Logistik Magdeburg GmbH & Co KG,DE,DE:Freight
+Schwalbe Baugesellschaft mbh & Co. KG,DE,DE:Freight/Other
+Schweerbau GmbH & Co. KG,DE,DE:Freight
+Schweerbau Logistik GmbH,DE,DE:Freight
+Schweizerische Bundesbahnen SBB,DE IT,DE:Passenger; IT:Passenger
+Selskabet af den 13.01.2026 A/S,DK,DK:Passenger
+Siemens Mobility Austria GmbH,AT,AT:Freight/Other
+Siemens Mobility GmbH,DE,DE:Freight
+Silverstar Railways GmbH,AT DE,AT:Freight/Passenger; DE:Freight/Passenger
+Sinisten vaunujen ystävät,FI,FI:Other
+Sistemi Territoriali SpA,IT,IT:Passenger
+"Slovenske železnice - Potniški promet, družba za opravljanje prevoza potnikov v notranjem in mednarodnem železniškem prometu, d.o.o.",AT IT,AT:Passenger; IT:Passenger
+Snälltåget AB,DK SE,DK:Passenger; SE:Passenger
+Società Unica Abruzzese di Trasporto (TUA) S.p.A. Unipersonale,IT,IT:Passenger
+Société Nationale des Chemins de Fer Luxembourgeois,DE,DE:Passenger
+Spark Trade Produktion AB,SE,SE:Freight
+StB Cargo Germany GmbH,AT DE IT,AT:Freight/Passenger; DE:Freight/Passenger; IT:Freight
+Stahlwerk Thüringen GmbH,DE,DE:Freight
+Starkenberger Güterlogistik GmbH,DE,DE:Freight
+Stefen GmbH & Co.KG,DE,DE:Freight/Other
+Steiermarkbahn Transport und Logistik GmbH,AT DE IT,AT:Freight/Passenger; DE:Freight; IT:Freight
+Steiermarkbahn und Bus GmbH,AT,AT:Passenger
+Stern & Hafferl Verkehrsgesellschaft m.b.H.,AT,AT:Freight/Passenger
+Stock Transport e.K.,DE,DE:Freight
+Stockholms kultursällskap för ånga och järnväg,SE,SE:Other/Passenger
+Stora Enso AB,SE,SE:Shunting Only
+"Stora Enso Oyj, Varkaus Mill",FI,FI:Other/Shunting Only
+Strabag Rail Operations GmbH,DE,DE:Freight
+Stricker Rose Rail GmbH,DE,DE:Freight/Other
+Strukton Rail AB,SE,SE:Freight
+Sundström Infra Ab Oy,FI,FI:Other
+Suorsa Group Oy,FI,FI:Other
+Svensk Tågkraft AB,SE,SE:Freight
+Svenska Motorvagnsklubben,SE,SE:Passenger
+SweMaint AB,SE,SE:Shunting Only
+Swedtrac Trafik AB,SE,SE:Freight
+Süd·Thüringen·Bahn GmbH,DE,DE:Passenger
+"SŽ – Tovorni promet, d.o.o.",AT,AT:Freight/Other
+"T G R Tief-, Gleis-, Straßen-, Kabelleitungs- und Ingenieurbau GmbH",DE,DE:Freight
+T&C SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,DE,DE:Freight
+TFR Cargo GmbH,DE,DE:Freight/Other/Passenger
+TKE GmbH,DE,DE:Freight
+TM Togdrift AS,NO,NO:Freight/Passenger
+TR Trans Rail AG,DE IT,DE:Freight/Other/Passenger; IT:Freight/Other/Passenger
+TRENITALIA FRANCE,IT,IT:Passenger
+TRENITALIA TPER S.C.A.R.L.,IT,IT:Passenger
+TRENORD S.r.l.,IT,IT:Other/Passenger
+TRI Train Rental GmbH,DE,DE:Passenger
+TRIANGULA Eisenbahnverkehrs GmbH,DE,DE:Freight/Passenger
+TRIANGULA Logistik GmbH,DE,DE:Freight/Other/Passenger
+TX Logistik AB,DK SE,DK:Freight/Other; SE:Freight/Other
+TX Logistik AG,DE,DE:Freight
+TX Logistik Transalpine GmbH,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+TX Logistik Transalpine GmbH - Sede secondaria italiana,IT,IT:Freight
+"Ten Rail, železniški tovorni promet, d.o.o.",AT IT,AT:Freight; IT:Freight
+Terminali Italia Srl,IT,IT:Shunting Only
+Thurbo AG,DE,DE:Passenger
+Trafikverket,SE,SE:Freight/Passenger
+Train Charter Services B.V.,AT DE IT,AT:Freight/Passenger; DE:Freight/Passenger; IT:Freight/Passenger
+Train4Train GmbH,DE,DE:Freight
+TrainLog GmbH,AT DE,AT:Freight/Passenger; DE:Freight/Passenger
+TrainXperts GmbH,DE,DE:Freight
+Trainbutlers GmbH,DE,DE:Freight/Other
+Trans Regio Deutsche Regionalbahn GmbH,DE,DE:Passenger
+Transchem spółka z ograniczoną odpowiedzialnością,DE,DE:Freight
+Transdev Hannover GmbH,DE,DE:Passenger
+Transdev Regio Ost GmbH,DE,DE:Passenger
+Transdev Rhein-Ruhr GmbH,DE,DE:Passenger
+Transdev Sverige AB,SE,SE:Passenger
+Transdev Verkehr GmbH,DE,DE:Passenger
+Trasporti Ferroviari Italiani S.r.l.,IT,IT:Freight
+Trasporto Ferroviario Toscano,IT,IT:Freight/Passenger
+Trenitalia S.p.A.,IT,IT:Passenger
+Trentino Trasporti S.p.A.,IT,IT:Passenger
+TuG Tief- und Gleisbau Brandenburg/H. GmbH,DE,DE:Freight
+Tågåkeriet i Bergslagen AB,NO SE,NO:Freight/Other; SE:Freight/Other/Passenger
+UBB Usedomer Bäderbahn GmbH,DE,DE:Passenger
+UEF Eisenbahn-Verkehrsgesellschaft mbH,DE,DE:Freight/Other/Passenger
+Ulrich Joh. Evers GmbH & Co. KG,DE,DE:Freight/Other
+Umwelt- und Transportlogistik GmbH,DE,DE:Freight/Other
+VIAS GmbH,DE,DE:Freight/Passenger
+VIKING-Rail ApS,DK,DK:Freight/Other
+VLO Bahn GmbH,DE,DE:Freight
+VR Snabbtåg Sverige AB,SE,SE:Passenger
+VR Sverige AB,DK SE,DK:Passenger; SE:Passenger
+VR-Yhtymä Oyj,FI,FI:Freight/Other/Passenger
+Valtasiirto Oy,FI,FI:Shunting Only
+Verkehrsbetriebe Peine-Salzgitter GmbH,DE,DE:Freight
+Vorbereitungsgesellschaft Transporttechnik mbH,DE,DE:Freight/Other
+Vossloh Nordic Switch Systems AB,SE,SE:Shunting Only
+Vossloh Rail Services Deutschland GmbH,DE,DE:Freight
+Vulkan-Eifel-Bahn Betriebsgesellschaft mbH,DE,DE:Freight/Other/Passenger
+Vy Tåg AB,SE,SE:Passenger
+Vygruppen AS,NO,NO:Passenger
+VÄTE Trafik AB,SE,SE:Freight
+Väte Rail AB,SE,SE:Freight
+Východočeská dráha s.r.o.,DE,DE:Freight/Other/Passenger
+WEE Rail GmbH,DE,DE:Freight/Passenger
+WESTbahn Deutschland GmbH,DE,DE:Passenger
+WIENER LOKALBAHNEN GmbH,AT IT,AT:Freight/Passenger; IT:Freight/Passenger
+WRS Widmer Rail Services AG,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+Wanne-Herner Eisenbahn und Hafen GmbH,DE,DE:Freight
+Weco Rail GmbH,AT DE,AT:Freight/Passenger; DE:Freight/Passenger
+Wedler Franz Logistik GmbH & Co. KG,DE,DE:Freight/Passenger
+Westbahn Management GmbH,AT DE IT,AT:Passenger; DE:Passenger; IT:Passenger
+Westfälische Landes-Eisenbahn GmbH,DE,DE:Freight
+Willke Logistics GmbH,DE,DE:Freight
+Württembergische Eisenbahn-Gesellschaft mbH,DE,DE:Passenger
+YIT Infra Oy,FI SE,FI:Other; SE:Other
+Zürcher Bau GmbH,DE,DE:Freight
+agilis Verkehrsgesellschaft mbH & Co. KG,DE,DE:Passenger
+boxXpress.de,AT DE,AT:Freight; DE:Freight
+cantus Verkehrsgesellschaft mbH,DE,DE:Passenger
+dispo-Tf Rail Austria GmbH,AT DE IT,AT:Freight/Passenger; DE:Freight/Passenger; IT:Freight/Passenger
+dispo-Tf Rail GmbH,DE,DE:Freight
+duisport rail GmbH,DE,DE:Freight
+ecco rail GmbH,DE,DE:Freight
+ecco-rail GmbH,AT DE IT,AT:Freight; DE:Freight; IT:Freight
+erixx GmbH,DE,DE:Passenger
+erixx Holstein GmbH,DE,DE:Passenger
+eurailpool GmbH,DE,DE:Other/Shunting Only
+eurobahn GmbH & Co. KG,DE,DE:Passenger
+evb Logistik GmbH,DE,DE:Freight
+metronom Eisenbahngesellschaft mbH,DE,DE:Passenger
+smart rail GmbH,AT DE IT,AT:Freight/Passenger; DE:Freight/Passenger; IT:Freight/Passenger
+smart rail traction GmbH,AT DE,AT:Freight/Passenger; DE:Freight/Passenger
+tenforty2-Rail GmbH,AT DE IT,AT:Freight/Passenger; DE:Freight/Passenger; IT:Freight/Passenger
+timberrail logistics GmbH,DE,DE:Freight
+vlexx GmbH,DE,DE:Passenger
+ÖBB-Personenverkehr AG,AT DE IT,AT:Passenger; DE:Passenger; IT:Passenger
+ÖBB-Produktion Gesellschaft mbH,AT,AT:Other
+ÖBB-Technische Services-GmbH,AT,AT:Other
+"ČD Cargo, a. s.",AT DE IT,AT:Freight; DE:Freight/Other; IT:Freight

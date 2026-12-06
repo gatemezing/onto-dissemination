@@ -1,0 +1,18 @@
+# How many railway undertakings does the register declare? Totals by role.
+# Endpoint: https://graph.data.era.europa.eu/repositories/OCR-KG (PROD, anonymous)
+# Organisations with an RU role and a code that is not revoked (placeholder codes "----" ignored).
+# 6 Dec 2026: 2,306 (passenger RU-1 653, freight RU-3 1,474, shunting RU-7 65, generic RU 908; roles overlap).
+# Declared, not certified: see README.md.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX roles: <http://data.europa.eu/949/concepts/organisation-roles/>
+SELECT (COUNT(DISTINCT ?b) AS ?ru_any) (COUNT(DISTINCT ?pax) AS ?passenger_RU1) (COUNT(DISTINCT ?frt) AS ?freight_RU3) (COUNT(DISTINCT ?shn) AS ?shunting_RU7) (COUNT(DISTINCT ?gen) AS ?generic_RU_only_or_also)
+WHERE {
+  ?b a era:Body ; era:organisationCode ?code .
+  ?r era:roleOf ?b ; era:hasOrganisationRole ?role .
+  FILTER(?role IN (roles:RU, roles:RU-1, roles:RU-3, roles:RU-7))
+  FILTER NOT EXISTS { ?b era:changeActivity ?a . ?a era:revokedCode ?rc . FILTER(!REGEX(STR(?rc), "^-+$")) }
+  BIND(IF(?role = roles:RU-1, ?b, ?unb) AS ?pax)
+  BIND(IF(?role = roles:RU-3, ?b, ?unb) AS ?frt)
+  BIND(IF(?role = roles:RU-7, ?b, ?unb) AS ?shn)
+  BIND(IF(?role = roles:RU, ?b, ?unb) AS ?gen)
+}

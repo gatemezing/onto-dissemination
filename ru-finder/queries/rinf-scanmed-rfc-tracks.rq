@@ -1,0 +1,9 @@
+# Tracks that RINF tags with the Scandinavian-Mediterranean Rail Freight Corridor (RFC 3), per publisher graph.
+# Endpoint: https://graph.data.era.europa.eu/repositories/rinf-plus (PROD, anonymous)
+# 6 Dec 2026: 8,795 tracks in 6 graphs: 0083 RFI 3,909; 0080 DB InfraGO 3,711; 0074 Trafikverket 841;
+# 0081 OBB-Infrastruktur 327; 3872 Oresundsbro Konsortiet 6; 3109 Finnish Transport Infrastructure Agency 1.
+# Banedanmark and Bane NOR tag none. DB InfraGO's yearly republished copies may count a track twice.
+# RINF names infrastructure managers only: there is no link from these tracks to railway undertakings.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX concept: <http://data.europa.eu/949/concepts/>
+SELECT ?g (COUNT(DISTINCT ?t) AS ?tracks_RFC3) WHERE { GRAPH ?g { ?t era:freightCorridor <http://data.europa.eu/949/concepts/freight-corridor/30> } } GROUP BY ?g ORDER BY DESC(?tracks_RFC3)
