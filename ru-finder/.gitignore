@@ -1,0 +1,5 @@
+# The input export holds contact e-mails, some of them personal: never commit it.
+*.xlsx
+# Downloaded ERADIS and OCR-KG data; rebuilt by the commands in README.md.
+.cache/
+__pycache__/
