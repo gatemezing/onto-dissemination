@@ -186,6 +186,7 @@ dct:source a owl:AnnotationProperty .
 dcat:version a owl:AnnotationProperty .
 dcat:previousVersion a owl:AnnotationProperty .
 adms:versionNotes a owl:AnnotationProperty .
+adms:status a owl:AnnotationProperty .               # "under development" on a version not yet released
 vann:preferredNamespacePrefix a owl:AnnotationProperty .
 vann:preferredNamespaceUri a owl:AnnotationProperty .
 vs:term_status a owl:AnnotationProperty .

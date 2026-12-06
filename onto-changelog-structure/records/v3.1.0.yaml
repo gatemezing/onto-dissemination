@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.1.0: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.1.0
+issued: 2025-03-31
+released_at: 2025-03-30T22:00:00Z
+notes: https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/releases/v3.1.0#change-log-since-v300

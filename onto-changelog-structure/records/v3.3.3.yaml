@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.3.3: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.3.3
+issued: 2026-07-28
+released_at: 2026-07-29T08:06:15.011Z
+change_sets:
+  - changes:
+      - text: >-
+          Removed SHACL pattern constraints from `era-sh:DNvovtrp` and `era-sh:DNvpotrp`.
+        type: [removed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era-sh:DNvovtrp
+          - era-sh:DNvpotrp
+      - text: >-
+          Changed the datatype of `era:dNvroll` from `xsd:decimal` to `xsd:double` and updated the corresponding
+          scope note.
+        type: [changed]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:dNvroll
+        mentions:
+          - xsd:decimal
+          - xsd:double

@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.2.0: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.2.0
+issued: 2026-03-20
+released_at: 2026-03-20T13:43:37.892Z
+change_sets:
+  - section: RINF
+    revision: 2026-03-17
+    changes:
+      - text: >-
+          Updated SKOS lists and removed the functional property for era:frequencyBandsForDetection.
+        type: [changed, removed]
+        components: [concept-schemes, ontology]
+        areas: [rinf]
+        terms:
+          - era:frequencyBandsForDetection
+      - text: >-
+          Added rdf:List as the range for era:hasSequence and era:includes to align with SHACL expectations.
+        type: [added]
+        components: [shapes, ontology]
+        areas: [rinf]
+        terms:
+          - era:hasSequence
+          - era:includes
+        mentions:
+          - rdf:List
+      - text: >-
+          Introduced stricter SHACL rules to prevent misuse of ERA ontology within RINF shapes.
+        type: [added]
+        components: [shapes]
+        areas: [rinf]
+      - text: >-
+          Adjusted era:gsmrConstraintsOperateOnlyInCircuitSwitch to xsd:string and converted it to a datatype property;
+          removed its SKOS linkage.
+        type: [changed, removed]
+        components: [shapes, concept-schemes, ontology]
+        areas: [rinf]
+        terms:
+          - era:gsmrConstraintsOperateOnlyInCircuitSwitch
+        mentions:
+          - xsd:string
+      - text: >-
+          Corrected RINF index references and shifted archaic era:oclType to list-based representation.
+        type: [fixed]
+        components: [ontology]
+        areas: [rinf, eratv]
+        terms:
+          - era:oclType
+      - text: >-
+          Fixed SHACL SPARQL logic for conditionsAppliedRegenerativeBraking and corrected its concept scheme.
+        type: [fixed]
+        components: [shapes, concept-schemes]
+        areas: [rinf]
+        terms:
+          - era:conditionsAppliedRegenerativeBraking
+      - text: Deprecated tenGISId and removed its SHACL rules.
+        type: [deprecated, removed]
+        components: [shapes, ontology]
+        areas: [rinf]
+        terms:
+          - era:tenGISId
+      - text: >-
+          Clarified Special(Tunnel)Area aspects in line with updated SKOS concept schemes.
+        type: [changed]
+        components: [concept-schemes]
+        areas: [rinf]
+  - section: RINF
+    revision: 2026-03-12
+    changes:
+      - text: >-
+          Fixed `conditionsAppliedRegenerativeBraking` (1.1.1.2.2.4.1) SHACL SPARQL constraint: inverted FILTER
+          logic so the field is required only when regenerative braking is "under conditions" (20) or "under conditions
+          only for emergency brake" (40), and corrected concept scheme from `contact-line-systems` to `regenerative-braking`
+          ([#301](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/301)).
+        type: [fixed]
+        components: [shapes, concept-schemes]
+        areas: [rinf]
+        terms:
+          - era:conditionsAppliedRegenerativeBraking
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/301
+  - section: ERATV
+    revision: 2026-03-17
+    changes:
+      - text: >-
+          Merged ERATV extension classes, properties, and SHACL shapes into the main ERA ontology.
+        type: [changed]
+        components: [shapes]
+        areas: [eratv]
+      - text: >-
+          Introduced era:compatibleWithLineCategory for ERATV VehicleType and updated ERATV SHACL shapes accordingly.
+        type: [added, changed]
+        components: [shapes]
+        areas: [eratv]
+        terms:
+          - era:compatibleWithLineCategory
+          - era:VehicleType
+      - text: >-
+          Clarified era:lineCategory as a RINF-only infrastructure property and removed ERATV‑specific metadata.
+        type: [changed, removed]
+        components: [ontology]
+        areas: [eratv, rinf]
+        terms:
+          - era:lineCategory
+      - text: >-
+          Added the new DocStates concept scheme and updated era:state and its SHACL shapes to reference it.
+        type: [added, changed]
+        components: [shapes, concept-schemes]
+        areas: [eratv]
+        terms:
+          - era:state
+          - era-doc-states:DocStates

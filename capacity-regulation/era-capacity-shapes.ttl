@@ -1,0 +1,136 @@
+# DRAFT — SHACL application profile for capacity management (Regulation (EU) 2026/1184).
+# Closed-world rules live here, not in OWL: an OWL restriction would infer missing facts instead of reporting them.
+@prefix era:    <http://data.europa.eu/949/> .
+@prefix era-sh: <http://data.europa.eu/949/shapes/> .
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix time:   <http://www.w3.org/2006/time#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix role:   <http://data.europa.eu/949/concepts/organisation-roles/> .
+
+era-sh:CapacityPrefixes sh:declare
+    [ sh:prefix "era" ; sh:namespace "http://data.europa.eu/949/"^^xsd:anyURI ] ,
+    [ sh:prefix "time" ; sh:namespace "http://www.w3.org/2006/time#"^^xsd:anyURI ] ,
+    [ sh:prefix "dct" ; sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ] ,
+    [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] .
+
+# ------------------------------------------------------------------------------------------- capacity rights
+era-sh:CapacityRightShape a sh:NodeShape ;
+    sh:targetClass era:CapacityRight ;
+    sh:property [ sh:path era:capacityRightHolder ; sh:minCount 1 ; sh:maxCount 1 ; sh:class era:OrganisationRole ;
+                  sh:message "A capacity right has exactly one holder (Art. 28(1), 28(5))."@en ] ;
+    sh:property [ sh:path era:grantedBy ; sh:minCount 1 ; sh:class era:OrganisationRole ;
+                  sh:message "A capacity right is granted by an infrastructure manager (Art. 28(1))."@en ] ;
+    sh:property [ sh:path ( era:capacityRightHolder era:hasOrganisationRole ) ; sh:minCount 1 ;
+                  sh:in ( role:CAPP role:RU ) ;
+                  sh:message "The holder must play the capacity applicant or railway undertaking role. role:Applicant is the authorisation applicant (Directive 2016/797), not a capacity applicant."@en ] ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes era-sh:CapacityPrefixes ;
+        sh:message "Holder {?h} is a capacity applicant that is not a railway undertaking: name the railway undertaking that will use the capacity (era:appointedRailwayUndertaking; Arts. 8(1), 28(5))."@en ;
+        sh:select """SELECT $this ?h WHERE {
+            $this era:capacityRightHolder ?h . ?h era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/CAPP> .
+            FILTER NOT EXISTS { $this era:appointedRailwayUndertaking ?ru } }""" ] .
+
+era-sh:TrainPathShape a sh:NodeShape ;
+    sh:targetClass era:TrainPath ;
+    sh:property [ sh:path era:forWorkingTimetablePeriod ; sh:minCount 1 ; sh:maxCount 1 ; sh:class era:WorkingTimetablePeriod ;
+                  sh:message "A train path is granted for at most one working timetable period (Art. 28(3))."@en ] ;
+    sh:property [ sh:path era:pathDescription ; sh:maxCount 1 ; sh:class era:PathInformation ] .
+
+era-sh:CapacitySpecificationShape a sh:NodeShape ;
+    sh:targetClass era:CapacitySpecification ;
+    sh:property [ sh:path era:forWorkingTimetablePeriod ; sh:minCount 1 ; sh:class era:WorkingTimetablePeriod ] ;
+    sh:property [ sh:path era:convertedInto ; sh:class era:TrainPath ;
+                  sh:message "A capacity specification is converted into train paths (Art. 28(2))."@en ] .
+
+era-sh:MultiNetworkCapacityRightShape a sh:NodeShape ;
+    sh:targetClass era:MultiNetworkCapacityRight ;
+    sh:property [ sh:path era:comprisesCapacityRight ; sh:minCount 2 ; sh:class era:CapacityRight ] ;
+    sh:property [ sh:path era:singlePointOfContact ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "A multi-network request has a single point of contact (Art. 30(2)(a))."@en ] ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes era-sh:CapacityPrefixes ;
+        sh:message "A multi-network capacity right spans networks of at least two infrastructure managers (Art. 5(11)-(12))."@en ;
+        sh:select """SELECT $this WHERE { $this era:comprisesCapacityRight ?r . ?r era:grantedBy ?im . }
+                     GROUP BY $this HAVING (COUNT(DISTINCT ?im) < 2)""" ] .
+
+# ------------------------------------------------------------------------------------------- allocation
+era-sh:FrameworkAgreementShape a sh:NodeShape ;
+    sh:targetClass era:FrameworkAgreement ;
+    sh:property [ sh:path era:grantsCapacityRight ; sh:minCount 1 ;
+                  sh:class era:CapacitySpecification ; sh:not [ sh:class era:TrainPath ] ;
+                  sh:message "A framework agreement grants capacity specifications only, never train paths (Art. 33(1))."@en ] ;
+    sh:property [ sh:path era:agreementPeriod ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes era-sh:CapacityPrefixes ;
+        sh:message "A framework agreement covers more than one working timetable period (Art. 5(6)); its period {?b} – {?e} does not."@en ;
+        sh:select """SELECT $this ?b ?e WHERE {
+            $this era:agreementPeriod ?i . ?i time:hasBeginning/time:inXSDDate ?b ; time:hasEnd/time:inXSDDate ?e .
+            FILTER((YEAR(?e) * 12 + MONTH(?e)) - (YEAR(?b) * 12 + MONTH(?b)) <= 12) }""" ] .
+
+era-sh:CapacityAllocationShape a sh:NodeShape ;
+    sh:targetClass era:CapacityAllocation ;
+    sh:property [ sh:path era:allocationMethod ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( <http://data.europa.eu/949/concepts/capacity-allocation-methods/FA> <http://data.europa.eu/949/concepts/capacity-allocation-methods/ANN>
+                          <http://data.europa.eu/949/concepts/capacity-allocation-methods/RP> <http://data.europa.eu/949/concepts/capacity-allocation-methods/AH> ) ] ;
+    sh:property [ sh:path era:grantsCapacityRight ; sh:minCount 1 ] ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes era-sh:CapacityPrefixes ;
+        sh:message "The ad hoc process grants train paths only (Art. 36(1)); {?r} is not a train path."@en ;
+        sh:select """SELECT $this ?r WHERE {
+            $this era:allocationMethod <http://data.europa.eu/949/concepts/capacity-allocation-methods/AH> ; era:grantsCapacityRight ?r .
+            FILTER NOT EXISTS { ?r a era:TrainPath } }""" ] .
+
+# ------------------------------------------------------------------------------------------- planning deliverables: Annex I schedule
+era-sh:CapacityPlanningDeliverableShape a sh:NodeShape ;
+    sh:targetClass era:CapacityStrategy , era:CapacityModel , era:CapacitySupplyPlan ;
+    sh:property [ sh:path era:forWorkingTimetablePeriod ; sh:minCount 1 ; sh:maxCount 1 ; sh:class era:WorkingTimetablePeriod ] ;
+    sh:property [ sh:path dct:issued ; sh:minCount 1 ; sh:datatype xsd:date ] ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes era-sh:CapacityPrefixes ;
+        sh:message "Published {?months} months before the timetable change (X = {?x}); Annex I §2 requires at least {?min} for this deliverable."@en ;
+        sh:select """SELECT $this ?x ?months ?min WHERE {
+            $this era:forWorkingTimetablePeriod/era:timetableChangeDate ?x ; dct:issued ?d ; rdf:type ?t .
+            VALUES (?t ?min) { (era:CapacityStrategy 36) (era:CapacityModel 18) (era:CapacitySupplyPlan 11) }
+            BIND((YEAR(?x) * 12 + MONTH(?x)) - (YEAR(?d) * 12 + MONTH(?d)) AS ?months)
+            FILTER(?months < ?min) }""" ] .
+
+era-sh:RefinementShape a sh:NodeShape ;
+    sh:targetSubjectsOf era:refines ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes era-sh:CapacityPrefixes ;
+        sh:message "A deliverable refines the previous one of the planning chain for the same period: supply plan → model → strategy (Arts. 19(1), 20(1))."@en ;
+        sh:select """SELECT $this ?o WHERE {
+            $this era:refines ?o .
+            FILTER NOT EXISTS { { $this a era:CapacitySupplyPlan . ?o a era:CapacityModel } UNION { $this a era:CapacityModel . ?o a era:CapacityStrategy } }
+            FILTER NOT EXISTS { $this a era:CapacitySupplyPlan . ?o a era:CapacityStrategy } }""" ] .
+
+# ------------------------------------------------------------------------------------------- capacity restrictions: Annex I §3
+era-sh:CapacityRestrictionShape a sh:NodeShape ;
+    sh:targetClass era:CapacityRestriction ;
+    sh:property [ sh:path era:restricts ; sh:minCount 1 ] ;
+    sh:property [ sh:path era:impactCategory ; sh:maxCount 1 ;
+                  sh:in ( <http://data.europa.eu/949/concepts/capacity-restriction-impacts/MAJOR> <http://data.europa.eu/949/concepts/capacity-restriction-impacts/HIGH>
+                          <http://data.europa.eu/949/concepts/capacity-restriction-impacts/MEDIUM> <http://data.europa.eu/949/concepts/capacity-restriction-impacts/LOW> ) ] ;
+    sh:property [ sh:path era:affectedTrafficShare ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:maxInclusive 1 ] ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes era-sh:CapacityPrefixes ;
+        sh:message "Annex I §3 classifies a restriction of {?days} days affecting {?share} of traffic as {?expected}, not as declared."@en ;
+        sh:select """SELECT $this ?days ?share ?expected WHERE {
+            $this era:restrictionDurationDays ?days ; era:affectedTrafficShare ?share ; era:impactCategory ?declared .
+            BIND(IF(?days > 30 && ?share > 0.5, <http://data.europa.eu/949/concepts/capacity-restriction-impacts/MAJOR>,
+                 IF(?days > 7 && ?share > 0.3, <http://data.europa.eu/949/concepts/capacity-restriction-impacts/HIGH>,
+                 IF(?days <= 7 && ?share > 0.5, <http://data.europa.eu/949/concepts/capacity-restriction-impacts/MEDIUM>,
+                 IF(?days <= 7 && ?share > 0.1, <http://data.europa.eu/949/concepts/capacity-restriction-impacts/LOW>, ?declared)))) AS ?expected)
+            FILTER(?expected != ?declared) }""" ] .
+
+# ------------------------------------------------------------------------------------------- congestion
+era-sh:CapacityUtilisationDeclarationShape a sh:NodeShape ;
+    sh:targetClass era:CapacityUtilisationDeclaration ;
+    sh:property [ sh:path era:declaredElement ; sh:minCount 1 ; sh:class era:InfrastructureCapacityElement ;
+                  sh:message "The declaration specifies the element of railway infrastructure (Art. 23(3))."@en ] ;
+    sh:property [ sh:path era:forWorkingTimetablePeriod ; sh:minCount 1 ; sh:class era:WorkingTimetablePeriod ] ;
+    sh:property [ sh:path era:declaredTimePeriod ; sh:minCount 1 ;
+                  sh:message "The declaration specifies the time periods it relates to (Art. 23(3))."@en ] ;
+    sh:property [ sh:path era:utilisationStatus ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( <http://data.europa.eu/949/concepts/capacity-utilisation-statuses/HIGHLY_UTILISED> <http://data.europa.eu/949/concepts/capacity-utilisation-statuses/CONGESTED> ) ] .
+
+# ------------------------------------------------------------------------------------------- penalties: Annex IV
+era-sh:CapacityPenaltyShape a sh:NodeShape ;
+    sh:targetClass era:CapacityPenalty ;
+    sh:property [ sh:path era:penaltyFor ; sh:minCount 1 ; sh:class era:CapacityRightChange ] ;
+    sh:property [ sh:path era:basePenaltyRate ; sh:minCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 1 ; sh:maxInclusive 8 ;
+                  sh:message "Before modulation the penalty is between 1 and 8 EUR/km of the affected train path (Annex IV)."@en ] .

@@ -1,0 +1,8 @@
+# The change log tools and their tests, at the versions they are tested with (Python 3.10).
+# The OWL checks of scripts/check.py also need Java 17+ and ROBOT; the viewer check needs Playwright.
+rdflib==6.2.0
+pyshacl==0.20.0
+PyYAML==6.0
+jsonschema==4.17.3
+Jinja2==3.1.2
+pytest==7.1.2

@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.1.6: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.1.6
+issued: 2026-01-23
+released_at: 2026-01-26T15:28:14.506Z
+change_sets:
+  - revision: 2026-01-23
+    changes:
+      - text: Added clarification on era:etcsLevelType.
+        type: [added]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:etcsLevelType
+  - revision: 2026-01-22
+    changes:
+      - text: Removed era:orientation (not used yet; overlaps with era:direction).
+        type: [removed]
+        components: [ontology]
+        areas: [general]
+        terms:
+          - era:orientation
+          - era:direction
+      - text: Removed skos:editorialNote from era:direction.
+        type: [removed]
+        components: [ontology]
+        areas: [general]
+        terms:
+          - era:direction
+        mentions:
+          - skos:editorialNote
+      - text: >-
+          Removed the corresponding references to era:orientation from SHACL validation rules.
+        type: [removed]
+        components: [shapes]
+        areas: [general]
+        terms:
+          - era:orientation
+      - text: >-
+          Deprecated era:permitUseReflectivePlates and era:conditionsUseReflectivePlates.
+        type: [deprecated]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:permitUseReflectivePlates
+          - era:conditionsUseReflectivePlates
+      - text: Updated their status to vs:term_status "archaic".
+        type: [changed]
+        components: [ontology]
+        areas: [general]
+        mentions:
+          - vs:term_status
+      - text: Deactivated the corresponding SHACL validation rules.
+        type: [removed]
+        components: [shapes]
+        areas: [general]
+  - revision: 2026-01-11
+    changes:
+      - text: Added subclassOf era:Feature for CommonCharacteristicsSubset.
+        type: [added]
+        components: [ontology]
+        areas: [general]
+        terms:
+          - era:Feature
+          - era:CommonCharacteristicsSubset
+      - text: >-
+          Added era:inSkosConceptScheme annotations for era:linesideDistanceIndicationPositioning and added the
+          corresponding SKOS file.
+        type: [added]
+        components: [concept-schemes, ontology]
+        areas: [general]
+        terms:
+          - era:linesideDistanceIndicationPositioning
+        mentions:
+          - era:inSkosConceptScheme

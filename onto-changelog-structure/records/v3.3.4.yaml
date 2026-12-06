@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.3.4: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.3.4
+issued: 2026-08-10
+released_at: 2026-08-12T07:45:43.740Z
+change_sets:
+  - changes:
+      - text: >-
+          Added a SHACL-SPARQL constraint requiring non-deprecated properties with an `era:rinfIndex` and applicable
+          to infrastructure elements to have a stable term status ([#825](https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/825)).
+        type: [added]
+        components: [shapes, ontology]
+        areas: [general]
+        terms:
+          - era:rinfIndex
+        issues:
+          - https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/825
+      - text: >-
+          Changed `vs:term_status` from "unstable" to "stable" for nine RINF properties applicable to infrastructure
+          elements ([#825](https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/825)).
+        type: [changed]
+        components: [ontology]
+        areas: [rinf]
+        mentions:
+          - vs:term_status
+        issues:
+          - https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/825
+      - text: >-
+          Fix incorrect `rdfs:Bag` reference; use `rdf:Bag` instead ([#785](https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/785)).
+        type: [fixed]
+        components: [ontology]
+        areas: [general]
+        mentions:
+          - rdfs:Bag
+          - rdf:Bag
+        issues:
+          - https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/785
+      - text: >-
+          Removed `rdf:type owl:FunctionalProperty` from `era:errorCorrectionsOnboard` and removed the corresponding
+          `sh:maxCount 1` SHACL constraint, as a track may require multiple on-board error corrections ([#783](https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/783),
+          [#830](https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/830), [423](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/423)
+          and [438](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/438)).
+        type: [removed]
+        components: [shapes, ontology]
+        areas: [rinf]
+        terms:
+          - era:errorCorrectionsOnboard
+        mentions:
+          - rdf:type
+          - owl:FunctionalProperty
+          - sh:maxCount
+        issues:
+          - https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/783
+          - https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/830
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/423
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/438
+      - text: >-
+          Removed `rdf:type owl:FunctionalProperty` from `era:otherTrainProtection` and removed the corresponding
+          `sh:maxCount 1` SHACL constraint, as a track may have several other train protection ([#830](https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/830)
+          and [439](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/439)).
+        type: [removed]
+        components: [shapes, ontology]
+        areas: [rinf]
+        terms:
+          - era:otherTrainProtection
+        mentions:
+          - rdf:type
+          - owl:FunctionalProperty
+          - sh:maxCount
+        issues:
+          - https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/830
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/439
+      - text: >-
+          Corrected the property hierarchies of `era:etcsBaselineIncompleteCompatibility` and `era:gsmrConstraintsOperateOnlyInCircuitSwitch`
+          by replacing their object-property parents with the corresponding datatype-property parents ([#820](https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/820)).
+        type: [fixed]
+        components: [shapes, ontology]
+        areas: [eratv, rinf]
+        terms:
+          - era:etcsBaselineIncompleteCompatibility
+          - era:gsmrConstraintsOperateOnlyInCircuitSwitch
+        issues:
+          - https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/820
+      - text: >-
+          Removed the incorrect object-property parent axioms from `era:legacyRadioSystemComment` and `era:protectionLegacySystemComment`
+          ([#820](https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/820)).
+        type: [removed]
+        components: [ontology]
+        areas: [eratv]
+        terms:
+          - era:legacyRadioSystemComment
+          - era:protectionLegacySystemComment
+        issues:
+          - https://gitlab.com/era-europa-eu/private/OPDU/SOT/rinf/ERA/era-vocabulary/-/issues/820
+      - text: >-
+          Removed `rdf:type owl:FunctionalProperty` from `era:startLocation` and `era:endLocation` and removed the
+          corresponding `sh:maxCount 1` SHACL constraints ([#838](https://gitlab.com/era-europa-eu/private/OPDU/SOT/era-ontology/support-and-maintenance/-/work_items/838)
+          and [445](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/445)).
+        type: [removed]
+        components: [shapes, ontology]
+        areas: [rinf]
+        terms:
+          - era:startLocation
+          - era:endLocation
+        mentions:
+          - rdf:type
+          - owl:FunctionalProperty
+          - sh:maxCount
+        issues:
+          - https://gitlab.com/era-europa-eu/private/OPDU/SOT/era-ontology/support-and-maintenance/-/work_items/838
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/445

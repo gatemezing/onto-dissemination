@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.1.2: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.1.2
+issued: 2025-06-27
+released_at: 2025-06-26T22:00:00Z
+change_sets:
+  - revision: 2025-06-16
+    changes:
+      - text: Added SHACL constraint for era:redLightsRequired country applicability
+        type: [added]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era:redLightsRequired
+  - revision: 2025-06-09
+    changes:
+      - text: >-
+          Updated the formatNote of era:trackPhaseInfo and era:trackSystemSeparationInfo
+        type: [changed]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:trackPhaseInfo
+          - era:trackSystemSeparationInfo
+        mentions:
+          - era:formatNote
+      - text: >-
+          Deprecated era:phaseInfoChangeSupplySystem and era:systemSeparationInfoChangeSupplySystem
+        type: [deprecated]
+        components: [ontology]
+        areas: [general]
+        terms:
+          - era:phaseInfoChangeSupplySystem
+          - era:systemSeparationInfoChangeSupplySystem
+      - text: >-
+          Fixed unitOfMeasure annotations that used https://qudt.org/vocab/unit/ (with https) instead of the defined
+          prefix unit (which is with http)
+        type: [fixed]
+        components: [ontology]
+        areas: [general]
+        terms:
+          - era:unitOfMeasure
+      - text: >-
+          Add missing axiom era:PrimaryLocation rdfs:subClassOf era:InfrastructureElement
+        type: [added]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:PrimaryLocation
+          - era:InfrastructureElement
+        mentions:
+          - rdfs:subClassOf
+  - revision: 2025-05-26
+    changes:
+      - text: >-
+          Fixed the typo in the name of existanceOfIndustrialRisk (-> existenceOfIndustrialRisk) and corrected the
+          legalDeadline according to the legislation
+        type: [fixed]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:existenceOfIndustrialRisk
+        mentions:
+          - era:legalDeadline
+  - revision: 2025-05-21
+    changes:
+      - text: Removed the XMLName annotation from the new entities
+        type: [removed]
+        components: [ontology]
+        areas: [general]

@@ -9,7 +9,7 @@ Every tool is a single self-contained HTML file — no build step, no server —
 that queries the live SPARQL endpoints directly from the browser and exports
 results as CSV or Excel. The external code is Leaflet in the map tools and
 N3.js in the SHACL Shape Viewer, both pinned to a version and checked with
-SRI. The Synthetic RINF Data page also loads Pyodide 0.28.3 and vis-network 9.1.9
+SRI. The Synthetic RINF, EVR and ERADIS Data page also loads Pyodide 0.28.3 and vis-network 9.1.9
 (pinned, SRI-checked) and installs RDFGraphGen 1.2.0, rdflib 7.6.0 and exrex 0.12.0
 from PyPI at pinned versions. Ask the ERA Graph can load WebLLM 0.2.87 (pinned, with its
 SHA-384 hash in an import map) and an open-weights model from Hugging Face, only when asked. The ERADIS Explorer searches a snapshot and runs
@@ -31,7 +31,7 @@ the same search live on request (see [Data snapshots](#data-snapshots)).
 | ERATV Explorer (authorised vehicle types: one column per configuration, two types compared, the ERATV advanced-search fields; UAT ERATV-KG, with a snapshot) | https://gatemezing.github.io/onto-dissemination/eratv.html |
 | Primary Locations in RINF (every `era:PrimaryLocation` of the countries you pick, on a date, as CSV from one SPARQL query; or one country narrowed to national lines) | https://gatemezing.github.io/onto-dissemination/plc-extraction.html |
 | Organisation and location codes (the Reference Data Portal's search and Excel download, live from OCR-KG and RINF, as an element any page can embed: `<era-reference-codes>`) | https://gatemezing.github.io/onto-dissemination/reference-codes/ |
-| Synthetic RINF and EVR Data (realistic synthetic Turtle from the UAT SHACL shapes with RDFGraphGen. RINF: tracks, sidings, platform edges and tunnels linked to their sections and stations with `era:hasPart`/`era:isPartOf`, on a map. EVR + ERATV: vehicles with valid EVNs, vehicle types with ERATV numbers, type authorisations with EINs, invented keepers, owners and ECMs, and the `vpa:` chain from type authorisation to registration; graph, checks and export) | https://gatemezing.github.io/onto-dissemination/synthetic.html |
+| Synthetic RINF, EVR and ERADIS Data (realistic synthetic Turtle from the UAT SHACL shapes with RDFGraphGen. RINF: tracks, sidings, platform edges and tunnels linked to their sections and stations with `era:hasPart`/`era:isPartOf`, on a map. EVR + ERATV: vehicles with valid EVNs, vehicle types with ERATV numbers, type authorisations with EINs, invented keepers, owners and ECMs, and the `vpa:` chain from type authorisation to registration. ERADIS: EC declarations and the notified-body certificates they rest on (evidence sets, assessment checks, five-year validity), with identifiers in the shapes' formats, invented manufacturers and notified bodies, the real TSIs and interoperability constituents of era-lex, and dates that agree (a certificate is valid on the day of the declaration that cites it). Only RINF offers a layout, a map and the infrastructure manager; graph, checks and export for all three) | https://gatemezing.github.io/onto-dissemination/synthetic.html |
 | ERA Ontology Changes (what changed in the ERA ontology between two releases or two dates, by railway area — RINF, ERATV, EVR, ERADIS — with each term's history; from the structured change log) | https://gatemezing.github.io/onto-dissemination/ontology-changes.html |
 | SHACL Shape Viewer (ERA's PROD and UAT validation shapes, a PROD → UAT comparison, an OWL gap analysis of the UAT release candidate with the immediate actions to fix, or your own SHACL file, as a navigable diagram) | https://gatemezing.github.io/onto-dissemination/shapes.html |
 | Interoperable Europe reusability answers | https://gatemezing.github.io/onto-dissemination/interopable-eu-portal-answers.html |
@@ -531,8 +531,13 @@ in [interop-europe/answers.md](interop-europe/answers.md)).
   change types, components and railway areas, SHACL shapes, the change log of
   every release to v4.0.0 as Turtle, the competency queries (changes between two
   dates, since a release, history of a term), how `ontology.ttl` links to it, and
-  the ERA Ontology Changes viewer. `python3 onto-changelog-structure/scripts/check.py`
-  reruns the validation (needs Java, ROBOT and pyshacl).
+  the ERA Ontology Changes viewer. One YAML record per release
+  (`records/`, checked by a JSON Schema) is the single source: a JSON-LD
+  context maps it to `changelog.ttl` and templates render `CHANGELOG.md`, so the
+  two cannot disagree. `python3 onto-changelog-structure/scripts/changelog_records.py build`
+  regenerates every output and `... check` (run by CI) refuses a stale one;
+  `python3 onto-changelog-structure/scripts/check.py` reruns the OWL and SHACL
+  validation (needs Java, ROBOT and pyshacl).
 - `website/` — draft text and architecture diagram for an ERA Knowledge Graph
   web page.
 - `.claude/skills/era-graph/` — what was measured about querying the ERA graph

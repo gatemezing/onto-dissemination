@@ -280,19 +280,22 @@
   <footer>
     <p>PROD and UAT are each fetched once as a single Turtle dump, by the same <code>CONSTRUCT</code> over
        <code>GRAPH &lt;http://data.europa.eu/949/graph/skos&gt;</code> in each environment's <code>ERA-Onto</code>
-       repository (PROD 70,705 triples, UAT 136,071, measured 2026-10-30) — parsed in the browser with
+       repository (128,279 triples each, measured 2026-12-05) — parsed in the browser with
        <a href="https://github.com/rdfjs/N3.js" target="_blank" rel="noopener">N3.js</a>, the same library and the
        same PROD/UAT split <a href="shapes.html">the SHACL Shape Viewer</a> uses for ERA's shapes. Scoping every
        query to that one named graph, rather than the whole repository, is also what keeps the ontology's own
        resources — <code>http://data.europa.eu/949/</code> itself is an <code>owl:Ontology</code>, not a concept —
-       out of the scheme and concept lists; excluded a second time, defensively, by type.</p>
+       out of the scheme and concept lists; excluded a second time, defensively, by type. The release each
+       environment serves is its <code>owl:versionInfo</code> in <code>graph/ontology</code>, shown in the status
+       line: since the v4.0.0 release both serve v4.0.0, with identical <code>graph/skos</code> content (417
+       schemes, 18,005 concepts), so Compare shows no difference until UAT moves on to the next release.</p>
     <p>Concept membership is checked three ways (<code>skos:inScheme</code>, <code>skos:hasTopConcept</code>,
        <code>skos:topConceptOf</code>), since ERA's datasets are not consistent about which one they publish. Labels
        prefer English but accept an untagged literal, the same gap found and fixed in the RCC Parameters and Route
        Book tools — some concepts here carry no language tag at all. Property-to-scheme bindings
        (<code>era:inSkosConceptScheme</code>) are read from each environment's own <code>graph/ontology</code> in
-       the same repository (Compare uses both); UAT's <code>graph/netex</code> binds another 1,030 NeTEx schemes that
-       <code>graph/skos</code> does not define, so they are left out. The "check against real usage" panel only
+       the same repository (Compare uses both): 122 properties bound to 99 schemes. <code>graph/shacl</code> holds
+       another 7 bindings, some on blank nodes, so it is left out. The "check against real usage" panel only
        applies to PROD, since UAT describes a release that is not yet live data.</p>
     <p>The "URI-pattern outlier" check flags concepts whose URI doesn't share the scheme's own dominant path prefix
        — the same shape of bug <a href="interopable-eu-portal-answers.html">the reusability answers page</a> found by
@@ -398,10 +401,10 @@ async function setFetchErrorStatus(el, className, err, endpoint, retry){
 
 /* ------------------------------------------------------------------ *
  * ERA environments — both read GRAPH <http://data.europa.eu/949/graph/skos>
- * in their own ERA-Onto repository: PROD on graph.data.era.europa.eu
- * (70,705 triples, ~12 MB of Turtle, ~9 s), UAT on
- * graph.uat.data.test-era.europa.eu (136,071 triples, ~19 MB, ~12 s;
- * measured 2026-10-30). Both send CORS headers for this page's origin.
+ * in their own ERA-Onto repository: PROD on graph.data.era.europa.eu,
+ * UAT on graph.uat.data.test-era.europa.eu (128,279 triples each, ~17.7 MB
+ * of Turtle, ~11 s; measured 2026-12-05, when both served v4.0.0 with the
+ * same content). Both send CORS headers for this page's origin.
  * Both are fetched as one Turtle dump and parsed once with N3.js, the same library and the
  * same PROD/UAT split era-shacl-viewer.html already uses for ERA's SHACL
  * shapes — so scheme/concept browsing after the first load is instant,
@@ -509,10 +512,18 @@ function buildSkosModel(store){
 /* The properties that bind a controlled vocabulary, so a scheme can be
    checked against what actually uses it. This is ontology metadata, read
    from the same ERA-Onto repository as the vocabulary, per environment.
-   Pinned to graph/ontology: in UAT, graph/netex binds 1,030 more NeTEx
-   schemes that graph/skos does not define, and graph/shacl holds 7 stray
-   bindings on blank nodes (measured 2026-10-30; PROD has 121 properties
-   bound to 98 schemes whether pinned or not). */
+   Pinned to graph/ontology (122 properties bound to 99 schemes in both
+   environments, measured 2026-12-05): graph/shacl holds 7 more bindings,
+   some on blank nodes. In October UAT's graph/netex also bound 1,030 NeTEx
+   schemes that graph/skos does not define; it no longer binds any. */
+/* The release an environment serves, as its ontology header states it. */
+function releaseQuery(){
+  return `${PREFIXES}
+SELECT ?version WHERE {
+  GRAPH <${ONTOLOGY_GRAPH}> { <http://data.europa.eu/949/> owl:versionInfo ?version }
+} LIMIT 1`;
+}
+
 function schemePropertiesQuery(){
   return `${PREFIXES}
 SELECT DISTINCT ?property ?propertyLabel ?rinfIndex ?scheme WHERE {
@@ -568,6 +579,7 @@ let usageTab = 'notInScheme';
 let currentEnv = 'prod';
 const envModels = {};      // envId -> {schemesByUri, conceptsByScheme, conceptDetail, tripleCount, text}
 const envProps = {};       // envId -> Map(schemeUri -> [{property,label,rinfIndex}])
+const envRelease = {};     // envId -> 'v4.0.0', or '' when the header does not say
 let envLoadToken = 0;
 
 async function ensureProps(envId){
@@ -588,6 +600,20 @@ async function ensureProps(envId){
   envProps[envId] = map;
   return map;
 }
+/* Which release an environment serves. Informative only: a failure here
+   leaves the release unnamed and never blocks loading the vocabulary. */
+async function ensureRelease(envId){
+  if(envId in envRelease) return envRelease[envId];
+  try{
+    const rows = await sparql(releaseQuery(), undefined, ENVIRONMENTS[envId].endpoint);
+    envRelease[envId] = rows.length ? rows[0].version.value : '';
+  } catch(err){ return ''; }
+  return envRelease[envId];
+}
+function releaseNote(envId){
+  return envRelease[envId] ? ' (release ' + envRelease[envId] + ')' : '';
+}
+
 /* Compare shows a scheme's bindings from both environments, PROD first. */
 function mergeProps(maps){
   const merged = new Map();
@@ -634,7 +660,7 @@ function setEnvButtons(e){
    caching era-shacl-viewer.html uses for ERA's SHACL shapes. */
 async function selectEnv(envId, reload){
   const myToken = ++envLoadToken;
-  if(reload) for(const id of (envId === 'diff' ? ['prod', 'uat'] : [envId])){ delete envModels[id]; delete envProps[id]; }
+  if(reload) for(const id of (envId === 'diff' ? ['prod', 'uat'] : [envId])){ delete envModels[id]; delete envProps[id]; delete envRelease[id]; }
   currentEnv = envId;
   setEnvButtons(envId);
   schemeSearch.disabled = true;
@@ -645,6 +671,7 @@ async function selectEnv(envId, reload){
     const [propMaps, loaded] = await Promise.all([
       Promise.all(need.map(id => ensureProps(id))),
       Promise.all(need.map(id => ensureEnvModel(id))),
+      Promise.all(need.map(id => ensureRelease(id))),
     ]);
     if(myToken !== envLoadToken) return;
     const models = {};
@@ -659,7 +686,11 @@ async function selectEnv(envId, reload){
       (envId === 'diff' ? (onlyProd || onlyUat
         ? ` · ${fmt(onlyProd)} only in PROD, ${fmt(onlyUat)} only in UAT`
         : ' · identical scheme sets in PROD and UAT') : '');
-    setStatus('Showing ' + (envId === 'diff' ? 'PROD → UAT.' : ENVIRONMENTS[envId].describe + '.'), 'success');
+    const sameRelease = envId === 'diff' && envRelease.prod && envRelease.prod === envRelease.uat;
+    setStatus('Showing ' + (envId === 'diff'
+      ? 'PROD' + releaseNote('prod') + ' → UAT' + releaseNote('uat') + '.' +
+        (sameRelease ? ' Both environments serve the same release.' : '')
+      : ENVIRONMENTS[envId].describe + releaseNote(envId) + '.'), 'success');
     // Keep the picked scheme in view across environment switches, the same
     // as era-shacl-viewer.html does for the shape in view.
     if(pickedScheme){

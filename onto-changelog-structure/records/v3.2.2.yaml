@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.2.2: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.2.2
+issued: 2026-04-24
+released_at: 2026-04-24T16:50:22.718Z
+change_sets:
+  - revision: 2026-04-24
+    changes:
+      - text: Changed rdfs:range for the era:alternativeTypeName to rdf:langString.
+        type: [changed]
+        components: [ontology]
+        areas: [eratv]
+        terms:
+          - era:alternativeTypeName
+        mentions:
+          - rdfs:range
+          - rdf:langString
+  - revision: 2026-04-21
+    changes:
+      - text: >-
+          Added era:Siding to the domain of era:verificationINF, era:demonstrationINF and era:minimumHorizontalRadius,
+          and adapted the SHACL shapes accordingly.
+        type: [added]
+        components: [shapes, ontology]
+        areas: [rinf, eratv, evr]
+        terms:
+          - era:Siding
+          - era:verificationINF
+          - era:demonstrationINF
+          - era:minimumHorizontalRadius
+      - text: Added missing era:XMLName "CRG_Needof555" on era:usesGroup555.
+        type: [added]
+        components: [ontology]
+        areas: [rinf, eratv]
+        terms:
+          - era:usesGroup555
+        mentions:
+          - era:XMLName
+      - text: >-
+          Changed rdfs:domain of era:conditionsChargingElectricEnergyStorage and era:permissionChargingElectricEnergyTractionStandstill
+          from era:ContactLineSystem to era:PlatformEdge.
+        type: [changed]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:conditionsChargingElectricEnergyStorage
+          - era:permissionChargingElectricEnergyTractionStandstill
+          - era:ContactLineSystem
+          - era:PlatformEdge
+        mentions:
+          - rdfs:domain
+  - revision: 2026-04-20
+    changes:
+      - text: >-
+          Removed era:Siding from the domain of era:maximumContactWireHeight and adapted the SHACL shapes accordingly.
+        type: [removed]
+        components: [shapes, ontology]
+        areas: [rinf, eratv]
+        terms:
+          - era:Siding
+          - era:maximumContactWireHeight
+  - revision: 2026-04-07
+    changes:
+      - text: >-
+          Removed useless shape references on era:etcsDegradedSituation, era:axleSpacingExplanation, era:etcsDataCommApp
+          and era:linesideDistanceIndicationFrequency.
+        type: [removed]
+        components: [shapes]
+        areas: [rinf, eratv]
+        terms:
+          - era:etcsDegradedSituation
+          - era:axleSpacingExplanation
+          - era:etcsDataCommApp
+          - era:linesideDistanceIndicationFrequency
+      - text: Added property mapping to ERATV legislation.
+        type: [added]
+        components: [ontology]
+        areas: [eratv]
+  - revision: 2026-03-30
+    changes:
+      - text: >-
+          Removed functional Property for era:contactStripMaterial; harmonized range of era:maximumContactWireHeight
+          to xsd:double in the ontology and adapted the SHACL shapes.
+        type: [removed]
+        components: [shapes, ontology]
+        areas: [rinf, eratv]
+        terms:
+          - era:contactStripMaterial
+          - era:maximumContactWireHeight
+        mentions:
+          - xsd:double

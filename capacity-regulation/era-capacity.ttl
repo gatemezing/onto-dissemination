@@ -1,0 +1,459 @@
+# DRAFT — capacity management terms for the ERA Ontology, from Regulation (EU) 2026/1184.
+# Proposal for discussion with the ERA Ontology CCM board; not part of any release.
+# Baseline: ERA Ontology v4.0.0-rc.4 (commit ff594d5). Every new term cites its legal source (ELI) in dct:source.
+# Layers: OWL here (domain semantics, lightweight), SKOS code lists at the end, SHACL in era-capacity-shapes.ttl.
+# Classes point to TAF object-type concepts with rdfs:seeAlso, not skos:closeMatch: SKOS mapping properties have domain and
+# range skos:Concept, so a class-level closeMatch would make the class a concept under RDFS entailment.
+
+@prefix era:   <http://data.europa.eu/949/> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix time:  <http://www.w3.org/2006/time#> .
+@prefix dcat:  <http://www.w3.org/ns/dcat#> .
+@prefix vann:  <http://purl.org/vocab/vann/> .
+@prefix reg:   <http://data.europa.eu/eli/reg/2026/1184/> .
+@prefix dir:   <http://data.europa.eu/eli/dir/2012/34/> .
+@prefix role:  <http://data.europa.eu/949/concepts/organisation-roles/> .
+
+<http://data.europa.eu/949/draft/capacity> a owl:Ontology ;
+    rdfs:label "ERA Ontology — capacity management terms (draft)"@en ;
+    dct:description "Draft terms for railway infrastructure capacity management under Regulation (EU) 2026/1184, positioned against ERA Ontology v4.0.0-rc.4. Builds on the TAF path-request vocabulary (message layer) and RINF (infrastructure layer)."@en ;
+    dct:source <http://data.europa.eu/eli/reg/2026/1184/oj> ;
+    owl:versionInfo "0.1-draft (2026-11-11)" ;
+    vann:preferredNamespacePrefix "era" .
+
+# ======================================================================================== capacity rights
+era:CapacityRight a owl:Class ;
+    rdfs:label "Capacity right"@en ;
+    skos:definition "A right to use railway infrastructure capacity, allocated by an infrastructure manager to an applicant against a charge, in the form of either a capacity specification or a train path."@en ;
+    rdfs:comment "Exactly two forms (Art. 28(1)); hence a disjoint union. The working timetable is expressed by allocated capacity rights (Art. 5(14))."@en ;
+    owl:disjointUnionOf ( era:CapacitySpecification era:TrainPath ) ;
+    dct:source reg:art_28\/oj .
+
+era:CapacitySpecification a owl:Class ;
+    rdfs:subClassOf era:CapacityRight ;
+    rdfs:label "Capacity specification"@en ;
+    skos:definition "A capacity right which specifies the commercial and operational characteristics of the railway infrastructure capacity relevant for the applicant concerned and which provides the infrastructure manager with enough information to prepare specific train paths that respect those characteristics."@en ;
+    rdfs:comment "May last longer than one working timetable period (framework agreements, rolling planning). Converted into train paths before the run (Art. 28(2)). Its characteristics are to be defined by ENIM (Art. 28(1))."@en ;
+    dct:source reg:art_5\/oj , reg:art_28\/oj .
+
+era:TrainPath a owl:Class ;
+    rdfs:subClassOf era:CapacityRight ;
+    rdfs:label "Train path"@en ;
+    skos:definition "The railway infrastructure capacity needed to run a train between two places over a given period, described as an exact route with timing for that train, including the origin and destination, an entry time and day and an exit time and day, including any stopping point and related departure times."@en ;
+    rdfs:comment "Granted for at most one working timetable period (Art. 28(3)). Its route and timing are described with the TAF structures already in the ontology (era:PathInformation, era:PlannedJourneyLocation, era:PlannedCalendar); it is identified by a TAF composite identifier with object type PA."@en ;
+    rdfs:seeAlso <http://data.europa.eu/949/concepts/object-type/PA> ;
+    dct:source reg:art_5\/oj .
+
+era:MultiNetworkCapacityRight a owl:Class ;
+    rdfs:label "Multi-network capacity right"@en ;
+    skos:definition "The entirety of capacity rights enabling the provision of a multi-network rail service."@en ;
+    rdfs:comment "An aggregate, not a third form of capacity right: its members are capacity specifications or train paths granted by different infrastructure managers. Requested through a one-stop shop with a single point of contact (Arts. 30, 66(5))."@en ;
+    dct:source reg:art_5\/oj , reg:art_30\/oj .
+
+era:capacityRightHolder a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "capacity right holder"@en ;
+    rdfs:comment "The applicant's organisation role to which the right is allocated. A right is not transferable (Art. 28(5))."@en ;
+    rdfs:domain era:CapacityRight ; rdfs:range era:OrganisationRole ;
+    dct:source reg:art_28\/oj .
+
+era:grantedBy a owl:ObjectProperty ;
+    rdfs:label "granted by"@en ;
+    rdfs:comment "The infrastructure manager role that allocated the right (or the allocation body, role ALBO)."@en ;
+    rdfs:domain era:CapacityRight ; rdfs:range era:OrganisationRole .
+
+era:appointedRailwayUndertaking a owl:ObjectProperty ;
+    rdfs:label "appointed railway undertaking"@en ;
+    rdfs:comment "For an applicant that is not a railway undertaking: the railway undertaking that will use the capacity, notified at least 10 days before use (Arts. 8(1), 28(5))."@en ;
+    rdfs:domain era:CapacityRight ; rdfs:range era:OrganisationRole ;
+    dct:source reg:art_8\/oj , reg:art_28\/oj .
+
+era:convertedInto a owl:ObjectProperty ;
+    rdfs:label "converted into"@en ;
+    rdfs:comment "Links a capacity specification to the train paths prepared from it before the run (Art. 28(2))."@en ;
+    rdfs:domain era:CapacitySpecification ; rdfs:range era:TrainPath ;
+    dct:source reg:art_28\/oj .
+
+era:pathDescription a owl:ObjectProperty ;
+    rdfs:label "path description"@en ;
+    rdfs:comment "Bridge to the TAF message layer: the route and timing of a train path, as exchanged in path request and path details messages."@en ;
+    rdfs:domain era:TrainPath ; rdfs:range era:PathInformation .
+
+era:capacityIdentifier a owl:ObjectProperty ;
+    rdfs:label "capacity identifier"@en ;
+    rdfs:comment "Reuses the TAF composite identifier (object type PA for paths, PR for path requests, CM for capacity models, CN for capacity needs announcements)."@en ;
+    rdfs:range era:CompositIdentifierPlannedType .
+
+era:comprisesCapacityRight a owl:ObjectProperty ;
+    rdfs:label "comprises capacity right"@en ;
+    rdfs:domain era:MultiNetworkCapacityRight ; rdfs:range era:CapacityRight .
+
+era:singlePointOfContact a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "single point of contact"@en ;
+    rdfs:domain era:MultiNetworkCapacityRight ; rdfs:range era:OrganisationRole ;
+    dct:source reg:art_30\/oj .
+
+era:forWorkingTimetablePeriod a owl:ObjectProperty ;
+    rdfs:label "for working timetable period"@en ;
+    rdfs:range era:WorkingTimetablePeriod .
+
+era:transportServiceType a owl:ObjectProperty ;
+    rdfs:label "type of rail transport service"@en ;
+    rdfs:range skos:Concept ;
+    era:inSkosConceptScheme <http://data.europa.eu/949/concepts/rail-transport-service-types/RailTransportServiceTypes> ;
+    dct:source reg:art_14\/oj .
+
+# ======================================================================================== time
+era:WorkingTimetablePeriod a owl:Class ;
+    rdfs:subClassOf time:ProperInterval ;
+    rdfs:label "Working timetable period"@en ;
+    skos:definition "The period of time during which a given working timetable is valid."@en ;
+    rdfs:comment "Its beginning is the date 'X' from which every capacity deadline in Annex I is counted (X–60 … X+12). Identified in TAF by era:timetableYear."@en ;
+    dct:source reg:art_5\/oj .
+
+era:timetableChangeDate a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "timetable change date (X)"@en ;
+    rdfs:domain era:WorkingTimetablePeriod ; rdfs:range xsd:date .
+
+era:WorkingTimetable a owl:Class ;
+    rdfs:subClassOf dcat:Dataset ;
+    rdfs:label "Working timetable"@en ;
+    skos:definition "The continuously updated data defining all planned train and rolling-stock movements which will take place on the relevant railway infrastructure, as expressed by allocated capacity rights, during a working timetable period."@en ;
+    dct:source reg:art_5\/oj , reg:art_32\/oj .
+
+era:includesCapacityRight a owl:ObjectProperty ;
+    rdfs:label "includes capacity right"@en ;
+    rdfs:domain era:WorkingTimetable ; rdfs:range era:CapacityRight .
+
+# ======================================================================================== requests and allocation
+era:CapacityRequest a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Capacity request"@en ;
+    rdfs:comment "A request by an applicant for capacity rights (Arts. 8, 28). Carried by TAF path request messages (era:conveyedBy); identified by a composite identifier with object type PR."@en ;
+    rdfs:seeAlso <http://data.europa.eu/949/concepts/object-type/PR> ;
+    dct:source reg:art_28\/oj .
+
+era:CapacityNeedsAnnouncement a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Capacity needs announcement"@en ;
+    rdfs:comment "Non-binding input by applicants and potential applicants to strategic capacity planning, due at X–24 (Art. 14(4)(c), Annex I §2)."@en ;
+    rdfs:seeAlso <http://data.europa.eu/949/concepts/object-type/CN> ;
+    dct:source reg:art_14\/oj .
+
+era:CapacityAllocation a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Capacity allocation"@en ;
+    rdfs:comment "The granting of capacity rights through one of the allocation methods (Arts. 29, 33–36). Any change to allocated capacity is also an allocation (Art. 29(1))."@en ;
+    dct:source reg:art_29\/oj .
+
+era:allocationMethod a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "allocation method"@en ;
+    rdfs:domain era:CapacityAllocation ; rdfs:range skos:Concept ;
+    era:inSkosConceptScheme <http://data.europa.eu/949/concepts/capacity-allocation-methods/CapacityAllocationMethods> .
+
+era:grantsCapacityRight a owl:ObjectProperty ;
+    rdfs:label "grants capacity right"@en ;
+    rdfs:comment "Used by allocations and framework agreements."@en ;
+    rdfs:range era:CapacityRight .
+
+era:inResponseTo a owl:ObjectProperty ;
+    rdfs:label "in response to"@en ;
+    rdfs:domain era:CapacityAllocation ; rdfs:range era:CapacityRequest .
+
+era:conveyedBy a owl:ObjectProperty ;
+    rdfs:label "conveyed by"@en ;
+    rdfs:comment "Bridge from a domain object (request, right) to the TAF messages that carry it (era:PathRequestMessage, era:PathDetailsMessage, era:PathConfirmedMessage…)."@en .
+
+era:FrameworkAgreement a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Framework agreement"@en ;
+    skos:definition "A legally binding general agreement under public or private law setting out the rights and obligations of an applicant and the infrastructure manager in relation to the railway infrastructure capacity to be allocated and the charges to be levied over a period longer than one working timetable period."@en ;
+    rdfs:comment "Grants capacity rights only as capacity specifications, never as train paths (Art. 33(1)). Checked in SHACL, not stated as an OWL restriction: an allValuesFrom would silently type an untyped right as a capacity specification, and would make the whole graph inconsistent for a typed train path, where SHACL reports the one faulty agreement."@en ;
+    dct:source reg:art_5\/oj , reg:art_33\/oj .
+
+era:agreementPeriod a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "agreement period"@en ;
+    rdfs:domain era:FrameworkAgreement ; rdfs:range time:ProperInterval .
+
+era:CapacityConflict a owl:Class ;
+    rdfs:label "Capacity conflict"@en ;
+    rdfs:comment "Conflicting capacity requests in simultaneous allocation, resolved by the consensual (Art. 38) or the formal (Art. 39) mechanism."@en ;
+    dct:source reg:art_38\/oj , reg:art_39\/oj .
+
+era:conflictingRequest a owl:ObjectProperty ;
+    rdfs:label "conflicting request"@en ;
+    rdfs:domain era:CapacityConflict ; rdfs:range era:CapacityRequest .
+
+era:resolutionMechanism a owl:ObjectProperty ;
+    rdfs:label "resolution mechanism"@en ;
+    rdfs:domain era:CapacityConflict ; rdfs:range skos:Concept ;
+    era:inSkosConceptScheme <http://data.europa.eu/949/concepts/conflict-resolution-mechanisms/ConflictResolutionMechanisms> .
+
+# ======================================================================================== changes and penalties
+era:CapacityRightChange a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Change to a capacity right"@en ;
+    rdfs:comment "Initiated by the infrastructure manager or the applicant after allocation, including cancellation (Art. 41). A significant change may give rise to a penalty (Art. 42)."@en ;
+    dct:source reg:art_41\/oj .
+
+era:changedRight a owl:ObjectProperty ; rdfs:label "changed right"@en ; rdfs:domain era:CapacityRightChange ; rdfs:range era:CapacityRight .
+era:initiatedBy a owl:ObjectProperty ; rdfs:label "initiated by"@en ; rdfs:domain era:CapacityRightChange ; rdfs:range era:OrganisationRole .
+era:alternativeOffered a owl:ObjectProperty ; rdfs:label "alternative offered"@en ; rdfs:domain era:CapacityRightChange ; rdfs:range era:CapacityRight .
+era:changeSignificance a owl:ObjectProperty ; rdfs:label "change significance"@en ; rdfs:domain era:CapacityRightChange ; rdfs:range skos:Concept ;
+    era:inSkosConceptScheme <http://data.europa.eu/949/concepts/capacity-change-significance/CapacityChangeSignificance> .
+
+era:CapacityPenalty a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Penalty for a change to a capacity right"@en ;
+    rdfs:comment "Paid by the party that did not fulfil its commitments, per km of the affected train path; between 1 and 8 EUR/km before modulation (Art. 42, Annex IV). Named CapacityPenalty to stay clear of other penalty notions."@en ;
+    dct:source reg:art_42\/oj .
+
+era:penaltyFor a owl:ObjectProperty ; rdfs:label "penalty for"@en ; rdfs:domain era:CapacityPenalty ; rdfs:range era:CapacityRightChange .
+era:basePenaltyRate a owl:DatatypeProperty ; rdfs:label "base penalty rate (EUR/km)"@en ; rdfs:domain era:CapacityPenalty ; rdfs:range xsd:decimal .
+era:affectedPathLength a owl:DatatypeProperty ; rdfs:label "affected train path length (km)"@en ; rdfs:domain era:CapacityPenalty ; rdfs:range xsd:decimal .
+
+# ======================================================================================== strategic planning deliverables
+era:CapacityPlanningDeliverable a owl:Class ;
+    rdfs:subClassOf dcat:Dataset ;
+    rdfs:label "Capacity planning deliverable"@en ;
+    rdfs:comment "Published, versioned planning documents of an infrastructure manager for one working timetable period (Annex I §1–2). Updates are new versions (prov:wasRevisionOf)."@en ;
+    dct:source reg:art_13\/oj .
+
+era:CapacityStrategy a owl:Class ; rdfs:subClassOf era:CapacityPlanningDeliverable ;
+    rdfs:label "Capacity strategy"@en ;
+    skos:definition "Expectations on future developments of demand and supply of railway infrastructure capacity and the infrastructure manager's vision on how to accommodate them (published at X–36)."@en ;
+    dct:source reg:art_18\/oj .
+
+era:CapacityModel a owl:Class ; rdfs:subClassOf era:CapacityPlanningDeliverable ;
+    rdfs:label "Capacity model"@en ;
+    skos:definition "Refinement of the capacity strategy balancing the capacity needs of the segments of rail transport services and the needs for maintenance, renewal and development (published at X–18)."@en ;
+    rdfs:seeAlso <http://data.europa.eu/949/concepts/object-type/CM> ;
+    dct:source reg:art_19\/oj .
+
+era:CapacitySupplyPlan a owl:Class ; rdfs:subClassOf era:CapacityPlanningDeliverable ;
+    rdfs:label "Capacity supply plan"@en ;
+    skos:definition "Refinement of the capacity model giving, for each day of the working timetable period, the capacity available and not available for allocation; the basis for capacity allocation (published at X–11, updated until X+12)."@en ;
+    dct:source reg:art_20\/oj .
+
+era:refines a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "refines"@en ;
+    rdfs:comment "Supply plan refines model refines strategy, for the same working timetable period."@en ;
+    rdfs:domain era:CapacityPlanningDeliverable ; rdfs:range era:CapacityPlanningDeliverable .
+
+era:includesCapacityObject a owl:ObjectProperty ;
+    rdfs:label "includes capacity object"@en ;
+    rdfs:domain era:CapacityPlanningDeliverable ; rdfs:range era:CapacityPlanningObject .
+
+era:CapacityPlanningObject a owl:Class ;
+    rdfs:label "Capacity planning object"@en ;
+    skos:definition "The volume and characteristics of a type of pre-planned capacity (available for requests, reserved for railway infrastructure works, or already allocated), linked to the rules and processes through which it is made available."@en ;
+    rdfs:comment "Characteristics include route, timing, guaranteed or required minimum speed, maximum length, technical parameters and number of paths (Art. 22(3)). ENIM specifies them in machine-readable form (Art. 22(5)): align before ENIM publishes. Supersedes pre-arranged paths of the repealed rail freight corridors and catalogue paths (TAF object type CP)."@en ;
+    rdfs:seeAlso <http://data.europa.eu/949/concepts/object-type/CP> ;
+    dct:source reg:art_20\/oj , reg:art_22\/oj .
+
+era:capacityObjectStatus a owl:ObjectProperty ; rdfs:label "capacity object status"@en ;
+    rdfs:domain era:CapacityPlanningObject ; rdfs:range skos:Concept ;
+    era:inSkosConceptScheme <http://data.europa.eu/949/concepts/capacity-object-statuses/CapacityObjectStatuses> .
+era:numberOfPaths a owl:DatatypeProperty ; rdfs:label "number of paths"@en ; rdfs:domain era:CapacityPlanningObject ; rdfs:range xsd:nonNegativeInteger .
+era:onPlanningSection a owl:ObjectProperty ; rdfs:label "on planning section"@en ; rdfs:range era:PlanningSection .
+era:allocationRules a owl:ObjectProperty ; rdfs:label "allocation rules"@en ; rdfs:comment "The rules and process through which the capacity is made available (network statement section, Art. 22(1))."@en ; rdfs:domain era:CapacityPlanningObject .
+
+# ======================================================================================== the network as seen by capacity management
+era:PlanningSection a owl:Class ;
+    rdfs:label "Planning section"@en ;
+    rdfs:comment "A section of the 'sections and nodes' graph used in strategic capacity planning (Art. 5(19), Annex I §1 'planning sections'). Its nodes are RINF operational points; it is composed of RINF sections of line. Not the same as era:SectionOfLine, which is a register entity."@en ;
+    dct:source reg:art_5\/oj .
+
+era:fromNode a owl:ObjectProperty ; rdfs:label "from node"@en ; rdfs:domain era:PlanningSection ; rdfs:range era:OperationalPoint .
+era:toNode a owl:ObjectProperty ; rdfs:label "to node"@en ; rdfs:domain era:PlanningSection ; rdfs:range era:OperationalPoint .
+
+era:InfrastructureCapacityElement a owl:Class ;
+    rdfs:label "Element of railway infrastructure (capacity)"@en ;
+    skos:definition "A portion of tracks of the network that is identified by the infrastructure manager for the purpose of application of specific provisions in this Regulation."@en ;
+    rdfs:comment "Deliberately not era:InfrastructureElement: the regulation's 'element' is a capacity-management scope chosen by the IM (for congestion declarations and partitioning), the ontology's is a physical asset class. Composed of register elements via era:comprisesInfrastructure."@en ;
+    dct:source reg:art_5\/oj .
+
+era:comprisesInfrastructure a owl:ObjectProperty ; rdfs:label "comprises infrastructure"@en ;
+    rdfs:range era:InfrastructureElement .
+
+# ======================================================================================== capacity restrictions and works
+era:CapacityRestriction a owl:Class ;
+    rdfs:subClassOf era:Feature ;
+    rdfs:label "Capacity restriction"@en ;
+    skos:definition "A reduction in the capacity, or a reduction in the performance of railway infrastructure below its design values, for reasons within or beyond the control of the infrastructure manager, such as railway infrastructure works, degradation of assets, or extreme weather events."@en ;
+    rdfs:comment "A Feature so that it reuses era:validity (when) and network positioning (where). Classified by duration and impact (Annex I §3); published in the capacity supply plan as capacity objects."@en ;
+    dct:source reg:art_5\/oj , reg:art_11\/oj .
+
+era:restricts a owl:ObjectProperty ; rdfs:label "restricts"@en ; rdfs:domain era:CapacityRestriction ; rdfs:comment "The infrastructure (register elements or capacity elements) whose capacity is reduced."@en .
+era:restrictionCause a owl:ObjectProperty ; rdfs:label "restriction cause"@en ; rdfs:domain era:CapacityRestriction ; rdfs:range skos:Concept ;
+    era:inSkosConceptScheme <http://data.europa.eu/949/concepts/capacity-restriction-causes/CapacityRestrictionCauses> .
+era:impactCategory a owl:ObjectProperty ; rdfs:label "impact category"@en ; rdfs:domain era:CapacityRestriction ; rdfs:range skos:Concept ;
+    era:inSkosConceptScheme <http://data.europa.eu/949/concepts/capacity-restriction-impacts/CapacityRestrictionImpacts> ; dct:source reg:art_11\/oj .
+era:restrictionDurationDays a owl:DatatypeProperty ; rdfs:label "restriction duration (days)"@en ; rdfs:domain era:CapacityRestriction ; rdfs:range xsd:nonNegativeInteger .
+era:affectedTrafficShare a owl:DatatypeProperty ; rdfs:label "estimated affected traffic share"@en ;
+    rdfs:comment "Estimated share (0–1) of the traffic volume on the line per day affected by the restriction (Annex I §3)."@en ;
+    rdfs:domain era:CapacityRestriction ; rdfs:range xsd:decimal .
+era:alternativeCapacity a owl:ObjectProperty ; rdfs:label "alternative capacity"@en ; rdfs:domain era:CapacityRestriction ; rdfs:range era:CapacityPlanningObject ; dct:source reg:art_11\/oj .
+era:causedByWork a owl:ObjectProperty ; rdfs:label "caused by work"@en ; rdfs:domain era:CapacityRestriction ; rdfs:range era:RailwayInfrastructureWork .
+
+era:RailwayInfrastructureWork a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Railway infrastructure work"@en ;
+    skos:definition "An intervention on the railway infrastructure for the purpose of development, maintenance, renewal or upgrade of the railway infrastructure."@en ;
+    dct:source reg:art_5\/oj , dir:oj .
+era:workType a owl:ObjectProperty ; rdfs:label "type of work"@en ; rdfs:domain era:RailwayInfrastructureWork ; rdfs:range skos:Concept ;
+    era:inSkosConceptScheme <http://data.europa.eu/949/concepts/infrastructure-work-types/InfrastructureWorkTypes> .
+
+# ======================================================================================== utilisation, congestion, partitioning
+era:CapacityUtilisationDeclaration a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Declaration of highly utilised or congested infrastructure"@en ;
+    rdfs:comment "Specifies the working timetable period, the element of railway infrastructure and the time periods concerned (Art. 23(3)); thresholds in Annex II."@en ;
+    dct:source reg:art_23\/oj .
+era:declaredElement a owl:ObjectProperty ; rdfs:label "declared element"@en ; rdfs:domain era:CapacityUtilisationDeclaration ; rdfs:range era:InfrastructureCapacityElement .
+era:declaredTimePeriod a owl:ObjectProperty ; rdfs:label "declared time period"@en ; rdfs:domain era:CapacityUtilisationDeclaration ; rdfs:range time:ProperInterval .
+era:utilisationStatus a owl:ObjectProperty ; rdfs:label "utilisation status"@en ; rdfs:range skos:Concept ;
+    era:inSkosConceptScheme <http://data.europa.eu/949/concepts/capacity-utilisation-statuses/CapacityUtilisationStatuses> .
+era:declarationGround a owl:ObjectProperty ; rdfs:label "declaration ground"@en ; rdfs:domain era:CapacityUtilisationDeclaration ; rdfs:range skos:Concept ;
+    era:inSkosConceptScheme <http://data.europa.eu/949/concepts/utilisation-declaration-grounds/UtilisationDeclarationGrounds> .
+era:capacityUtilisation a owl:DatatypeProperty ; rdfs:label "capacity utilisation"@en ;
+    rdfs:comment "Ratio between capacity allocated (or trains run) and theoretical capacity (Annex II)."@en ; rdfs:range xsd:decimal .
+era:trafficHomogeneity a owl:ObjectProperty ; rdfs:label "traffic homogeneity"@en ; rdfs:range skos:Concept ;
+    era:inSkosConceptScheme <http://data.europa.eu/949/concepts/traffic-homogeneity/TrafficHomogeneity> .
+
+era:CapacityPartitioning a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Capacity partitioning"@en ;
+    skos:definition "Assigning shares of the total available capacity of an element of railway infrastructure to different types of rail transport services and to capacity restrictions resulting from railway infrastructure work."@en ;
+    dct:source reg:art_5\/oj , reg:art_27\/oj .
+era:PartitioningScenario a owl:Class ; rdfs:label "Partitioning scenario"@en ; rdfs:comment "Alternative scenario, evaluated and ranked on operational, socioeconomic and environmental criteria (Art. 27(2)-(3))."@en ; dct:source reg:art_27\/oj .
+era:evaluatedScenario a owl:ObjectProperty ; rdfs:label "evaluated scenario"@en ; rdfs:domain era:CapacityPartitioning ; rdfs:range era:PartitioningScenario .
+era:selectedScenario a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:label "selected scenario"@en ; rdfs:subPropertyOf era:evaluatedScenario ; rdfs:domain era:CapacityPartitioning ; rdfs:range era:PartitioningScenario .
+era:scenarioRank a owl:DatatypeProperty ; rdfs:label "scenario rank"@en ; rdfs:domain era:PartitioningScenario ; rdfs:range xsd:positiveInteger .
+era:capacityShare a owl:DatatypeProperty ; rdfs:label "capacity share"@en ; rdfs:comment "Share of total available capacity assigned to a type of rail transport service in the scenario (qualified per service type in a profile)."@en ; rdfs:domain era:PartitioningScenario ; rdfs:range xsd:decimal .
+
+era:CapacityEnhancementPlan a owl:Class ; rdfs:subClassOf dcat:Dataset ; rdfs:label "Capacity-enhancement plan"@en ; dct:source reg:art_25\/oj .
+
+# ======================================================================================== traffic, disruption and crisis management
+era:Incident a owl:Class ;
+    rdfs:subClassOf era:Feature ;
+    rdfs:label "Incident"@en ;
+    skos:definition "Any occurrence, or series of occurrences having the same origin, which causes disruption of rail traffic."@en ;
+    rdfs:comment "The TAF interruption and delay-cause messages (era:Interruption, era:TrainDelayCauseMessage) report its effects on trains; era:attributedToIncident links them."@en ;
+    dct:source reg:art_5\/oj .
+era:attributedToIncident a owl:ObjectProperty ; rdfs:label "attributed to incident"@en ; rdfs:range era:Incident .
+
+era:NetworkDisruption a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Network disruption"@en ;
+    rdfs:comment "Declared by the infrastructure manager when an incident meets the criteria of Annex VII; multi-network when it affects more than one network (Art. 48)."@en ;
+    dct:source reg:art_48\/oj .
+era:declaredForIncident a owl:ObjectProperty ; rdfs:label "declared for incident"@en ; rdfs:domain era:NetworkDisruption ; rdfs:range era:Incident .
+era:multiNetwork a owl:DatatypeProperty ; rdfs:label "multi-network"@en ; rdfs:range xsd:boolean .
+
+era:CrisisSituation a owl:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Crisis situation"@en ; dct:source reg:art_49\/oj .
+era:ContingencyPlan a owl:Class ; rdfs:subClassOf dcat:Dataset ; rdfs:label "Contingency plan"@en ; dct:source reg:art_21\/oj .
+
+# ======================================================================================== documents
+era:NetworkStatement a owl:Class ;
+    rdfs:subClassOf dcat:Dataset ;
+    rdfs:label "Network statement"@en ;
+    rdfs:comment "Its section on the nature of the infrastructure refers to the register of infrastructure (Annex V(1)): link with dct:references to the RINF dataset."@en ;
+    dct:source reg:art_65\/oj , dir:oj .
+
+# ======================================================================================== SKOS code lists
+<http://data.europa.eu/949/concepts/rail-transport-service-types/RailTransportServiceTypes> a skos:ConceptScheme ;
+    skos:prefLabel "Types of rail transport services"@en ;
+    skos:scopeNote "Minimum list of Art. 14(2); ENIM may refine it in the European framework for capacity management."@en ;
+    dct:source reg:art_14\/oj .
+<http://data.europa.eu/949/concepts/rail-transport-service-types/FRE> a skos:Concept ; skos:notation "FRE" ; skos:prefLabel "Freight transport services"@en ;
+    skos:inScheme <http://data.europa.eu/949/concepts/rail-transport-service-types/RailTransportServiceTypes> ; skos:closeMatch <http://data.europa.eu/949/concepts/traffic-types/02> .
+<http://data.europa.eu/949/concepts/rail-transport-service-types/PLD> a skos:Concept ; skos:notation "PLD" ; skos:prefLabel "Inter-urban passenger services (long distance)"@en ;
+    skos:inScheme <http://data.europa.eu/949/concepts/rail-transport-service-types/RailTransportServiceTypes> ; skos:broadMatch <http://data.europa.eu/949/concepts/traffic-types/01> .
+<http://data.europa.eu/949/concepts/rail-transport-service-types/PUR> a skos:Concept ; skos:notation "PUR" ; skos:prefLabel "Urban and regional passenger services"@en ;
+    skos:inScheme <http://data.europa.eu/949/concepts/rail-transport-service-types/RailTransportServiceTypes> ; skos:broadMatch <http://data.europa.eu/949/concepts/traffic-types/01> .
+
+<http://data.europa.eu/949/concepts/capacity-allocation-methods/CapacityAllocationMethods> a skos:ConceptScheme ;
+    skos:prefLabel "Capacity allocation methods"@en ; dct:source reg:art_29\/oj .
+<http://data.europa.eu/949/concepts/capacity-allocation-methods/FA> a skos:Concept ; skos:notation "FA" ; skos:prefLabel "Framework agreement"@en ;
+    skos:inScheme <http://data.europa.eu/949/concepts/capacity-allocation-methods/CapacityAllocationMethods> ; dct:source reg:art_33\/oj ;
+    skos:scopeNote "No TAF process type yet."@en .
+<http://data.europa.eu/949/concepts/capacity-allocation-methods/ANN> a skos:Concept ; skos:notation "ANN" ; skos:prefLabel "Annual allocation process"@en ;
+    skos:inScheme <http://data.europa.eu/949/concepts/capacity-allocation-methods/CapacityAllocationMethods> ; dct:source reg:art_34\/oj ;
+    skos:closeMatch <http://data.europa.eu/949/concepts/process-type/0> , <http://data.europa.eu/949/concepts/process-type/1> .
+<http://data.europa.eu/949/concepts/capacity-allocation-methods/RP> a skos:Concept ; skos:notation "RP" ; skos:prefLabel "Rolling planning process"@en ;
+    skos:inScheme <http://data.europa.eu/949/concepts/capacity-allocation-methods/CapacityAllocationMethods> ; dct:source reg:art_35\/oj ;
+    skos:closeMatch <http://data.europa.eu/949/concepts/process-type/3> .
+<http://data.europa.eu/949/concepts/capacity-allocation-methods/AH> a skos:Concept ; skos:notation "AH" ; skos:prefLabel "Ad hoc process"@en ;
+    skos:inScheme <http://data.europa.eu/949/concepts/capacity-allocation-methods/CapacityAllocationMethods> ; dct:source reg:art_36\/oj ;
+    skos:closeMatch <http://data.europa.eu/949/concepts/process-type/2> .
+
+<http://data.europa.eu/949/concepts/capacity-restriction-impacts/CapacityRestrictionImpacts> a skos:ConceptScheme ;
+    skos:prefLabel "Capacity restriction impact categories"@en ; dct:source reg:art_11\/oj .
+<http://data.europa.eu/949/concepts/capacity-restriction-impacts/MAJOR> a skos:Concept ; skos:notation "MAJOR" ; skos:prefLabel "Major impact"@en ;
+    skos:definition "Duration of more than 30 days and more than 50 % of the estimated traffic volume on a railway line per day affected."@en ;
+    skos:inScheme <http://data.europa.eu/949/concepts/capacity-restriction-impacts/CapacityRestrictionImpacts> .
+<http://data.europa.eu/949/concepts/capacity-restriction-impacts/HIGH> a skos:Concept ; skos:notation "HIGH" ; skos:prefLabel "High impact"@en ;
+    skos:definition "Duration of more than 7 days and more than 30 % of the estimated traffic volume on a railway line per day affected."@en ;
+    skos:inScheme <http://data.europa.eu/949/concepts/capacity-restriction-impacts/CapacityRestrictionImpacts> .
+<http://data.europa.eu/949/concepts/capacity-restriction-impacts/MEDIUM> a skos:Concept ; skos:notation "MEDIUM" ; skos:prefLabel "Medium impact"@en ;
+    skos:definition "Duration of 7 days or less and more than 50 % of the estimated traffic volume on a railway line per day affected."@en ;
+    skos:inScheme <http://data.europa.eu/949/concepts/capacity-restriction-impacts/CapacityRestrictionImpacts> .
+<http://data.europa.eu/949/concepts/capacity-restriction-impacts/LOW> a skos:Concept ; skos:notation "LOW" ; skos:prefLabel "Low impact"@en ;
+    skos:definition "Duration of 7 days or less and more than 10 % of the estimated traffic volume on a railway line per day affected."@en ;
+    skos:inScheme <http://data.europa.eu/949/concepts/capacity-restriction-impacts/CapacityRestrictionImpacts> .
+
+<http://data.europa.eu/949/concepts/capacity-restriction-causes/CapacityRestrictionCauses> a skos:ConceptScheme ; skos:prefLabel "Capacity restriction causes"@en .
+<http://data.europa.eu/949/concepts/capacity-restriction-causes/WORKS> a skos:Concept ; skos:prefLabel "Railway infrastructure works"@en ; skos:inScheme <http://data.europa.eu/949/concepts/capacity-restriction-causes/CapacityRestrictionCauses> .
+<http://data.europa.eu/949/concepts/capacity-restriction-causes/DEGRADATION> a skos:Concept ; skos:prefLabel "Degradation of assets"@en ; skos:inScheme <http://data.europa.eu/949/concepts/capacity-restriction-causes/CapacityRestrictionCauses> ; dct:source reg:art_11\/oj .
+<http://data.europa.eu/949/concepts/capacity-restriction-causes/WEATHER> a skos:Concept ; skos:prefLabel "Extreme weather event"@en ; skos:inScheme <http://data.europa.eu/949/concepts/capacity-restriction-causes/CapacityRestrictionCauses> .
+
+<http://data.europa.eu/949/concepts/infrastructure-work-types/InfrastructureWorkTypes> a skos:ConceptScheme ; skos:prefLabel "Types of railway infrastructure work"@en ; dct:source dir:oj .
+<http://data.europa.eu/949/concepts/infrastructure-work-types/DEVELOPMENT> a skos:Concept ; skos:prefLabel "Development"@en ; skos:inScheme <http://data.europa.eu/949/concepts/infrastructure-work-types/InfrastructureWorkTypes> .
+<http://data.europa.eu/949/concepts/infrastructure-work-types/MAINTENANCE> a skos:Concept ; skos:prefLabel "Maintenance"@en ; skos:inScheme <http://data.europa.eu/949/concepts/infrastructure-work-types/InfrastructureWorkTypes> .
+<http://data.europa.eu/949/concepts/infrastructure-work-types/RENEWAL> a skos:Concept ; skos:prefLabel "Renewal"@en ; skos:inScheme <http://data.europa.eu/949/concepts/infrastructure-work-types/InfrastructureWorkTypes> .
+<http://data.europa.eu/949/concepts/infrastructure-work-types/UPGRADE> a skos:Concept ; skos:prefLabel "Upgrade"@en ; skos:inScheme <http://data.europa.eu/949/concepts/infrastructure-work-types/InfrastructureWorkTypes> .
+
+<http://data.europa.eu/949/concepts/capacity-object-statuses/CapacityObjectStatuses> a skos:ConceptScheme ; skos:prefLabel "Statuses of capacity planning objects"@en ; dct:source reg:art_22\/oj .
+<http://data.europa.eu/949/concepts/capacity-object-statuses/AVAILABLE> a skos:Concept ; skos:prefLabel "Available for requests"@en ; skos:inScheme <http://data.europa.eu/949/concepts/capacity-object-statuses/CapacityObjectStatuses> .
+<http://data.europa.eu/949/concepts/capacity-object-statuses/SAFEGUARDED> a skos:Concept ; skos:prefLabel "Safeguarded for later requests"@en ; skos:inScheme <http://data.europa.eu/949/concepts/capacity-object-statuses/CapacityObjectStatuses> .
+<http://data.europa.eu/949/concepts/capacity-object-statuses/WORKS> a skos:Concept ; skos:prefLabel "Reserved for railway infrastructure works"@en ; skos:inScheme <http://data.europa.eu/949/concepts/capacity-object-statuses/CapacityObjectStatuses> .
+<http://data.europa.eu/949/concepts/capacity-object-statuses/ALLOCATED> a skos:Concept ; skos:prefLabel "Already allocated"@en ; skos:inScheme <http://data.europa.eu/949/concepts/capacity-object-statuses/CapacityObjectStatuses> .
+
+<http://data.europa.eu/949/concepts/capacity-utilisation-statuses/CapacityUtilisationStatuses> a skos:ConceptScheme ; skos:prefLabel "Capacity utilisation statuses"@en ; dct:source reg:art_23\/oj .
+<http://data.europa.eu/949/concepts/capacity-utilisation-statuses/HIGHLY_UTILISED> a skos:Concept ; skos:prefLabel "Highly utilised"@en ;
+    skos:definition "Above 85 % (heterogeneous traffic) or 90 % (homogeneous traffic) of theoretical capacity, more than four hours on more than 200 days a year."@en ;
+    skos:inScheme <http://data.europa.eu/949/concepts/capacity-utilisation-statuses/CapacityUtilisationStatuses> .
+<http://data.europa.eu/949/concepts/capacity-utilisation-statuses/CONGESTED> a skos:Concept ; skos:prefLabel "Congested"@en ;
+    skos:definition "Above 95 % of theoretical capacity, more than four hours on more than 250 days a year."@en ;
+    skos:inScheme <http://data.europa.eu/949/concepts/capacity-utilisation-statuses/CapacityUtilisationStatuses> .
+
+<http://data.europa.eu/949/concepts/utilisation-declaration-grounds/UtilisationDeclarationGrounds> a skos:ConceptScheme ; skos:prefLabel "Grounds for declaring highly utilised or congested infrastructure"@en .
+<http://data.europa.eu/949/concepts/utilisation-declaration-grounds/THRESHOLD> a skos:Concept ; skos:prefLabel "Utilisation thresholds of Annex II exceeded"@en ; skos:inScheme <http://data.europa.eu/949/concepts/utilisation-declaration-grounds/UtilisationDeclarationGrounds> .
+<http://data.europa.eu/949/concepts/utilisation-declaration-grounds/PARTITIONING> a skos:Concept ; skos:prefLabel "Partitioning required in strategic planning"@en ; skos:inScheme <http://data.europa.eu/949/concepts/utilisation-declaration-grounds/UtilisationDeclarationGrounds> .
+<http://data.europa.eu/949/concepts/utilisation-declaration-grounds/MAJOR_WORKS> a skos:Concept ; skos:prefLabel "Major railway infrastructure works"@en ; skos:inScheme <http://data.europa.eu/949/concepts/utilisation-declaration-grounds/UtilisationDeclarationGrounds> .
+
+<http://data.europa.eu/949/concepts/traffic-homogeneity/TrafficHomogeneity> a skos:ConceptScheme ; skos:prefLabel "Traffic homogeneity"@en .
+<http://data.europa.eu/949/concepts/traffic-homogeneity/HOMOGENEOUS> a skos:Concept ; skos:prefLabel "Homogeneous traffic"@en ; skos:inScheme <http://data.europa.eu/949/concepts/traffic-homogeneity/TrafficHomogeneity> .
+<http://data.europa.eu/949/concepts/traffic-homogeneity/HETEROGENEOUS> a skos:Concept ; skos:prefLabel "Heterogeneous traffic"@en ; skos:inScheme <http://data.europa.eu/949/concepts/traffic-homogeneity/TrafficHomogeneity> .
+
+<http://data.europa.eu/949/concepts/capacity-change-significance/CapacityChangeSignificance> a skos:ConceptScheme ; skos:prefLabel "Significance of changes to capacity rights"@en ; dct:source reg:art_41\/oj .
+<http://data.europa.eu/949/concepts/capacity-change-significance/SIGNIFICANT> a skos:Concept ; skos:prefLabel "Significant"@en ; skos:inScheme <http://data.europa.eu/949/concepts/capacity-change-significance/CapacityChangeSignificance> .
+<http://data.europa.eu/949/concepts/capacity-change-significance/MINOR> a skos:Concept ; skos:prefLabel "Not significant"@en ; skos:inScheme <http://data.europa.eu/949/concepts/capacity-change-significance/CapacityChangeSignificance> .
+
+<http://data.europa.eu/949/concepts/conflict-resolution-mechanisms/ConflictResolutionMechanisms> a skos:ConceptScheme ; skos:prefLabel "Conflict resolution mechanisms"@en .
+<http://data.europa.eu/949/concepts/conflict-resolution-mechanisms/CONSENSUAL> a skos:Concept ; skos:prefLabel "Consensual conflict resolution"@en ; skos:inScheme <http://data.europa.eu/949/concepts/conflict-resolution-mechanisms/ConflictResolutionMechanisms> ; dct:source reg:art_38\/oj .
+<http://data.europa.eu/949/concepts/conflict-resolution-mechanisms/FORMAL> a skos:Concept ; skos:prefLabel "Formal conflict resolution"@en ; skos:inScheme <http://data.europa.eu/949/concepts/conflict-resolution-mechanisms/ConflictResolutionMechanisms> ; dct:source reg:art_39\/oj .
+
+# New organisation roles, in the existing OrgRoles scheme. The existing role:Applicant is the *authorisation* applicant
+# (Directive (EU) 2016/797); the capacity applicant is a different legal role (Directive 2012/34/EU, Art. 3(19)).
+role:CAPP a skos:Concept ; skos:notation "CAPP" ; skos:prefLabel "Capacity applicant"@en ;
+    skos:definition "A railway undertaking or an international grouping of railway undertakings or other persons or legal entities, such as competent authorities, shippers, freight forwarders and combined transport operators, with a public-service or commercial interest in procuring infrastructure capacity."@en ;
+    skos:inScheme role:OrgRoles ; dct:source dir:oj ;
+    skos:scopeNote "Not role:Applicant (authorisation). A railway undertaking (role:RU) can also hold capacity rights."@en .
+role:NCOORD a skos:Concept ; skos:notation "NCOORD" ; skos:prefLabel "Network coordinator"@en ; skos:inScheme role:OrgRoles ; dct:source reg:art_61\/oj .
+role:SPOC a skos:Concept ; skos:notation "SPOC" ; skos:prefLabel "Single point of contact for multi-network capacity"@en ; skos:inScheme role:OrgRoles ; dct:source reg:art_30\/oj .

@@ -1,10 +1,13 @@
-# Build on the rail graph · Carto RINF for open data developers
+# Build on the rail graph · for open data developers
 
 Slidev deck for open data developers in the Railways and Open Transport devroom at FOSDEM 2027 (Brussels,
 30 January 2027): why Europe's rail registers are open (EU open-data and interoperability law, rail law)
 and which of ERA's registers you can use today (RINF, ERADIS, ERATV, telematics reference data, ERA-Lex),
-what the ERA Knowledge Graph gives a developer, what [Carto RINF](https://github.com/gatemezing/SemanticsCartoTchoo)
-built on it, what real-world data taught us, and why the next app should be theirs.
+what the ERA Knowledge Graph gives a developer, the applications already built on RINF (ERA's
+[Route Compatibility Check](https://rinf.data.era.europa.eu/route-compatibility), ERA's
+[Route Book Elements](https://gatemezing.github.io/onto-dissemination/routebook.html) for TSI OPE Appendix D2, the
+[RCC parameters](https://gatemezing.github.io/onto-dissemination/rcc.html) app) and how they read the law's
+indices from the ontology, what real-world data taught us, and why the next app should be theirs.
 About 15 minutes, leaving 5 for questions in the devroom's 20-minute slot (Q&A included): 22 slides,
 including 5 section dividers, plus 7 backup slides (four cut for time, three of sources). The submission
 text is in [SUBMISSION.md](SUBMISSION.md).
@@ -32,10 +35,10 @@ Each slide's speaker notes start with its time window, for example `[8:00 → 9:
 | Cover, agenda | 1–2 | 0:00–0:40 |
 | 1 · Open by law (EU law, rail law, Interoperable Europe Act, ERA's registers) | 3–7 | 0:40–4:15 |
 | 2 · A graph, not a file (incl. the first query) | 8–10 | 4:15–6:25 |
-| 3 · Carto RINF | 11–13 | 6:25–8:15 |
+| 3 · Built on RINF (route compatibility, route book, the query behind it) | 11–13 | 6:25–8:15 |
 | 4 · Real-world lessons | 14–17 | 8:15–11:25 |
 | 5 · Your turn, thank you | 18–22 | 11:25–14:50 |
-| Backup: where ERA publishes it, small on purpose, provider variance, what a link brings in, three of sources | 23–29 | on demand |
+| Backup: where ERA publishes it, how the Route Book app works, provider variance, what a link brings in, three of sources | 23–29 | on demand |
 
 ## Components
 
@@ -70,12 +73,17 @@ Every number was measured live, or comes from a cited page. The backup slide lis
 - **Live SPARQL on `rinf-plus`, 20 Nov 2026**: 52,677 distinct uopids in 71 named graphs; 41,999,268 triples;
   licence statements (125 SKOS schemes CC BY 4.0, SHACL shapes EUPL, NUTS EUPL 1.1, none on RINF instance
   data); the two example queries (0.8 s and 1.4 s); CORS (the endpoint echoes the request's `Origin`).
-- **Carto RINF**: provider variance from its `docs/ROADMAP.md` (measured 2026-10); the fixes, matching and
-  enrichment numbers measured live on 20–21 Nov 2026 against `rinf-plus` and query.wikidata.org. The
-  Wikidata property shares are over the 7,528 Wikidata items that carry a primary location code (`P12783`).
-  The line join (`P1671`) was measured but is not in the app yet.
-- **Screenshots**: `public/assets/carto-rinf-switzerland.jpg` and `carto-rinf-bern-wikidata.jpg` were taken
-  from a local Carto RINF on 20–21 Nov 2026. Map data © OpenStreetMap contributors.
+- **Real-world data**: provider variance measured live on `rinf-plus` in October 2026; missing positions,
+  scoping, and the RINF–Wikidata matching and enrichment measured live on 20–21 Nov 2026 against `rinf-plus`
+  and query.wikidata.org. The Wikidata property shares are over the 7,528 Wikidata items that carry a primary
+  location code (`P12783`).
+- **Apps on RINF**: ERA's Route Compatibility Check read on `rinf.data.era.europa.eu/route-compatibility`
+  (5 Dec 2026: origin and destination operational points, an ERATV vehicle type, results Compatible / No Data /
+  Unknown). Live SPARQL on `rinf-plus`, 5 Dec 2026: 46 TSI OPE Appendix D2 elements
+  (`era:tsiOPEAppendixD2Index`), 42 with data from at least one manager, none for 3.2.4, 3.2.6, 3.3.5 and 3.3.6
+  (the query is [`d2-catalogue.rq`](../scripts/assets/routebook/d2-catalogue.rq), 0.4 s); 83 non-deprecated
+  properties with `era:usedInRCCCalculations true`, 80 with data. Route Book timings from
+  [`scripts/assets/routebook/README.md`](../scripts/assets/routebook/README.md) (22 Aug 2026).
 - **Logos**: `public/assets/era-ontology-logo-{blue,white}.png`, copied from the KGSWC 2026 deck.
 
 Re-check the counts before the talk if the data has been republished.

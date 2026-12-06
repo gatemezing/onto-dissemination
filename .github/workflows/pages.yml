@@ -92,7 +92,7 @@ jobs:
           cp scripts/assets/era-eradis-certificates.json.gz _site/era-eradis-certificates.json.gz
           cp scripts/assets/era-eratv-snapshot.json.gz _site/era-eratv-snapshot.json.gz
           cp graphwiseAI-summit2026/connected-by-data-answers.html _site/connected-by-data.html
-          # The ERA ontology change log viewer (its data is embedded; regenerate with onto-changelog-structure/scripts/build_changelog.py).
+          # The ERA ontology change log viewer (its data is embedded; it is built from the YAML records: onto-changelog-structure/scripts/changelog_records.py build).
           cp onto-changelog-structure/ontology-changes.html _site/ontology-changes.html
           # The embeddable <era-reference-codes> element and its page; other sites load the .js from here.
           mkdir -p _site/reference-codes

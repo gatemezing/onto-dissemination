@@ -2,6 +2,7 @@
 # below to be reported, with the severity in its comment. None of this is real data.
 
 @prefix chg:   <http://data.europa.eu/dy6/def/chg/> .
+@prefix adms:  <http://www.w3.org/ns/adms#> .
 @prefix chgct: <http://data.europa.eu/dy6/id/concepts/change-types/> .
 @prefix chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/> .
 @prefix chgcp: <http://data.europa.eu/dy6/id/concepts/changelog-components/> .
@@ -26,6 +27,15 @@ probe:v3 dcat:version "v9.0.0" ; dct:issued "2021-01-01"^^xsd:date ;
 # probe:v4  Warning: no publication time (no GitLab release)
 probe:v4 dcat:version "v9.1.0" ; dct:issued "2021-06-01"^^xsd:date ; dcat:previousVersion probe:v3 ;
     dct:isVersionOf <http://data.europa.eu/949/> ; chg:releaseType chgrt:minor .
+
+# probe:v5  Violation: neither a release date nor the status of a version being prepared
+probe:v5 dcat:version "v9.2.0" ; dcat:previousVersion probe:v4 ;
+    dct:isVersionOf <http://data.europa.eu/949/> ; chg:releaseType chgrt:minor ; prov:generatedAtTime "2021-07-01T10:00:00Z"^^xsd:dateTime .
+
+# probe:v6  Violation: a release date, and still marked as being prepared
+probe:v6 dcat:version "v9.3.0" ; dct:issued "2021-08-01"^^xsd:date ; dcat:previousVersion probe:v4 ;
+    adms:status <http://purl.org/adms/status/UnderDevelopment> ;
+    dct:isVersionOf <http://data.europa.eu/949/> ; chg:releaseType chgrt:minor ; prov:generatedAtTime "2021-08-01T10:00:00Z"^^xsd:dateTime .
 
 # probe:set1  Violation: no date and no version: a change set with no time at all
 probe:set1 a chg:ChangeSet ; rdfs:label "probe" .

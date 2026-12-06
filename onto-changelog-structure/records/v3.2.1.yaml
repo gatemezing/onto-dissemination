@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.2.1: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.2.1
+issued: 2026-03-27
+released_at: 2026-03-31T14:39:04.940Z
+change_sets:
+  - section: RINF
+    changes:
+      - text: Fixed owl:versionIRI (formerly owl:versionURI used).
+        type: [fixed]
+        components: [ontology, release-metadata]
+        areas: [rinf]
+        mentions:
+          - owl:versionIRI
+          - owl:versionURI
+      - text: Clearer validation message for era:nationalLine
+        type: [changed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era:nationalLine
+      - text: fix `era:minCount` typo in era-sh:RaisedPantographsDistanceAndSpeedShape
+        type: [fixed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era:minCount
+          - era-sh:RaisedPantographsDistanceAndSpeedShape
+      - text: >-
+          Updated definitions of telematics location parameters based on the Sector Handbook.
+        type: [changed]
+        components: [ontology]
+        areas: [rinf, telematics]
+      - text: Enhanced consistency between the ontology and related shapes
+        type: [changed]
+        components: [shapes]
+        areas: [rinf]
+  - section: ERATV
+    changes:
+      - text: Display deprecated uris in the application guide.
+        type: [changed]
+        components: [application-guides]
+        areas: [eratv]
+      - text: Remove duplication of shapes
+        type: [removed]
+        components: [shapes]
+        areas: [eratv]
+      - text: Enhanced consistency between the ontology and related shapes
+        type: [changed]
+        components: [shapes]
+        areas: [eratv]

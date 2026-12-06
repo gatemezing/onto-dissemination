@@ -1,0 +1,54 @@
+# How the ERA ontology repository could run this on every change - PROPOSAL, a sketch for its .gitlab-ci.yml.
+#
+# Layout assumed in that repository:
+#   changelog/v3.1.0.yaml ... v4.0.0.yaml   the records, one per release (and the next one while it is prepared)
+#   changelog/mapping/                       release.schema.json, context.jsonld, CHANGELOG.md.j2, ontology-header.ttl.j2
+#   changelog/tools/                         changelog_records.py, build_changelog.py, requirements.txt
+#   changelog/shapes/, changelog/vocabulary/ changelog-shapes.ttl; chg.ttl and chg-concepts.ttl
+#   CHANGELOG.md, changelog.ttl              GENERATED, committed with the records that build them
+#
+# An author edits changelog/vX.Y.Z.yaml (the editor completes and checks it from the schema), runs
+#   python3 changelog/tools/changelog_records.py build --repo . --records changelog --ttl changelog.ttl --md CHANGELOG.md --header none --viewer none
+# and commits the record with the two files it rebuilt. CI refuses a merge request whose files do not agree.
+
+variables:
+  CHANGELOG_ARGS: "--repo . --records changelog --ttl changelog.ttl --md CHANGELOG.md --header none --viewer none"
+
+changelog:
+  stage: test
+  image: python:3.10            # not -slim: the job needs git
+  variables:
+    GIT_DEPTH: "0"              # --since reads changelog.ttl of the target branch
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+  script:
+    - pip install -q -r changelog/tools/requirements.txt
+    - ARGS="$CHANGELOG_ARGS"
+    # a change set or change published in a released version keeps its IRI
+    - |
+      if [ -n "$CI_MERGE_REQUEST_DIFF_BASE_SHA" ] && git cat-file -e "$CI_MERGE_REQUEST_DIFF_BASE_SHA:changelog.ttl" 2>/dev/null; then
+        git show "$CI_MERGE_REQUEST_DIFF_BASE_SHA:changelog.ttl" > base-changelog.ttl
+        ARGS="$ARGS --since base-changelog.ttl"
+      fi
+    # on a release tag: the record of the tag has its date, and ontology.ttl links the change log of its version
+    - if [ -n "$CI_COMMIT_TAG" ]; then ARGS="$ARGS --release $CI_COMMIT_TAG --ontology ontology.ttl"; fi
+    - python3 changelog/tools/changelog_records.py check $ARGS
+    - pyshacl -a -w -s changelog/shapes/changelog-shapes.ttl -e changelog/vocabulary/chg-concepts.ttl changelog.ttl
+
+# After a release: load the change log of the tag into its named graph on ERA-Onto (SPARQL 1.1 Graph Store
+# protocol; PUT replaces the graph). GRAPHDB_URL, GRAPHDB_USER and GRAPHDB_PASSWORD are protected, masked
+# CI/CD variables. The file stays at its tag, where the header of ontology.ttl links it:
+#   https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/raw/vX.Y.Z/changelog.ttl
+changelog-publish:
+  stage: deploy
+  image: curlimages/curl:8.11.0
+  needs: [changelog]
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+      when: manual
+  script:
+    - >
+      curl --fail-with-body -X PUT -H "Content-Type: text/turtle" --data-binary @changelog.ttl
+      -u "$GRAPHDB_USER:$GRAPHDB_PASSWORD"
+      "$GRAPHDB_URL/repositories/ERA-Onto/rdf-graphs/service?graph=http://data.europa.eu/949/graph/changelog"

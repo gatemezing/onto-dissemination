@@ -2,7 +2,7 @@
   "name": "carto-rinf-open-data",
   "private": true,
   "version": "1.0.0",
-  "description": "Build on the rail graph: Carto RINF and the ERA Knowledge Graph for open data developers - Slidev presentation",
+  "description": "Build on the rail graph: the ERA Knowledge Graph and the apps built on RINF, for open data developers - Slidev presentation",
   "scripts": {
     "dev": "slidev slides.md --open",
     "build": "slidev build slides.md",

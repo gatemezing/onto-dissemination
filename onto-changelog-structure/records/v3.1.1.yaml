@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v3.1.1: the source of CHANGELOG.md and changelog.ttl.
+# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms
+# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.
+version: v3.1.1
+issued: 2025-05-12
+released_at: 2025-05-11T22:00:00Z
+change_sets:
+  - revision: 2025-05-09
+    changes:
+      - text: >-
+          Added rdfs:label, rdfs:comment, and rdfs:seeAlso to era:vehicleCategory and era:vehicleSubCategory
+        type: [added]
+        components: [ontology]
+        areas: [eratv]
+        terms:
+          - era:vehicleCategory
+          - era:vehicleSubCategory
+        mentions:
+          - rdfs:label
+          - rdfs:comment
+          - rdfs:seeAlso
+  - revision: 2025-05-06
+    changes:
+      - text: >-
+          Removed the rdfs:subPropertyOf annotation from era:minVehicleImpedanceVoltages
+        type: [removed]
+        components: [ontology]
+        areas: [general]
+        terms:
+          - era:minVehicleImpedanceVoltages
+        mentions:
+          - rdfs:subPropertyOf
+  - revision: 2025-05-05
+    changes:
+      - text: >-
+          Removed the RINF annotations (XMLname, rinfIndex, and legalDeadline) from etcsNationalPacket44Function
+        type: [removed]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:etcsNationalPacket44Function
+        mentions:
+          - era:rinfIndex
+          - era:legalDeadline
+      - text: >-
+          Added the deprecated and isReplacedBy annotations to etcsNationalPacket44 that was missing, and the respective
+          dct:replaces annotations to etcsNationalPacket44Function and hasEtcsNationalPacket44
+        type: [added]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:etcsNationalPacket44
+          - era:etcsNationalPacket44Function
+          - era:hasEtcsNationalPacket44
+        mentions:
+          - dct:replaces
+      - text: >-
+          Removed the RINF annotations (XMLname, rinfIndex, and legalDeadline) from etcsRestrictionsConditionsDoc
+        type: [removed]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:etcsRestrictionsConditionsDoc
+        mentions:
+          - era:rinfIndex
+          - era:legalDeadline
+  - revision: 2025-04-30
+    changes:
+      - text: >-
+          added rdfs:subClassOf era:Feature annotation for era:InfrastructureElement and era:NetElement
+        type: [added]
+        components: [ontology]
+        areas: [rinf]
+        terms:
+          - era:Feature
+          - era:InfrastructureElement
+          - era:NetElement
+        mentions:
+          - rdfs:subClassOf
