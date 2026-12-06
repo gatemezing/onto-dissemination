@@ -1,0 +1,14 @@
+# Every organisation code of ERA's Organisation Code register, with its identifiers and declared roles.
+# Run on https://graph.data.era.europa.eu/repositories/OCR-KG, save as CSV to CACHE/ocr-kg.csv.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX gr: <http://purl.org/goodrelations/v1#>
+SELECT ?code (SAMPLE(?nm) AS ?name) (SAMPLE(?nk) AS ?nick) (SAMPLE(?v) AS ?vat) (SAMPLE(?ln) AS ?legal)
+       (GROUP_CONCAT(DISTINCT STRAFTER(STR(?rt), "organisation-roles/"); separator=" ") AS ?roles)
+WHERE {
+  ?b a era:Body ; era:organisationCode ?code .
+  OPTIONAL { ?b foaf:name ?nm } OPTIONAL { ?b foaf:nick ?nk }
+  OPTIONAL { ?b gr:vatID ?v } OPTIONAL { ?b gr:legalNumber ?ln }
+  OPTIONAL { ?b era:role/era:hasOrganisationRole ?rt }
+}
+GROUP BY ?code

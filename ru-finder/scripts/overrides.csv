@@ -1,0 +1,8 @@
+code_or_name,decision,kind,id,why
+5432,accept,ssc,1063,"ART - Altmann Rail Traction S.r.l. is ALTMANN RAIL TRACTION Srl (acronym prefixed)"
+5432,accept,lic,4716,"ART - Altmann Rail Traction S.r.l. is ALTMANN RAIL TRACTION Srl (acronym prefixed)"
+JRBU,accept,ssc,1931,"the Spanish branch (sucursal) of MEDWAY - Operador Ferroviario de Mercadorias S.A. operates under the company's certificate"
+5097,accept,lic,3257,"UTL Umwelt + Transportlogistik AG is Umwelt- und Transportlogistik AG"
+0082,reject,ssc,1112,"CFL's infrastructure-manager code: CFL's passenger operations have their own code (1182)"
+0082,reject,lic,4049,"CFL's infrastructure-manager code: CFL's passenger operations have their own code (1182)"
+GF9W,reject,lic,2477,"a UK licence of GW Railway Limited (formerly Strutton Rail Limited): only the registration number is shared, names unrelated"
