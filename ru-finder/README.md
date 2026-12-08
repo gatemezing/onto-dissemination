@@ -101,3 +101,10 @@ curl -s -H 'Accept: text/csv' --data-urlencode query@scripts/ocr-kg.rq \
   https://graph.data.era.europa.eu/repositories/OCR-KG > .cache/ocr-kg.csv
 python3 scripts/build_roles.py "Active Accounts 04-12-2026 16-08-26.xlsx" .cache organisation-roles.csv --review review.csv
 ```
+
+## Related: how many RUs, and the Scandinavian–Mediterranean corridor
+
+`queries/` answers two related questions from the same sources (6 December 2026). Europe has 2,306 railway
+undertakings declared in the organisation code register, but 1,124 holders of a safety certificate in force. The
+graph cannot say which RUs run on the Scandinavian–Mediterranean corridor: RINF tags its tracks but names no RU.
+551 certificate holders cover at least one of its countries. See [`queries/README.md`](queries/README.md).

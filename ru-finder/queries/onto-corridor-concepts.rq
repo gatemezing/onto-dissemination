@@ -1,0 +1,5 @@
+# Corridor concepts in the ERA SKOS: European Transport Corridors (european-transport-corridors/01-09) and
+# Rail Freight Corridors (freight-corridor/10-110). 01 = "Scandinavian - Mediterranean", freight-corridor/30 =
+# "Scandinavian - Mediterranean RFC". Endpoint: https://graph.data.era.europa.eu/repositories/ERA-Onto (PROD)
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?c ?l WHERE { ?c skos:inScheme ?sch ; skos:prefLabel ?l FILTER(CONTAINS(STR(?c),"european-transport-corridors/") || CONTAINS(STR(?c),"freight-corridor/") ) FILTER(lang(?l)="en") } ORDER BY ?c
