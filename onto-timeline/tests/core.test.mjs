@@ -45,31 +45,65 @@ test('closure lines: ranges, single days and errors', () => {
   assert.deepEqual(errors.map(e => e.line), [4, 5]);
 });
 
-test('default roadmap: the first releases and the domains', () => {
+test('default roadmap: the fixed v4 releases, then the majors', () => {
   const r = T.simulate(DEFAULTS);
   assert.deepEqual(r.warnings, []);
   const rel = r.releases.map(x => [F(x.actual), x.type, x.version]);
   assert.deepEqual(rel[0], ['2026-12-14', 'z', '4.0.1']);
-  // 28 Dec 2026 is in the year-end closure: the slot moves to 4 Jan 2027, which opens the y window.
-  assert.deepEqual(rel[1], ['2027-01-04', 'y', '4.1.0']);
-  assert.equal(r.releases[1].shift, 7);
+  // v4.1.0 around 15 March: 8 and 22 March are equally near, so the earlier; v4.2.0 around 15 August: 9 August.
+  // v4.3.0 (ERSAD) has no date: it follows the y cadence, 6 weeks after v4.2.0. v4.4.0 around 15 December: 13 December.
+  const fixed = r.releases.filter(v => v.fixed).map(v => [F(v.actual), v.type, v.version, v.domains.join(' + ')]);
+  assert.deepEqual(fixed, [
+    ['2027-03-08', 'y', '4.1.0', 'TEL TSI XSD updates'],
+    ['2027-08-09', 'y', '4.2.0', 'TEL TSI XSD, June 2027 + Transmodel, NeTEx, SIRI'],
+    ['2027-09-20', 'y', '4.3.0', 'ERSAD'],
+    ['2027-12-13', 'y', '4.4.0', 'RINF parameters 2026'],
+  ]);
+  assert.deepEqual(r.milestones.map(m => m.status), ['on time', 'on time', 'on time', 'on time']);
+  // No y release between the fixed ones, and no x release in 2027.
+  assert.deepEqual(r.releases.filter(v => v.type !== 'z' && v.actual < D('2028-01-01')).map(v => v.version), ['4.1.0', '4.2.0', '4.3.0', '4.4.0']);
+  // The first major ships after v4.4.0 and the year-end closure: the December 2027 TEL TSI update is late.
   const x = r.releases.filter(v => v.type === 'x');
-  // Due date first: NeTEx by July, the capacity regulation by its first capacity strategy (14 Dec 2027).
-  assert.deepEqual(x.slice(0, 4).map(v => [F(v.actual), v.version, v.domains.join()]), [
-    ['2027-03-08', '5.0.0', 'Transmodel, NeTEx, SIRI'], ['2027-06-14', '6.0.0', 'Capacity regulation'],
-    ['2027-09-20', '7.0.0', 'ERSAD'], ['2027-12-13', '8.0.0', 'Digital Automatic Coupler'],
-  ]);
-  // Six SPD outputs are due in 2027 and four x releases ship: two slip into 2028.
+  assert.deepEqual([F(x[0].actual), x[0].version, x[0].domains.join(), x[0].pins.join(), x[0].gapFlag],
+    ['2028-01-03', '5.0.0', 'Digital Automatic Coupler', 'TEL TSI update, December 2027 (late)', 'long']);
+  assert.equal(x[x.length - 1].version, '17.0.0');
+  // Transmodel ships in v4.2.0, after its SPD target of 30 June; two other SPD outputs for 2027 slip into 2028.
   assert.deepEqual(r.domains.filter(d => d.status !== 'on time').map(d => [d.name, d.release]),
-    [['RINF parameters 2026', '9.0.0'], ['Temporary capacity restrictions', '10.0.0']]);
-  assert.equal(r.domains.find(d => d.name === 'Capacity regulation').dueBy, 'First capacity strategy (X-36, timetable 2031)');
-  assert.equal(x[x.length - 1].version, '20.0.0');
-  const tel = r.pins.filter(p => p.label.endsWith('2027'));
-  assert.deepEqual(tel.map(p => [p.label, p.servedBy, p.status]), [
-    ['TEL TSI update, June 2027', '6.0.0', 'on time'], ['TEL TSI update, December 2027', '8.0.0', 'on time'],
-  ]);
-  // Pinning June and December costs one x gap a year: 26 weeks cannot be cut into 14-16 week gaps.
-  assert.equal(x[3].gapFlag, 'short');
+    [['Transmodel, NeTEx, SIRI', '4.2.0'], ['Digital Automatic Coupler', '5.0.0'], ['Temporary capacity restrictions', '6.0.0']]);
+  assert.ok(!r.domains.some(d => d.name === 'Capacity regulation'));
+  assert.equal(r.domains.find(d => d.name === 'ERSAD').releaseType, 'y');
+});
+
+test('fixed releases: a deadline, readiness, and no x release before them', () => {
+  const r = T.simulate(withCfg({ domains: [{ name: 'A', ready: '2027-05-01' }], deadlines: [],
+    milestones: [{ version: '4.1.0', by: '2027-04-30', domains: ['A'] }] }));
+  const [y, x] = r.releases.filter(v => v.type !== 'z');
+  assert.deepEqual([F(y.actual), y.version, y.domains.join()], ['2027-05-03', '4.1.0', 'A']);   // the first slot once A is ready
+  assert.equal(r.milestones[0].status, 'late');
+  assert.equal(r.domains[0].status, 'late');
+  assert.ok(x.actual > y.actual && x.version === '5.0.0' && x.late);
+});
+
+test('fixed releases: an x release on a date, with the queue', () => {
+  const r = T.simulate(withCfg({ domains: [{ name: 'A' }, { name: 'B' }], deadlines: [],
+    milestones: [{ version: '5.0.0', on: '2027-04-15', domains: ['A'] }] }));
+  const x = r.releases.find(v => v.type === 'x');
+  assert.deepEqual([F(x.actual), x.version, x.domains], ['2027-04-19', '5.0.0', ['A', 'B']]);
+});
+
+test('fixed releases: a held x release ships at once when the pinned month is far enough', () => {
+  const r = T.simulate(withCfg({ domains: [{ name: 'U', months: [6, 12], from: '2027-12-01' }], deadlines: [],
+    milestones: [{ version: '4.1.0', on: '2027-07-05' }] }));
+  const [y, x] = r.releases.filter(v => v.type !== 'z');
+  assert.deepEqual([F(y.actual), F(x.actual), x.version, x.late], ['2027-06-28', '2027-07-12', '5.0.0', true]);
+});
+
+test('fixed releases: bad entries are reported', () => {
+  const r = T.simulate(withCfg({ domains: [{ name: 'A' }], deadlines: [],
+    milestones: [{ version: 'x' }, { version: '4.1.2' }, { version: '4.0.0' }, { version: '4.1.0', domains: ['Z'] }, { version: '4.1.0' }, { version: '4.2.0', on: '2027-13-01' }] }));
+  for (const re of [/not a version/, /only x and y releases/, /not after the first version/, /names the domain "Z"/, /listed twice/, /not a date/])
+    assert.ok(r.warnings.some(w => re.test(w)), String(re));
+  assert.deepEqual(r.milestones.map(m => m.version), ['4.1.0']);
 });
 
 const variants = {
@@ -106,7 +140,7 @@ for (const [name, patch] of Object.entries(variants)) {
 }
 
 test('without recurring updates, x releases keep the 14-16 week cadence', () => {
-  const r = T.simulate(withCfg({ domains: DEFAULTS.domains.filter(d => !d.months) }));
+  const r = T.simulate(withCfg({ domains: DEFAULTS.domains.filter(d => !d.months), milestones: [] }));
   const x = r.releases.filter(v => v.type === 'x');
   assert.ok(x.length >= 10);
   for (const v of x) assert.ok(v.gapDays >= 98 && v.gapDays <= 112, `${v.version}: ${v.gapDays} days`);
@@ -134,30 +168,32 @@ test('exports: CSV and iCalendar', () => {
 test('deadlines: delivery, margin, status and the version in force', () => {
   const r = T.simulate(DEFAULTS);
   const by = label => r.deadlines.find(l => l.label.startsWith(label));
-  const art66 = by('Digital tools for capacity');
-  assert.equal(art66.status, 'met');
-  assert.deepEqual(art66.deliveries.map(d => [d.domain, d.release, F(d.on)]), [['Capacity regulation', '6.0.0', '2027-06-14']]);
-  assert.equal(art66.margin, D('2027-12-31') - D('2027-06-14'));
-  assert.equal(art66.inForce, '8.0.0');
+  const mmtis = by('MMTIS');
+  assert.equal(mmtis.status, 'met');
+  assert.deepEqual(mmtis.deliveries.map(d => [d.domain, d.release, F(d.on)]), [['Transmodel, NeTEx, SIRI', '4.2.0', '2027-08-09']]);
+  assert.equal(mmtis.margin, D('2028-12-01') - D('2027-08-09'));
+  const art66 = by('Digital tools for capacity');           // the capacity regulation needs no ontology release
+  assert.deepEqual([art66.status, art66.inForce, art66.inForceX, art66.nextX], ['reference', '4.4.0', '4.0.0', '5.0.0']);
   assert.equal(by('Telematics TSI in force').status, 'before start');
-  assert.equal(by('ERTMS on the TEN-T core network').status, 'reference');
-  assert.equal(by('ERTMS on the TEN-T core network').inForceX, '20.0.0');
-  assert.equal(by('Capacity regulation in full').nextX, '20.0.0');   // 23 Dec 2030: where era:freightCorridor can be deprecated
+  assert.equal(by('ERTMS on the TEN-T core network').inForceX, '17.0.0');
+  assert.equal(by('Capacity regulation in full').nextX, '17.0.0');   // where era:freightCorridor can be deprecated
   assert.ok(r.deadlines.every((l, i, a) => !i || a[i - 1].day <= l.day), 'sorted by date');
 });
 
 test('deadlines: a lead time moves the date a domain is needed by', () => {
-  const r = T.simulate(withCfg({ deadlineLeadWeeks: 13 }));
-  const l = r.deadlines.find(d => d.label.startsWith('TSI revision: recommendations, 2nd'));
+  const label = 'TSI revision: recommendations, 2nd milestone (2028 package)';
+  const base = T.simulate(DEFAULTS).deadlines.find(d => d.label === label);
+  const l = T.simulate(withCfg({ deadlineLeadWeeks: 13 })).deadlines.find(d => d.label === label);
   assert.equal(F(l.need), '2028-10-01');
-  assert.equal(l.status, 'late');                   // v11.0.0 ships on 2 October 2028, one day late
-  assert.equal(r.domains.find(d => d.name === 'TSI semantic annotation').status, 'late');
+  assert.equal(l.margin, base.margin - 91);
+  const late = T.simulate(withCfg({ deadlineLeadWeeks: 30 })).deadlines.find(d => d.label === label);
+  assert.equal(late.status, 'late');                // v7.0.0 ships on 26 June 2028, after the date it is needed by
 });
 
 test('deadlines: a deadline makes its domain due, and missing domains are reported', () => {
   const cfg = withCfg({
     domains: [{ name: 'A' }, { name: 'B' }, { name: 'U', months: [6] }],
-    queue: 'due',
+    queue: 'due', milestones: [],
     deadlines: [
       { date: '2027-04-30', label: 'needs B', domains: ['B'] },
       { date: '2027-05-15', label: 'needs A', domains: ['A'], leadWeeks: 10 },
@@ -174,7 +210,7 @@ test('deadlines: a deadline makes its domain due, and missing domains are report
   const st = Object.fromEntries(r.deadlines.map(l => [l.label, l.status]));
   assert.deepEqual(st, { 'needs B': 'late', 'needs A': 'late', 'needs the update': 'met', far: 'met' });
   assert.equal(r.deadlines.find(l => l.label === 'needs the update').deliveries[0].release, '6.0.0');
-  const none = T.simulate(withCfg({ domains: [{ name: 'A', ready: '2031-01-01' }], deadlines: [{ date: '2030-06-01', label: 'x', domains: ['A'] }] }));
+  const none = T.simulate(withCfg({ domains: [{ name: 'A', ready: '2031-01-01' }], milestones: [], deadlines: [{ date: '2030-06-01', label: 'x', domains: ['A'] }] }));
   assert.equal(none.deadlines[0].status, 'not delivered');
 });
 
