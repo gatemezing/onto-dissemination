@@ -36,6 +36,9 @@ on:
       - 'etcs-review/**'
       - 'era-ontology-webinar-intro/**'
       - 'onto-changelog-structure/ontology-changes.html'
+      - 'onto-timeline/index.html'
+      - 'onto-timeline/*.js'
+      - 'onto-timeline/tests/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -62,6 +65,10 @@ jobs:
       # would not build (a hand edit, or a source change without the rebuild).
       - name: The value explorer is what its sources build
         run: node rinf-value-source/build.mjs --check
+
+      # The release roadmap simulator runs its simulation in the page: never deploy it if its tests fail.
+      - name: The release roadmap simulator passes its tests
+        run: node --test onto-timeline/tests/core.test.mjs
 
       - name: Prepare site (app becomes the Pages root)
         run: |
@@ -97,6 +104,9 @@ jobs:
           # The embeddable <era-reference-codes> element and its page; other sites load the .js from here.
           mkdir -p _site/reference-codes
           cp reference-codes/index.html reference-codes/usage.html reference-codes/era-reference-codes.js reference-codes/era-reference-codes-core.js _site/reference-codes/
+          # The ERA ontology release roadmap simulator (a static page; its defaults are in config.js).
+          mkdir -p _site/onto-timeline
+          cp onto-timeline/index.html onto-timeline/config.js onto-timeline/timeline-core.js _site/onto-timeline/
 
       # The Slidev decks, built as static sites: KGSWC 2026 under /kgswc-2026/, FOSDEM 2027 under
       # /carto-rinf-open-data/. The builds need no browser: skip the dev dependencies and Playwright's

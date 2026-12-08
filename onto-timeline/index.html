@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERA ontology release roadmap — simulation</title>
+<meta name="description" content="Simulate the ERA ontology's release train (x, y and z releases), ERA's closure days and the domains each major release integrates, and see the roadmap of any year.">
+<style>
+  :root{color-scheme:light;
+    --page:#f4f6f9;--surface:#ffffff;--ink:#191919;--ink2:#5e6672;--grid:#e7e7e7;--axis:#c2c2c2;--border:#dbe2ea;
+    --accent:#1f4e79;--x:#257de0;--y:#f47230;--z:#00b894;--closure:#efefef;--closure-ink:#c9c9c9;
+    --good:#0aac23;--critical:#dc3c3d;--band1:#eef1f5;--band2:#e2e7ee;--field:#ffffff}
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])){color-scheme:dark;
+      --page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:#2c2f34;
+      --accent:#8fbfef;--x:#338ced;--y:#e76624;--z:#00a888;--closure:#262626;--closure-ink:#3d3d3d;
+      --band1:#22262c;--band2:#2b3038;--field:#111}}
+  :root[data-theme="dark"]{color-scheme:dark;
+      --page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:#2c2f34;
+      --accent:#8fbfef;--x:#338ced;--y:#e76624;--z:#00a888;--closure:#262626;--closure-ink:#3d3d3d;
+      --band1:#22262c;--band2:#2b3038;--field:#111}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.45;font-size:14px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid var(--border);background:var(--surface)}
+  header h1{margin:0;font-size:20px;color:var(--accent)}
+  header p{margin:0;color:var(--ink2);flex:1;min-width:240px}
+  .actions{display:flex;gap:6px;flex-wrap:wrap}
+  button,.btn{font:inherit;font-size:13px;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:7px;padding:5px 11px;cursor:pointer}
+  button:hover,.btn:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+  .layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;padding:18px 22px 50px;align-items:start}
+  @media (max-width:1050px){.layout{grid-template-columns:1fr}}
+  aside{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px 14px 14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  @media (max-width:1050px){aside{position:static;max-height:none}}
+  aside details{border-bottom:1px solid var(--border);padding:8px 0}
+  aside details:last-of-type{border-bottom:0}
+  aside summary{cursor:pointer;font-weight:600;color:var(--accent);padding:2px 0}
+  .f{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px}
+  .f label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:2px}
+  .f label.wide{grid-column:1/-1}
+  .f label.check{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}
+  input,select,textarea{font:inherit;font-size:13px;color:var(--ink);background:var(--field);border:1px solid var(--border);border-radius:6px;padding:4px 6px;width:100%}
+  input[type=checkbox]{width:auto}
+  textarea{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;min-height:150px;resize:vertical}
+  .pair{display:flex;gap:6px;align-items:center}.pair span{color:var(--ink2);font-size:12px}
+  .hint{font-size:12px;color:var(--ink2);margin:6px 0 0}
+  .dom{border:1px solid var(--border);border-radius:8px;padding:6px 8px;margin-top:8px}
+  .dom .top{display:flex;gap:4px;align-items:center}
+  .dom .top input{font-weight:600}
+  .dom .top button{padding:2px 6px;font-size:12px}
+  .dom .grid3{display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:4px;margin-top:4px}
+  .dom .grid3 label,.dom label.full{font-size:11px;color:var(--ink2);display:flex;flex-direction:column}
+  .dom label.full{margin-top:4px}
+  .role{display:inline-block;border:1px solid var(--border);border-radius:9px;padding:0 6px;font-size:11px;color:var(--ink2);margin-right:3px}
+  tr.cur td:first-child{box-shadow:inset 3px 0 var(--accent)}
+  td a{color:var(--accent)}
+  main{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+  .card h2{margin:0 0 8px;font-size:16px}
+  .years{display:flex;gap:8px;flex-wrap:wrap}
+  .years button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;min-width:150px}
+  .years button b{font-size:15px}
+  .years button small{color:var(--ink2);font-size:12px}
+  .years button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+  .kpi .k{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+  .kpi .v{font-size:24px;font-weight:600}
+  .kpi .s{font-size:12px;color:var(--ink2)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-bottom:6px;align-items:center}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .chartwrap{overflow-x:auto}
+  svg.chart{display:block;width:100%;min-width:940px;height:auto;font-family:inherit}
+  svg text{fill:var(--ink)}
+  svg .t2{fill:var(--ink2)}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--ink2);font-weight:600}
+  td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap}
+  .warn{border-left:4px solid var(--critical)}
+  .warn ul{margin:4px 0 0;padding-left:18px}
+  .tip{position:fixed;pointer-events:none;z-index:10;max-width:340px;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12.5px;box-shadow:0 4px 18px rgba(0,0,0,.18);display:none}
+  .tip b{display:block;margin-bottom:2px}
+  footer{color:var(--ink2);font-size:12.5px;padding:0 22px 30px}
+  footer a{color:var(--accent)}
+  .muted{color:var(--ink2)}
+  @media print{aside,header .actions,.years,.noprint{display:none!important}.layout{grid-template-columns:1fr;padding:0}.card,.kpi{break-inside:avoid;border-color:#ccc}body{background:#fff}svg.chart{min-width:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">ERA ontology release roadmap</h1>
+  <p>A simulation of the release train: z releases every two weeks, y and x releases in their windows, ERA's closure days, and the domains each major release brings in.</p>
+  <div class="actions">
+    <button id="copyLink" title="Copy a link that opens these settings">Copy link</button>
+    <button id="csv" title="All simulated releases as CSV">CSV</button>
+    <button id="dlcsv" title="The regulatory deadlines and the releases that meet them, as CSV">Deadlines CSV</button>
+    <button id="ics" title="All simulated releases and the regulatory deadlines as a calendar file">Calendar (.ics)</button>
+    <button id="print">Print / PDF</button>
+    <button id="theme" title="Light, dark or the system's setting">Theme: auto</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside aria-label="Settings">
+    <details open>
+      <summary>Start</summary>
+      <div class="f">
+        <label>First version<input id="startVersion" placeholder="4.0.1"></label>
+        <label>First release<input id="startDate" type="date"></label>
+        <label>Last x release<input id="prevX" type="date" title="The first x window counts from here (v4.0.0)"></label>
+        <label>Last y release<input id="prevY" type="date" title="The first y window counts from here"></label>
+        <label>Show years up to<input id="endYear" type="number" min="2026" max="2045"></label>
+      </div>
+    </details>
+    <details open>
+      <summary>Cadence</summary>
+      <div class="f">
+        <label class="wide">z release every<span class="pair"><input id="zWeeks" type="number" min="1" max="12"><span>weeks</span></span></label>
+        <label class="wide">y release every<span class="pair"><input id="yMin" type="number" min="1" step="1"><span>to</span><input id="yMax" type="number" min="1" step="1"><span>weeks</span></span></label>
+        <label class="wide">x release every<span class="pair"><input id="xMin" type="number" min="1" step="1"><span>to</span><input id="xMax" type="number" min="1" step="1"><span>weeks</span></span></label>
+        <label>Slot in a window<select id="pick"><option value="earliest">earliest</option><option value="middle">middle</option><option value="latest">latest</option><option value="random">random</option></select></label>
+        <label>Seed<input id="seed" type="number" step="1"></label>
+        <label>z slots that ship<span class="pair"><input id="zShare" type="number" min="0" max="100" step="5"><span>%</span></span></label>
+        <label>Runs (ranges)<input id="runs" type="number" min="10" max="5000" step="10"></label>
+        <label class="wide check"><input id="merge" type="checkbox"> Fold a y release due shortly before an x release into it</label>
+      </div>
+      <p class="hint">With <i>random</i> or fewer z slots, the counts show the min–max over the runs.</p>
+    </details>
+    <details open>
+      <summary>Domains in x releases</summary>
+      <p class="hint">In priority order. One-off domains ship in the next x release once ready; a domain with months is an update that needs an x release in each of those months.</p>
+      <div id="domains"></div>
+      <div class="actions" style="margin-top:8px"><button id="addDomain">Add domain</button></div>
+      <div class="f">
+        <label>New domains per x<input id="perX" type="number" min="0" max="10"></label>
+        <label>Queue order<select id="queue"><option value="list">list order</option><option value="due">due date first</option></select></label>
+        <label>Recurring updates<select id="pinPolicy"><option value="pin">move x releases into their months</option><option value="cadence">keep the x cadence; updates wait</option></select></label>
+        <label>Month out of reach<select id="pinConflict"><option value="least">smallest cadence break</option><option value="wait">wait: one long gap</option><option value="squeeze">squeeze: one short gap</option></select></label>
+        <label class="wide check"><input id="needsContent" type="checkbox"> An x release ships only with a domain or an update</label>
+      </div>
+    </details>
+    <details>
+      <summary>Regulatory deadlines</summary>
+      <p class="hint">Dates in a regulation or in ERA's programming document. The domains a deadline needs become due by its date, less the lead time; without domains, it shows the version in force.</p>
+      <div class="f"><label class="wide">Ship at least<span class="pair"><input id="lead" type="number" min="0" max="52" step="1"><span>weeks before a deadline</span></span></label></div>
+      <div id="deadlines"></div>
+      <datalist id="domainNames"></datalist>
+      <div class="actions" style="margin-top:8px"><button id="addDeadline">Add deadline</button></div>
+    </details>
+    <details>
+      <summary>ERA closures</summary>
+      <div class="f">
+        <label>Slot on a closure day<select id="policy"><option value="next">next working day</option><option value="previous">previous working day</option><option value="skip">skip the slot</option></select></label>
+        <label>Move at most<span class="pair"><input id="maxShift" type="number" min="0" max="13"><span>days</span></span></label>
+        <label class="wide">Closure days, one per line (<code>YYYY-MM-DD..YYYY-MM-DD label</code>)<textarea id="closures" spellcheck="false"></textarea></label>
+        <label>Published until<input id="publishedUntil" type="date"></label>
+        <label class="check" style="align-self:end"><input id="assume" type="checkbox"> Assume ERA's pattern after</label>
+      </div>
+      <p class="hint">Sources: ERA closure dates <a href="https://www.era.europa.eu/content/era-2025-2026-closure-dates" target="_blank" rel="noopener">2025–2026</a> and <a href="https://www.era.europa.eu/content/era-2026-2027-closure-dates" target="_blank" rel="noopener">2026–2027</a>. Assumed years: Holy Thursday to Easter Monday, 1 and 9 May, Ascension Thursday and Friday, Whit Monday, 14 July, 1–2 November, 24 December to 1 January.</p>
+    </details>
+    <details>
+      <summary>Names</summary>
+      <div class="f">
+        <label class="wide">x releases<input id="labX"></label>
+        <label class="wide">y releases<input id="labY"></label>
+        <label class="wide">z releases<input id="labZ"></label>
+        <label class="wide">Title<input id="labTitle"></label>
+      </div>
+    </details>
+    <div class="actions" style="margin-top:10px">
+      <button id="reset">Reset to defaults</button>
+      <button id="exportCfg">Export settings</button>
+      <label class="btn">Import settings<input id="importCfg" type="file" accept="application/json,.json" hidden></label>
+    </div>
+  </aside>
+
+  <main>
+    <div class="years noprint" id="years" role="group" aria-label="Year"></div>
+    <div class="kpis" id="kpis"></div>
+    <section class="card">
+      <h2 id="chartTitle">Roadmap</h2>
+      <div class="legend" id="legend"></div>
+      <div class="chartwrap"><svg class="chart" id="chart" role="img"></svg></div>
+      <p class="hint" id="closureList"></p>
+    </section>
+    <section class="card">
+      <h2 id="dlTitle">Regulatory deadlines</h2>
+      <div class="chartwrap"><table id="dlTable"></table></div>
+    </section>
+    <section class="card">
+      <h2 id="domTitle">Domains</h2>
+      <table id="domTable"></table>
+    </section>
+    <section class="card">
+      <h2 id="relTitle">Releases</h2>
+      <table id="relTable"></table>
+    </section>
+    <section class="card warn" id="warnings" hidden></section>
+  </main>
+</div>
+<footer>
+  Simulation only: dates are what the rules above produce, not commitments. ERA closure days for 2026 and 2027 are ERA's published lists; later years follow the assumed pattern unless you add ERA's list. Regulatory deadlines marked "secondary source" are not yet checked against the legal text; <a href="https://github.com/gatemezing/onto-dissemination/blob/main/onto-timeline/SPD-CROSSCHECK.md" target="_blank" rel="noopener">SPD-CROSSCHECK.md</a> lists the sources. The settings are in the page's link; <a href="https://github.com/gatemezing/onto-dissemination/blob/main/onto-timeline/config.js" target="_blank" rel="noopener">config.js</a> holds the defaults.
+</footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="config.js"></script>
+<script src="timeline-core.js"></script>
+<script>
+'use strict';
+const T = window.OntoTimeline;
+const DEFAULTS = window.ONTO_TIMELINE_DEFAULTS;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const fmt = d => { const s = T.fromDay(d).split('-'); return `${+s[2]} ${MON[+s[1] - 1]} ${s[0]}`; };
+const fmtShort = d => { const s = T.fromDay(d).split('-'); return `${+s[2]} ${MON[+s[1] - 1]}`; };
+const weeks = days => (Math.round(days / 7 * 10) / 10).toLocaleString('en');
+
+// ---- state: defaults, overridden by the link -------------------------------------------------------
+const b64 = { enc: s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+  dec: s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))) };
+const state = { cfg: clone(DEFAULTS), year: null, theme: 'auto' };
+(function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('cfg')) try { state.cfg = Object.assign(clone(DEFAULTS), JSON.parse(b64.dec(h.get('cfg')))); } catch (e) { console.warn('Settings in the link are unreadable; using the defaults.'); }
+  if (h.get('y')) state.year = +h.get('y');
+  if (h.get('theme')) state.theme = h.get('theme');
+})();
+function writeHash() {
+  const h = new URLSearchParams();
+  const changed = JSON.stringify(state.cfg) !== JSON.stringify(DEFAULTS);
+  if (changed) h.set('cfg', b64.enc(JSON.stringify(state.cfg)));
+  if (state.year) h.set('y', state.year);
+  if (state.theme !== 'auto') h.set('theme', state.theme);
+  history.replaceState(null, '', '#' + h.toString());
+}
+
+// ---- settings form ---------------------------------------------------------------------------------
+const fields = {
+  startVersion: ['start', 'version'], startDate: ['start', 'date'], prevX: ['previous', 'x'], prevY: ['previous', 'y'], endYear: ['endYear'],
+  zWeeks: ['cadence', 'zWeeks'], yMin: ['cadence', 'yMinWeeks'], yMax: ['cadence', 'yMaxWeeks'], xMin: ['cadence', 'xMinWeeks'], xMax: ['cadence', 'xMaxWeeks'],
+  pick: ['pick'], seed: ['seed'], runs: ['runs'], merge: ['mergeYIntoX'], perX: ['domainsPerX'], queue: ['queue'], pinPolicy: ['pinPolicy'],
+  pinConflict: ['pinConflict'], needsContent: ['xNeedsContent'], lead: ['deadlineLeadWeeks'], policy: ['closurePolicy'], maxShift: ['maxShiftDays'],
+  publishedUntil: ['closuresPublishedUntil'], assume: ['assumeLaterClosures'], labX: ['labels', 'x'], labY: ['labels', 'y'], labZ: ['labels', 'z'], labTitle: ['title'],
+};
+const getPath = (o, p) => p.reduce((a, k) => (a == null ? a : a[k]), o);
+const setPath = (o, p, v) => { let a = o; p.slice(0, -1).forEach(k => { a = a[k] = a[k] || {}; }); a[p[p.length - 1]] = v; };
+const NUM = new Set(['endYear', 'zWeeks', 'yMin', 'yMax', 'xMin', 'xMax', 'seed', 'runs', 'perX', 'maxShift', 'lead']);
+
+function fillForm() {
+  const c = state.cfg;
+  for (const [id, p] of Object.entries(fields)) {
+    const el = $(id), v = getPath(c, p);
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v == null ? '' : v;
+  }
+  $('zShare').value = Math.round((c.zShare == null ? 1 : c.zShare) * 100);
+  $('closures').value = (c.closures || []).join('\n');
+  renderDomainEditor(); renderDeadlineEditor();
+}
+function readForm() {
+  const c = state.cfg;
+  for (const [id, p] of Object.entries(fields)) {
+    const el = $(id);
+    setPath(c, p, el.type === 'checkbox' ? el.checked : NUM.has(id) ? (el.value === '' ? null : +el.value) : el.value);
+  }
+  c.zShare = Math.min(100, Math.max(0, +$('zShare').value || 0)) / 100;
+  c.closures = $('closures').value.split('\n').map(s => s.trim()).filter(Boolean);
+  c.domains = [...document.querySelectorAll('#domains .dom')].map(row => {
+    const v = k => row.querySelector(`[data-k=${k}]`).value.trim();
+    const d = { name: v('name'), ready: v('ready'), due: v('due') };
+    const months = v('months').split(/[\s,;]+/).map(Number).filter(m => m >= 1 && m <= 12);
+    if (months.length) { d.months = months; d.from = v('from'); }
+    const old = (row.dataset.note || '');
+    if (old) d.note = old;
+    return d;
+  });
+  c.deadlines = [...document.querySelectorAll('#deadlines .dom')].map(row => {
+    const v = k => row.querySelector(`[data-k=${k}]`).value.trim();
+    const d = Object.assign(JSON.parse(row.dataset.extra || '{}'), { label: v('label'), date: v('date'), kind: v('kind') });
+    d.domains = v('domains').split(';').map(s => s.trim()).filter(Boolean);
+    if (v('leadWeeks') !== '') d.leadWeeks = +v('leadWeeks'); else delete d.leadWeeks;
+    return d;
+  });
+}
+const EDITED = ['label', 'date', 'kind', 'domains', 'leadWeeks'];
+function renderDeadlineEditor() {
+  $('domainNames').innerHTML = (state.cfg.domains || []).map(d => `<option value="${esc(d.name)}">`).join('');
+  $('deadlines').innerHTML = (state.cfg.deadlines || []).map(d => {
+    const extra = Object.fromEntries(Object.entries(d).filter(([k]) => !EDITED.includes(k)));
+    return `
+    <div class="dom" data-extra="${esc(JSON.stringify(extra))}">
+      <div class="top"><input data-k="label" value="${esc(d.label)}" aria-label="Deadline" title="${esc([d.regulation, d.note].filter(Boolean).join(' — '))}"><button data-act="del" title="Remove">✕</button></div>
+      <div class="grid3">
+        <label>Date<input data-k="date" type="date" value="${esc(d.date || '')}"></label>
+        <label>Kind<select data-k="kind">${['legal', 'programme', 'context'].map(k => `<option ${d.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+        <label>Lead (weeks)<input data-k="leadWeeks" type="number" min="0" placeholder="default" value="${d.leadWeeks == null ? '' : esc(d.leadWeeks)}"></label>
+      </div>
+      <label class="full">Needs these domains (separate with ;)<input data-k="domains" list="domainNames" value="${esc((d.domains || []).join('; '))}"></label>
+    </div>`;
+  }).join('');
+}
+$('deadlines').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  readForm();
+  const rows = [...document.querySelectorAll('#deadlines .dom')];
+  state.cfg.deadlines.splice(rows.indexOf(b.closest('.dom')), 1);
+  renderDeadlineEditor(); update();
+});
+$('addDeadline').addEventListener('click', () => { readForm(); (state.cfg.deadlines = state.cfg.deadlines || []).push({ date: `${state.year}-12-31`, label: 'New deadline', kind: 'legal', domains: [] }); renderDeadlineEditor(); update(); });
+function renderDomainEditor() {
+  $('domains').innerHTML = (state.cfg.domains || []).map((d, i) => `
+    <div class="dom" data-note="${esc(d.note || '')}">
+      <div class="top"><input data-k="name" value="${esc(d.name)}" aria-label="Domain name" title="${esc(d.note || '')}">
+        <button data-act="up" title="Higher priority" ${i ? '' : 'disabled'}>▲</button><button data-act="down" title="Lower priority">▼</button><button data-act="del" title="Remove">✕</button></div>
+      <div class="grid3">
+        <label>Ready from<input data-k="ready" type="date" value="${esc(d.ready || '')}"></label>
+        <label>Due by<input data-k="due" type="date" value="${esc(d.due || '')}"></label>
+        <label>Months<input data-k="months" placeholder="e.g. 6,12" value="${esc((d.months || []).join(','))}" title="Recurring update: an x release in each of these months"></label>
+      </div>
+      <div class="grid3" ${d.months && d.months.length ? '' : 'hidden'}><label>Updates from<input data-k="from" type="date" value="${esc(d.from || '')}"></label></div>
+    </div>`).join('');
+}
+$('domains').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  readForm();
+  const rows = [...document.querySelectorAll('#domains .dom')], i = rows.indexOf(b.closest('.dom')), list = state.cfg.domains;
+  if (b.dataset.act === 'del') list.splice(i, 1);
+  if (b.dataset.act === 'up' && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+  if (b.dataset.act === 'down' && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+  renderDomainEditor(); renderDeadlineEditor(); update();
+});
+$('addDomain').addEventListener('click', () => { readForm(); state.cfg.domains.push({ name: 'New domain', ready: '', due: '' }); renderDomainEditor(); renderDeadlineEditor(); update(); });
+let timer = null;
+document.querySelector('aside').addEventListener('input', e => {
+  if (e.target.type === 'file') return;
+  if (e.target.dataset.k === 'months') { const g = e.target.closest('.dom').querySelectorAll('.grid3')[1]; g.hidden = !e.target.value.trim(); }
+  clearTimeout(timer); timer = setTimeout(() => { readForm(); update(); }, 150);
+});
+$('reset').addEventListener('click', () => { state.cfg = clone(DEFAULTS); state.year = null; fillForm(); update(); });
+$('exportCfg').addEventListener('click', () => { readForm(); download('onto-timeline-settings.json', JSON.stringify(state.cfg, null, 2), 'application/json'); });
+$('importCfg').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { state.cfg = Object.assign(clone(DEFAULTS), JSON.parse(t)); fillForm(); update(); })
+    .catch(() => alert('That file is not a settings file (JSON) from this app.'));
+  e.target.value = '';
+});
+
+// ---- actions -------------------------------------------------------------------------------------
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('csv').addEventListener('click', () => download('ontology-releases.csv', T.toCSV(state.result.releases, state.result.config.labels), 'text/csv'));
+$('ics').addEventListener('click', () => download('ontology-releases.ics', T.toICS(state.result.releases, state.result.config.labels, state.cfg.title, state.result.deadlines), 'text/calendar'));
+$('dlcsv').addEventListener('click', () => download('regulatory-deadlines.csv', T.deadlinesToCSV(state.result.deadlines), 'text/csv'));
+$('print').addEventListener('click', () => window.print());
+$('copyLink').addEventListener('click', () => {
+  writeHash();
+  const done = () => { $('copyLink').textContent = 'Link copied'; setTimeout(() => { $('copyLink').textContent = 'Copy link'; }, 1500); };
+  (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(done, () => prompt('Copy this link:', location.href));
+});
+function applyTheme() {
+  if (state.theme === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = state.theme;
+  $('theme').textContent = 'Theme: ' + state.theme;
+}
+$('theme').addEventListener('click', () => { state.theme = { auto: 'dark', dark: 'light', light: 'auto' }[state.theme]; applyTheme(); writeHash(); });
+
+// ---- tooltip ---------------------------------------------------------------------------------------
+const tip = $('tip');
+document.addEventListener('pointermove', e => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.innerHTML = t.getAttribute('data-tip');
+  tip.style.display = 'block';
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(window.innerWidth - w - 8, e.clientX + 14) + 'px';
+  tip.style.top = (e.clientY + h + 20 > window.innerHeight ? e.clientY - h - 12 : e.clientY + 14) + 'px';
+});
+
+// ---- simulation and rendering -----------------------------------------------------------------------
+function update() {
+  const r = T.simulate(state.cfg);
+  state.result = r;
+  state.mc = T.isRandom(state.cfg) ? T.monteCarlo(state.cfg) : null;
+  const first = T.yearOf(T.toDay(r.config.start.date));
+  const years = []; for (let y = first; y <= r.config.endYear; y++) years.push(y);
+  if (!state.year || !years.includes(state.year)) state.year = years.includes(first + 1) ? first + 1 : first;
+  state.counts = T.countByYear(r.releases);
+  $('title').textContent = state.cfg.title || 'Release roadmap';
+  renderYears(years); renderKpis(); renderLegend(); renderChart(); renderDeadlines(); renderDomains(); renderReleases(); renderWarnings();
+  writeHash();
+}
+
+const range = (yr, t) => { const m = state.mc && state.mc.years[yr] && state.mc.years[yr][t]; return m && m.min !== m.max ? ` (${m.min}–${m.max})` : ''; };
+function renderYears(years) {
+  $('years').innerHTML = years.map(y => {
+    const c = state.counts[y] || { x: 0, y: 0, z: 0, total: 0, domains: 0, breaks: 0 };
+    return `<button aria-pressed="${y === state.year}" data-year="${y}"><b>${y}</b><small>${c.x} x · ${c.y} y · ${c.z} z${c.domains ? ` · ${c.domains} new domain${c.domains > 1 ? 's' : ''}` : ''}</small></button>`;
+  }).join('');
+}
+$('years').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.year = +b.dataset.year; update(); });
+
+const inYear = (d, y) => T.yearOf(d) === y;
+function renderKpis() {
+  const y = state.year, r = state.result, rel = r.releases.filter(v => inYear(v.actual, y)), L = r.config.labels;
+  const c = state.counts[y] || { x: 0, y: 0, z: 0, total: 0 };
+  const xs = rel.filter(v => v.type === 'x'), newDomains = xs.flatMap(v => v.domains || []), breaks = xs.filter(v => v.gapFlag);
+  const moved = rel.filter(v => v.shift).length, skipped = r.skipped.filter(s => inYear(s.planned, y)).length;
+  const pinsY = r.pins.filter(p => inYear(p.from, y)), pinsLate = pinsY.filter(p => p.status !== 'on time');
+  const dot = t => `<svg width="16" height="16" aria-hidden="true">${marker(t, 8, 8, 0.8)}</svg>`;
+  const tiles = [
+    [dot('x') + esc(L.x), c.x + range(y, 'x'), xs.map(v => 'v' + v.version).join(', ') || '—'],
+    [dot('y') + esc(L.y), c.y + range(y, 'y'), ''],
+    [dot('z') + esc(L.z), c.z + range(y, 'z'), `every ${r.config.cadence.zWeeks} weeks`],
+    ['Versions', rel.length ? `v${rel[rel.length - 1].version.split('.')[0]}` : '—', rel.length ? `v${rel[0].version} → v${rel[rel.length - 1].version}` : 'no release'],
+    ['New domains', newDomains.length, newDomains.join(', ') || '—'],
+    ['Recurring updates on time', pinsY.length ? `${pinsY.length - pinsLate.length} / ${pinsY.length}` : '—', pinsLate.map(p => p.label + ': ' + p.status).join(', ') || (pinsY.length ? pinsY.map(p => p.label.split(', ')[1]).join(', ') : 'none this year')],
+    ['x gaps outside the cadence', breaks.length, breaks.map(v => `v${v.version}: ${weeks(v.gapDays)} w`).join(', ') || `all ${r.config.cadence.xMinWeeks}–${r.config.cadence.xMaxWeeks} weeks`],
+    ['Moved by closures', moved, skipped ? `${skipped} slot${skipped > 1 ? 's' : ''} skipped` : 'none skipped'],
+    deadlineTile(r.deadlines.filter(l => inYear(l.day, y))),
+  ];
+  $('kpis').innerHTML = tiles.map(([k, v, s]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`).join('');
+}
+
+const MEASURED = ['met', 'late', 'not delivered'];
+function deadlineTile(list) {
+  const m = list.filter(l => MEASURED.includes(l.status)), bad = m.filter(l => l.status !== 'met');
+  const sub = bad.length ? bad.map(l => `${l.label}: ${l.status}`).join(', ')
+    : m.length ? 'smallest margin ' + weeks(Math.min(...m.map(l => l.margin))) + ' w'
+    : list.length ? `${list.length} for reference` : 'none this year';
+  return [deadlineMark(bad.length ? 'late' : m.length ? 'met' : 'reference', 8, 4, 0.8, 16) + 'Regulatory deadlines met', m.length ? `${m.length - bad.length} / ${m.length}` : '—', sub];
+}
+const dlColor = s => s === 'met' ? 'var(--good)' : s === 'late' || s === 'not delivered' ? 'var(--critical)' : 'var(--ink2)';
+function deadlineMark(status, cx, top, scale, box) {
+  const w = 7 * (scale || 1), h = 10 * (scale || 1);
+  const path = `<path d="M${cx - w} ${top}L${cx + w} ${top}L${cx} ${top + h}Z" fill="${dlColor(status)}" stroke="var(--surface)" stroke-width="1.5"/>`;
+  return box ? `<svg width="${box}" height="${box}" aria-hidden="true">${path}</svg>` : path;
+}
+function marker(type, cx, cy, scale) {
+  const s = scale || 1;
+  if (type === 'x') { const r = 8 * s; return `<path d="M${cx} ${cy - r}L${cx + r} ${cy}L${cx} ${cy + r}L${cx - r} ${cy}Z" fill="var(--x)" stroke="var(--surface)" stroke-width="2"/>`; }
+  if (type === 'y') { const r = 6 * s; return `<rect x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" rx="1.5" fill="var(--y)" stroke="var(--surface)" stroke-width="2"/>`; }
+  return `<circle cx="${cx}" cy="${cy}" r="${5.5 * s}" fill="var(--z)" stroke="var(--surface)" stroke-width="2"/>`;
+}
+function renderLegend() {
+  const L = state.result.config.labels;
+  const sw = (svg) => `<svg width="18" height="16" aria-hidden="true">${svg}</svg>`;
+  $('legend').innerHTML = [
+    `<span>${sw(marker('x', 9, 8, 0.85))}${esc(L.x)}</span>`, `<span>${sw(marker('y', 9, 8, 0.9))}${esc(L.y)}</span>`, `<span>${sw(marker('z', 9, 8, 0.9))}${esc(L.z)}</span>`,
+    `<span>${sw('<rect x="1" y="3" width="16" height="10" fill="url(#hatch)" stroke="var(--closure-ink)"/>')}ERA closure</span>`,
+    `<span>${sw('<rect x="1" y="4" width="16" height="8" fill="var(--x)" fill-opacity="0.16"/>')}window an x or y release may use</span>`,
+    `<span>${sw('<rect x="1" y="2" width="16" height="12" fill="none" stroke="var(--x)" stroke-dasharray="3 2"/>')}month a recurring update needs</span>`,
+    `<span>${sw('<line x1="2" y1="8" x2="16" y2="8" stroke="var(--ink2)" stroke-width="1.5"/><line x1="2" y1="3" x2="2" y2="13" stroke="var(--ink2)" stroke-width="1.5"/>')}moved off a closure day</span>`,
+    `<span>${sw(deadlineMark('met', 9, 3, 1))}deadline met ✓</span>`, `<span>${sw(deadlineMark('late', 9, 3, 1))}deadline late ⚠</span>`,
+    `<span>${sw(deadlineMark('reference', 9, 3, 1))}deadline for reference</span>`,
+  ].join('');
+}
+
+function renderChart() {
+  const r = state.result, cfg = r.config, y = state.year, L = cfg.labels;
+  const y0 = T.toDay(`${y}-01-01`), y1 = T.toDay(`${y + 1}-01-01`);
+  const W = 1200, left = 200, right = 18, right0 = right, top = 30;
+  const X = d => left + (d - y0) / (y1 - y0) * (W - left - right);
+  const within = d => d >= y0 && d < y1;
+  const oneOff = r.domains, recurring = [...new Set(r.pins.map(p => p.domain))];
+  const lanes = [
+    { key: 'x', label: L.x, h: 78 }, { key: 'y', label: L.y, h: 50 }, { key: 'z', label: L.z, h: 50 }, { key: 'v', label: 'Version line', h: 30 },
+    ...(r.deadlines.length ? [{ key: 'dl', label: 'Regulatory deadlines', h: 46 }] : []),
+    { key: 'dh', label: 'Domains', h: 22, header: true },
+    ...recurring.map(n => ({ key: 'r:' + n, label: n, h: 28, domain: n })),
+    ...oneOff.map(d => ({ key: 'd:' + d.name, label: d.name, h: 28, domain: d.name })),
+  ];
+  let yy = top; for (const l of lanes) { l.top = yy; l.mid = yy + l.h / 2; yy += l.h; }
+  const bottom = yy, H = bottom + 28, lane = k => lanes.find(l => l.key === k);
+  const out = [];
+  out.push(`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--closure)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--closure-ink)" stroke-width="2"/></pattern></defs>`);
+  out.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--surface)"/>`);
+  // lane backgrounds and labels
+  lanes.forEach((l, i) => {
+    if (!l.header && i % 2 === 0) out.push(`<rect x="${left}" y="${l.top}" width="${W - left - right}" height="${l.h}" fill="var(--grid)" fill-opacity="0.25"/>`);
+    out.push(`<text x="${left - 10}" y="${l.mid + 4}" text-anchor="end" font-size="${l.header ? 12.5 : 12}" font-weight="${l.header ? 700 : 500}" class="${l.domain ? 't2' : ''}">${esc(trunc(l.label, l.domain ? 32 : 28))}</text>`);
+  });
+  // closures
+  for (const c of r.closures) {
+    if (c.to < y0 || c.from >= y1) continue;
+    const a = X(Math.max(c.from, y0)), b = X(Math.min(c.to + 1, y1));
+    const t = `<b>ERA closure${c.assumed ? ' (assumed)' : ''}</b>${esc(c.label)}<br>${fmt(c.from)}${c.to > c.from ? ' – ' + fmt(c.to) : ''}`;
+    out.push(`<rect x="${a}" y="${top}" width="${Math.max(1.5, b - a)}" height="${bottom - top}" fill="url(#hatch)" opacity="0.95" data-tip="${esc(t)}"/>`);
+  }
+  // months and weeks
+  for (let m = 0; m < 12; m++) {
+    const d = T.toDay(`${y}-${String(m + 1).padStart(2, '0')}-01`), e = m === 11 ? y1 : T.toDay(`${y}-${String(m + 2).padStart(2, '0')}-01`);
+    out.push(`<line x1="${X(d)}" y1="${top - 6}" x2="${X(d)}" y2="${bottom}" stroke="var(--axis)" stroke-width="1"/>`);
+    out.push(`<text x="${(X(d) + X(e)) / 2}" y="${top - 10}" text-anchor="middle" font-size="12" class="t2">${MON[m]}</text>`);
+  }
+  for (let d = y0; d < y1; d++) if (T.weekday(d) === 1) {
+    const w = T.isoWeek(d);
+    out.push(`<line x1="${X(d)}" y1="${bottom}" x2="${X(d)}" y2="${bottom + 4}" stroke="var(--axis)"/>`);
+    if (w % 2 === 1) out.push(`<text x="${X(d)}" y="${bottom + 16}" text-anchor="middle" font-size="9.5" class="t2">W${w}</text>`);
+  }
+  out.push(`<line x1="${left}" y1="${bottom}" x2="${W - right}" y2="${bottom}" stroke="var(--axis)"/>`);
+  // pinned months
+  for (const p of r.pins) {
+    if (p.to < y0 || p.from >= y1) continue;
+    const a = X(Math.max(p.from, y0)), b = X(Math.min(p.to + 1, y1));
+    const t = `<b>${esc(p.label)}</b>needs an x release in this month<br>${p.servedBy ? `in v${esc(p.servedBy)} (${p.status})` : 'not served yet'}`;
+    for (const l of [lane('x'), lane('r:' + p.domain)]) out.push(`<rect x="${a}" y="${l.top + 3}" width="${b - a}" height="${l.h - 6}" fill="var(--x)" fill-opacity="0.05" stroke="var(--x)" stroke-dasharray="4 3" rx="3" data-tip="${esc(t)}"/>`);
+  }
+  // windows
+  for (const w of r.windows) {
+    if (w.to < y0 || w.from >= y1) continue;
+    const l = lane(w.level), a = X(Math.max(w.from, y0)), b = X(Math.min(w.to + 1, y1));
+    const what = w.level === 'x' ? L.x : L.y;
+    const t = `<b>Window for the next ${esc(what)}</b>${fmt(w.from)} – ${fmt(w.to)}<br>${w.merged ? `folded into v${esc(w.into)}` : w.open ? 'beyond the horizon' : w.chosen != null ? 'released ' + fmt(w.chosen) : ''}${w.pin ? '<br>steered to ' + esc(w.pin) : ''}`;
+    out.push(w.merged
+      ? `<rect x="${a}" y="${l.mid - 9}" width="${b - a}" height="18" fill="none" stroke="var(--${w.level})" stroke-dasharray="2 3" rx="3" data-tip="${esc(t)}"/>`
+      : `<rect x="${a}" y="${l.mid - 9}" width="${b - a}" height="18" fill="var(--${w.level})" fill-opacity="0.16" rx="3" data-tip="${esc(t)}"/>`);
+  }
+  // version line
+  const vl = lane('v'), prevX = T.toDay(cfg.previous.x);
+  const xs = (Number.isNaN(prevX) ? r.releases.filter(v => v.start) : [{ version: cfg.previous.version || r.releases[0].version, actual: prevX }])
+    .concat(r.releases.filter(v => v.type === 'x'));
+  xs.forEach((v, i) => {
+    const a = Math.max(v.actual, y0), b = Math.min(i + 1 < xs.length ? xs[i + 1].actual : y1, y1);
+    if (b <= y0 || a >= y1 || b <= a) return;
+    const major = v.version.split('.')[0];
+    out.push(`<rect x="${X(a)}" y="${vl.top + 6}" width="${X(b) - X(a)}" height="${vl.h - 12}" fill="var(--band${major % 2 ? 1 : 2})" stroke="var(--surface)" stroke-width="2" rx="3"/>`);
+    if (X(b) - X(a) > 30) out.push(`<text x="${(X(a) + X(b)) / 2}" y="${vl.mid + 4}" text-anchor="middle" font-size="11" font-weight="600">v${major}</text>`);
+  });
+  // previous x release (v4.0.0) as a reference
+  const px = T.toDay(cfg.previous.x);
+  if (within(px)) out.push(`<g data-tip="${esc(`<b>v${cfg.previous.version || ''}</b>the last x release before the simulation · ${fmt(px)}`)}"><path d="M${X(px)} ${lane('x').mid - 8}L${X(px) + 8} ${lane('x').mid}L${X(px)} ${lane('x').mid + 8}L${X(px) - 8} ${lane('x').mid}Z" fill="none" stroke="var(--x)" stroke-width="1.5"/><text x="${X(px)}" y="${lane('x').mid - 13}" text-anchor="middle" font-size="11" class="t2">v${esc(cfg.previous.version || '')}</text></g>`);
+  // skipped slots
+  for (const s of r.skipped) if (within(s.planned)) {
+    const cx = X(s.planned), cy = lane('z').mid;
+    out.push(`<g data-tip="${esc(`<b>No release</b>slot of ${fmt(s.planned)} skipped: ${esc(s.reason)}`)}"><path d="M${cx - 4} ${cy - 4}L${cx + 4} ${cy + 4}M${cx + 4} ${cy - 4}L${cx - 4} ${cy + 4}" stroke="var(--ink2)" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="9" fill="transparent"/></g>`);
+  }
+  // regulatory deadlines: a marker and a label in their lane, a dotted line across the chart
+  const dl = lane('dl'), taken = [[], []];
+  for (const l of r.deadlines) {
+    if (!within(l.day) || !dl) continue;
+    const cx = X(l.day + 0.5), label = trunc(l.label, 38), w = label.length * 5.7;
+    const del = l.deliveries.map(d => `${esc(d.domain)}: ${d.release ? `v${esc(d.release)}, ${fmt(d.on)}` : 'not delivered'}`).join('<br>');
+    const t = `<b>${esc(l.label)}</b>${fmt(l.day)} · ${esc(l.regulation)}${l.verified ? '' : ' (secondary source)'}${l.note ? '<br>' + esc(l.note) : ''}<br>${del ? del + '<br>' : ''}${l.margin != null ? `margin ${l.margin < 0 ? '−' : ''}${weeks(Math.abs(l.margin))} weeks${l.leadWeeks ? ` (with ${l.leadWeeks} weeks' lead)` : ''}<br>` : ''}version in force: ${l.inForce ? 'v' + esc(l.inForce) : '—'} · status: ${esc(l.status)}`;
+    out.push(`<line x1="${cx}" y1="${top}" x2="${cx}" y2="${bottom}" stroke="${dlColor(l.status)}" stroke-width="1.2" stroke-dasharray="1 3" opacity="0.8"/>`);
+    // the label goes right of its marker, or left; in the first of two rows where it overlaps nothing
+    const opts = [[cx + 9, cx + 9 + w, true], [cx - 9 - w, cx - 9, false]].filter(v => v[0] >= left && v[1] <= W - right0);
+    if (!opts.length) opts.push([cx - 9 - w, cx - 9, false]);
+    const span = v => [Math.min(v[0], cx - 7), Math.max(v[1], cx + 7)];
+    let row = 0, iv = opts[0];
+    search: for (const r0 of [0, 1]) for (const v of opts) { const [a, b] = span(v); if (!taken[r0].some(o => a < o[1] + 6 && o[0] < b + 6)) { row = r0; iv = v; break search; } }
+    taken[row].push(span(iv));
+    const right = iv[2], ty = dl.top + 17 + row * 15;
+    out.push(`<g data-tip="${esc(t)}">${deadlineMark(l.status, cx, dl.top + 5 + row * 15)}<rect x="${right ? cx - 8 : cx - w - 10}" y="${ty - 11}" width="${w + 18}" height="15" fill="transparent"/><text x="${right ? cx + 9 : cx - 9}" y="${ty}" text-anchor="${right ? 'start' : 'end'}" font-size="10.5">${esc(label)}${l.status === 'met' ? ' ✓' : l.status === 'late' || l.status === 'not delivered' ? ' ⚠' : ''}</text></g>`);
+  }
+  // releases
+  let lastZLabel = -Infinity;
+  for (const v of r.releases) {
+    if (!within(v.actual)) continue;
+    const l = lane(v.type), cx = X(v.actual), cy = l.mid;
+    if (v.shift) {
+      const px = X(Math.max(v.planned, y0));
+      out.push(`<line x1="${px}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="var(--ink2)" stroke-width="1.5"/>`);
+      if (within(v.planned)) out.push(`<line x1="${px}" y1="${cy - 5}" x2="${px}" y2="${cy + 5}" stroke="var(--ink2)" stroke-width="1.5"/>`);
+    }
+    const note = T.noteOf(v);
+    const t = `<b>v${esc(v.version)} · ${esc(L[v.type])}</b>${DOW[T.weekday(v.actual)]} ${fmt(v.actual)} · week ${T.isoWeek(v.actual)}${v.gapDays ? `<br>${weeks(v.gapDays)} weeks after the previous ${v.type === 'x' ? 'x' : 'y or x'} release` : ''}${note ? '<br>' + esc(note) : ''}`;
+    out.push(`<g data-tip="${esc(t)}">${marker(v.type, cx, cy)}<circle cx="${cx}" cy="${cy}" r="12" fill="transparent"/></g>`);
+    if (v.type === 'x') {
+      out.push(`<text x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="12" font-weight="700">v${esc(v.version)}</text>`);
+      const content = [...(v.domains || []), ...(v.pins || []).map(p => p.split(',')[0])];
+      content.slice(0, 2).forEach((c, i) => out.push(`<text x="${cx}" y="${cy + 23 + i * 12}" text-anchor="middle" font-size="10.5" class="t2">${esc(trunc(c, 26))}</text>`));
+      const edge = cx + 52 > W - right;
+      if (v.gapFlag) out.push(`<text x="${edge ? cx - 11 : cx + 11}" y="${cy + 4}" text-anchor="${edge ? 'end' : 'start'}" font-size="10.5" fill="var(--critical)" style="fill:var(--critical)">⚠ ${weeks(v.gapDays)} w</text>`);
+    } else if (v.type === 'y') {
+      out.push(`<text x="${cx}" y="${cy - 11}" text-anchor="middle" font-size="11.5" font-weight="600">v${esc(v.version)}</text>`);
+    } else {
+      const label = v.version, w = label.length * 5.6;
+      if (cx - w / 2 > lastZLabel + 4) { out.push(`<text x="${cx}" y="${cy + 19}" text-anchor="middle" font-size="10" class="t2">${esc(label)}</text>`); lastZLabel = cx + w / 2; }
+    }
+  }
+  // domains
+  const startDay = T.toDay(cfg.start.date);
+  for (const d of oneOff) {
+    const l = lane('d:' + d.name), cy = l.mid;
+    const ready = d.ready ? T.toDay(d.ready) : startDay, due = d.dueDay, done = d.releasedOn;
+    const a = Math.max(ready, y0), b = Math.min(done != null ? done : y1, y1);
+    if (b > a && a < y1) out.push(`<rect x="${X(a)}" y="${cy - 3}" width="${X(b) - X(a)}" height="6" fill="var(--x)" fill-opacity="0.22" rx="3" data-tip="${esc(`<b>${esc(d.name)}</b>${d.ready ? 'ready from ' + fmt(ready) : 'ready at the start'} · waiting for an x release`)}"/>`);
+    if (d.ready && within(ready)) out.push(`<g data-tip="${esc(`<b>${esc(d.name)}</b>ready from ${fmt(ready)}`)}"><circle cx="${X(ready)}" cy="${cy}" r="5" fill="var(--surface)" stroke="var(--x)" stroke-width="1.5"/></g>`);
+    if (due != null && within(due)) out.push(`<g data-tip="${esc(`<b>${esc(d.name)}</b>due by ${fmt(due)}${d.dueBy && d.dueBy !== 'own' ? '<br>for: ' + esc(d.dueBy) : ''}`)}"><line x1="${X(due)}" y1="${l.top + 4}" x2="${X(due)}" y2="${l.top + l.h - 4}" stroke="var(--critical)" stroke-width="2"/><text x="${X(due) + 4}" y="${l.top + 11}" font-size="10" style="fill:var(--critical)">due</text></g>`);
+    if (done != null && within(done)) {
+      const t = `<b>${esc(d.name)}</b>in v${esc(d.release)} · ${fmt(done)} (${esc(d.status)})${d.note ? '<br>' + esc(d.note) : ''}`;
+      out.push(`<g data-tip="${esc(t)}">${marker('x', X(done), cy, 0.75)}<circle cx="${X(done)}" cy="${cy}" r="11" fill="transparent"/></g><text x="${X(done) + 62 > W - right ? X(done) - 10 : X(done) + 10}" text-anchor="${X(done) + 62 > W - right ? 'end' : 'start'}" y="${cy + 4}" font-size="10.5">v${esc(d.release)}${d.status === 'late' ? ' · late' : ''}</text>`);
+    }
+  }
+  for (const p of r.pins) {
+    if (!p.servedOn || !within(p.servedOn)) continue;
+    const l = lane('r:' + p.domain), cx = X(p.servedOn);
+    out.push(`<g data-tip="${esc(`<b>${esc(p.label)}</b>in v${esc(p.servedBy)} · ${fmt(p.servedOn)} (${esc(p.status)})`)}">${marker('x', cx, l.mid, 0.75)}<circle cx="${cx}" cy="${l.mid}" r="11" fill="transparent"/></g><text x="${cx + 62 > W - right ? cx - 10 : cx + 10}" text-anchor="${cx + 62 > W - right ? 'end' : 'start'}" y="${l.mid + 4}" font-size="10.5">v${esc(p.servedBy)}${p.status === 'late' ? ' · late' : ''}</text>`);
+  }
+  // today
+  const now = new Date(), today = T.toDay(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`);
+  if (within(today)) out.push(`<line x1="${X(today)}" y1="${top - 4}" x2="${X(today)}" y2="${bottom}" stroke="var(--ink)" stroke-dasharray="2 3"/><text x="${X(today) + 3}" y="${top - 1}" font-size="10" class="t2">today</text>`);
+  const svg = $('chart');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('aria-label', `Release roadmap for ${y}: ${(state.counts[y] || { total: 0 }).total} releases. The tables below list them.`);
+  svg.innerHTML = out.join('');
+  $('chartTitle').textContent = `Roadmap ${y}`;
+  const cl = r.closures.filter(c => c.to >= y0 && c.from < y1);
+  const span = c => { const a = Math.max(c.from, y0), b = Math.min(c.to, y1 - 1); return fmtShort(a) + (b > a ? '–' + fmtShort(b) : ''); };
+  $('closureList').innerHTML = cl.length ? `<b>ERA closures in ${y}:</b> ` + cl.map(c => `${span(c)} ${esc(c.label)}${c.assumed ? ' (assumed)' : ''}`).join(' · ') : '';
+}
+const trunc = (s, n) => (String(s).length > n ? String(s).slice(0, n - 1) + '…' : String(s));
+
+const status = s => s === 'on time' ? `<span class="tag" style="color:var(--good)">✓ on time</span>` : s === 'late' || s === 'missed' ? `<span class="tag" style="color:var(--critical)">⚠ ${s}</span>` : `<span class="tag muted">○ ${esc(s)}</span>`;
+function renderDomains() {
+  const r = state.result, y = state.year;
+  const rows = r.domains.map(d => `<tr><td><b>${esc(d.name)}</b>${d.note ? `<br><span class="muted">${esc(d.note)}</span>` : ''}</td><td>one-off</td><td class="num">${d.ready ? fmt(T.toDay(d.ready)) : 'now'}</td><td class="num">${d.dueDay != null ? fmt(d.dueDay) + (d.dueBy && d.dueBy !== 'own' ? `<br><span class="muted">for: ${esc(trunc(d.dueBy, 34))}</span>` : '') : '—'}</td><td class="num">${d.release ? `v${esc(d.release)} · ${fmt(d.releasedOn)}` : '—'}</td><td>${status(d.status)}</td></tr>`);
+  const pins = r.pins.filter(p => inYear(p.from, y)).map(p => `<tr><td><b>${esc(p.label)}</b></td><td>recurring</td><td class="num">${fmtShort(p.from)}</td><td class="num">${fmt(p.to)}</td><td class="num">${p.servedBy ? `v${esc(p.servedBy)} · ${fmt(p.servedOn)}` : '—'}</td><td>${status(p.status)}</td></tr>`);
+  $('domTitle').textContent = `Domains (one-off: whole simulation; recurring: ${y})`;
+  $('domTable').innerHTML = `<thead><tr><th>Domain</th><th>Kind</th><th class="num">Ready</th><th class="num">Due</th><th class="num">Delivered in</th><th>Status</th></tr></thead><tbody>${rows.concat(pins).join('') || '<tr><td colspan="6" class="muted">No domain: add one in the settings.</td></tr>'}</tbody>`;
+}
+const dstatus = s => s === 'met' ? `<span class="tag" style="color:var(--good)">✓ met</span>` : s === 'late' || s === 'not delivered' ? `<span class="tag" style="color:var(--critical)">⚠ ${s}</span>` : `<span class="tag muted">○ ${esc(s)}</span>`;
+function renderDeadlines() {
+  const r = state.result, y = state.year, cfg = r.config;
+  const link = s => !s ? '' : `<a href="${esc(s)}" target="_blank" rel="noopener">${/^https?:/.test(s) ? 'source' : esc(s.split('/').slice(-2).join('/'))}</a>`;
+  const rows = r.deadlines.map(l => `<tr class="${inYear(l.day, y) ? 'cur' : ''}">
+    <td class="num">${fmt(l.day)}</td>
+    <td><b>${esc(l.label)}</b><br><span class="muted">${esc(l.regulation)}${l.note ? ' — ' + esc(l.note) : ''}</span><br>${l.roles.map(x => `<span class="role">${esc(x)}</span>`).join('')}<span class="role">${esc(l.kind)}</span>${l.verified ? '' : '<span class="role">secondary source</span>'} ${link(l.source)}</td>
+    <td>${l.deliveries.map(d => `${esc(d.domain)}: ${d.release ? `<b>v${esc(d.release)}</b> · ${fmt(d.on)}` : 'not delivered'}`).join('<br>') || '<span class="muted">—</span>'}</td>
+    <td class="num">${l.margin == null ? '—' : `${l.margin < 0 ? '−' : ''}${weeks(Math.abs(l.margin))} w`}${l.leadWeeks && l.deliveries.length ? `<br><span class="muted">after ${l.leadWeeks} w lead</span>` : ''}</td>
+    <td class="num">${l.inForce ? 'v' + esc(l.inForce) : '—'}</td>
+    <td class="num">${l.nextX ? `v${esc(l.nextX)}<br><span class="muted">${fmt(l.nextXOn)}</span>` : '—'}</td>
+    <td>${dstatus(l.status)}</td></tr>`);
+  $('dlTitle').textContent = `Regulatory deadlines, ${T.yearOf(T.toDay(cfg.start.date))}–${cfg.endYear} (${y} marked)`;
+  $('dlTable').innerHTML = `<thead><tr><th class="num">Date</th><th>Deadline</th><th>Delivered by</th><th class="num">Margin</th><th class="num">Version in force</th><th class="num">Next x</th><th>Status</th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="7" class="muted">No deadline: add one in the settings.</td></tr>'}</tbody>`;
+}
+function renderReleases() {
+  const r = state.result, y = state.year, L = r.config.labels, rel = r.releases.filter(v => inYear(v.actual, y));
+  $('relTitle').textContent = `Releases in ${y} (${rel.length})`;
+  $('relTable').innerHTML = `<thead><tr><th class="num">Date</th><th class="num">Week</th><th>Version</th><th>Type</th><th>Content and notes</th></tr></thead><tbody>${rel.map(v =>
+    `<tr><td class="num">${DOW[T.weekday(v.actual)]} ${fmt(v.actual)}</td><td class="num">W${T.isoWeek(v.actual)}</td><td class="num"><b>v${esc(v.version)}</b></td><td><span class="tag"><svg width="14" height="14" aria-hidden="true">${marker(v.type, 7, 7, 0.8)}</svg>${esc(L[v.type])}</span></td><td>${esc(T.noteOf(v))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No release in this year.</td></tr>'}</tbody>`;
+}
+function renderWarnings() {
+  const w = state.result.warnings;
+  $('warnings').hidden = !w.length;
+  $('warnings').innerHTML = w.length ? `<b>Check the settings</b><ul>${w.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+}
+
+applyTheme();
+fillForm();
+update();
+</script>
+</body>
+</html>
