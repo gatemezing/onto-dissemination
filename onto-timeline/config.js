@@ -24,10 +24,11 @@ window.ONTO_TIMELINE_DEFAULTS = {
   zShare: 1,            // share of z slots that ship (1 = every slot, 0.8 = four in five)
   mergeYIntoX: true,    // a y release due less than yMinWeeks before an x release is folded into it
 
-  // Domains to integrate. Each lands in an x release (a major).
+  // Domains to integrate. Each lands in an x release (a major), unless a fixed release below names it.
   //  - one-off: ready = earliest release date (empty: ready now); due = must ship by (empty: no date).
   //    A deadline below that names the domain makes it due by that date too, if earlier.
-  //  - recurring: months = an update needs an x release in each of these months, from `from` on
+  //  - recurring: months = an update is published in each of these months, from `from` on; it needs an
+  //    x release in that month, or with release: 'y', a y release lagMonths later, around the 15th
   // The list is the user's six domains, then the ontology work in ERA's draft Single Programming
   // Document 2027-2029 (Annex III of MB Decision 396, January 2026; SPD below), mostly activity
   // ERA1226 "Interoperable data":
@@ -35,8 +36,8 @@ window.ONTO_TIMELINE_DEFAULTS = {
   // SPD-CROSSCHECK.md maps each SPD item to a domain. An SPD output for 2027 is due by 31 December 2027
   // unless the SPD gives a month; a 2027-2029 ambition by 31 December 2029.
   domains: [
-    { name: 'TEL TSI update', months: [6, 12], from: '2027-12-01',
-      note: 'Telematics TSI (Reg. (EU) 2026/253): an update every June and December, from December 2027 (the 2027 XSD updates are in v4.1.0 and v4.2.0). SPD 2027: telematics ontology, location reference data (PLC, SLC, retail codes) in the ERA KG linked to RINF' },
+    { name: 'TEL TSI update', months: [6, 12], from: '2027-12-01', release: 'y', lagMonths: 2,
+      note: 'Telematics TSI (Reg. (EU) 2026/253): XSD updates every June and December, from December 2027 (the 2027 ones are in v4.1.0 and v4.2.0); each in a y release two months later, around 15 February and 15 August. SPD 2027: telematics ontology, location reference data (PLC, SLC, retail codes) in the ERA KG linked to RINF' },
     { name: 'TEL TSI XSD updates', ready: '', due: '',
       note: 'Telematics TSI XSD updates, in v4.1.0 around mid-March 2027' },
     { name: 'TEL TSI XSD, June 2027', ready: '2027-06-01', due: '',
@@ -44,7 +45,7 @@ window.ONTO_TIMELINE_DEFAULTS = {
     { name: 'ERSAD', ready: '', due: '2027-12-31',
       note: 'European Railway Station Accessibility Database. SPD 2027: ontology extension for the accessibility of infrastructure and rolling stock' },
     { name: 'ISS', ready: '', due: '',
-      note: 'Information Sharing System (occurrences under the CSM ASLP). The SPD annex aimed at a legally valid CSM ASLP ontology in 2025; 2027: ISS pilots' },
+      note: 'Information Sharing System (occurrences under the CSM ASLP), in v7.0.0 in June 2028. The SPD annex aimed at a legally valid CSM ASLP ontology in 2025; 2027: ISS pilots' },
     { name: 'European Instructions', ready: '', due: '',
       note: 'TSI OPE revision and digital operational communication; the SPD does not name them' },
     { name: 'ERTMS blueprint', ready: '', due: '',
@@ -52,13 +53,13 @@ window.ONTO_TIMELINE_DEFAULTS = {
     { name: 'Transmodel, NeTEx, SIRI', ready: '', due: '2027-06-30',
       note: 'SPD 2027: ontology aligned with Transmodel, NeTEx and SIRI "by July"' },
     { name: 'Digital Automatic Coupler', ready: '', due: '2027-12-31',
-      note: 'SPD 2027: draft ontology for the available elements of the DAC' },
+      note: 'SPD 2027: draft ontology for the available elements of the DAC; the draft in the release candidate v5.0.0-rc.1' },
     { name: 'RINF parameters 2026', ready: '2027-01-01', due: '2027-12-31',
       note: 'SPD 2027: RINF+ data provision updated with the parameters of ERA\'s 2026 recommendation (TSI revision, end 2026)' },
     { name: 'Temporary capacity restrictions', ready: '', due: '2027-12-31',
-      note: 'SPD 2027: telematics components for temporary capacity restrictions (Telematics TSI with TSI OPE)' },
+      note: 'SPD 2027: telematics components for temporary capacity restrictions (Telematics TSI with TSI OPE), in v4.4.0' },
     { name: 'TSI semantic annotation', ready: '', due: '2029-12-31',
-      note: 'SPD 2027-2029: machine-readable TSIs for vehicle authorisation and the clean-up of national rules' },
+      note: 'SPD 2027-2029: machine-readable TSIs for vehicle authorisation and the clean-up of national rules; in v6.0.0 by mid-2028' },
     { name: 'REG+ registers', ready: '', due: '2029-12-31',
       note: 'SPD 2027-2029: ERADIS, EVR, ERATV, OCR and VKM read and write to the Agency KG' },
     { name: 'Multimodal freight terminals', ready: '', due: '2029-12-31', note: 'SPD 2027-2029' },
@@ -66,16 +67,27 @@ window.ONTO_TIMELINE_DEFAULTS = {
       note: 'SPD 2027-2029: the common ontology for the registers and data exchange' },
     { name: 'RINF parameters 2028', ready: '2029-01-01', due: '2029-12-31',
       note: 'Assumed, by analogy with 2027: TSI revision milestone end 2028, RINF parameters the year after. Not in the SPD' },
-    { name: 'Military mobility', ready: '2028-01-01', due: '',
-      note: 'Pending the military mobility regulation (EVR adaptation, dual-use vehicles). Ready date assumed' },
+    { name: 'Military mobility', ready: '', due: '',
+      note: 'EVR adaptation for military mobility (dual-use and military rolling stock in the European Vehicle Register), in v5.0.0 by the end of 2027' },
   ],
   // Fixed releases: a version that brings in given domains, `on` = around that date (the nearest train
   // slot), `by` = at the latest. No x release ships in the major before its fixed y releases have shipped.
+  // A version such as 5.0.0-rc.1 is a release candidate: weeksBefore weeks before its release (default 4),
+  // with a draft of its domains; it takes no train slot.
   milestones: [
     { version: '4.1.0', on: '2027-03-15', domains: ['TEL TSI XSD updates'] },
     { version: '4.2.0', on: '2027-08-15', domains: ['TEL TSI XSD, June 2027', 'Transmodel, NeTEx, SIRI'] },
     { version: '4.3.0', domains: ['ERSAD'] },
-    { version: '4.4.0', on: '2027-12-15', domains: ['RINF parameters 2026'] },
+    // Mid-December was the target; 29 November is the last train that leaves v5.0.0 a slot in 2027
+    // (ERA closes from 23 December, and the train of 27 December moves to 3 January 2028).
+    { version: '4.4.0', on: '2027-11-29', domains: ['RINF parameters 2026', 'Temporary capacity restrictions'] },
+    { version: '5.0.0-rc.1', weeksBefore: 4, domains: ['Digital Automatic Coupler'],
+      note: 'Release candidate: the draft DAC ontology the SPD asks for in 2027' },
+    { version: '5.0.0', by: '2027-12-31', domains: ['Military mobility'] },
+    // At the latest: the cadence ships v6.0.0 in March and v7.0.0 on 26 June 2028. Around mid-June would
+    // be 12 June, 12 weeks after v6.0.0, shorter than the x cadence.
+    { version: '6.0.0', by: '2028-06-30', domains: ['TSI semantic annotation'] },
+    { version: '7.0.0', by: '2028-06-30', domains: ['ISS'] },
   ],
   domainsPerX: 1,         // new one-off domains per x release (recurring updates do not count)
   queue: 'due',           // due: earliest due date first, then the order above | list: the order above

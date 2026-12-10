@@ -7,13 +7,19 @@
  * between the dates releases actually ship.
  *
  * Domains feed the x releases: one-off domains (ERSAD, ISS …) queue for the next x release once ready,
- * `domainsPerX` at a time; a recurring domain (the TEL TSI update, every June and December) pins an x
- * release into each of its months. Pins and the cadence can conflict; the result flags every x gap
- * outside the cadence and every domain or pin that ships after its date.
+ * `domainsPerX` at a time. A recurring domain is an update published in given months: either it pins an
+ * x release into each of those months, or (release: 'y') a y release ships it `lagMonths` later, on the
+ * train nearest to the 15th of that month (the TEL TSI XSD of June in a y release in mid-August). Pins
+ * and the cadence can conflict; the result flags every x gap outside the cadence and every domain or pin
+ * that ships after its date.
  *
  * A fixed release pins a version to domains and a date: v4.2.0 by 30 June 2027 brings in the domains named,
  * in the y release numbered 4.2.0, no later than that date. Until it ships, no x release ships in its major
  * (that would skip the version); it waits for its domains to be ready, and is never folded into an x release.
+ *
+ * A release candidate (a version such as 5.0.0-rc.1) takes no train slot: it ships `weeksBefore` weeks
+ * (default 4) before its release, or around its own date, as a draft of the domains it names. The domains
+ * still ship in their release; a domain whose release is late counts as on time if its candidate is not.
  *
  * Regulatory deadlines (a regulation's date, or a milestone of ERA's programming document) name the domains
  * that must ship before them; a domain is due by the earliest such date. Each deadline gets the release that
@@ -155,14 +161,15 @@
     c.deadlineLeadWeeks = Math.max(0, num(c.deadlineLeadWeeks, 0));
     c.deadlines = Array.isArray(c.deadlines) ? c.deadlines : [];
     c.milestones = Array.isArray(c.milestones) ? c.milestones : [];
-    c.labels = Object.assign({ x: 'x release (major)', y: 'y release', z: 'z release (minor)' }, c.labels || {});
+    c.labels = Object.assign({ x: 'x release (major)', y: 'y release', z: 'z release (minor)', rc: 'release candidate' }, c.labels || {});
     return [c, w];
   }
 
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   /** Domains to integrate: one-off domains queue for x releases; a domain with `months` is a recurring
-   *  update that needs an x release in each of those months (a "pin"). */
+   *  update published in each of those months (a "pin"): it needs an x release in the month `lagMonths`
+   *  later, or with `release: 'y'`, a y release around the 15th of that month. */
   function normaliseDomains(list, warnings) {
     const out = [];
     (Array.isArray(list) ? list : []).forEach((d, i) => {
@@ -170,7 +177,7 @@
       const months = (Array.isArray(d.months) ? d.months : String(d.months || '').split(/[\s,;]+/))
         .map(Number).filter(m => Number.isInteger(m) && m >= 1 && m <= 12);
       const o = { name: String(d.name).trim(), order: i, note: d.note || '', months: [...new Set(months)].sort((a, b) => a - b),
-        ready: d.ready || '', due: d.due || '', from: d.from || '' };
+        ready: d.ready || '', due: d.due || '', from: d.from || '', release: d.release === 'y' ? 'y' : 'x', lagMonths: Math.max(0, Math.round(num(d.lagMonths, 0))) };
       for (const f of ['ready', 'due', 'from']) if (o[f] && Number.isNaN(toDay(o[f]))) { warnings.push(`${o.name}: "${o[f]}" is not a date (${f}), ignored.`); o[f] = ''; }
       out.push(o);
     });
@@ -201,14 +208,16 @@
   /** Fixed releases: { version: 'x.y.0', on: 'YYYY-MM-DD' (around that date), by: 'YYYY-MM-DD' (at the latest),
    *  domains: [...] }. An x.0.0 version is the x release of that major; an x.y.0 version (y > 0) is the y-th
    *  y release of major x. With `on`, the release takes the train slot nearest to the date (the earlier one on
-   *  a tie); without, it follows the cadence. */
+   *  a tie); without, it follows the cadence. A version with a pre-release part (5.0.0-rc.1) is a release
+   *  candidate of x.y.0: `weeksBefore` weeks before it (default 4), or on `on`, with drafts of its domains. */
   function normaliseMilestones(list, warnings, domainNames, startVersion) {
     const out = [], seen = new Set(), start = startVersion.split('.').map(Number);
     (Array.isArray(list) ? list : []).forEach(m => {
       if (!m) return;
       const v = String(m.version || '').trim().replace(/^v/i, '');
-      if (!/^\d+\.\d+\.\d+$/.test(v)) { warnings.push(`Fixed release "${m.version || ''}": not a version such as 4.2.0, ignored.`); return; }
-      const [M, N, Z] = v.split('.').map(Number);
+      const parts = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z][0-9A-Za-z.-]*))?$/.exec(v);
+      if (!parts) { warnings.push(`Fixed release "${m.version || ''}": not a version such as 4.2.0 or 5.0.0-rc.1, ignored.`); return; }
+      const [M, N, Z] = parts.slice(1, 4).map(Number), candidate = !!parts[4];
       if (Z !== 0) { warnings.push(`Fixed release v${v}: only x and y releases (x.y.0) can be fixed, ignored.`); return; }
       if (seen.has(v)) { warnings.push(`Fixed release v${v} is listed twice: the first is used.`); return; }
       seen.add(v);
@@ -219,8 +228,9 @@
       for (const n of domains) if (!domainNames.has(n)) warnings.push(`Fixed release v${v} names the domain "${n}", which is not in the list.`);
       const passed = vcmp([M, N, Z], start) <= 0;
       if (passed) warnings.push(`Fixed release v${v} is not after the first version (${startVersion}): ignored.`);
-      out.push({ version: v, major: M, minor: N, level: N === 0 ? 'x' : 'y', by: m.by || '', byDay, on: m.on || '', onDay, note: m.note || '',
-        domains: domains.filter(n => domainNames.has(n)), passed, release: null, on: null });
+      out.push({ version: v, major: M, minor: N, level: candidate ? 'candidate' : N === 0 ? 'x' : 'y', base: `${M}.${N}.${Z}`,
+        weeksBefore: Math.max(0, num(m.weeksBefore, 4)), by: m.by || '', byDay, on: m.on || '', onDay, note: m.note || '',
+        domains: domains.filter(n => domainNames.has(n)), passed, release: null });
     });
     return out;
   }
@@ -236,8 +246,9 @@
     errors.forEach(e => warnings.push(`Closure line ${e.line} is not understood: "${e.text}".`));
     const domains = normaliseDomains(cfg.domains, warnings);
     const deadlines = normaliseDeadlines(cfg.deadlines, warnings, new Set(domains.map(d => d.name)), cfg.deadlineLeadWeeks);
-    const milestones = normaliseMilestones(cfg.milestones, warnings, new Set(domains.filter(d => !d.months.length).map(d => d.name)), cfg.start.version)
+    const fixedAll = normaliseMilestones(cfg.milestones, warnings, new Set(domains.filter(d => !d.months.length).map(d => d.name)), cfg.start.version)
       .filter(m => !m.passed);
+    const milestones = fixedAll.filter(m => m.level !== 'candidate'), candidates = fixedAll.filter(m => m.level === 'candidate');
 
     const closed = new Map();
     for (const c of closures) for (let d = c.from; d <= c.to; d++) if (!closed.has(d)) closed.set(d, c);
@@ -260,17 +271,37 @@
       if (day === null) skipped.push({ planned: p, reason: why(p) });
       else { ships.push({ planned: p, actual: day, reason: day === p ? '' : why(p) }); prev = day; }
     }
-    if (!ships.length) return { config: cfg, releases: [], skipped, windows: [], pins: [], domains: [], milestones: [], deadlines: [], closures, warnings: warnings.concat('No release-train slot ships.') };
+    if (!ships.length) return { config: cfg, releases: [], candidates: [], skipped, windows: [], pins: [], domains: [], milestones: [], deadlines: [], closures, warnings: warnings.concat('No release-train slot ships.') };
     if (ships[0].planned !== start) warnings.push('The start date is not a working day; the first release ships on the first working slot.');
 
-    // Pins: one window per month of each recurring domain, from its `from` date (or the start) on.
+    // The train slot after `after` nearest to `day`, not before `from` (the earlier one on a tie).
+    const nearest = (after, day, from) => {
+      let best = -1;
+      for (let j = after + 1; j < ships.length; j++) {
+        const a = ships[j].actual;
+        if (a < from) continue;
+        if (best < 0 || Math.abs(a - day) < Math.abs(ships[best].actual - day)) best = j;
+        else if (a > day) break;
+      }
+      return best;
+    };
+    // Pins: one per publication month of each recurring domain, from its `from` date (or the start) on. An x pin
+    // is the whole month `lagMonths` later; a y pin is the train slot nearest to the 15th of that month.
     const pins = [];
     for (const d of domains) {
       if (!d.months.length) continue;
       const from = Math.max(start, d.from ? toDay(d.from) : start);
       for (let y = yearOf(from); y <= cfg.endYear; y++) for (const m of d.months) {
-        const lo = ymd(y, m, 1), hi = ymd(y, m + 1, 1) - 1;
-        if (hi >= from && lo <= end) pins.push({ domain: d.name, label: `${d.name}, ${MONTHS[m - 1]} ${y}`, from: lo, to: hi, servedBy: null, onTime: null });
+        const published = ymd(y, m, 1), lo = ymd(y, m + d.lagMonths, 1), hi = ymd(y, m + d.lagMonths + 1, 1) - 1;
+        if (ymd(y, m + 1, 1) - 1 < from || lo > end) continue;
+        const p = { domain: d.name, label: `${d.name}, ${MONTHS[m - 1]} ${y}`, level: d.release, published, from: lo, to: hi, servedBy: null, onTime: null };
+        if (d.release === 'y') {
+          p.target = ymd(y, m + d.lagMonths, 15);
+          if (p.target > end) continue;
+          p.idx = nearest(-1, p.target, published);
+          p.from = p.to = p.idx >= 0 ? ships[p.idx].actual : p.target;
+        }
+        pins.push(p);
       }
     }
     pins.sort((a, b) => a.from - b.from);
@@ -279,14 +310,15 @@
     const oneOff = domains.filter(d => !d.months.length).map(d => {
       let dueDay = d.due ? toDay(d.due) : Infinity, dueBy = d.due ? 'own' : '';
       for (const l of deadlines) if (l.domains.includes(d.name) && l.need >= start && l.need < dueDay) { dueDay = l.need; dueBy = l.label; }
-      const m = milestones.find(o => o.domains.includes(d.name));
+      const m = milestones.find(o => o.domains.includes(d.name));   // release candidates only draft a domain
       if (m && m.byDay < dueDay) { dueDay = m.byDay; dueBy = 'fixed release v' + m.version; }
       return Object.assign(d, { readyDay: d.ready ? toDay(d.ready) : -Infinity, dueDay, dueBy, release: null, milestone: m ? m.version : null });
     });
     const queue = cfg.queue === 'due' ? oneOff.slice().sort((a, b) => a.dueDay - b.dueDay || a.order - b.order) : oneOff;
-    const pinsDue = day => pins.filter(p => !p.servedBy && p.from <= day);           // what an x release on `day` delivers
+    // the updates a release on `day` delivers: an x release all those due, a y release those meant for one
+    const pinsDue = (day, level) => pins.filter(p => !p.servedBy && p.from <= day && (level === 'x' || p.level === 'y'));
     const readyAt = day => queue.filter(d => !d.release && !d.milestone && d.readyDay <= day);
-    const hasContent = day => pinsDue(day).length > 0 || readyAt(day).length > 0;
+    const hasContent = day => pinsDue(day, 'x').length > 0 || readyAt(day).length > 0;
     const pinned = cfg.pinPolicy === 'pin';
 
     const choose = list => !list.length ? -1
@@ -303,17 +335,6 @@
     const xMin = k.xMinWeeks * 7, xMax = k.xMaxWeeks * 7;
 
     // The next x release: in the cadence window, but steered so that the pinned months get one.
-    // The train slot after `after` nearest to `day`, not before `from` (the earlier one on a tie).
-    const nearest = (after, day, from) => {
-      let best = -1;
-      for (let j = after + 1; j < ships.length; j++) {
-        const a = ships[j].actual;
-        if (a < from) continue;
-        if (best < 0 || Math.abs(a - day) < Math.abs(ships[best].actual - day)) best = j;
-        else if (a > day) break;
-      }
-      return best;
-    };
     // The fixed y release still to come in the current major, if any: no x release before it.
     const heldBy = () => milestones.find(m => m.level === 'y' && !m.release && m.major === ver[0] && m.minor > ver[1]);
     const readyOf = m => Math.max(-Infinity, ...m.domains.map(n => oneOff.find(d => d.name === n).readyDay));
@@ -324,7 +345,7 @@
       if (h) return Object.assign(plan, { held: h.version });
       const fx = milestones.find(m => m.level === 'x' && !m.release && m.major === ver[0] + 1 && Number.isFinite(m.onDay));
       if (fx) return Object.assign(plan, { idx: nearest(i, fx.onDay, readyOf(fx)), fixed: fx.version });
-      const P = pinned ? pins.find(p => !p.servedBy && p.to > now) : null;
+      const P = pinned ? pins.find(p => p.level === 'x' && !p.servedBy && p.to > now) : null;
       const next = i + 1 < ships.length ? ships[i + 1].actual : Infinity;
       if (hi < next && P && P.to - next < xMin) {             // held past its window, and the next pinned month is too
         plan.pin = P.label; plan.late = true;                 // close for two x releases: ship once, in that month
@@ -351,6 +372,10 @@
           }
         }
       }
+      if (plan.idx < 0 && !plan.pin && pinned) {           // a y update due in the window: the x release ships it
+        const Q = pins.find(p => p.level === 'y' && !p.servedBy && p.idx > i && p.from >= lo && p.from <= hi);
+        if (Q) { plan.idx = Q.idx; plan.pin = Q.label; }
+      }
       if (plan.idx < 0 && !plan.pin) plan.idx = choose(between(i, lo, hi));
       if (plan.idx < 0) { plan.idx = firstFrom(i, lo); plan.late = plan.idx >= 0; }
       if (plan.idx >= 0 && cfg.xNeedsContent && !hasContent(ships[plan.idx].actual)) {
@@ -366,6 +391,15 @@
       if (m && Number.isFinite(m.onDay)) return { level: 'y', from: m.onDay, to: m.onDay, idx: nearest(i, m.onDay, readyOf(m)), late: false, merged: false, fixed: m.version, target: true };
       const from = m ? Math.max(lo, readyOf(m)) : lo;
       const fits = j => x.idx < 0 || (cfg.mergeYIntoX ? j < x.idx && ships[x.idx].actual - ships[j].actual >= gap : j !== x.idx);
+      // a recurring update due in a y release before the next x: it ships on its slot, and a regular y only
+      // if it leaves yMinWeeks before that slot
+      const P = pinned && !m ? pins.find(p => p.level === 'y' && !p.servedBy && p.idx > i) : null;
+      if (P && (x.idx < 0 || P.idx < x.idx)) {
+        const plan = { level: 'y', from: lo, to: hi, idx: P.idx, late: false, merged: false, fixed: null, pin: P.label };
+        const room = P.from <= hi ? [] : between(i, from, Math.min(hi, P.from - gap)).filter(fits);
+        if (room.length) return Object.assign(plan, { idx: choose(room), pin: null });
+        return plan;
+      }
       let idx = from <= hi ? choose(between(i, from, hi).filter(fits)) : -1, late = false, merged = false;
       if (idx < 0) {
         const j = firstFrom(i, from);
@@ -383,6 +417,10 @@
       return r;
     };
 
+    // A release ships the recurring updates due.
+    const serve = (r, level) => {
+      for (const p of pinsDue(r.actual, level)) { p.servedBy = r.version; p.servedOn = r.actual; p.servedType = level; p.onTime = r.actual <= p.to; r.pins.push(p.label + (p.onTime ? '' : ' (late)')); }
+    };
     // A fixed release ships its domains.
     const deliver = (m, r, day) => {
       m.release = r.version; m.shipped = day; m.onTime = day <= m.byDay;
@@ -403,7 +441,7 @@
         const merged = y.merged || (y.idx > i);
         if (merged) windows.push(Object.assign({}, y, { merged: true, into: ver.join('.'), chosen: null }));
         const r = add(s, 'x', { late: x.late, mergedY: merged, gapDays: s.actual - lastX, pins: [], domains: [] });
-        for (const p of pinsDue(s.actual)) { p.servedBy = r.version; p.servedOn = s.actual; p.onTime = s.actual <= p.to; r.pins.push(p.label + (p.onTime ? '' : ' (late)')); }
+        serve(r, 'x');
         const mx = milestones.find(m => m.level === 'x' && !m.release && m.major === ver[0]);
         if (mx) deliver(mx, r, s.actual);
         for (const d of readyAt(s.actual).slice(0, Math.max(0, cfg.domainsPerX))) {
@@ -414,7 +452,8 @@
         x = planX(i); y = planY(i, x);
       } else if (i === y.idx) {
         ver = [ver[0], ver[1] + 1, 0];
-        const r = add(s, 'y', { late: y.late, gapDays: s.actual - lastY });
+        const r = add(s, 'y', { late: y.late, gapDays: s.actual - lastY, pins: [] });
+        serve(r, 'y');
         const my = milestones.find(m => m.level === 'y' && !m.release && m.major === ver[0] && m.minor === ver[1]);
         if (my) deliver(my, r, s.actual);
         windows.push(Object.assign({}, y, { chosen: s.actual }));
@@ -436,16 +475,36 @@
       if (r.type === 'y') r.gapFlag = r.gapDays < k.yMinWeeks * 7 ? 'short' : null;
     }
     skipped.sort((a, b) => a.planned - b.planned);
+    // Release candidates: before their release, on the previous working day; they take no train slot.
+    const prevWorking = d => { for (let s = 0; s < 21; s++) if (working(d - s)) return d - s; return d; };
+    const rcs = candidates.map(c => {
+      const base = releases.find(r => r.version === c.base);
+      let day = Number.isFinite(c.onDay) ? c.onDay : base ? base.actual - Math.round(c.weeksBefore * 7) : NaN;
+      if (Number.isFinite(day)) day = prevWorking(day);
+      const shipped = Number.isFinite(day) && day >= start && day <= end;
+      if (shipped && base && day >= base.actual) warnings.push(`Release candidate v${c.version} is not before v${c.base}.`);
+      const onTime = shipped && day <= c.byDay;
+      if (!onTime && c.byDay <= end) warnings.push(`Release candidate v${c.version} does not ship by ${c.by}.`);
+      if (shipped) for (const n of c.domains) {
+        const d = oneOff.find(o => o.name === n);
+        if (!d.draft || day < d.draftOn) { d.draft = c.version; d.draftOn = day; }
+      }
+      return { version: c.version, base: c.base, type: 'rc', candidate: true, actual: shipped ? day : null, planned: shipped ? day : null, shift: 0, reason: '',
+        weeksBefore: Number.isFinite(c.onDay) ? null : c.weeksBefore, fixedOn: c.on, fixedBy: c.by, domains: c.domains.slice(), note: c.note,
+        baseOn: base ? base.actual : null, status: shipped ? (onTime ? 'on time' : 'late') : c.byDay <= end ? 'late' : 'not reached' };
+    });
     const domainStatus = oneOff.map(d => ({ name: d.name, note: d.note, ready: d.ready, due: d.due, release: d.release, releasedOn: d.release ? d.releasedOn : null,
       releaseType: d.release ? d.releaseType : null, milestone: d.milestone,
+      draft: d.draft || null, draftOn: d.draft ? d.draftOn : null,
       dueDay: Number.isFinite(d.dueDay) ? d.dueDay : null, dueBy: d.dueBy,
-      status: !d.release ? (d.dueDay <= end ? 'late' : 'not scheduled') : d.onTime ? 'on time' : 'late' }));
+      status: d.release && d.onTime ? 'on time' : d.draft && d.draftOn <= d.dueDay ? 'candidate on time'
+        : !d.release ? (d.dueDay <= end ? 'late' : 'not scheduled') : 'late' }));
     for (const p of pins) p.status = !p.servedBy ? (p.to < end ? 'missed' : 'open') : p.onTime ? 'on time' : 'late';
     const prevX = toDay(cfg.previous.x), previous = Number.isNaN(prevX) || !cfg.previous.version ? null : { version: cfg.previous.version, type: 'x', actual: prevX };
     const fixed = milestones.map(m => ({ version: m.version, level: m.level, by: m.by, byDay: Number.isFinite(m.byDay) ? m.byDay : null, on: m.on, onDay: Number.isFinite(m.onDay) ? m.onDay : null, domains: m.domains, note: m.note,
       release: m.release, shipped: m.release ? m.shipped : null, status: m.release ? (m.onTime ? 'on time' : 'late') : m.byDay <= end ? 'late' : 'not reached' }));
     for (const m of milestones) if (!m.release && m.byDay <= end) warnings.push(`Fixed release v${m.version} does not ship by ${m.by}.`);
-    return { config: cfg, releases, skipped, windows, pins, domains: domainStatus, milestones: fixed, deadlines: assess(deadlines, releases, domainStatus, pins, start, end, previous), closures, warnings };
+    return { config: cfg, releases, candidates: rcs, skipped, windows, pins, domains: domainStatus, milestones: fixed, deadlines: assess(deadlines, releases, domainStatus, pins, start, end, previous), closures, warnings };
   }
 
   /** For each deadline: the version in force on its date, the next x release, and for the domains it needs
@@ -522,11 +581,12 @@
   function noteOf(r) {
     const n = [];
     if (r.start) n.push('start of the simulation');
+    if (r.candidate) n.push(`release candidate of v${r.base}` + (r.weeksBefore != null && r.baseOn != null ? `, ${r.weeksBefore} weeks before it` : r.fixedOn ? ', around ' + r.fixedOn : ''));
     if (r.shift) n.push(`moved ${r.shift > 0 ? '+' : ''}${r.shift} d: ${r.reason}`);
     if (r.late) n.push('later than its window');
     if (r.mergedY) n.push('the y release due before it is folded in');
-    if (r.fixed) n.push('fixed release' + (r.fixedOn ? ', around ' + r.fixedOn : '') + (r.fixedBy ? ', due by ' + r.fixedBy : ''));
-    if (r.domains && r.domains.length) n.push('new: ' + r.domains.join(', '));
+    if (r.fixed && !r.candidate) n.push('fixed release' + (r.fixedOn ? ', around ' + r.fixedOn : '') + (r.fixedBy ? ', due by ' + r.fixedBy : ''));
+    if (r.domains && r.domains.length) n.push((r.candidate ? 'draft: ' : 'new: ') + r.domains.join(', '));
     if (r.pins && r.pins.length) n.push('update: ' + r.pins.join(', '));
     if (r.gapFlag) n.push(`${r.gapFlag === 'short' ? 'shorter' : 'longer'} than the ${r.type} cadence (${Math.round(r.gapDays / 7 * 10) / 10} weeks)`);
     return n.join('; ');

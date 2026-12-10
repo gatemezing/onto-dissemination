@@ -131,19 +131,19 @@
     </details>
     <details open>
       <summary>Fixed releases</summary>
-      <p class="hint">A version that brings in given domains, around a date or by a date at the latest. No x release ships in that major before it.</p>
+      <p class="hint">A version that brings in given domains, around a date or by a date at the latest. No x release ships in that major before it. A version such as <code>5.0.0-rc.1</code> is a release candidate: it ships some weeks before its release (4 if empty) with a draft of its domains, and takes no train slot.</p>
       <div id="milestones"></div>
       <div class="actions" style="margin-top:8px"><button id="addMilestone">Add fixed release</button></div>
     </details>
     <details open>
       <summary>Domains</summary>
-      <p class="hint">In priority order. A one-off domain ships in its fixed release, or else in the next x release once ready; a domain with months is an update that needs an x release in each of those months.</p>
+      <p class="hint">In priority order. A one-off domain ships in its fixed release, or else in the next x release once ready. A domain with months is an update published in each of those months: it needs an x release in that month, or a y release some months later (around the 15th).</p>
       <div id="domains"></div>
       <div class="actions" style="margin-top:8px"><button id="addDomain">Add domain</button></div>
       <div class="f">
         <label>New domains per x<input id="perX" type="number" min="0" max="10"></label>
         <label>Queue order<select id="queue"><option value="list">list order</option><option value="due">due date first</option></select></label>
-        <label>Recurring updates<select id="pinPolicy"><option value="pin">move x releases into their months</option><option value="cadence">keep the x cadence; updates wait</option></select></label>
+        <label>Recurring updates<select id="pinPolicy"><option value="pin">steer releases to them</option><option value="cadence">keep the cadence; updates wait</option></select></label>
         <label>Month out of reach<select id="pinConflict"><option value="least">smallest cadence break</option><option value="wait">wait: one long gap</option><option value="squeeze">squeeze: one short gap</option></select></label>
         <label class="wide check"><input id="needsContent" type="checkbox"> An x release ships only with a domain or an update</label>
       </div>
@@ -280,7 +280,7 @@ function readForm() {
     const v = k => row.querySelector(`[data-k=${k}]`).value.trim();
     const d = { name: v('name'), ready: v('ready'), due: v('due') };
     const months = v('months').split(/[\s,;]+/).map(Number).filter(m => m >= 1 && m <= 12);
-    if (months.length) { d.months = months; d.from = v('from'); }
+    if (months.length) { d.months = months; d.from = v('from'); d.release = v('release'); if (+v('lagMonths')) d.lagMonths = +v('lagMonths'); }
     const old = (row.dataset.note || '');
     if (old) d.note = old;
     return d;
@@ -289,6 +289,7 @@ function readForm() {
     const v = k => row.querySelector(`[data-k=${k}]`).value.trim();
     const m = Object.assign(JSON.parse(row.dataset.extra || '{}'), { version: v('version').replace(/^v/i, '') });
     for (const k of ['on', 'by']) { if (v(k)) m[k] = v(k); else delete m[k]; }
+    if (v('weeksBefore') !== '') m.weeksBefore = +v('weeksBefore'); else delete m.weeksBefore;
     m.domains = v('domains').split(';').map(s => s.trim()).filter(Boolean);
     return m;
   });
@@ -303,13 +304,14 @@ function readForm() {
 const EDITED = ['label', 'date', 'kind', 'domains', 'leadWeeks'];
 function renderMilestoneEditor() {
   $('milestones').innerHTML = (state.cfg.milestones || []).map(m => {
-    const extra = Object.fromEntries(Object.entries(m).filter(([k]) => !['version', 'on', 'by', 'domains'].includes(k)));
+    const extra = Object.fromEntries(Object.entries(m).filter(([k]) => !['version', 'on', 'by', 'weeksBefore', 'domains'].includes(k)));
     return `
     <div class="dom" data-extra="${esc(JSON.stringify(extra))}">
-      <div class="top"><input data-k="version" value="${esc(m.version || '')}" aria-label="Version" placeholder="4.2.0" title="x.y.0: a y release; x.0.0: an x release"><button data-act="del" title="Remove">✕</button></div>
-      <div class="grid3" style="grid-template-columns:1fr 1fr">
-        <label>Around<input data-k="on" type="date" value="${esc(m.on || '')}" title="The release takes the train slot nearest to this date"></label>
+      <div class="top"><input data-k="version" value="${esc(m.version || '')}" aria-label="Version" placeholder="4.2.0" title="x.y.0: a y release; x.0.0: an x release; x.y.0-rc.1: a release candidate"><button data-act="del" title="Remove">✕</button></div>
+      <div class="grid3">
+        <label>Around<input data-k="on" type="date" value="${esc(m.on || '')}" title="The release takes the train slot nearest to this date; a release candidate, the working day on or before it"></label>
         <label>At the latest<input data-k="by" type="date" value="${esc(m.by || '')}"></label>
+        <label>Weeks<input data-k="weeksBefore" type="number" min="0" placeholder="${/-/.test(m.version || '') ? '4' : '—'}" value="${m.weeksBefore == null ? '' : esc(m.weeksBefore)}" title="Release candidates only: weeks before their release"></label>
       </div>
       <label class="full">Domains (separate with ;)<input data-k="domains" list="domainNames" value="${esc((m.domains || []).join('; '))}"></label>
     </div>`;
@@ -354,9 +356,11 @@ function renderDomainEditor() {
       <div class="grid3">
         <label>Ready from<input data-k="ready" type="date" value="${esc(d.ready || '')}"></label>
         <label>Due by<input data-k="due" type="date" value="${esc(d.due || '')}"></label>
-        <label>Months<input data-k="months" placeholder="e.g. 6,12" value="${esc((d.months || []).join(','))}" title="Recurring update: an x release in each of these months"></label>
+        <label>Months<input data-k="months" placeholder="e.g. 6,12" value="${esc((d.months || []).join(','))}" title="Recurring update: published in each of these months"></label>
       </div>
-      <div class="grid3" ${d.months && d.months.length ? '' : 'hidden'}><label>Updates from<input data-k="from" type="date" value="${esc(d.from || '')}"></label></div>
+      <div class="grid3" ${d.months && d.months.length ? '' : 'hidden'}><label>Updates from<input data-k="from" type="date" value="${esc(d.from || '')}"></label>
+        <label>Ships in<select data-k="release">${[['x', 'x release'], ['y', 'y release']].map(([k, t]) => `<option value="${k}" ${(d.release || 'x') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label>Months later<input data-k="lagMonths" type="number" min="0" max="11" placeholder="0" value="${d.lagMonths ? esc(d.lagMonths) : ''}" title="The release is due this many months after the publication"></label></div>
     </div>`).join('');
 }
 $('domains').addEventListener('click', e => {
@@ -391,8 +395,10 @@ function download(name, text, type) {
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-$('csv').addEventListener('click', () => download('ontology-releases.csv', T.toCSV(state.result.releases, state.result.config.labels), 'text/csv'));
-$('ics').addEventListener('click', () => download('ontology-releases.ics', T.toICS(state.result.releases, state.result.config.labels, state.cfg.title, state.result.deadlines), 'text/calendar'));
+// the releases and the release candidates that ship, by date
+const allReleases = r => r.releases.concat(r.candidates.filter(c => c.actual != null)).sort((a, b) => a.actual - b.actual);
+$('csv').addEventListener('click', () => download('ontology-releases.csv', T.toCSV(allReleases(state.result), state.result.config.labels), 'text/csv'));
+$('ics').addEventListener('click', () => download('ontology-releases.ics', T.toICS(allReleases(state.result), state.result.config.labels, state.cfg.title, state.result.deadlines), 'text/calendar'));
 $('dlcsv').addEventListener('click', () => download('regulatory-deadlines.csv', T.deadlinesToCSV(state.result.deadlines), 'text/csv'));
 $('print').addEventListener('click', () => window.print());
 $('copyLink').addEventListener('click', () => {
@@ -450,7 +456,7 @@ function renderKpis() {
   const pinsY = r.pins.filter(p => inYear(p.from, y)), pinsLate = pinsY.filter(p => p.status !== 'on time');
   const dot = t => `<svg width="16" height="16" aria-hidden="true">${marker(t, 8, 8, 0.8)}</svg>`;
   const tiles = [
-    [dot('x') + esc(L.x), c.x + range(y, 'x'), xs.map(v => 'v' + v.version).join(', ') || '—'],
+    [dot('x') + esc(L.x), c.x + range(y, 'x'), xs.map(v => 'v' + v.version).concat(r.candidates.filter(v => v.actual != null && inYear(v.actual, y)).map(v => `v${v.version} (${fmtShort(v.actual)})`)).join(', ') || '—'],
     [dot('y') + esc(L.y), c.y + range(y, 'y'), ''],
     [dot('z') + esc(L.z), c.z + range(y, 'z'), `every ${r.config.cadence.zWeeks} weeks`],
     ['Versions', rel.length ? `v${rel[rel.length - 1].version.split('.')[0]}` : '—', rel.length ? `v${rel[0].version} → v${rel[rel.length - 1].version}` : 'no release'],
@@ -477,6 +483,13 @@ function deadlineMark(status, cx, top, scale, box) {
   const path = `<path d="M${cx - w} ${top}L${cx + w} ${top}L${cx} ${top + h}Z" fill="${dlColor(status)}" stroke="var(--surface)" stroke-width="1.5"/>`;
   return box ? `<svg width="${box}" height="${box}" aria-hidden="true">${path}</svg>` : path;
 }
+// a release candidate: the outline of its release's marker, dashed
+const levelOf = version => (String(version).split('-')[0].split('.')[1] === '0' ? 'x' : 'y');
+function rcMarker(level, cx, cy, scale) {
+  const s = scale || 1, st = `fill="var(--surface)" stroke="var(--${level})" stroke-width="1.8" stroke-dasharray="3 2"`;
+  if (level === 'x') { const r = 7.5 * s; return `<path d="M${cx} ${cy - r}L${cx + r} ${cy}L${cx} ${cy + r}L${cx - r} ${cy}Z" ${st}/>`; }
+  const r = 5.5 * s; return `<rect x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" rx="1.5" ${st}/>`;
+}
 const fixedRing = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="2 2"/>`;
 function marker(type, cx, cy, scale) {
   const s = scale || 1;
@@ -485,15 +498,17 @@ function marker(type, cx, cy, scale) {
   return `<circle cx="${cx}" cy="${cy}" r="${5.5 * s}" fill="var(--z)" stroke="var(--surface)" stroke-width="2"/>`;
 }
 function renderLegend() {
-  const L = state.result.config.labels;
+  const L = state.result.config.labels, levels = new Set(state.result.pins.map(p => p.level));
   const sw = (svg) => `<svg width="18" height="16" aria-hidden="true">${svg}</svg>`;
   $('legend').innerHTML = [
     `<span>${sw(marker('x', 9, 8, 0.85))}${esc(L.x)}</span>`, `<span>${sw(marker('y', 9, 8, 0.9))}${esc(L.y)}</span>`, `<span>${sw(marker('z', 9, 8, 0.9))}${esc(L.z)}</span>`,
     `<span>${sw('<rect x="1" y="3" width="16" height="10" fill="url(#hatch)" stroke="var(--closure-ink)"/>')}ERA closure</span>`,
     `<span>${sw('<rect x="1" y="4" width="16" height="8" fill="var(--x)" fill-opacity="0.16"/>')}window an x or y release may use</span>`,
-    `<span>${sw('<rect x="1" y="2" width="16" height="12" fill="none" stroke="var(--x)" stroke-dasharray="3 2"/>')}month a recurring update needs</span>`,
+    ...(levels.has('x') ? [`<span>${sw('<rect x="1" y="2" width="16" height="12" fill="none" stroke="var(--x)" stroke-dasharray="3 2"/>')}month a recurring update needs</span>`] : []),
+    ...(levels.has('y') ? [`<span>${sw('<rect x="1" y="4" width="16" height="8" fill="var(--y)" fill-opacity="0.08" stroke="var(--y)" stroke-dasharray="3 2"/>')}recurring update, publication to its y release</span>`] : []),
     `<span>${sw('<line x1="2" y1="8" x2="16" y2="8" stroke="var(--ink2)" stroke-width="1.5"/><line x1="2" y1="3" x2="2" y2="13" stroke="var(--ink2)" stroke-width="1.5"/>')}moved off a closure day</span>`,
     `<span>${sw(marker('y', 9, 8, 0.75) + fixedRing(9, 8, 7.5))}fixed release</span>`,
+    ...(state.result.candidates.some(c => c.actual != null) ? [`<span>${sw(rcMarker('x', 9, 8, 0.9))}${esc(L.rc)}</span>`] : []),
     `<span>${sw(deadlineMark('met', 9, 3, 1))}deadline met ✓</span>`, `<span>${sw(deadlineMark('late', 9, 3, 1))}deadline late ⚠</span>`,
     `<span>${sw(deadlineMark('reference', 9, 3, 1))}deadline for reference</span>`,
   ].join('');
@@ -542,8 +557,15 @@ function renderChart() {
     if (w % 2 === 1) out.push(`<text x="${X(d)}" y="${bottom + 16}" text-anchor="middle" font-size="9.5" class="t2">W${w}</text>`);
   }
   out.push(`<line x1="${left}" y1="${bottom}" x2="${W - right}" y2="${bottom}" stroke="var(--axis)"/>`);
-  // pinned months
+  // pinned months; an update due in a y release: a band from its publication to its train
   for (const p of r.pins) {
+    if (p.level === 'y') {
+      if (p.to < y0 || p.published >= y1) continue;
+      const l = lane('r:' + p.domain), a = X(Math.max(p.published, y0)), b = X(Math.min(p.to + 1, y1));
+      const t = `<b>${esc(p.label)}</b>published in ${esc(p.label.split(', ').pop())}; due in a y release around ${fmt(p.target)}, the train of ${fmt(p.to)}<br>${p.servedBy ? `in v${esc(p.servedBy)} (${p.status})` : 'not served yet'}`;
+      out.push(`<rect x="${a}" y="${l.top + 7}" width="${Math.max(2, b - a)}" height="${l.h - 14}" fill="var(--y)" fill-opacity="0.08" stroke="var(--y)" stroke-dasharray="4 3" rx="3" data-tip="${esc(t)}"/>`);
+      continue;
+    }
     if (p.to < y0 || p.from >= y1) continue;
     const a = X(Math.max(p.from, y0)), b = X(Math.min(p.to + 1, y1));
     const t = `<b>${esc(p.label)}</b>needs an x release in this month<br>${p.servedBy ? `in v${esc(p.servedBy)} (${p.status})` : 'not served yet'}`;
@@ -598,6 +620,7 @@ function renderChart() {
     out.push(`<g data-tip="${esc(t)}">${deadlineMark(l.status, cx, dl.top + 5 + row * 15)}<rect x="${right ? cx - 8 : cx - w - 10}" y="${ty - 11}" width="${w + 18}" height="15" fill="transparent"/><text x="${right ? cx + 9 : cx - 9}" y="${ty}" text-anchor="${right ? 'start' : 'end'}" font-size="10.5">${esc(label)}${l.status === 'met' ? ' ✓' : l.status === 'late' || l.status === 'not delivered' ? ' ⚠' : ''}</text></g>`);
   }
   // releases
+  const fit = (cx, text, px) => Math.max(left + text.length * px / 2, Math.min(W - right - text.length * px / 2, cx));
   let lastZLabel = -Infinity;
   for (const v of r.releases) {
     if (!within(v.actual)) continue;
@@ -613,16 +636,25 @@ function renderChart() {
     if (v.type === 'x') {
       out.push(`<text x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="12" font-weight="700">v${esc(v.version)}</text>`);
       const content = [...(v.domains || []), ...(v.pins || []).map(p => p.split(',')[0])];
-      content.slice(0, 2).forEach((c, i) => out.push(`<text x="${cx}" y="${cy + 23 + i * 12}" text-anchor="middle" font-size="10.5" class="t2">${esc(trunc(c, 26))}</text>`));
+      content.slice(0, 2).forEach((c, i) => { const s2 = trunc(c, 26); out.push(`<text x="${fit(cx, s2, 5.6)}" y="${cy + 23 + i * 12}" text-anchor="middle" font-size="10.5" class="t2">${esc(s2)}</text>`); });
       const edge = cx + 52 > W - right;
       if (v.gapFlag) out.push(`<text x="${edge ? cx - 11 : cx + 11}" y="${cy + 4}" text-anchor="${edge ? 'end' : 'start'}" font-size="10.5" fill="var(--critical)" style="fill:var(--critical)">⚠ ${weeks(v.gapDays)} w</text>`);
     } else if (v.type === 'y') {
       out.push(`<text x="${cx}" y="${cy - (v.fixed ? 14 : 11)}" text-anchor="middle" font-size="11.5" font-weight="600">v${esc(v.version)}</text>`);
-      if (v.domains && v.domains.length) out.push(`<text x="${cx}" y="${cy + 22}" text-anchor="middle" font-size="10.5" class="t2">${esc(trunc(v.domains.join(', '), 30))}</text>`);
+      const content = [...(v.domains || []), ...(v.pins || []).map(p => p.split(',')[0])];
+      if (content.length) { const s2 = trunc(content.join(', '), 30); out.push(`<text x="${fit(cx, s2, 5.6)}" y="${cy + 22}" text-anchor="middle" font-size="10.5" class="t2">${esc(s2)}</text>`); }
     } else {
       const label = v.version, w = label.length * 5.6;
       if (cx - w / 2 > lastZLabel + 4) { out.push(`<text x="${cx}" y="${cy + 19}" text-anchor="middle" font-size="10" class="t2">${esc(label)}</text>`); lastZLabel = cx + w / 2; }
     }
+  }
+  // release candidates: in the lane of their release, with no train slot of their own
+  for (const c of r.candidates) {
+    if (c.actual == null || !within(c.actual)) continue;
+    const lv = levelOf(c.base), l = lane(lv), cx = X(c.actual), cy = l.mid, label = 'v' + c.version;
+    const t = `<b>v${esc(c.version)} · ${esc(L.rc)}</b>${DOW[T.weekday(c.actual)]} ${fmt(c.actual)} · week ${T.isoWeek(c.actual)}<br>${esc(T.noteOf(c))}${c.note ? '<br>' + esc(c.note) : ''}`;
+    out.push(`<g data-tip="${esc(t)}">${rcMarker(lv, cx, cy)}<circle cx="${cx}" cy="${cy}" r="12" fill="transparent"/></g>`);
+    out.push(`<text x="${fit(cx, label, 6)}" y="${cy - 14}" text-anchor="middle" font-size="11" class="t2">${esc(label)}</text>`);
   }
   // domains
   const startDay = T.toDay(cfg.start.date);
@@ -633,15 +665,19 @@ function renderChart() {
     if (b > a && a < y1) out.push(`<rect x="${X(a)}" y="${cy - 3}" width="${X(b) - X(a)}" height="6" fill="var(--x)" fill-opacity="0.22" rx="3" data-tip="${esc(`<b>${esc(d.name)}</b>${d.ready ? 'ready from ' + fmt(ready) : 'ready at the start'} · waiting for an x release`)}"/>`);
     if (d.ready && within(ready)) out.push(`<g data-tip="${esc(`<b>${esc(d.name)}</b>ready from ${fmt(ready)}`)}"><circle cx="${X(ready)}" cy="${cy}" r="5" fill="var(--surface)" stroke="var(--x)" stroke-width="1.5"/></g>`);
     if (due != null && within(due)) out.push(`<g data-tip="${esc(`<b>${esc(d.name)}</b>due by ${fmt(due)}${d.dueBy && d.dueBy !== 'own' ? '<br>for: ' + esc(d.dueBy) : ''}`)}"><line x1="${X(due)}" y1="${l.top + 4}" x2="${X(due)}" y2="${l.top + l.h - 4}" stroke="var(--critical)" stroke-width="2"/><text x="${X(due) + 4}" y="${l.top + 11}" font-size="10" style="fill:var(--critical)">due</text></g>`);
+    if (d.draft && within(d.draftOn)) {
+      const dx = X(d.draftOn), tag = d.draft.split('-').slice(1).join('-');
+      out.push(`<g data-tip="${esc(`<b>${esc(d.name)}</b>draft in v${esc(d.draft)} · ${fmt(d.draftOn)}`)}">${rcMarker(levelOf(d.draft), dx, cy, 0.75)}<circle cx="${dx}" cy="${cy}" r="11" fill="transparent"/></g><text x="${dx + 9}" y="${cy + 4}" font-size="10" class="t2">${esc(tag)}</text>`);
+    }
     if (done != null && within(done)) {
-      const t = `<b>${esc(d.name)}</b>in v${esc(d.release)} · ${fmt(done)} (${esc(d.status)})${d.note ? '<br>' + esc(d.note) : ''}`;
+      const t = `<b>${esc(d.name)}</b>in v${esc(d.release)} · ${fmt(done)} (${esc(d.status)})${d.draft ? `<br>draft in v${esc(d.draft)}, ${fmt(d.draftOn)}` : ''}${d.note ? '<br>' + esc(d.note) : ''}`;
       out.push(`<g data-tip="${esc(t)}">${marker(d.releaseType || 'x', X(done), cy, 0.75)}<circle cx="${X(done)}" cy="${cy}" r="11" fill="transparent"/></g><text x="${X(done) + 62 > W - right ? X(done) - 10 : X(done) + 10}" text-anchor="${X(done) + 62 > W - right ? 'end' : 'start'}" y="${cy + 4}" font-size="10.5">v${esc(d.release)}${d.status === 'late' ? ' · late' : ''}</text>`);
     }
   }
   for (const p of r.pins) {
     if (!p.servedOn || !within(p.servedOn)) continue;
     const l = lane('r:' + p.domain), cx = X(p.servedOn);
-    out.push(`<g data-tip="${esc(`<b>${esc(p.label)}</b>in v${esc(p.servedBy)} · ${fmt(p.servedOn)} (${esc(p.status)})`)}">${marker('x', cx, l.mid, 0.75)}<circle cx="${cx}" cy="${l.mid}" r="11" fill="transparent"/></g><text x="${cx + 62 > W - right ? cx - 10 : cx + 10}" text-anchor="${cx + 62 > W - right ? 'end' : 'start'}" y="${l.mid + 4}" font-size="10.5">v${esc(p.servedBy)}${p.status === 'late' ? ' · late' : ''}</text>`);
+    out.push(`<g data-tip="${esc(`<b>${esc(p.label)}</b>in v${esc(p.servedBy)} · ${fmt(p.servedOn)} (${esc(p.status)})`)}">${marker(p.servedType || 'x', cx, l.mid, 0.75)}<circle cx="${cx}" cy="${l.mid}" r="11" fill="transparent"/></g><text x="${cx + 62 > W - right ? cx - 10 : cx + 10}" text-anchor="${cx + 62 > W - right ? 'end' : 'start'}" y="${l.mid + 4}" font-size="10.5">v${esc(p.servedBy)}${p.status === 'late' ? ' · late' : ''}</text>`);
   }
   // today
   const now = new Date(), today = T.toDay(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`);
@@ -657,11 +693,11 @@ function renderChart() {
 }
 const trunc = (s, n) => (String(s).length > n ? String(s).slice(0, n - 1) + '…' : String(s));
 
-const status = s => s === 'on time' ? `<span class="tag" style="color:var(--good)">✓ on time</span>` : s === 'late' || s === 'missed' ? `<span class="tag" style="color:var(--critical)">⚠ ${s}</span>` : `<span class="tag muted">○ ${esc(s)}</span>`;
+const status = s => s === 'on time' || s === 'candidate on time' ? `<span class="tag" style="color:var(--good)">✓ ${esc(s)}</span>` : s === 'late' || s === 'missed' ? `<span class="tag" style="color:var(--critical)">⚠ ${s}</span>` : `<span class="tag muted">○ ${esc(s)}</span>`;
 function renderDomains() {
   const r = state.result, y = state.year;
-  const rows = r.domains.map(d => `<tr><td><b>${esc(d.name)}</b>${d.note ? `<br><span class="muted">${esc(d.note)}</span>` : ''}</td><td>one-off</td><td class="num">${d.ready ? fmt(T.toDay(d.ready)) : 'now'}</td><td class="num">${d.dueDay != null ? fmt(d.dueDay) + (d.dueBy && d.dueBy !== 'own' ? `<br><span class="muted">for: ${esc(trunc(d.dueBy, 34))}</span>` : '') : '—'}</td><td class="num">${d.release ? `v${esc(d.release)} · ${fmt(d.releasedOn)}` : '—'}${d.milestone ? '<br><span class="muted">fixed release</span>' : ''}</td><td>${status(d.status)}</td></tr>`);
-  const pins = r.pins.filter(p => inYear(p.from, y)).map(p => `<tr><td><b>${esc(p.label)}</b></td><td>recurring</td><td class="num">${fmtShort(p.from)}</td><td class="num">${fmt(p.to)}</td><td class="num">${p.servedBy ? `v${esc(p.servedBy)} · ${fmt(p.servedOn)}` : '—'}</td><td>${status(p.status)}</td></tr>`);
+  const rows = r.domains.map(d => `<tr><td><b>${esc(d.name)}</b>${d.note ? `<br><span class="muted">${esc(d.note)}</span>` : ''}</td><td>one-off</td><td class="num">${d.ready ? fmt(T.toDay(d.ready)) : 'now'}</td><td class="num">${d.dueDay != null ? fmt(d.dueDay) + (d.dueBy && d.dueBy !== 'own' ? `<br><span class="muted">for: ${esc(trunc(d.dueBy, 34))}</span>` : '') : '—'}</td><td class="num">${d.release ? `v${esc(d.release)} · ${fmt(d.releasedOn)}` : '—'}${d.milestone ? '<br><span class="muted">fixed release</span>' : ''}${d.draft ? `<br><span class="muted">draft: v${esc(d.draft)} · ${fmt(d.draftOn)}</span>` : ''}</td><td>${status(d.status)}</td></tr>`);
+  const pins = r.pins.filter(p => inYear(p.from, y)).map(p => `<tr><td><b>${esc(p.label)}</b></td><td>recurring${p.level === 'y' ? ', y release' : ''}</td><td class="num">${fmt(p.published)}</td><td class="num">${fmt(p.to)}</td><td class="num">${p.servedBy ? `v${esc(p.servedBy)} · ${fmt(p.servedOn)}` : '—'}</td><td>${status(p.status)}</td></tr>`);
   $('domTitle').textContent = `Domains (one-off: whole simulation; recurring: ${y})`;
   $('domTable').innerHTML = `<thead><tr><th>Domain</th><th>Kind</th><th class="num">Ready</th><th class="num">Due</th><th class="num">Delivered in</th><th>Status</th></tr></thead><tbody>${rows.concat(pins).join('') || '<tr><td colspan="6" class="muted">No domain: add one in the settings.</td></tr>'}</tbody>`;
 }
@@ -681,10 +717,10 @@ function renderDeadlines() {
   $('dlTable').innerHTML = `<thead><tr><th class="num">Date</th><th>Deadline</th><th>Delivered by</th><th class="num">Margin</th><th class="num">Version in force</th><th class="num">Next x</th><th>Status</th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="7" class="muted">No deadline: add one in the settings.</td></tr>'}</tbody>`;
 }
 function renderReleases() {
-  const r = state.result, y = state.year, L = r.config.labels, rel = r.releases.filter(v => inYear(v.actual, y));
+  const r = state.result, y = state.year, L = r.config.labels, rel = allReleases(r).filter(v => inYear(v.actual, y));
   $('relTitle').textContent = `Releases in ${y} (${rel.length})`;
   $('relTable').innerHTML = `<thead><tr><th class="num">Date</th><th class="num">Week</th><th>Version</th><th>Type</th><th>Content and notes</th></tr></thead><tbody>${rel.map(v =>
-    `<tr><td class="num">${DOW[T.weekday(v.actual)]} ${fmt(v.actual)}</td><td class="num">W${T.isoWeek(v.actual)}</td><td class="num"><b>v${esc(v.version)}</b></td><td><span class="tag"><svg width="14" height="14" aria-hidden="true">${marker(v.type, 7, 7, 0.8)}</svg>${esc(L[v.type])}</span></td><td>${esc(T.noteOf(v))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No release in this year.</td></tr>'}</tbody>`;
+    `<tr><td class="num">${DOW[T.weekday(v.actual)]} ${fmt(v.actual)}</td><td class="num">W${T.isoWeek(v.actual)}</td><td class="num"><b>v${esc(v.version)}</b></td><td><span class="tag"><svg width="14" height="14" aria-hidden="true">${v.candidate ? rcMarker(levelOf(v.base), 7, 7, 0.8) : marker(v.type, 7, 7, 0.8)}</svg>${esc(L[v.type])}</span></td><td>${esc(T.noteOf(v))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No release in this year.</td></tr>'}</tbody>`;
 }
 function renderWarnings() {
   const w = state.result.warnings;
