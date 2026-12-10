@@ -301,7 +301,7 @@ On every change to this folder, [the workflow](../.github/workflows/changelog-re
 2. every output is what they build: the graph is compared as triples (so rdflib's formatting does not matter),
    and the other files byte for byte;
 3. on a pull request, `--since` the base branch's `changelog.ttl`: no released change set or change loses its IRI;
-4. the 28 tests in [tests/test_records.py](tests/test_records.py) run.
+4. the 29 tests in [tests/](tests/) run.
 
 For a release tag, two more checks:
 - `--release vX.Y.Z`: the record has its date, and it is the newest;
@@ -387,6 +387,7 @@ See [examples/ontology-header.ttl](examples/ontology-header.ttl). In short:
 | OWL 2 DL profile: the proposed ontology header | pass |
 | OWL 2 DL profile: the change log and header add no violation to the ERA ontology v4.0.0 | pass (ERA v4.0.0 alone: 3733 violations; with the change log: 3724) |
 | HermiT: vocabulary + concepts + change log are consistent | pass |
+| Openllet: vocabulary + concepts + change log are consistent | pass |
 
 SHACL warnings on the change log: 3 (in `results/shacl-warnings.txt`):
 
@@ -527,8 +528,8 @@ pip install -r requirements.txt                   # rdflib, pyshacl, PyYAML, jso
 python3 -I scripts/changelog_records.py fetch     # the ERA files at v4.0.0 into .sources/: ontology, shapes, code lists
 python3 -I scripts/changelog_records.py build     # records/ -> data/changelog.ttl, data/CHANGELOG.md, examples/ontology-header.ttl, the viewer
 python3 -I scripts/changelog_records.py check     # the same, comparing instead of writing (what CI runs)
-python3 -m pytest -q tests                        # the 28 tests
-python3 scripts/check.py                          # syntax, SHACL, OWL 2 DL profile, HermiT, the CQs -> results/, this README
+python3 -m pytest -q tests                        # the 29 tests
+python3 scripts/check.py                          # syntax, SHACL, OWL 2 DL profile, HermiT, Openllet, the CQs -> results/, this README
 python3 scripts/viewer_check.py                   # the viewer in a headless browser
 ```
 
@@ -539,5 +540,8 @@ python3 -I scripts/build_changelog.py             # what the conversion finds ->
 python3 -I scripts/changelog_records.py migrate   # CHANGELOG.md -> records/: the bootstrap, run once
 ```
 
-`scripts/check.py` also needs Java 17+ and [ROBOT](https://robot.obolibrary.org/) (`ROBOT_JAR`, default
-`~/robot/robot.jar`). The viewer check needs Playwright. `build_changelog.py --ref` reads another tag or branch.
+`scripts/check.py` also needs Java 17+, [ROBOT](https://robot.obolibrary.org/) (`ROBOT_JAR`, default
+`~/robot/robot.jar`) and, for the second reasoner, Maven: it resolves [Openllet](https://github.com/Galigator/openllet)
+2.6.5 from [scripts/openllet/pom.xml](scripts/openllet/pom.xml) once and keeps the classpath in `.sources/`. Without
+Maven, set `OPENLLET_CP` to a classpath that holds `openllet-cli`. The viewer check needs Playwright.
+`build_changelog.py --ref` reads another tag or branch.

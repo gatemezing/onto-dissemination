@@ -9,14 +9,16 @@
      declares, at the release before the change (.sources/history/, fetched by build_changelog.py)
   3. OWL 2 DL profile (ROBOT validate-profile): the vocabulary with its concepts; the same with the change log;
      the header example; and the ERA ontology v4.0.0 alone and with the change log, which must add no violation
-  4. DL reasoning (ROBOT reason, HermiT): the vocabulary, its concepts and the change log are consistent
+  4. DL reasoning: the vocabulary, its concepts and the change log are consistent for HermiT (ROBOT reason)
+     and for Openllet 2.6.5 (its command-line client)
   5. The competency questions, queries/*.rq, on the change log + vocabulary + concepts + ERA ontology v4.0.0
      -> results/cq*.csv, and a summary between the results markers of README.md
 
 Usage:  python3 scripts/check.py            (after build_changelog.py; about a minute)
-Needs:  python3 with rdflib and pyshacl; Java 17+; ROBOT (env ROBOT_JAR, default ~/robot/robot.jar).
+Needs:  python3 with rdflib and pyshacl; Java 17+; ROBOT (env ROBOT_JAR, default ~/robot/robot.jar); for Openllet,
+        Maven (the classpath is resolved once from scripts/openllet/pom.xml) or env OPENLLET_CP (a Java classpath).
 """
-import csv, os, pathlib, re, subprocess, sys, tempfile
+import csv, os, pathlib, re, shutil, subprocess, sys, tempfile
 import pyshacl, rdflib
 from rdflib import Graph, Namespace, URIRef
 from rdflib.namespace import OWL, RDF
@@ -28,6 +30,7 @@ SH = Namespace("http://www.w3.org/ns/shacl#")
 VOCAB, CONCEPTS = HERE / "vocabulary/chg.ttl", HERE / "vocabulary/chg-concepts.ttl"
 DATA, SHAPES, PROBES = HERE / "data/changelog.ttl", HERE / "shapes/changelog-shapes.ttl", HERE / "shapes/probes-invalid.ttl"
 HEADER, ONTOLOGY = HERE / "examples/ontology-header.ttl", HERE / ".sources/ontology.ttl"
+OPENLLET_POM, OPENLLET_CP = HERE / "scripts/openllet/pom.xml", HERE / ".sources/openllet.classpath"
 TMP = pathlib.Path(tempfile.mkdtemp(prefix="chg-check-"))
 summary, failures = [], []
 
@@ -42,6 +45,44 @@ def ok(name, cond, detail=""):
 def robot(*args):
     p = subprocess.run(["java", "-jar", ROBOT, *map(str, args)], capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
+
+
+def openllet_classpath():
+    """The classpath of Openllet's command-line client, and why there is none: env OPENLLET_CP, else the one kept in
+    .sources/, else Maven resolves scripts/openllet/pom.xml (local repository, then Maven Central) and it is kept."""
+    if os.environ.get("OPENLLET_CP"):
+        return os.environ["OPENLLET_CP"], ""
+    if OPENLLET_CP.exists():
+        cp = OPENLLET_CP.read_text().strip()
+        if cp and all(pathlib.Path(j).exists() for j in cp.split(os.pathsep)):
+            return cp, ""
+    if not shutil.which("mvn"):
+        return None, "no Maven to resolve scripts/openllet/pom.xml: install it, or set OPENLLET_CP"
+    OPENLLET_CP.parent.mkdir(exist_ok=True)
+    pom = TMP / "openllet-pom.xml"                       # a copy, so that Maven writes nothing next to the original
+    shutil.copy(OPENLLET_POM, pom)
+    p = subprocess.run(["mvn", "-q", "-f", str(pom), "dependency:build-classpath", f"-Dmdep.outputFile={OPENLLET_CP}"],
+                       capture_output=True, text=True)
+    if p.returncode or not OPENLLET_CP.exists():
+        lines = [l for l in (p.stdout + p.stderr).splitlines() if "ERROR" in l] or ["no output"]
+        return None, "Maven could not resolve Openllet: " + lines[0][:160]
+    return OPENLLET_CP.read_text().strip(), ""
+
+
+def openllet(path):
+    """Openllet's consistency check on one file: (True | False | None if it did not run, detail)."""
+    if not shutil.which("java"):
+        return None, "no Java on the PATH"
+    cp, why = openllet_classpath()
+    if cp is None:
+        return None, why
+    p = subprocess.run(["java", "-cp", cp, "openllet.Openllet", "consistency", path.as_uri()], capture_output=True, text=True)
+    out = p.stdout + p.stderr
+    m = re.search(r"Consistent: (Yes|No)", out)
+    if m:
+        return m[1] == "Yes", "" if m[1] == "Yes" else (out[m.end():].strip().splitlines() or [""])[0][:160]
+    lines = [l for l in out.splitlines() if l.strip() and "SLF4J" not in l]
+    return None, (lines[-1] if lines else f"exit code {p.returncode}")[:160]
 
 
 def one_file(name, *inputs):
@@ -149,6 +190,7 @@ def main():
     ok(*typing_check(data))
 
     # 3 + 4. OWL
+    merged = one_file("reason", VOCAB, CONCEPTS, DATA)
     if not pathlib.Path(ROBOT).exists():
         ok("ROBOT available for the OWL checks", False, ROBOT)
     else:
@@ -164,9 +206,10 @@ def main():
             new = {k: v - o_kinds.get(k, 0) for k, v in oc_kinds.items() if v > o_kinds.get(k, 0)}
             ok("OWL 2 DL profile: the change log and header add no violation to the ERA ontology v4.0.0",
                not new, f"ERA v4.0.0 alone: {len(o_lines)} violations; with the change log: {len(oc_lines)}" + (f"; new: {new}" if new else ""))
-        merged = one_file("reason", VOCAB, CONCEPTS, DATA)
         code, log = robot("reason", "--reasoner", "hermit", "--input", merged, "--output", TMP / "reasoned.owl")
         ok("HermiT: vocabulary + concepts + change log are consistent", code == 0, log.strip().splitlines()[-1][:160] if code else "")
+    consistent, detail = openllet(merged)
+    ok("Openllet: vocabulary + concepts + change log are consistent", consistent is True, detail)
 
     # 5. competency questions
     g = Graph()
