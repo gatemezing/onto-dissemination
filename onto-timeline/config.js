@@ -45,7 +45,7 @@ window.ONTO_TIMELINE_DEFAULTS = {
     { name: 'ERSAD', ready: '', due: '2027-12-31',
       note: 'European Railway Station Accessibility Database. SPD 2027: ontology extension for the accessibility of infrastructure and rolling stock' },
     { name: 'ISS', ready: '', due: '',
-      note: 'Information Sharing System (occurrences under the CSM ASLP), in v7.0.0 in June 2028. The SPD annex aimed at a legally valid CSM ASLP ontology in 2025; 2027: ISS pilots' },
+      note: 'Information Sharing System (occurrences under the CSM ASLP), in v6.1.0 by June 2028. The SPD annex aimed at a legally valid CSM ASLP ontology in 2025; 2027: ISS pilots' },
     { name: 'European Instructions', ready: '', due: '',
       note: 'TSI OPE revision and digital operational communication; the SPD does not name them' },
     { name: 'ERTMS blueprint', ready: '', due: '',
@@ -84,10 +84,9 @@ window.ONTO_TIMELINE_DEFAULTS = {
     { version: '5.0.0-rc.1', weeksBefore: 4, domains: ['Digital Automatic Coupler'],
       note: 'Release candidate: the draft DAC ontology the SPD asks for in 2027' },
     { version: '5.0.0', by: '2027-12-31', domains: ['Military mobility'] },
-    // At the latest: the cadence ships v6.0.0 in March and v7.0.0 on 26 June 2028. Around mid-June would
-    // be 12 June, 12 weeks after v6.0.0, shorter than the x cadence.
+    // At the latest: the cadence ships v6.0.0 in March 2028 and v6.1.0, the y release after it, in May.
     { version: '6.0.0', by: '2028-06-30', domains: ['TSI semantic annotation'] },
-    { version: '7.0.0', by: '2028-06-30', domains: ['ISS'] },
+    { version: '6.1.0', by: '2028-06-30', domains: ['ISS'] },
   ],
   domainsPerX: 1,         // new one-off domains per x release (recurring updates do not count)
   queue: 'due',           // due: earliest due date first, then the order above | list: the order above

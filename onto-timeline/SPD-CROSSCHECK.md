@@ -18,7 +18,7 @@ unless a scenario is named. The defaults include the release plan for 2027 and 2
 | v5.0.0-rc.1 | 4 weeks before v5.0.0 | release candidate: the draft of the Digital Automatic Coupler |
 | v5.0.0 | by 31 December 2027 | military mobility (the EVR adaptation) |
 | v6.0.0 | by mid-2028 | TSI semantic annotation |
-| v7.0.0 | by 30 June 2028 | ISS |
+| v6.1.0 | by 30 June 2028 | ISS |
 
 From December 2027, each TEL TSI update ships in a y release two months after its publication.
 
@@ -40,7 +40,7 @@ The capacity regulation is not an ontology release: it does not change the ontol
   - 13 December is the last train of 2027: ERA is closed from 23 December, and the train of 27 December
     moves to 3 January 2028. So v4.4.0 moves from mid-December to the train before, 29 November.
 - **2028 to 2030.**
-  - v6.0.0 ships on 20 March 2028, and v7.0.0 on 26 June 2028, both before their 30 June date.
+  - v6.0.0 ships on 20 March 2028, and v6.1.0 (ISS) on 2 May 2028, both before their 30 June date.
   - Then 4 majors a year, up to v16.0.0 on 9 December 2030.
   - After v5.0.0, every x gap keeps the 14–16 week cadence.
 - **Late items.**
@@ -72,7 +72,7 @@ due by 31 December 2029.
 |---|---|---|---|
 | Extend the ontology in telematics; NSPs (p. 16). Location reference data (PLC, SLC, retail codes) in the ERA KG, linked in RINF; change control management (p. 40) | TEL TSI XSD updates (v4.1.0); TEL TSI XSD, June 2027 (v4.2.0); TEL TSI update every June and December from December 2027, in a y release two months later | covered | v4.1.0, 8 Mar 2027; v4.2.0, 9 Aug 2027; then v5.1.0, 21 Feb 2028, and every six months |
 | ERA ontology extension for the accessibility of infrastructure and rolling stock (p. 39); ERSAD delivery and maintenance (p. 15) | ERSAD | covered | 31 Dec 2027; v4.3.0, 20 Sep 2027 |
-| ISS: Reference Manual v1, CSM ASLP service with the ISS pilot (p. 48). The annex aimed at a legally valid CSM ASLP ontology in its 2025 column, A6.5 (p. 122) | ISS | covered | 30 Jun 2028 (fixed release v7.0.0); v7.0.0, 26 Jun 2028 |
+| ISS: Reference Manual v1, CSM ASLP service with the ISS pilot (p. 48). The annex aimed at a legally valid CSM ASLP ontology in its 2025 column, A6.5 (p. 122) | ISS | covered | 30 Jun 2028 (fixed release v6.1.0); v6.1.0, 2 May 2028 |
 | TSI OPE revision; digitalised operational communication (p. 15, 38) | European Instructions | covered in substance; the SPD does not use the name | none; v10.0.0, Apr 2029 |
 | Support the capacity regulation; digital tools compliant with the Telematics TSI (p. 22, 42) | none | not a release: the capacity regulation does not change the ontology. Its RINF dates are kept for reference | — |
 | ERTMS blueprint reference finalised, for CEF and resilience funding (p. 42) | ERTMS blueprint | covered | none; v11.0.0, Jul 2029 |
@@ -141,7 +141,8 @@ update. The other y releases and the z releases are in the app.
 | v5.0.0 | 13 Dec 2027 | Military mobility; Digital Automatic Coupler | | fixed, by 31 Dec 2027; 55 weeks after v4.0.0 ⚠ |
 | v5.1.0 | 21 Feb 2028 | | December 2027 | y |
 | v6.0.0 | 20 Mar 2028 | TSI semantic annotation; REG+ registers | | fixed, by 30 Jun 2028 |
-| v7.0.0 | 26 Jun 2028 | ISS; Multimodal freight terminals | | fixed, by 30 Jun 2028 |
+| v6.1.0 | 2 May 2028 | ISS | | fixed, by 30 Jun 2028; y, 1 May moved to 2 May (Labour Day) |
+| v7.0.0 | 26 Jun 2028 | Multimodal freight terminals | | |
 | v7.1.0 | 21 Aug 2028 | | June 2028 | y |
 | v8.0.0 | 2 Oct 2028 | Safety elements, future systems | | |
 | v9.0.0 | 8 Jan 2029 | RINF parameters 2028 | | |
@@ -169,7 +170,7 @@ domain.
 |---|---|---|---|---|---|
 | **A. Default:** one domain per x, earliest due date first | 40.9 weeks | 0 | 1 | 0 | |
 | B. As A, in list order | 40.9 weeks | 0 | 1 | 0 | the DAC's final moves to v7.0.0 (June 2028); its draft is still in time |
-| C. Two domains per x | 40.9 weeks | 0 | 1 | 0 | the queue is empty after v7.0.0 (June 2028) |
+| C. Two domains per x | 40.9 weeks | 0 | 1 | 0 | every domain is in by v7.0.0 (June 2028), except RINF parameters 2028 (ready in 2029) |
 | D. x every 12–16 weeks | 42.9 weeks | 0 | **0** | 0 | 4 majors in 2028; v17.0.0 in 2030 |
 | E. As A, with a 13-week lead | 27.9 weeks | 0 | 1 | 0 | |
 | F. Keep the cadence; updates wait | 40.9 weeks | 0 | 0 | **4 of 6** | |

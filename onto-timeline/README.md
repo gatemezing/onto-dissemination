@@ -119,7 +119,7 @@ The defaults hold seven fixed releases and one release candidate:
 | v5.0.0-rc.1 | 4 weeks before v5.0.0 | draft of the Digital Automatic Coupler |
 | v5.0.0 | by 31 December 2027 | military mobility (the EVR adaptation) |
 | v6.0.0 | by mid-2028 (30 June) | TSI semantic annotation |
-| v7.0.0 | by 30 June 2028 | ISS |
+| v6.1.0 | by 30 June 2028 | ISS |
 
 v4.4.0 was planned for mid-December. ERA is closed from 23 December 2027, so the train of 27 December
 moves to 3 January 2028, and 13 December is the last train of 2027. v4.4.0 takes the train before it, so
@@ -163,7 +163,8 @@ The default settings give this plan:
 | 13 Dec 2027 | v5.0.0 | Military mobility; Digital Automatic Coupler |
 | 21 Feb 2028 | v5.1.0 | TEL TSI update of December 2027 |
 | 20 Mar 2028 | v6.0.0 | TSI semantic annotation; REG+ registers |
-| 26 Jun 2028 | v7.0.0 | ISS; multimodal freight terminals |
+| 2 May 2028 | v6.1.0 | ISS |
+| 26 Jun 2028 | v7.0.0 | Multimodal freight terminals |
 | 21 Aug 2028 | v7.1.0 | TEL TSI update of June 2028 |
 
 In 2027: 1 x, 4 y and 21 z releases, and the release candidate. v5.0.0 comes 55 weeks after v4.0.0:
@@ -206,7 +207,7 @@ and four gaps of at least 14 weeks need 56.
 | `pick` | `earliest` | Slot in a window: `earliest`, `middle`, `latest`, `random` (with `seed`) |
 | `zShare` | `1` | Share of z slots that ship. Below 1, or with `random`, the counts show min–max over `runs` |
 | `domains` | 17 domains | `name`; one-off: `ready`, `due`; recurring: `months`, `from`, `release` (`x` or `y`), `lagMonths`; `note` |
-| `milestones` | v4.1.0–v7.0.0, v5.0.0-rc.1 | Fixed releases and release candidates: `version`, `on` (around), `by` (at the latest), `weeksBefore` (candidates), `domains` |
+| `milestones` | v4.1.0–v6.1.0, v5.0.0-rc.1 | Fixed releases and release candidates: `version`, `on` (around), `by` (at the latest), `weeksBefore` (candidates), `domains` |
 | `domainsPerX`, `queue` | `1`, `due` | New domains per major; queue order (`due` or `list`) |
 | `deadlines` | 7 deadlines | `date`, `label`, `kind` (`legal`, `programme`, `context`), `domains`, `roles`, `regulation`, `source`, `verified`, `leadWeeks` |
 | `deadlineLeadWeeks` | `0` | Weeks a release must ship before a deadline |

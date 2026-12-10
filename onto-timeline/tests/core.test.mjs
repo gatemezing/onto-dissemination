@@ -45,7 +45,7 @@ test('closure lines: ranges, single days and errors', () => {
   assert.deepEqual(errors.map(e => e.line), [4, 5]);
 });
 
-test('default roadmap: the fixed v4 releases, v5.0.0 in 2027, v6.0.0 and v7.0.0 by mid-2028, then the majors', () => {
+test('default roadmap: the fixed v4 releases, v5.0.0 in 2027, v6.0.0 and v6.1.0 by mid-2028, then the majors', () => {
   const r = T.simulate(DEFAULTS);
   assert.deepEqual(r.warnings, []);
   const rel = r.releases.map(x => [F(x.actual), x.type, x.version]);
@@ -60,9 +60,10 @@ test('default roadmap: the fixed v4 releases, v5.0.0 in 2027, v6.0.0 and v7.0.0 
     ['2027-09-20', 'y', '4.3.0', 'ERSAD'],
     ['2027-11-29', 'y', '4.4.0', 'RINF parameters 2026 + Temporary capacity restrictions'],
     ['2027-12-13', 'x', '5.0.0', 'Military mobility + Digital Automatic Coupler'],
-    // by 30 June 2028: the x cadence ships them on 20 March and 26 June, each with the next domain in the queue
+    // by 30 June 2028: v6.0.0 at the x cadence (20 March), with the next domain in the queue; v6.1.0 at the y
+    // cadence after it, 1 May moved to 2 May (Labour Day)
     ['2028-03-20', 'x', '6.0.0', 'TSI semantic annotation + REG+ registers'],
-    ['2028-06-26', 'x', '7.0.0', 'ISS + Multimodal freight terminals'],
+    ['2028-05-02', 'y', '6.1.0', 'ISS'],
   ]);
   assert.ok(r.milestones.every(m => m.status === 'on time'));
   assert.equal(r.milestones.length, 7);
@@ -84,6 +85,7 @@ test('default roadmap: the fixed v4 releases, v5.0.0 in 2027, v6.0.0 and v7.0.0 
   assert.deepEqual(r.domains.filter(d => d.status !== 'on time').map(d => [d.name, d.release]), [['Transmodel, NeTEx, SIRI', '4.2.0']]);
   assert.ok(!r.domains.some(d => d.name === 'Capacity regulation'));
   assert.equal(r.domains.find(d => d.name === 'ERSAD').releaseType, 'y');
+  assert.equal(r.domains.find(d => d.name === 'ISS').releaseType, 'y');
 });
 
 test('release candidates: before their release, on a working day, as drafts of their domains', () => {
