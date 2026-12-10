@@ -13,7 +13,7 @@ ERA; the new IRIs are proposals.
 
 | | |
 |---|---|
-| The model | [vocabulary/chg.ttl](vocabulary/chg.ttl) (14 new terms, everything else reused), [vocabulary/chg-concepts.ttl](vocabulary/chg-concepts.ttl) (4 concept schemes) |
+| The model | [vocabulary/chg.ttl](vocabulary/chg.ttl) (15 new terms, everything else reused), [vocabulary/chg-concepts.ttl](vocabulary/chg-concepts.ttl) (4 concept schemes) |
 | The source | [records/](records/): one YAML file per release. Structure: [mapping/release.schema.json](mapping/release.schema.json) |
 | The data | [data/changelog.ttl](data/changelog.ttl) and [data/CHANGELOG.md](data/CHANGELOG.md), built from the records by [scripts/changelog_records.py](scripts/changelog_records.py) through the mapping [mapping/context.jsonld](mapping/context.jsonld) |
 | The link from `ontology.ttl` | [examples/ontology-header.ttl](examples/ontology-header.ttl): `vann:changes` to the Turtle file of the version, built from the records |
@@ -112,7 +112,7 @@ release:v4.0.0 a prov:Entity , adms:Asset ;           # release: = the owl:versi
 | Where the change log is, from the ontology | `prov:has_provenance`, `prov:has_query_service` | PROV-AQ (annotation properties) |
 | A release that breaks the one before | `owl:incompatibleWith` | OWL 2 |
 
-### The 14 new terms, and why each is needed
+### The 15 new terms, and why each is needed
 
 | Term | Kind | Why no standard term fits |
 |---|---|---|
@@ -131,6 +131,10 @@ release:v4.0.0 a prov:Entity , adms:Asset ;           # release: = the owl:versi
 | `chg:affectedAnnotation` ⊑ `chg:affectedTerm` | annotation property | The ERA annotation property the change is about (`era:rinfIndex`, `era:usedInTelematics`) |
 | `chg:mentions` ⊑ `dct:references` | annotation property | Terms of other vocabularies (`xsd:decimal`, `sh:maxCount`) and ERA annotation properties (`era:rinfIndex`) the entry only refers to |
 | `chg:issue` ⊑ `rdfs:seeAlso` | annotation property | The issue or work item, public or internal |
+
+Each term states the vocabulary that defines it (`rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/>`)
+and the day it was added (`dct:created`): 5 December 2026 for all fifteen. A term added later takes the date
+of its addition; `tests/test_vocabulary.py` checks that none is missing.
 
 A change states each term it is about once, with the most specific of the four properties: `chg:affectedClass`
 for an `owl:Class`, `chg:affectedProperty` for an `owl:ObjectProperty` or `owl:DatatypeProperty`,
@@ -406,7 +410,7 @@ SHACL warnings on the change log: 3 (in `results/shacl-warnings.txt`):
 In v4.0.0 (CQ5): 204 changes, 85 of them to the build tooling only; 3 declared not backward compatible; 42 added, 113 changed (with renamed and moved), 4 deprecated, 20 removed, 33 fixed; 204 first published in a release candidate.
 2 of the declared ones are outside the build tooling (CQ4); CQ4 adds 5 renames and removals of terms that v4.0.0 no longer defines.
 Since v4.0.0 (CQ2): 0 rows: no release after v4.0.0 yet. Since v3.3.4: 1 release (v4.0.0), 204 changes (CQ2 counts a change once per area and type, CQ5 once).
-Since v3.3.4, by kind (CQ9; one term can have several change types): classes: 17 added, 13 changed, 5 renamed, 4 fixed, 3 removed, 2 moved; object and datatype properties: 39 changed, 31 added, 15 renamed, 11 removed, 7 fixed, 7 moved; annotation properties: 2 added, 1 changed.
+Since v3.3.4, by kind (CQ9; one term can have several change types): classes: 17 added, 13 changed, 5 renamed, 4 fixed, 3 removed, 2 moved; object and datatype properties: 39 changed, 31 added, 15 renamed, 11 removed, 7 moved, 7 fixed; annotation properties: 2 added, 1 changed.
 <!-- /results -->
 
 ## What the conversion found in `CHANGELOG.md`
