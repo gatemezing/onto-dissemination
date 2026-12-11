@@ -63,8 +63,15 @@
 # Declarations, so that the header stays in OWL 2 DL. The ERA ontology {{ v }} uses dcterms:modified and dcterms:source
 # as annotations too, and the others not at all.
 vann:changes a owl:AnnotationProperty .
-prov:has_provenance a owl:AnnotationProperty .
-prov:has_query_service a owl:AnnotationProperty .
+# prov:has_provenance and prov:has_query_service are in the PROV namespace: PROV-AQ adds them to it
+# (https://www.w3.org/TR/2013/NOTE-prov-aq-20130430/). W3C's files (https://www.w3.org/ns/prov.ttl, prov-aq.ttl)
+# declare them owl:ObjectProperty, but an ontology header holds annotations only, so the header declares them as
+# annotation properties. Do not load W3C's prov.ttl or prov-aq.ttl with the ontology: each term would then be
+# both kinds of property, outside OWL 2 DL. PROV-O (prov-o.ttl), whose terms the ontology uses, has neither.
+prov:has_provenance a owl:AnnotationProperty ;
+    rdfs:isDefinedBy <http://www.w3.org/ns/prov#> .
+prov:has_query_service a owl:AnnotationProperty ;
+    rdfs:isDefinedBy <http://www.w3.org/ns/prov#> .
 adms:versionNotes a owl:AnnotationProperty .
 dcterms:modified a owl:AnnotationProperty .
 dcterms:format a owl:AnnotationProperty .
