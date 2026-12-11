@@ -1,0 +1,22 @@
+{
+  "name": "onto-timeline-slides",
+  "private": true,
+  "version": "1.0.0",
+  "description": "onto-timeline: planning ERA ontology releases against the SPD and EU law, 2027-2030. Slidev deck and PowerPoint build from one data file",
+  "scripts": {
+    "dev": "slidev slides.md --open",
+    "build": "slidev build slides.md",
+    "export": "slidev export slides.md --output dist/onto-timeline-slides.pdf",
+    "pptx": "node build-pptx.cjs onto-timeline.pptx"
+  },
+  "dependencies": {
+    "@slidev/cli": "53.1.0",
+    "@slidev/theme-default": "0.25.0",
+    "vue": "3.5.45"
+  },
+  "devDependencies": {
+    "playwright-chromium": "1.49.1",
+    "pptxgenjs": "3.12.0"
+  },
+  "license": "EUPL-1.2"
+}

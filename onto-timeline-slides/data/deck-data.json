@@ -1,0 +1,586 @@
+{
+  "_about": "Shared by slides.md (Slidev) and build-pptx.cjs (PowerPoint). Figures from onto-timeline with its default settings (config.js) and SPD-CROSSCHECK.md, 10 December 2026.",
+  "meta": {
+    "title": "onto-timeline",
+    "subtitle": "Planning ERA ontology releases against the SPD and EU law, 2027–2030",
+    "author": "Ghislain Atemezing",
+    "org": "European Union Agency for Railways",
+    "date": "December 2026",
+    "footer": "onto-timeline · ERA ontology release roadmap",
+    "app": "https://gatemezing.github.io/onto-dissemination/onto-timeline/"
+  },
+  "colors": {
+    "navy": "00336E",
+    "blue": "004493",
+    "ink": "14213D",
+    "muted": "5E6678",
+    "subtle": "8D93A3",
+    "surface": "F2F4F8",
+    "stroke": "D9DDE6",
+    "white": "FFFFFF",
+    "x": "257DE0",
+    "y": "F47230",
+    "z": "00B894",
+    "closure": "E4E6EA",
+    "legal": "FFCC00",
+    "legalInk": "3D2E00",
+    "spd": "004493",
+    "spdInk": "FFFFFF",
+    "plan": "E5E7EB",
+    "planInk": "374151",
+    "met": "1C7A4C",
+    "late": "B3261E",
+    "check": "8A5A00"
+  },
+  "drivers": {
+    "legal": {
+      "label": "LEGAL",
+      "title": "An EU legal act",
+      "text": "A regulation requires the content or sets the date. The ontology must follow it."
+    },
+    "spd": {
+      "label": "SPD",
+      "title": "An SPD output",
+      "text": "An output of ERA's draft Single Programming Document 2027–2029. A 2027 output is due by 31 Dec 2027 unless the SPD gives a month; a 2027–2029 ambition by 31 Dec 2029."
+    },
+    "plan": {
+      "label": "PLAN",
+      "title": "Our own plan",
+      "text": "A target we set, an assumption, or work the SPD does not name. Useful, but nothing obliges it."
+    }
+  },
+  "status": {
+    "met": {
+      "label": "on time",
+      "icon": "✓"
+    },
+    "late": {
+      "label": "late",
+      "icon": "⚠"
+    },
+    "plan": {
+      "label": "plan date",
+      "icon": "◷"
+    },
+    "check": {
+      "label": "no date",
+      "icon": "?"
+    }
+  },
+  "legal": [
+    {
+      "domain": "TEL TSI XSD updates",
+      "drivers": [
+        "legal",
+        "spd"
+      ],
+      "basis": "Telematics TSI, Impl. Reg. (EU) 2026/253 †",
+      "date": "In force 2 Mar 2026; no dated obligation found for 2027–2030",
+      "ships": "v4.1.0 and v4.2.0 in 2027; then a y release 2 months after each June and December update",
+      "status": "met",
+      "statusText": "6 of 6 on time"
+    },
+    {
+      "domain": "Transmodel, NeTEx, SIRI",
+      "drivers": [
+        "legal",
+        "spd"
+      ],
+      "basis": "MMTIS, Del. Reg. (EU) 2024/490 †",
+      "date": "1 Dec 2028: dynamic travel data on the national access points",
+      "ships": "v4.2.0, 9 Aug 2027",
+      "status": "met",
+      "statusText": "69 weeks ahead"
+    },
+    {
+      "domain": "Temporary capacity restrictions",
+      "drivers": [
+        "legal",
+        "spd"
+      ],
+      "basis": "Telematics TSI with the TSI OPE",
+      "date": "No legal date; SPD 2027",
+      "ships": "v4.4.0, 29 Nov 2027",
+      "status": "met",
+      "statusText": "on time"
+    },
+    {
+      "domain": "RINF parameters 2026",
+      "drivers": [
+        "legal",
+        "spd"
+      ],
+      "basis": "RINF Reg. (EU) 2019/777, revised from ERA's 2026 recommendation",
+      "date": "No legal date; SPD 2027",
+      "ships": "v4.4.0, 29 Nov 2027",
+      "status": "met",
+      "statusText": "on time"
+    },
+    {
+      "domain": "Military mobility",
+      "drivers": [
+        "legal",
+        "spd",
+        "plan"
+      ],
+      "basis": "EVR adaptation; the regulation is pending",
+      "date": "None yet; end 2027 is our target",
+      "ships": "v5.0.0, 13 Dec 2027",
+      "status": "plan",
+      "statusText": "plan date"
+    }
+  ],
+  "spd2027": [
+    {
+      "domain": "Telematics ontology; location reference data",
+      "page": "p. 16, 40",
+      "due": "31 Dec 2027",
+      "ships": "v4.1.0, 8 Mar · v4.2.0, 9 Aug",
+      "drivers": [
+        "spd",
+        "legal"
+      ],
+      "status": "met"
+    },
+    {
+      "domain": "Transmodel, NeTEx, SIRI alignment",
+      "page": "p. 39",
+      "due": "“by July” (30 Jun)",
+      "ships": "v4.2.0, 9 Aug",
+      "drivers": [
+        "spd",
+        "legal"
+      ],
+      "status": "late",
+      "statusText": "6 weeks late"
+    },
+    {
+      "domain": "ERSAD: accessibility of infrastructure and rolling stock",
+      "page": "p. 15, 39",
+      "due": "31 Dec 2027",
+      "ships": "v4.3.0, 20 Sep",
+      "drivers": [
+        "spd"
+      ],
+      "status": "met"
+    },
+    {
+      "domain": "RINF+ parameters of Recommendation 2026",
+      "page": "p. 39",
+      "due": "31 Dec 2027",
+      "ships": "v4.4.0, 29 Nov",
+      "drivers": [
+        "spd",
+        "legal"
+      ],
+      "status": "met"
+    },
+    {
+      "domain": "Temporary capacity restrictions",
+      "page": "p. 40",
+      "due": "31 Dec 2027",
+      "ships": "v4.4.0, 29 Nov",
+      "drivers": [
+        "spd",
+        "legal"
+      ],
+      "status": "met"
+    },
+    {
+      "domain": "Digital Automatic Coupler: draft ontology",
+      "page": "p. 39",
+      "due": "31 Dec 2027",
+      "ships": "draft v5.0.0-rc.1, 15 Nov · v5.0.0, 13 Dec",
+      "drivers": [
+        "spd"
+      ],
+      "status": "met"
+    },
+    {
+      "domain": "ISS: pilots of the CSM ASLP service",
+      "page": "p. 48",
+      "due": "2027 (pilots)",
+      "ships": "ISS in v6.1.0, 2 May 2028 (our target: by 30 Jun 2028)",
+      "drivers": [
+        "spd",
+        "plan"
+      ],
+      "status": "plan"
+    },
+    {
+      "domain": "ERTMS blueprint reference",
+      "page": "p. 42",
+      "due": "2027; the plan gives no date",
+      "ships": "v11.0.0, Jul 2029",
+      "drivers": [
+        "spd"
+      ],
+      "status": "check"
+    }
+  ],
+  "ambitions": [
+    {
+      "domain": "TSI semantic annotation",
+      "page": "p. 16",
+      "due": "31 Dec 2029; TSI milestone 31 Dec 2028; our target 30 Jun 2028",
+      "ships": "v6.0.0, 20 Mar 2028",
+      "status": "met"
+    },
+    {
+      "domain": "REG+ registers: ERADIS, EVR, ERATV, OCR, VKM",
+      "page": "p. 16, 39",
+      "due": "31 Dec 2029",
+      "ships": "v6.0.0, 20 Mar 2028",
+      "status": "met"
+    },
+    {
+      "domain": "Multimodal freight terminals",
+      "page": "p. 16",
+      "due": "31 Dec 2029",
+      "ships": "v7.0.0, 26 Jun 2028",
+      "status": "met"
+    },
+    {
+      "domain": "Safety elements for future systems",
+      "page": "p. 16",
+      "due": "31 Dec 2029",
+      "ships": "v8.0.0, 2 Oct 2028",
+      "status": "met"
+    }
+  ],
+  "notMandated": [
+    {
+      "domain": "European Instructions",
+      "why": "The SPD does not name them. Closest: the TSI OPE revision and digital operational communication (p. 15, 38)",
+      "ships": "v10.0.0, Apr 2029"
+    },
+    {
+      "domain": "RINF parameters 2028",
+      "why": "Assumed by analogy with 2027 (the 2028 TSI package). Not in the SPD",
+      "ships": "v9.0.0, Jan 2029"
+    },
+    {
+      "domain": "Our own fixed dates",
+      "why": "v4.1.0 mid-March and v4.2.0 mid-August 2027; v5.0.0 by end 2027; v6.0.0 and v6.1.0 by 30 Jun 2028",
+      "ships": "all met"
+    }
+  ],
+  "deadlines": [
+    {
+      "date": "2026-03-02",
+      "short": "2 Mar 2026",
+      "label": "Telematics TSI in force",
+      "kind": "context",
+      "basis": "Impl. Reg. (EU) 2026/253 †",
+      "result": "before the plan starts",
+      "status": "ref"
+    },
+    {
+      "date": "2026-12-31",
+      "short": "31 Dec 2026",
+      "label": "TSI revision, 1st milestone",
+      "kind": "programme",
+      "basis": "EC request (SPD p. 13)",
+      "result": "reference",
+      "status": "ref"
+    },
+    {
+      "date": "2027-12-31",
+      "short": "31 Dec 2027",
+      "label": "Digital tools for capacity (Art. 66)",
+      "kind": "legal",
+      "basis": "Reg. (EU) 2026/1184",
+      "result": "reference: RINF, no ontology change",
+      "status": "ref"
+    },
+    {
+      "date": "2028-12-01",
+      "short": "1 Dec 2028",
+      "label": "MMTIS: dynamic travel data",
+      "kind": "legal",
+      "basis": "Del. Reg. (EU) 2024/490 †",
+      "needs": "Transmodel, NeTEx, SIRI",
+      "result": "met by v4.2.0, 69 weeks ahead",
+      "status": "met"
+    },
+    {
+      "date": "2028-12-31",
+      "short": "31 Dec 2028",
+      "label": "TSI revision, 2nd milestone",
+      "kind": "programme",
+      "basis": "EC request (SPD p. 13, 15)",
+      "needs": "TSI semantic annotation (assumed link)",
+      "result": "met by v6.0.0, 41 weeks ahead",
+      "status": "met"
+    },
+    {
+      "date": "2030-12-14",
+      "short": "14 Dec 2030",
+      "label": "RFC Reg. 913/2010 repealed",
+      "kind": "legal",
+      "basis": "Reg. (EU) 2026/1184, Art. 80, 81",
+      "result": "deprecate era:freightCorridor in v17.0.0, ~Mar 2031",
+      "status": "act"
+    },
+    {
+      "date": "2030-12-31",
+      "short": "31 Dec 2030",
+      "label": "ERTMS on the TEN-T core network",
+      "kind": "legal",
+      "basis": "Reg. (EU) 2024/1679 †",
+      "result": "reference for RINF",
+      "status": "ref"
+    }
+  ],
+  "deadlineKinds": {
+    "legal": "legal act",
+    "programme": "programme milestone",
+    "context": "for context"
+  },
+  "year2027": {
+    "counts": "1 x · 4 y · 21 z releases, 1 release candidate",
+    "closure": {
+      "from": "2027-12-23",
+      "to": "2027-12-31",
+      "label": "ERA closed 23–31 Dec"
+    },
+    "releases": [
+      {
+        "date": "2027-03-08",
+        "short": "8 Mar",
+        "version": "v4.1.0",
+        "type": "y",
+        "brings": [
+          "TEL TSI XSD updates"
+        ],
+        "drivers": [
+          "legal",
+          "spd"
+        ]
+      },
+      {
+        "date": "2027-08-09",
+        "short": "9 Aug",
+        "version": "v4.2.0",
+        "type": "y",
+        "brings": [
+          "TEL TSI XSD, June 2027",
+          "Transmodel, NeTEx, SIRI ⚠"
+        ],
+        "drivers": [
+          "legal",
+          "spd"
+        ]
+      },
+      {
+        "date": "2027-09-20",
+        "short": "20 Sep",
+        "version": "v4.3.0",
+        "type": "y",
+        "brings": [
+          "ERSAD"
+        ],
+        "drivers": [
+          "spd"
+        ]
+      },
+      {
+        "date": "2027-11-15",
+        "short": "15 Nov",
+        "version": "v5.0.0-rc.1",
+        "type": "rc",
+        "brings": [
+          "DAC draft"
+        ],
+        "drivers": [
+          "spd"
+        ]
+      },
+      {
+        "date": "2027-11-29",
+        "short": "29 Nov",
+        "version": "v4.4.0",
+        "type": "y",
+        "brings": [
+          "RINF parameters 2026",
+          "Temporary capacity restrictions"
+        ],
+        "drivers": [
+          "legal",
+          "spd"
+        ]
+      },
+      {
+        "date": "2027-12-13",
+        "short": "13 Dec",
+        "version": "v5.0.0",
+        "type": "x",
+        "brings": [
+          "Military mobility",
+          "Digital Automatic Coupler"
+        ],
+        "drivers": [
+          "legal",
+          "spd"
+        ]
+      }
+    ]
+  },
+  "year2028": {
+    "counts": "3 x · 4 y · 19 z releases",
+    "releases": [
+      {
+        "date": "2028-02-21",
+        "short": "21 Feb",
+        "version": "v5.1.0",
+        "type": "y",
+        "brings": [
+          "TEL TSI update of Dec 2027"
+        ],
+        "drivers": [
+          "legal",
+          "spd"
+        ]
+      },
+      {
+        "date": "2028-03-20",
+        "short": "20 Mar",
+        "version": "v6.0.0",
+        "type": "x",
+        "brings": [
+          "TSI semantic annotation",
+          "REG+ registers"
+        ],
+        "drivers": [
+          "spd"
+        ]
+      },
+      {
+        "date": "2028-05-02",
+        "short": "2 May",
+        "version": "v6.1.0",
+        "type": "y",
+        "brings": [
+          "ISS"
+        ],
+        "drivers": [
+          "spd",
+          "plan"
+        ]
+      },
+      {
+        "date": "2028-06-26",
+        "short": "26 Jun",
+        "version": "v7.0.0",
+        "type": "x",
+        "brings": [
+          "Multimodal freight terminals"
+        ],
+        "drivers": [
+          "spd"
+        ]
+      },
+      {
+        "date": "2028-08-21",
+        "short": "21 Aug",
+        "version": "v7.1.0",
+        "type": "y",
+        "brings": [
+          "TEL TSI update of Jun 2028"
+        ],
+        "drivers": [
+          "legal",
+          "spd"
+        ]
+      },
+      {
+        "date": "2028-10-02",
+        "short": "2 Oct",
+        "version": "v8.0.0",
+        "type": "x",
+        "brings": [
+          "Safety elements, future systems"
+        ],
+        "drivers": [
+          "spd"
+        ]
+      }
+    ],
+    "deadlines": [
+      {
+        "date": "2028-12-01",
+        "short": "1 Dec",
+        "label": "MMTIS ✓",
+        "kind": "legal"
+      },
+      {
+        "date": "2028-12-31",
+        "short": "31 Dec",
+        "label": "TSI milestone ✓",
+        "kind": "programme"
+      }
+    ]
+  },
+  "stats": [
+    {
+      "value": "2 of 2",
+      "label": "dated obligations that need a domain are met",
+      "detail": "MMTIS 69 weeks ahead; TSI milestone 41 weeks ahead",
+      "tone": "met"
+    },
+    {
+      "value": "6 of 6",
+      "label": "TEL TSI updates ship on time",
+      "detail": "Dec 2027 to Jun 2030, each 2 months after publication",
+      "tone": "met"
+    },
+    {
+      "value": "1",
+      "label": "SPD output for 2027 is late",
+      "detail": "Transmodel, NeTEx, SIRI: v4.2.0 is 6 weeks after “by July”",
+      "tone": "late"
+    },
+    {
+      "value": "0",
+      "label": "trains of slack for v5.0.0",
+      "detail": "13 Dec is the last train of 2027; one slip means 3 Jan 2028",
+      "tone": "late"
+    }
+  ],
+  "decide": [
+    {
+      "title": "Transmodel, NeTEx, SIRI",
+      "text": "Move it to an earlier release, or record that the SPD output slips to August. MMTIS is met either way."
+    },
+    {
+      "title": "v5.0.0 by end 2027",
+      "text": "If that date is hard, plan v5.0.0 earlier: one slipped train puts it on 3 January 2028."
+    },
+    {
+      "title": "The DAC ships twice",
+      "text": "Draft in v5.0.0-rc.1, then in v5.0.0. To keep it a draft until 2028, give it a 2028 ready date: it ships in v6.0.0."
+    },
+    {
+      "title": "Give dates to two domains",
+      "text": "European Instructions and the ERTMS blueprint have none, so they come last: April and July 2029."
+    }
+  ],
+  "check": [
+    {
+      "title": "Three legal dates (†)",
+      "text": "Telematics TSI, MMTIS 1 Dec 2028 and TEN-T 2030 come from secondary sources: check them against the legal text."
+    },
+    {
+      "title": "Military mobility",
+      "text": "The SPD gives no date (pending the regulation). Check the EVR changes once the regulation is adopted."
+    },
+    {
+      "title": "Digital timetable project",
+      "text": "Confirm its ontology outputs: the SPD does not list them."
+    },
+    {
+      "title": "era:freightCorridor",
+      "text": "Deprecate it in v17.0.0 (~March 2031), the first major after the 2030 repeal; add a scope note now."
+    }
+  ]
+}
