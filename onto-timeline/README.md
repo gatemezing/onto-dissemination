@@ -1,6 +1,6 @@
 # onto-timeline: a release roadmap simulator for the ERA ontology
 
-**Live:** https://gatemezing.github.io/onto-dissemination/onto-timeline/
+**Live:** https://gatemezing.github.io/onto-dissemination/onto-timeline/ · **Slides:** https://gatemezing.github.io/onto-dissemination/onto-timeline-slides/
 
 Or open [`index.html`](index.html) in a browser. It works from the file system as well as from a web
 server, and it needs no build or network access. Pick a year to see its roadmap as a timeline.
