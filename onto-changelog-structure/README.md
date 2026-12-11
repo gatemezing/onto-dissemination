@@ -109,7 +109,7 @@ release:v4.0.0 a prov:Entity , adms:Asset ;           # release: = the owl:versi
 | What happened, when | `prov:Activity`, `dct:date` | PROV-O, DCTERMS |
 | The original text, the grouping | `dct:description`, `dct:isPartOf` | DCTERMS |
 | Controlled values | `skos:Concept` in four schemes | SKOS |
-| Where the change log is, from the ontology | `prov:has_provenance`, `prov:has_query_service` | PROV-AQ (annotation properties) |
+| Where the change log is, from the ontology | `prov:has_provenance`, `prov:has_query_service` | PROV-AQ, in the PROV namespace (annotation properties in the header) |
 | A release that breaks the one before | `owl:incompatibleWith` | OWL 2 |
 
 ### The 15 new terms, and why each is needed
@@ -301,7 +301,7 @@ On every change to this folder, [the workflow](../.github/workflows/changelog-re
 2. every output is what they build: the graph is compared as triples (so rdflib's formatting does not matter),
    and the other files byte for byte;
 3. on a pull request, `--since` the base branch's `changelog.ttl`: no released change set or change loses its IRI;
-4. the 28 tests in [tests/test_records.py](tests/test_records.py) run.
+4. the 30 tests in [tests/](tests/) run.
 
 For a release tag, two more checks:
 - `--release vX.Y.Z`: the record has its date, and it is the newest;
@@ -357,6 +357,10 @@ See [examples/ontology-header.ttl](examples/ontology-header.ttl). In short:
   The same file is what ERA-Onto loads as `graph/changelog`, which `prov:has_query_service` points to. A
   persistent IRI that redirects to it would be better still (open question 3).
 - **`prov:has_provenance` (PROV-AQ) points to the same file**, for clients that follow provenance links.
+  PROV-AQ adds `prov:has_provenance` and `prov:has_query_service` to the PROV namespace, and W3C's
+  [`prov.ttl`](https://www.w3.org/ns/prov.ttl) declares them `owl:ObjectProperty`. An ontology header holds
+  annotations only, so the header declares them as annotation properties. It stays in OWL 2 DL as long as W3C's
+  `prov.ttl` or `prov-aq.ttl` is not loaded with it; PROV-O (`prov-o.ttl`) does not declare them.
 - **`check --ontology` verifies the link at each release tag.**
 
 - **Linked, not imported.** With `owl:imports`, a reasoner would load about 380 activities as individuals,
@@ -387,6 +391,7 @@ See [examples/ontology-header.ttl](examples/ontology-header.ttl). In short:
 | OWL 2 DL profile: the proposed ontology header | pass |
 | OWL 2 DL profile: the change log and header add no violation to the ERA ontology v4.0.0 | pass (ERA v4.0.0 alone: 3733 violations; with the change log: 3724) |
 | HermiT: vocabulary + concepts + change log are consistent | pass |
+| Openllet: vocabulary + concepts + change log are consistent | pass |
 
 SHACL warnings on the change log: 3 (in `results/shacl-warnings.txt`):
 
@@ -527,8 +532,8 @@ pip install -r requirements.txt                   # rdflib, pyshacl, PyYAML, jso
 python3 -I scripts/changelog_records.py fetch     # the ERA files at v4.0.0 into .sources/: ontology, shapes, code lists
 python3 -I scripts/changelog_records.py build     # records/ -> data/changelog.ttl, data/CHANGELOG.md, examples/ontology-header.ttl, the viewer
 python3 -I scripts/changelog_records.py check     # the same, comparing instead of writing (what CI runs)
-python3 -m pytest -q tests                        # the 28 tests
-python3 scripts/check.py                          # syntax, SHACL, OWL 2 DL profile, HermiT, the CQs -> results/, this README
+python3 -m pytest -q tests                        # the 30 tests
+python3 scripts/check.py                          # syntax, SHACL, OWL 2 DL profile, HermiT, Openllet, the CQs -> results/, this README
 python3 scripts/viewer_check.py                   # the viewer in a headless browser
 ```
 
@@ -539,5 +544,8 @@ python3 -I scripts/build_changelog.py             # what the conversion finds ->
 python3 -I scripts/changelog_records.py migrate   # CHANGELOG.md -> records/: the bootstrap, run once
 ```
 
-`scripts/check.py` also needs Java 17+ and [ROBOT](https://robot.obolibrary.org/) (`ROBOT_JAR`, default
-`~/robot/robot.jar`). The viewer check needs Playwright. `build_changelog.py --ref` reads another tag or branch.
+`scripts/check.py` also needs Java 17+, [ROBOT](https://robot.obolibrary.org/) (`ROBOT_JAR`, default
+`~/robot/robot.jar`) and, for the second reasoner, Maven: it resolves [Openllet](https://github.com/Galigator/openllet)
+2.6.5 from [scripts/openllet/pom.xml](scripts/openllet/pom.xml) once and keeps the classpath in `.sources/`. Without
+Maven, set `OPENLLET_CP` to a classpath that holds `openllet-cli`. The viewer check needs Playwright.
+`build_changelog.py --ref` reads another tag or branch.

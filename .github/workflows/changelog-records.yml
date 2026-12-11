@@ -8,7 +8,7 @@ name: Change log records
 #   3. on a pull request, no change set or change of a released version loses its IRI (--since the base);
 #   4. the tests: the records build the graph the Markdown converter builds, the generated CHANGELOG.md
 #      reads back, the shapes hold, and a release in preparation builds.
-# The OWL checks (ROBOT, HermiT) need Java and ROBOT: run scripts/check.py by hand before a release.
+# The OWL checks (ROBOT, HermiT, Openllet) need Java, ROBOT and Maven: run scripts/check.py by hand before a release.
 
 on:
   pull_request:
