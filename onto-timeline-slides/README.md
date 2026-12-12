@@ -1,6 +1,6 @@
 # onto-timeline slides
 
-A 14-slide introduction to [onto-timeline](../onto-timeline/), the ERA ontology release roadmap simulator, and to the
+A 16-slide introduction to [onto-timeline](../onto-timeline/), the ERA ontology release roadmap simulator, and to the
 domains it must place: which are mandatory because of ERA's draft Single Programming Document 2027–2029 (SPD), which
 because of EU law, and which are our own plan. The ERA logo is top left on every slide.
 
@@ -32,6 +32,7 @@ Every domain carries one or more badges:
 The figures (release dates, margins, counts) come from the simulation with the default settings of
 [`../onto-timeline/config.js`](../onto-timeline/config.js), and the SPD mapping from
 [`../onto-timeline/SPD-CROSSCHECK.md`](../onto-timeline/SPD-CROSSCHECK.md), as of 10 December 2026. When the plan
-changes, update `deck-data.json` from the app and rebuild. `public/assets/roadmap-2027.png` is a screenshot of the app.
+changes, update `deck-data.json` from the app and rebuild. `public/assets/roadmap-2027.png`, `roadmap-2028.png` and `roadmap-2029.png` are
+screenshots of the app's roadmap card for each year (light theme, resized to 1600 px wide).
 
 Dates marked † come from secondary sources and are still to be checked against the legal text.

@@ -381,7 +381,30 @@ pres.addSection({ title: 'The plan' });
     fontSize: 14, color: K.ink, margin: [6, 16, 6, 16], valign: 'middle' });
 }
 
-// ---------- 12. results ----------
+// ---------- 12–13. the app's roadmap for 2028 and 2029 ----------
+for (const r of D.roadmaps) {
+  const s = content('The plan', r.title, r.notes);
+  const h = 5.55, w = h * r.size[0] / r.size[1];
+  const img = path.join(__dirname, 'public/assets', r.image);
+  s.addImage({ path: img, x: M, y: 1.2, w, h, altText: r.alt });
+  s.addShape(S.RECTANGLE, { x: M, y: 1.2, w, h, fill: { type: 'none' }, line: { color: K.stroke, width: 0.75 } });
+  const rx = M + w + 0.4, rw = W - M - rx, tw = rw - 0.5;
+  const lines = (t) => Math.ceil(t.length / Math.floor(tw * 72 / 5.5));   // 13 pt Calibri, about 5.5 pt a character
+  let y = 1.25;
+  for (const p of r.points) {
+    if (p.glyph === 'legal') deadlineMark(s, 'legal', rx + 0.18, y + 0.17, 0.28);
+    else glyph(s, p.glyph, rx + 0.18, y + 0.16, 0.3);
+    s.addText(p.head, box({ x: rx + 0.5, y, w: tw, h: 0.32, fontSize: 15, bold: true, color: C.text2 }));
+    const bh = lines(p.text) * 0.22 + 0.06;
+    s.addText(p.text, box({ x: rx + 0.5, y: y + 0.34, w: tw, h: bh, fontSize: 13, color: K.ink }));
+    y += 0.34 + bh;
+    if (p.drivers) { let bx = rx + 0.5; for (const k of p.drivers) bx = badge(s, k, bx, y + 0.02, 0.7); y += 0.32; }
+    y += 0.12;
+  }
+  s.addText(r.counts + '.', box({ x: rx + 0.5, y, w: tw, h: 0.3, fontSize: 13, color: K.muted }));
+}
+
+// ---------- 14. results ----------
 {
   const s = content('The plan', 'What the plan delivers',
     'Four figures. The dated obligations that need a domain are met. The TEL TSI updates all ship on time. One SPD output for 2027 is late: Transmodel. And v5.0.0 has no slack at all. ' +
@@ -398,7 +421,7 @@ pres.addSection({ title: 'The plan' });
     box({ x: M, y: 5.65, w: W - 2 * M, h: 0.7, fontSize: 16, color: K.muted }));
 }
 
-// ---------- 13. decisions ----------
+// ---------- 15. decisions ----------
 pres.addSection({ title: 'Next steps' });
 {
   const s = content('Next steps', 'Decisions and checks',
@@ -417,7 +440,7 @@ pres.addSection({ title: 'Next steps' });
   });
 }
 
-// ---------- 14. try it ----------
+// ---------- 16. try it ----------
 {
   const s = content('Next steps', 'Try it, and change it',
     'The app needs no install: open the link, pick a year, change a rule. Copy link shares the settings as a URL. ' +

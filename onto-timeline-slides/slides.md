@@ -202,6 +202,32 @@ From December 2027, each TEL TSI XSD update, published in June and December, shi
 
 ---
 
+# 2028 in the app: each domain before its due date
+
+<div class="grid gap-5" style="grid-template-columns: 540px 1fr;">
+  <img src="/assets/roadmap-2028.png" style="width: 540px; border: 1px solid #D9DDE6;" alt="The onto-timeline roadmap for 2028: three majors, four y releases, the domain lanes and two deadlines met" />
+  <RoadmapNotes year="2028" />
+</div>
+
+<!--
+The app, set to 2028. The two ringed releases are fixed: v6.0.0 brings TSI semantic annotation and the REG+ registers in March, and v6.1.0 brings ISS in May, both before the due tick at the end of June. The dashed boxes are the TEL TSI updates, from publication to the y release two months later. The green triangles in December are MMTIS and the TSI milestone, both met.
+-->
+
+---
+
+# 2029: RINF parameters 2028, then the domains without a date
+
+<div class="grid gap-5" style="grid-template-columns: 540px 1fr;">
+  <img src="/assets/roadmap-2029.png" style="width: 540px; border: 1px solid #D9DDE6;" alt="The onto-timeline roadmap for 2029: four majors, four y releases and the last three domains" />
+  <RoadmapNotes year="2029" />
+</div>
+
+<!--
+The app, set to 2029. RINF parameters 2028 is ready on 1 January and ships in v9.0.0. European Instructions and the ERTMS blueprint have no date, so they come last: v10.0.0 in April and v11.0.0 in July. After that the queue is empty: v12.0.0 brings no new domain. The red ticks at the end of the year are due dates of domains that have already shipped.
+-->
+
+---
+
 # What the plan delivers
 
 <StatCards />

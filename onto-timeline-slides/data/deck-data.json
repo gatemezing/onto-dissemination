@@ -521,6 +521,105 @@
       }
     ]
   },
+  "roadmaps": [
+    {
+      "year": "2028",
+      "image": "roadmap-2028.png",
+      "size": [
+        1600,
+        1275
+      ],
+      "title": "2028 in the app: each domain before its due date",
+      "alt": "The onto-timeline roadmap for 2028: three majors, four y releases, the domain lanes and two deadlines met",
+      "points": [
+        {
+          "glyph": "x",
+          "head": "Fixed releases, ringed",
+          "text": "v6.0.0 (20 Mar): TSI semantic annotation and REG+ registers. v6.1.0 (2 May): ISS. Both before the due tick at the end of June.",
+          "drivers": [
+            "spd",
+            "plan"
+          ]
+        },
+        {
+          "glyph": "y",
+          "head": "TEL TSI updates",
+          "text": "Each dashed box runs from a publication to its y release two months later: v5.1.0 (21 Feb), v7.1.0 (21 Aug).",
+          "drivers": [
+            "legal",
+            "spd"
+          ]
+        },
+        {
+          "glyph": "x",
+          "head": "Two more majors",
+          "text": "v7.0.0 (26 Jun): multimodal freight terminals. v8.0.0 (2 Oct): safety elements, future systems.",
+          "drivers": [
+            "spd"
+          ]
+        },
+        {
+          "glyph": "legal",
+          "head": "Deadlines met",
+          "text": "MMTIS dynamic travel data (1 Dec) and the TSI revision milestone (31 Dec), both met."
+        }
+      ],
+      "counts": "3 x · 4 y · 19 z releases",
+      "notes": "The app, set to 2028. The two ringed releases are fixed: v6.0.0 brings TSI semantic annotation and the REG+ registers in March, and v6.1.0 brings ISS in May, both before the due tick at the end of June. The dashed boxes are the TEL TSI updates, from publication to the y release two months later. The green triangles in December are MMTIS and the TSI milestone, both met."
+    },
+    {
+      "year": "2029",
+      "image": "roadmap-2029.png",
+      "size": [
+        1600,
+        1274
+      ],
+      "title": "2029: RINF parameters 2028, then the domains without a date",
+      "alt": "The onto-timeline roadmap for 2029: four majors, four y releases and the last three domains",
+      "points": [
+        {
+          "glyph": "x",
+          "head": "v9.0.0, 8 Jan: RINF parameters 2028",
+          "text": "Assumed by analogy with 2027; not in the SPD.",
+          "drivers": [
+            "plan"
+          ]
+        },
+        {
+          "glyph": "x",
+          "head": "v10.0.0, 16 Apr: European Instructions",
+          "text": "No date, not in the SPD: after the dated domains.",
+          "drivers": [
+            "plan"
+          ]
+        },
+        {
+          "glyph": "x",
+          "head": "v11.0.0, 23 Jul: ERTMS blueprint",
+          "text": "A 2027 SPD output with no date in the plan.",
+          "drivers": [
+            "spd"
+          ]
+        },
+        {
+          "glyph": "y",
+          "head": "TEL TSI updates",
+          "text": "v9.1.0 (19 Feb) and v11.1.0 (20 Aug).",
+          "drivers": [
+            "legal",
+            "spd"
+          ]
+        },
+        {
+          "glyph": "x",
+          "head": "Then the queue is empty",
+          "text": "v12.0.0 (29 Oct) brings no new domain. The red ticks on 31 December are due dates, all met."
+        }
+      ],
+      "counts": "4 x · 4 y · 17 z releases",
+      "notes": "The app, set to 2029. RINF parameters 2028 is ready on 1 January and ships in v9.0.0. European Instructions and the ERTMS blueprint have no date, so they come last: v10.0.0 in April and v11.0.0 in July. After that the queue is empty: v12.0.0 brings no new domain. The red ticks at the end of the year are due dates of domains that have already shipped."
+    }
+  ],
   "stats": [
     {
       "value": "2 of 2",
