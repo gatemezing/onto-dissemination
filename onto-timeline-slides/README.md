@@ -4,6 +4,11 @@ A 14-slide introduction to [onto-timeline](../onto-timeline/), the ERA ontology 
 domains it must place: which are mandatory because of ERA's draft Single Programming Document 2027–2029 (SPD), which
 because of EU law, and which are our own plan. The ERA logo is top left on every slide.
 
+**Live:** https://gatemezing.github.io/onto-dissemination/onto-timeline-slides/ (a slide: `#/5`), and the PowerPoint
+version at https://gatemezing.github.io/onto-dissemination/onto-timeline-slides/onto-timeline.pptx. The Pages workflow
+builds the Slidev deck and copies the committed `onto-timeline.pptx`: after a change, run `npm run pptx` and commit
+the file.
+
 The deck comes in two formats built from one data file, [`data/deck-data.json`](data/deck-data.json):
 
 | Format | Source | Build |

@@ -35,6 +35,7 @@ on:
       - 'carto-rinf-open-data-slides/**'
       - 'etcs-review/**'
       - 'era-ontology-webinar-intro/**'
+      - 'onto-timeline-slides/**'
       - 'onto-changelog-structure/ontology-changes.html'
       - 'onto-timeline/index.html'
       - 'onto-timeline/*.js'
@@ -120,6 +121,7 @@ jobs:
             kgswc-2026-slides/package-lock.json
             carto-rinf-open-data-slides/package-lock.json
             etcs-review/package-lock.json
+            onto-timeline-slides/package-lock.json
 
       - name: Build the KGSWC 2026 slides
         working-directory: kgswc-2026-slides
@@ -152,6 +154,17 @@ jobs:
         run: |
           npm ci --omit=dev
           npx slidev build slides.md --base /onto-dissemination/era-ontology-webinar-intro/ --out ../_site/era-ontology-webinar-intro
+
+      # The onto-timeline deck under /onto-timeline-slides/, next to the simulator it presents, with its
+      # PowerPoint version for download (onto-timeline.pptx is built locally: npm run pptx).
+      - name: Build the onto-timeline slides
+        working-directory: onto-timeline-slides
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm ci --omit=dev
+          npx slidev build slides.md --base /onto-dissemination/onto-timeline-slides/ --out ../_site/onto-timeline-slides
+          cp onto-timeline.pptx ../_site/onto-timeline-slides/onto-timeline.pptx
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
