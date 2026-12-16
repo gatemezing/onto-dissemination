@@ -94,11 +94,16 @@ def main():
             pg.screenshot(path=str(a.screenshots / "viewer-term.png"))
         pg.keyboard.press("Escape")
 
-        pg.click(f"#quick button:has-text('In {latest['tag']}')")
+        # the newest release that had release candidates: a patch release, such as v4.0.1, usually has none
+        stable = sorted((v for v in data["versions"] if v["type"] != "release-candidate"), key=lambda v: v["date"])
+        rc_rel = [v for v in stable if any(s["version"] == v["tag"] and s["rc"] for s in data["sets"])][-1]
+        prev = stable[stable.index(rc_rel) - 1]["tag"]
+        pg.goto(url + f"#from={prev}&to={rc_rel['tag']}")
+        pg.wait_for_selector(".card")
         pg.check("#withRC")
-        rcs = {c["rc"] for c in data["sets"] if c["version"] == latest["tag"] and c["rc"]}
+        rcs = {c["rc"] for c in data["sets"] if c["version"] == rc_rel["tag"] and c["rc"]}
         heads = pg.locator("#results .version h2").all_inner_texts()
-        check("with release candidates, the latest release is split by candidate",
+        check(f"with release candidates, {rc_rel['tag']} is split by candidate",
               len(heads) == len(rcs) and all("-rc." in h for h in heads), "; ".join(h[:20] for h in heads))
         pg.uncheck("#withRC")
 

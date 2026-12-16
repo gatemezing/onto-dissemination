@@ -61,10 +61,11 @@ def errors_of(records):
 # ------------------------------------------------------------------------------------------- the records
 
 
-def test_the_records_are_valid(records):
+def test_the_records_are_valid(records, from_markdown):
     errors, _, ok = cr.validate(records, cr.context())
     assert errors == []
-    assert len(ok) == len(records) == 18
+    src, _ = from_markdown
+    assert len(ok) == len(records) == len(_parsed(src["changelog"])[0])    # one per release of CHANGELOG.md at the pin
 
 
 def test_dates_stay_strings():
@@ -159,7 +160,7 @@ def test_changelog_md_is_a_drop_in_replacement(records, from_markdown):
 
 def test_the_outputs_are_what_the_records_build(records, era):
     a = argparse.Namespace(**{k: v for k, v in cr.DEFAULTS.items() if k != "records"})
-    _, _, out = cr.build_all(a, records, *era, "v4.0.0")
+    _, _, out = cr.build_all(a, records, *era, b.PINNED_REF)
     for path, (kind, text) in out.items():
         current = path.read_text(encoding="utf-8")
         assert (cr.same_graph(current, text) if kind == "graph" else current == text), f"{path.name}: run `changelog_records.py build`"
@@ -194,44 +195,51 @@ def test_the_change_log_conforms_to_its_shapes(built):
 # ------------------------------------------------------------------------------------------- the header link
 
 
-def test_the_header_links_the_turtle_file_of_its_version(built):
+def test_the_header_links_the_turtle_file_of_its_version(built, records):
     resolver, _ = built
     header = Graph().parse(cr.DEFAULTS["header"])
-    ttl = URIRef(cr.PUBLISHED_TTL.format(version="v4.0.0"))
+    ttl = URIRef(cr.PUBLISHED_TTL.format(version=cr.newest_released(records)))
     assert (URIRef(b.ERA), cr.VANN.changes, ttl) in header
     assert cr.ontology_problems(header, resolver) == []
 
 
-def test_the_published_v4_header_does_not_link_it_yet(built, era):
+def test_the_published_header_does_not_link_it_yet(built, era):
     resolver, _ = built
-    problems = cr.ontology_problems(era[0].onto, resolver)    # ontology.ttl of v4.0.0, as ERA published it
+    problems = cr.ontology_problems(era[0].onto, resolver)    # ontology.ttl at the pinned tag, as ERA published it
     assert len(problems) == 1 and "does not link its change log" in problems[0]
 
 # ------------------------------------------------------------------------------------------- the next release
 
 
+def next_patch(version):
+    major, minor, patch = (int(x) for x in version[1:].split("."))
+    return f"v{major}.{minor}.{patch + 1}"
+
+
 def test_a_release_being_prepared(records, era):
     """Between two releases the records hold the next version without a date: it builds, it conforms, and it is
     not taken for a release."""
-    nxt = {"version": "v4.0.1", "change_sets": [{"revision": "2026-12-04", "changes": [
+    last = cr.newest_released(records)
+    tag = next_patch(last)
+    nxt = {"version": tag, "change_sets": [{"revision": "2026-12-04", "changes": [
         {"text": "Fixed the range of `era:rbcID`.", "type": ["fixed"], "components": ["ontology"], "areas": ["rinf"],
          "terms": ["era:rbcID"]}]}]}
-    recs = records + [(cr.DEFAULTS["records"] / "v4.0.1.yaml", nxt)]
+    recs = records + [(cr.DEFAULTS["records"] / f"{tag}.yaml", nxt)]
     assert errors_of(recs) == []
     r = resolve(recs, era)
     g = cr.graph_of(r)
-    v = URIRef(r.version_iri("v4.0.1"))
+    v = URIRef(r.version_iri(tag))
     assert (v, ADMS_STATUS, URIRef(cr.UNDER_DEVELOPMENT)) in g and (v, b.DCT.issued, None) not in g
-    assert (v, b.DCAT.previousVersion, URIRef(r.version_iri("v4.0.0"))) in g
+    assert (v, b.DCAT.previousVersion, URIRef(r.version_iri(last))) in g
     shapes = Graph().parse(HERE / "shapes" / "changelog-shapes.ttl")
     conforms, report, text = pyshacl.validate(g, shacl_graph=shapes, advanced=True, allow_warnings=True)
     assert not list(report.subjects(URIRef("http://www.w3.org/ns/shacl#resultSeverity"),
                                     URIRef("http://www.w3.org/ns/shacl#Violation"))), text
     md = cr.markdown_of(recs)
-    assert "## [v4.0.1] - Unreleased\n\n### Revision 2026-12-04\n\n- Fixed the range of `era:rbcID`.\n" in md
-    assert '"v4.0.0"' in cr.header_of(r)                    # the header is the newest release's
-    assert cr.release_problems(r, "v4.0.1") == ["v4.0.1: the record has no release date (issued)"]
-    assert cr.release_problems(r, "v4.0.0") == ["v4.0.0: not the newest version in the records (v4.0.1)"]
+    assert f"## [{tag}] - Unreleased\n\n### Revision 2026-12-04\n\n- Fixed the range of `era:rbcID`.\n" in md
+    assert f'"{last}"' in cr.header_of(r)                   # the header is the newest release's
+    assert cr.release_problems(r, tag) == [f"{tag}: the record has no release date (issued)"]
+    assert cr.release_problems(r, last) == [f"{last}: not the newest version in the records ({tag})"]
 
 
 def test_a_breaking_change_says_so_in_changelog_md():
@@ -253,3 +261,66 @@ def test_a_published_change_keeps_its_iri(records, era, built):
     assert len(problems) == 1 and f"give it `id: {old_id}`" in problems[0]
     c["id"] = old_id
     assert cr.since_problems(published, cr.graph_of(resolve(recs, era))) == []
+
+# ------------------------------------------------------------------------------------------- a release in PROD
+
+
+def _answer(*rows):
+    return {"results": {"bindings": [{k: {"type": "literal" if k == "info" else "uri", "value": v} for k, v in r.items()}
+                                     for r in rows]}}
+
+
+def test_the_release_prod_serves_is_read_from_its_header():
+    iri = str(b.version_iri("v4.0.1"))
+    got = cr.prod_release_of(_answer({"info": "v4.0.1", "iri": iri, "prior": str(b.version_iri("v4.0.0"))}))
+    assert got == {"version": "v4.0.1", "version_iri": iri, "prior_version": str(b.version_iri("v4.0.0"))}
+    for rows, expected in [
+        ([], "0 owl:versionInfo values"),
+        ([{"info": "v4.0.1", "iri": iri}, {"info": "v4.0.0", "iri": iri}], "2 owl:versionInfo values"),
+        ([{"info": "4.0.1", "iri": iri}], "not a release tag"),
+        ([{"info": "v4.0.0", "iri": str(b.version_iri("v4.0.0-rc.4"))}], "but owl:versionIRI is"),   # UAT, 14 Nov 2026
+        ([{"info": "v4.0.1"}], "owl:versionIRI is missing"),
+    ]:
+        with pytest.raises(ValueError, match=expected):
+            cr.prod_release_of(_answer(*rows))
+
+
+def test_what_a_release_in_prod_means_for_the_records(records):
+    last = cr.newest_released(records)
+    assert cr.prod_state(last, records) == "up to date"
+    assert cr.prod_state(next_patch(last), records) == "new"
+    prepared = records + [(cr.DEFAULTS["records"] / f"{next_patch(last)}.yaml", {"version": next_patch(last)})]
+    assert cr.prod_state(next_patch(last), prepared) == "in preparation"
+    assert cr.newest_released(prepared) == last
+
+
+def test_an_update_adds_only_the_releases_without_a_record(records, from_markdown):
+    """What `prod --update` adds when the newest release has no record: that release alone, with the entries of
+    CHANGELOG.md, valid with the others. The records already there are not touched."""
+    src, _ = from_markdown
+    migrated, _ = cr.migrated_records(src)
+    last = cr.newest_released(records)
+    before = [(f, r) for f, r in records if r["version"] != last]
+    added = cr.missing_records(migrated, before)
+    assert [v for v, _ in added] == [last]
+    texts = lambda r: [c["text"] for s in r.get("change_sets", []) for c in s["changes"]]
+    assert texts(added[0][1]) == texts(dict(records)[cr.DEFAULTS["records"] / f"{last}.yaml"])
+    assert errors_of(before + [(cr.DEFAULTS["records"] / f"{last}.yaml", added[0][1])]) == []
+    assert cr.missing_records(migrated, records) == []
+    assert cr.entry_differences({r["version"]: r for _, r in records}, migrated) == []
+
+
+def test_new_prefixes_come_from_the_release_and_never_capture_a_value():
+    ctx = cr.context()
+    rec = {"version": "v9.0.0", "change_sets": [{"changes": [
+        {"text": "x", "terms": ["era-new:A", "era:rbcID", "rinf:B", "era-none:C"], "mentions": ["xsd:string"]}]}]}
+    add, problems = cr.new_prefixes([("v9.0.0", rec)], ctx, {"era-new": "http://data.europa.eu/949/concepts/new/",
+                                                            "rinf": "http://data.europa.eu/949/rinf/"})
+    assert add == {"era-new": "http://data.europa.eu/949/concepts/new/"}
+    assert any(p.startswith("rinf: also a controlled value") for p in problems)      # it would capture the area rinf
+    assert any(p.startswith("era-none: used in the new entries, declared neither") for p in problems)
+    text = cr.CONTEXT.read_text(encoding="utf-8")
+    assert cr.context_with(text, {}) == text
+    out = cr.context_with(text, add)
+    assert json.loads(out)["@context"]["era-new"] == add["era-new"]
+    assert [l for l in out.splitlines() if l not in text.splitlines()] == ['    "era-new": "http://data.europa.eu/949/concepts/new/",']

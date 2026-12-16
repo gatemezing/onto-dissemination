@@ -5,20 +5,20 @@
   2. SHACL (pyshacl): shapes/changelog-shapes.ttl on data/changelog.ttl, and on shapes/probes-invalid.ttl,
      where every probe must be reported with the severity its comment states
   2b. the affected terms: chg:affectedClass names an owl:Class, chg:affectedProperty an object or datatype property,
-     chg:affectedAnnotation an annotation property, chg:affectedTerm anything else, as ontology.ttl declares them at v4.0.0 or, for a term v4.0.0 no longer
+     chg:affectedAnnotation an annotation property, chg:affectedTerm anything else, as ontology.ttl declares them in the release read (.sources/, the tag in era-release.txt) or, for a term it no longer
      declares, at the release before the change (.sources/history/, fetched by build_changelog.py)
   3. OWL 2 DL profile (ROBOT validate-profile): the vocabulary with its concepts; the same with the change log;
-     the header example; and the ERA ontology v4.0.0 alone and with the change log, which must add no violation
+     the header example; and the ERA ontology of that release alone and with the change log, which must add no violation
   4. DL reasoning: the vocabulary, its concepts and the change log are consistent for HermiT (ROBOT reason)
      and for Openllet 2.6.5 (its command-line client)
-  5. The competency questions, queries/*.rq, on the change log + vocabulary + concepts + ERA ontology v4.0.0
+  5. The competency questions, queries/*.rq, on the change log + vocabulary + concepts + the ERA ontology of that release
      -> results/cq*.csv, and a summary between the results markers of README.md
 
 Usage:  python3 scripts/check.py            (after build_changelog.py; about a minute)
 Needs:  python3 with rdflib and pyshacl; Java 17+; ROBOT (env ROBOT_JAR, default ~/robot/robot.jar); for Openllet,
         Maven (the classpath is resolved once from scripts/openllet/pom.xml) or env OPENLLET_CP (a Java classpath).
 """
-import csv, os, pathlib, re, shutil, subprocess, sys, tempfile
+import csv, datetime, os, pathlib, re, shutil, subprocess, sys, tempfile
 import pyshacl, rdflib
 from rdflib import Graph, Namespace, URIRef
 from rdflib.namespace import OWL, RDF
@@ -31,6 +31,7 @@ VOCAB, CONCEPTS = HERE / "vocabulary/chg.ttl", HERE / "vocabulary/chg-concepts.t
 DATA, SHAPES, PROBES = HERE / "data/changelog.ttl", HERE / "shapes/changelog-shapes.ttl", HERE / "shapes/probes-invalid.ttl"
 HEADER, ONTOLOGY = HERE / "examples/ontology-header.ttl", HERE / ".sources/ontology.ttl"
 OPENLLET_POM, OPENLLET_CP = HERE / "scripts/openllet/pom.xml", HERE / ".sources/openllet.classpath"
+REF = (HERE / ".sources/ref.txt").read_text().strip() if (HERE / ".sources/ref.txt").exists() else "the release in .sources/"
 TMP = pathlib.Path(tempfile.mkdtemp(prefix="chg-check-"))
 summary, failures = [], []
 
@@ -139,7 +140,7 @@ def typing_check(data):
     for p in ("affectedClass", "affectedProperty", "affectedAnnotation", "affectedTerm"):
         for change, t in data.subject_objects(CHG[p]):
             counts[p] = counts.get(p, 0) + 1
-            if (t, RDF.type, None) in release:                     # declared at v4.0.0: its type there
+            if (t, RDF.type, None) in release:                     # declared in the release read: its type there
                 want = expected(onto, t)
             else:                                                   # gone: its type in the release before the change
                 prev = data.value(data.value(data.value(change, DCT.isPartOf), CHG.releasedIn), DCAT.previousVersion)
@@ -204,8 +205,8 @@ def main():
             o_lines, o_kinds, _, _ = profile("era", ONTOLOGY)
             oc_lines, oc_kinds, _, _ = profile("era-changelog", ONTOLOGY, HEADER, VOCAB, CONCEPTS, DATA)
             new = {k: v - o_kinds.get(k, 0) for k, v in oc_kinds.items() if v > o_kinds.get(k, 0)}
-            ok("OWL 2 DL profile: the change log and header add no violation to the ERA ontology v4.0.0",
-               not new, f"ERA v4.0.0 alone: {len(o_lines)} violations; with the change log: {len(oc_lines)}" + (f"; new: {new}" if new else ""))
+            ok(f"OWL 2 DL profile: the change log and header add no violation to the ERA ontology {REF}",
+               not new, f"ERA {REF} alone: {len(o_lines)} violations; with the change log: {len(oc_lines)}" + (f"; new: {new}" if new else ""))
         code, log = robot("reason", "--reasoner", "hermit", "--input", merged, "--output", TMP / "reasoned.owl")
         ok("HermiT: vocabulary + concepts + change log are consistent", code == 0, log.strip().splitlines()[-1][:160] if code else "")
     consistent, detail = openllet(merged)
@@ -214,7 +215,7 @@ def main():
     # 5. competency questions
     g = Graph()
     release = [HERE / ".sources" / f for f in ("ontology.ttl", "era-shapes.ttl", "era-skos.ttl")]
-    for f in [DATA, VOCAB, CONCEPTS] + [f for f in release if f.exists()]:   # the change log + the v4.0.0 release
+    for f in [DATA, VOCAB, CONCEPTS] + [f for f in release if f.exists()]:   # the change log + the release read
         g.parse(f, format="turtle")
     runs = [
         ("cq1-changes-between-dates", None, "published 1 Oct to 30 Nov 2026"),
@@ -260,7 +261,11 @@ def write_readme(cq, warn):
         return next(r for nm, lb, r, _ in cq if nm == name and lb == label)
     since = rows("cq2-changes-since-version", "since v3.3.4")
     per_release = {str(r[0]): r for r in rows("cq5-summary-per-release", "every release")}
-    v4 = per_release.get("v4.0.0")
+    released = [v for v in per_release if re.fullmatch(r"v\d+\.\d+\.\d+", v)]
+    newest = max(released, key=lambda v: tuple(int(x) for x in v[1:].split("."))) if released else None
+    v4 = per_release.get(newest)
+    after = sorted({str(r[0]) for r in rows("cq2-changes-since-version", "since v4.0.0")})
+    since_releases = sorted({str(r[0]) for r in since})
     L = ["| Check | Result |", "|---|---|"]
     L += [f"| {name} | {'pass' if passed else '**fail**'}{(' (' + detail + ')') if detail else ''} |" for name, passed, detail in summary]
     L += ["", f"SHACL warnings on the change log: {len(warn)} (in `results/shacl-warnings.txt`):", ""]
@@ -269,13 +274,14 @@ def write_readme(cq, warn):
     L += [f"| {name.split('-', 1)[0].upper()} {name.split('-', 1)[1].replace('-', ' ')} | {label} | {len(r)} | [{out}](results/{out}) |" for name, label, r, out in cq]
     if v4 is not None:
         vals = dict(zip([str(v) for v in ("release", "issued", "changes", "toolingOnly", "breaking", "added", "changed", "deprecated", "removed", "fixed", "inReleaseCandidates")], v4))
-        L += ["", f"In v4.0.0 (CQ5): {vals['changes']} changes, {vals['toolingOnly']} of them to the build tooling only; "
+        L += ["", f"In {newest} (CQ5): {vals['changes']} changes, {vals['toolingOnly']} of them to the build tooling only; "
                   f"{vals['breaking']} declared not backward compatible; {vals['added']} added, {vals['changed']} changed (with renamed and moved), "
                   f"{vals['deprecated']} deprecated, {vals['removed']} removed, {vals['fixed']} fixed; {vals['inReleaseCandidates']} first published in a release candidate.",
-              f"{sum(str(r[1]) == 'true' for r in rows('cq4-breaking-changes', 'since v3.3.4'))} of the declared ones are outside the build tooling (CQ4); "
-              f"CQ4 adds {sum(str(r[1]) != 'true' for r in rows('cq4-breaking-changes', 'since v3.3.4'))} renames and removals of terms that v4.0.0 no longer defines.",
-              f"Since v4.0.0 (CQ2): {n('cq2-changes-since-version', 'since v4.0.0')} rows: no release after v4.0.0 yet. "
-              f"Since v3.3.4: {len({str(r[0]) for r in since})} release ({', '.join(sorted({str(r[0]) for r in since}))}), "
+              f"Since v3.3.4, {sum(str(r[1]) == 'true' for r in rows('cq4-breaking-changes', 'since v3.3.4'))} changes declared not backward compatible are outside the build tooling (CQ4); "
+              f"CQ4 adds {sum(str(r[1]) != 'true' for r in rows('cq4-breaking-changes', 'since v3.3.4'))} renames and removals of terms that {REF} no longer defines.",
+              f"Since v4.0.0 (CQ2): {n('cq2-changes-since-version', 'since v4.0.0')} rows"
+              + (f" ({', '.join(after)}). " if after else ": no release after v4.0.0 yet. ")
+              + f"Since v3.3.4: {len(since_releases)} release{'s' if len(since_releases) != 1 else ''} ({', '.join(since_releases)}), "
               f"{sum(int(per_release[v][2]) for v in {str(r[0]) for r in since} if v in per_release)} changes "
               "(CQ2 counts a change once per area and type, CQ5 once).",
               "Since v3.3.4, by kind (CQ9; one term can have several change types): " + "; ".join(
@@ -283,6 +289,8 @@ def write_readme(cq, warn):
                   for kind, plural in (("class", "classes"), ("property", "object and datatype properties"),
                                        ("annotation property", "annotation properties"))) + "."]
     text = README.read_text(encoding="utf-8")
+    text = re.sub(r"\(run on \d{4}-\d{2}-\d{2}, sources at tag `[^`]+`\)",
+                  f"(run on {datetime.date.today().isoformat()}, sources at tag `{REF}`)", text)
     new, k = re.subn(r"(<!-- results -->)(.*?)(<!-- /results -->)", lambda m: m[1] + "\n" + "\n".join(L) + "\n" + m[3], text, flags=re.S)
     if k:
         README.write_text(new, encoding="utf-8")
