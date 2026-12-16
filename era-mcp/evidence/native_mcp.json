@@ -1,0 +1,363 @@
+{
+  "measured_at": "2026-12-16T15:22:13+00:00",
+  "native_mcp": {
+    "prod": {
+      "endpoint": "https://graph.data.era.europa.eu/mcp",
+      "server": {
+        "name": "GraphDB MCP Server",
+        "version": "2.0.0"
+      },
+      "protocol": "2025-06-18",
+      "session_id_issued": true,
+      "tools": [
+        {
+          "name": "ontology_schema",
+          "arguments": [
+            "ontologyGraph",
+            "ontologyQuery",
+            "addMissingNamespaces",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "fts_search",
+          "arguments": [
+            "query",
+            "limit",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "iri_discovery_search",
+          "arguments": [
+            "query",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "retrieval_search",
+          "arguments": [
+            "queries",
+            "connectorInstance",
+            "queryTemplate",
+            "limit",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "autocomplete_iri_discovery_search",
+          "arguments": [
+            "query",
+            "resultClass",
+            "limit",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "similarity_search",
+          "arguments": [
+            "query",
+            "similarityIndex",
+            "resultThreshold",
+            "limit",
+            "connectorType",
+            "connectorField",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "sparql_query",
+          "arguments": [
+            "query",
+            "addMissingNamespaces",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "get_repository_ids",
+          "arguments": []
+        },
+        {
+          "name": "get_similarity_options",
+          "arguments": [
+            "repositoryId"
+          ]
+        }
+      ],
+      "prompts": [],
+      "repositories": [
+        "rinf-plus",
+        "ERA-Onto",
+        "era-lex",
+        "OCR-KG"
+      ],
+      "calls": {
+        "similarity_options_rinf_plus": {
+          "seconds": 0.1,
+          "is_error": false,
+          "chars": 2,
+          "lines": 0,
+          "head": "{}",
+          "tail": "{}"
+        },
+        "autocomplete_koeln_hbf": {
+          "seconds": 0.18,
+          "is_error": false,
+          "chars": 420,
+          "lines": 5,
+          "head": "?iri\t?label\n<http://data.europa.eu/949/operationalPoint/2ca1bd0b91>\t\"Köln Hbf\"@en\n<http://data.europa.eu/949/operationalPoint/2ca1bd0b91>\t\"Köln Hbf (from 2027-01-01)\"@en\n<http://data.europa.eu/949/operationalPoint/6988c6bc3a>\t\"Köln Hbf\"@en\n<http://data.europa.eu/949/operationalPoint/6988c6bc3a>\t\"Köln Hbf (from 2026-01-01 until 2026-12-31)\"@en\n<http://data.europa.eu/949/operationalPoint/8acdb20fea>",
+          "tail": "eu/949/operationalPoint/6988c6bc3a>\t\"Köln Hbf (from 2026-01-01 until 2026-12-31)\"@en\n<http://data.europa.eu/949/operationalPoint/8acdb20fea>\t\"Köln Hbf, W 72\"@en"
+        },
+        "autocomplete_adif_ocr": {
+          "seconds": 0.1,
+          "is_error": false,
+          "chars": 31,
+          "lines": 1,
+          "head": "?iri\t?label\n<mailto:(redacted)>",
+          "tail": "?iri\t?label\n<mailto:(redacted)>"
+        },
+        "fts_koeln_rinf_plus": {
+          "seconds": 0.11,
+          "is_error": false,
+          "chars": 298,
+          "lines": 3,
+          "head": "\n<http://data.europa.eu/nuts/code/DEA2> a <http://www.w3.org/2004/02/skos/core#Concept>;\n  <http://www.w3.org/2004/02/skos/core#inScheme> <http://data.europa.eu/nuts/scheme/2006>,\n    <http://data.europa.eu/nuts/scheme/2010>, <http://data.europa.eu/nuts>, <http://data.europa.eu/nuts/scheme/2013> .",
+          "tail": "<http://data.europa.eu/nuts/scheme/2006>,\n    <http://data.europa.eu/nuts/scheme/2010>, <http://data.europa.eu/nuts>, <http://data.europa.eu/nuts/scheme/2013> ."
+        },
+        "fts_tunnel_era_onto": {
+          "seconds": 0.1,
+          "is_error": false,
+          "chars": 0,
+          "lines": 0,
+          "head": "",
+          "tail": ""
+        },
+        "fts_infrastructure_ocr": {
+          "seconds": 0.1,
+          "is_error": false,
+          "chars": 0,
+          "lines": 0,
+          "head": "",
+          "tail": ""
+        },
+        "autocomplete_max_speed_onto": {
+          "seconds": 0.14,
+          "is_error": false,
+          "chars": 411,
+          "lines": 5,
+          "head": "?iri\t?label\n<http://data.europa.eu/949/maximumPermittedSpeed>\t\"3.1.4\"\n<http://data.europa.eu/949/maximumPermittedSpeed>\t\"1.1.1.1.2.5\"\n<http://data.europa.eu/949/maximumPermittedSpeed>\t\"Y/N\"\n<http://data.europa.eu/949/maximumPermittedSpeed>\t\"Maximum permitted speed\"@en\n<http://data.europa.eu/949/maximumPermittedSpeed>\t\"In accordance with Implementing Decision 2014/880/EU and by 16 March 2019 at the",
+          "tail": "rmitted speed\"@en\n<http://data.europa.eu/949/maximumPermittedSpeed>\t\"In accordance with Implementing Decision 2014/880/EU and by 16 March 2019 at the latest\"@en"
+        },
+        "ontology_schema_graph_ontology": {
+          "seconds": 6.71,
+          "is_error": false,
+          "chars": 255994,
+          "lines": 9791,
+          "head": "@prefix era-lrs-eratv: <http://data.europa.eu/949/concepts/legacy-radio-systems/eratv/> .\n@prefix : <http://data.europa.eu/949/> .\n@prefix era-tds-eratv: <http://data.europa.eu/949/concepts/train-detection/eratv/> .\n@prefix era-tdssc: <http://data.europa.eu/949/concepts/train-detection-specific-checks/> .\n@prefix skos: <http://www.w3.org/2004/02/skos/core#> .\n@prefix spif: <http://spinrdf.org/spif",
+          "tail": "perty .\n\n:contextType a owl:ObjectProperty .\n\n:manufacturerName a owl:DatatypeProperty .\n\n:TransitPeriodExtensions a owl:Class .\n\n:RU_Declarations a owl:Class ."
+        },
+        "select_30000_rows": {
+          "seconds": 0.26,
+          "is_error": false,
+          "chars": 256000,
+          "lines": 3719,
+          "head": "?op\t?id\n<http://data.europa.eu/949/operationalPoint/f77033cc06>\t\"SEArne\"\n<http://data.europa.eu/949/operationalPoint/b2fdcc6606>\t\"SEArnn\"\n<http://data.europa.eu/949/operationalPoint/d8fa27042a>\t\"SE00111\"\n<http://data.europa.eu/949/operationalPoint/54ec9a6dda>\t\"SE00110\"\n<http://data.europa.eu/949/operationalPoint/f81c7a49a9>\t\"SEArns\"\n<http://data.europa.eu/949/operationalPoint/39d202fe41>\t\"SEArnc\"\n",
+          "tail": "00003966\"\n<http://data.europa.eu/949/operationalPoint/6552c25241>\t\"FR0000004804\"\n<http://data.europa.eu/949/operationalPoint/f81a355407>\t\"FR9900005514\"\n<http://"
+        },
+        "federation_rinf_to_ocr": {
+          "seconds": 0.09,
+          "is_error": false,
+          "chars": 19,
+          "lines": 1,
+          "head": "?name\n\"Sncf Réseau\"",
+          "tail": "?name\n\"Sncf Réseau\""
+        }
+      }
+    },
+    "uat": {
+      "endpoint": "https://graph.uat.data.test-era.europa.eu/mcp",
+      "server": {
+        "name": "GraphDB MCP Server",
+        "version": "2.0.0"
+      },
+      "protocol": "2025-06-18",
+      "session_id_issued": true,
+      "tools": [
+        {
+          "name": "ontology_schema",
+          "arguments": [
+            "ontologyGraph",
+            "ontologyQuery",
+            "addMissingNamespaces",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "fts_search",
+          "arguments": [
+            "query",
+            "limit",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "iri_discovery_search",
+          "arguments": [
+            "query",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "retrieval_search",
+          "arguments": [
+            "queries",
+            "connectorInstance",
+            "queryTemplate",
+            "limit",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "autocomplete_iri_discovery_search",
+          "arguments": [
+            "query",
+            "resultClass",
+            "limit",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "similarity_search",
+          "arguments": [
+            "query",
+            "similarityIndex",
+            "resultThreshold",
+            "limit",
+            "connectorType",
+            "connectorField",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "sparql_query",
+          "arguments": [
+            "query",
+            "addMissingNamespaces",
+            "repositoryId"
+          ]
+        },
+        {
+          "name": "get_repository_ids",
+          "arguments": []
+        },
+        {
+          "name": "get_similarity_options",
+          "arguments": [
+            "repositoryId"
+          ]
+        }
+      ],
+      "prompts": [],
+      "repositories": [
+        "ERATV-KG",
+        "ERADIS-KG",
+        "VKM-KG",
+        "rinf-plus",
+        "ERA-Onto",
+        "era-lex",
+        "iss-onto",
+        "OCR-KG"
+      ],
+      "calls": {
+        "similarity_options_rinf_plus": {
+          "seconds": 0.12,
+          "is_error": false,
+          "chars": 2,
+          "lines": 0,
+          "head": "{}",
+          "tail": "{}"
+        },
+        "autocomplete_koeln_hbf": {
+          "seconds": 0.11,
+          "is_error": false,
+          "chars": 465,
+          "lines": 5,
+          "head": "?iri\t?label\n<http://data.europa.eu/949/functionalInfrastructure/primaryLocations/DE15705>\t\"Köln Hbf\"@de\n<http://data.europa.eu/949/functionalInfrastructure/primaryLocations/DE15705>\t\"Köln Hbf\"@en\n<http://data.europa.eu/949/functionalInfrastructure/operationalPoints/DEKK>\t\"Köln Hbf\"@de\n<http://data.europa.eu/949/functionalInfrastructure/operationalPoints/DEKK>\t\"Köln Hbf\"@en\n<http://data.europa.eu/9",
+          "tail": ".eu/949/functionalInfrastructure/operationalPoints/DEKK>\t\"Köln Hbf\"@en\n<http://data.europa.eu/949/functionalInfrastructure/operationalPoints/DEKK>\t\"Köln Hbf\"@de"
+        },
+        "autocomplete_adif_ocr": {
+          "seconds": 0.11,
+          "is_error": false,
+          "chars": 185,
+          "lines": 3,
+          "head": "?iri\t?label\n<http://data.europa.eu/949/body/organisation/0071>\t\"ADIF\"\n<http://data.europa.eu/949/body/organisation/0071>\t\"ADIF\"\n<http://data.europa.eu/949/body/organisation/0071>\t\"0071\"",
+          "tail": "europa.eu/949/body/organisation/0071>\t\"ADIF\"\n<http://data.europa.eu/949/body/organisation/0071>\t\"ADIF\"\n<http://data.europa.eu/949/body/organisation/0071>\t\"0071\""
+        },
+        "fts_koeln_rinf_plus": {
+          "seconds": 0.12,
+          "is_error": false,
+          "chars": 0,
+          "lines": 0,
+          "head": "",
+          "tail": ""
+        },
+        "fts_tunnel_era_onto": {
+          "seconds": 0.1,
+          "is_error": false,
+          "chars": 0,
+          "lines": 0,
+          "head": "",
+          "tail": ""
+        },
+        "fts_infrastructure_ocr": {
+          "seconds": 0.11,
+          "is_error": false,
+          "chars": 0,
+          "lines": 0,
+          "head": "",
+          "tail": ""
+        },
+        "autocomplete_max_speed_onto": {
+          "seconds": 0.11,
+          "is_error": false,
+          "chars": 219,
+          "lines": 3,
+          "head": "?iri\t?label\n<http://data.europa.eu/949/maximumPermittedSpeed>\t\"Maximum permitted speed\"@en\n<http://data.europa.eu/949/shapes/MaximumPermittedSpeed>\t\n<http://data.europa.eu/949/shapes/MaximumPermittedSpeedRequiredForSoL>",
+          "tail": "d>\t\"Maximum permitted speed\"@en\n<http://data.europa.eu/949/shapes/MaximumPermittedSpeed>\t\n<http://data.europa.eu/949/shapes/MaximumPermittedSpeedRequiredForSoL>"
+        },
+        "ontology_schema_graph_ontology": {
+          "seconds": 7.14,
+          "is_error": false,
+          "chars": 255942,
+          "lines": 5688,
+          "head": "@prefix agg: <http://jena.apache.org/ARQ/function/aggregate#> .\n@prefix sail: <http://www.openrdf.org/config/sail#> .\n@prefix owl: <http://www.w3.org/2002/07/owl#> .\n@prefix geof: <http://www.opengis.net/def/function/geosparql/> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n@prefix fn: <http://www.w3.org/2005/xpath-functions> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix",
+          "tail": "> a owl:Class .\n\n<http://data.europa.eu/949/locationSubsidiaryName> a owl:DatatypeProperty;\n  rdfs:subPropertyOf <http://data.europa.eu/949/telematicsData_pg> ."
+        },
+        "select_30000_rows": {
+          "seconds": 0.24,
+          "is_error": false,
+          "chars": 256000,
+          "lines": 3272,
+          "head": "?op\t?id\n<http://data.europa.eu/949/operationalPoint/c15cf081c3>\t\"BENBE\"\n<http://data.europa.eu/949/operationalPoint/d8b9235b33>\t\"BEFQN\"\n<http://data.europa.eu/949/operationalPoint/c2b2beac8f>\t\"BEFEOF\"\n<http://data.europa.eu/949/operationalPoint/e7a655d1d9>\t\"BEFHSE\"\n<http://data.europa.eu/949/operationalPoint/ee6f5c7754>\t\"BELZS\"\n<http://data.europa.eu/949/operationalPoint/79414df337>\t\"BERAPRM\"\n<htt",
+          "tail": "7>\t\"AT91117\"\n<http://data.europa.eu/949/functionalInfrastructure/operationalPoints/AT/0081/AT91118>\t\"AT91118\"\n<http://data.europa.eu/949/functionalInfrastructur"
+        },
+        "federation_rinf_to_ocr": {
+          "seconds": 0.1,
+          "is_error": false,
+          "chars": 19,
+          "lines": 1,
+          "head": "?name\n\"Sncf Réseau\"",
+          "tail": "?name\n\"Sncf Réseau\""
+        }
+      }
+    }
+  },
+  "deu_operational_points": {
+    "endpoint": "https://graph.data.era.europa.eu/repositories/rinf-plus",
+    "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nSELECT (COUNT(DISTINCT ?op) AS ?uris) (COUNT(DISTINCT ?id) AS ?uopids) (COUNT(DISTINCT ?idNow) AS ?uopidsInForce)\nWHERE {\n  GRAPH <http://data.europa.eu/949/graph/0080> { ?op a era:OperationalPoint ; era:uopid ?id .\n    OPTIONAL { ?op era:validity/time:hasBeginning/time:inXSDDate ?b }\n    OPTIONAL { ?op era:validity/time:hasEnd/time:inXSDDate ?e } }\n  BIND(IF((!BOUND(?b) || ?b <= \"2026-12-16\"^^xsd:date) && (!BOUND(?e) || ?e >= \"2026-12-16\"^^xsd:date), ?id, ?unbound)\n       AS ?idNow)\n}",
+    "on": "2026-12-16",
+    "uris": 19233,
+    "uopids": 9712,
+    "uopidsInForce": 9635
+  }
+}
