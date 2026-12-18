@@ -7,7 +7,9 @@ CHANGELOG.md, the ontology header annotations that link them, and the viewer.
     python3 -I scripts/changelog_records.py build      write every output from the records
     python3 -I scripts/changelog_records.py check      exit 1 if an output is not what the records build (for CI)
     python3 -I scripts/changelog_records.py migrate    write records/ from CHANGELOG.md: the bootstrap, run once
-    python3 -I scripts/changelog_records.py fetch      download the ERA files the build reads, at the pinned tag
+    python3 -I scripts/changelog_records.py fetch      download the ERA files the build reads, at the tag in era-release.txt
+    python3 -I scripts/changelog_records.py prod       which release PROD serves (ERA-Onto graph/ontology), against the records;
+                                                        with --update, a newer one is recorded and the outputs rebuilt
 
 How a record becomes RDF. The script resolves what a record leaves implicit: the IRIs, the chain of versions,
 the labels, and whether each term it names is a class, a property or an annotation property. That gives a
@@ -24,8 +26,15 @@ Where things are (the defaults are this folder's; ERA's repository would pass it
     --records DIR  --ttl FILE  --md FILE  --header FILE|none  --viewer FILE|none
     --sources DIR       the ERA files, as `fetch` saves them (default .sources/)
     --repo DIR          or an ERA ontology checkout, read in place
+Options of prod:
+    --update            if PROD serves a release that has no record: fetch its files, add a record for each release of
+                        its CHANGELOG.md that has none (the records already there are kept as they are), move
+                        era-release.txt to it, and rebuild every output
+    --endpoint URL      the SPARQL endpoint of ERA-Onto to read (default: PROD)
+    --summary FILE      write what changed and what to review, in Markdown (the body of the pull request)
+    --github-output FILE  append state=, prod_version=, records_version=, pinned=, updated= (GitHub Actions)
 """
-import argparse, collections, datetime, hashlib, json, pathlib, re, sys
+import argparse, collections, datetime, hashlib, json, os, pathlib, re, shutil, sys, urllib.error, urllib.parse, urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))   # -I leaves the script's folder off the path
 import build_changelog as b                                        # noqa: E402  (shared: Terms, typing, parsing)
@@ -530,6 +539,8 @@ def era_files(a):
         src = a.sources
         turtle = {f: src / f.replace("/", "__") for f in b.SOURCE_FILES if f.endswith(".ttl")}
         ref = (src / "ref.txt").read_text().strip() if (src / "ref.txt").exists() else None
+        if ref and ref != b.PINNED_REF:
+            sys.exit(f"The ERA files in {src} are at {ref}, but era-release.txt names {b.PINNED_REF}: run `changelog_records.py fetch`.")
     missing = [str(p) for p in turtle.values() if not p.exists()]
     if missing:
         sys.exit("Missing ERA files: " + ", ".join(missing) + ". Run `changelog_records.py fetch`, or pass --repo.")
@@ -582,7 +593,8 @@ def cmd_build(a):
         path.write_text(text, encoding="utf-8")
     _report_typing(resolver)
     print(f"{len(resolver.versions)} versions, {len(resolver.sets)} change sets, {len(resolver.changes)} changes, {len(g)} triples -> "
-          + ", ".join(str(p.relative_to(HERE)) if p.is_relative_to(HERE) else str(p) for p in out))
+          + ", ".join(str(_shown(p)) for p in out))
+    return resolver, g
 
 
 def _report_typing(resolver):
@@ -660,12 +672,21 @@ def ontology_problems(onto, resolver):
 
 def cmd_fetch(a):
     b.fetch(b.PINNED_REF, a.sources)
-    print(f"ERA files at {b.PINNED_REF} -> {a.sources}")
+    print(f"ERA files at {b.PINNED_REF} (era-release.txt) -> {a.sources}")
 
 
-def cmd_migrate(a):
-    """CHANGELOG.md -> records/: the entries with what build_changelog.py derives from them."""
-    src = b.load_sources(a.sources)
+MIGRATED = ("# The change log of the ERA ontology {version}: the source of CHANGELOG.md and changelog.ttl.\n"
+            "# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms\n"
+            "# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.")
+FROM_PROD = ("# The change log of the ERA ontology {version}: the source of CHANGELOG.md and changelog.ttl.\n"
+             "# Added by `changelog_records.py prod --update` on {date}, when PROD served {prod}: migrated from\n"
+             "# CHANGELOG.md at that tag. The type, components, areas and terms of each entry were derived by rule\n"
+             "# from its text (scripts/build_changelog.py). Review them here.")
+
+
+def migrated_records(src):
+    """CHANGELOG.md -> one record per release, in the order of the file, each entry with what build_changelog.py
+    derives from it. Returns ([(version, record)], the number of entries)."""
     g, payload, findings, stats, header = b.build(src, datetime.date.today().isoformat())
     parse_findings = collections.defaultdict(list)
     for k in ("revision heading formats", "revision heading colon"):
@@ -692,9 +713,8 @@ def cmd_migrate(a):
         if not sets_of or sets_of[-1][0] != key:
             sets_of.append((key, []))
         sets_of[-1][1].append(change)
-    a.records.mkdir(exist_ok=True)
     stable = sorted((r["version"] for r in releases), key=b.semver_key)
-    written = []
+    out = []
     for rel in releases:
         v = versions[rel["version"]]
         rec = {"version": rel["version"], "issued": rel["date"]}
@@ -727,20 +747,283 @@ def cmd_migrate(a):
                     s["revision"] = revision
                 s["changes"] = cs
                 rec["change_sets"].append(s)
-        text = dump_record(rec, f"# The change log of the ERA ontology {rel['version']}: the source of CHANGELOG.md and changelog.ttl.\n"
-                                "# Migrated from CHANGELOG.md by `changelog_records.py migrate`: the type, components, areas and terms\n"
-                                "# of each entry were derived by rule from its text (scripts/build_changelog.py). Review them here.")
-        if yaml.load(text, Loader=Loader) != rec:
-            sys.exit(f"{rel['version']}: the YAML does not read back as written")
-        path = a.records / f"{rel['version']}.yaml"
-        path.write_text(text, encoding="utf-8")
-        written.append(path)
-    print(f"{len(written)} release records, {len(entries)} changes -> {a.records.relative_to(HERE) if a.records.is_relative_to(HERE) else a.records}")
+        out.append((rel["version"], rec))
+    return out, len(entries)
+
+
+def write_record(path, rec, comment):
+    text = dump_record(rec, comment)
+    if yaml.load(text, Loader=Loader) != rec:
+        sys.exit(f"{rec['version']}: the YAML does not read back as written")
+    path.write_text(text, encoding="utf-8")
+
+
+def _shown(p):
+    return p.relative_to(HERE) if p.is_relative_to(HERE) else p
+
+
+def cmd_migrate(a):
+    """CHANGELOG.md -> records/: every release, the entries with what build_changelog.py derives from them."""
+    recs, n = migrated_records(b.load_sources(a.sources))
+    a.records.mkdir(exist_ok=True)
+    for version, rec in recs:
+        write_record(a.records / f"{version}.yaml", rec, MIGRATED.format(version=version))
+    print(f"{len(recs)} release records, {n} changes -> {_shown(a.records)}")
+
+# ------------------------------------------------------------------------------------------- a new release in PROD
+
+PROD_ENDPOINT = "https://graph.data.era.europa.eu/repositories/ERA-Onto"
+PROD_GRAPH = b.ERA + "graph/ontology"
+PROD_QUERY = f"""PREFIX owl: <http://www.w3.org/2002/07/owl#>
+SELECT ?info ?iri ?prior WHERE {{ GRAPH <{PROD_GRAPH}> {{
+  <{b.ERA}> owl:versionInfo ?info .
+  OPTIONAL {{ <{b.ERA}> owl:versionIRI ?iri }}
+  OPTIONAL {{ <{b.ERA}> owl:priorVersion ?prior }} }} }}"""
+RELEASE_TAG = re.compile(r"v\d+\.\d+\.\d+")
+
+
+def prod_release_of(answer):
+    """The release a SPARQL JSON answer to PROD_QUERY names. The header must name one release, the same in
+    owl:versionInfo and in owl:versionIRI: UAT's header once said v4.0.0 while it served rc.4, so both are read."""
+    rows = answer["results"]["bindings"]
+    infos = sorted({r["info"]["value"] for r in rows})
+    iris = sorted({r["iri"]["value"] for r in rows if "iri" in r})
+    priors = sorted({r["prior"]["value"] for r in rows if "prior" in r})
+    if len(infos) != 1:
+        raise ValueError(f"the ontology header has {len(infos)} owl:versionInfo values ({', '.join(infos) or 'none'}); expected one")
+    v = infos[0]
+    if not RELEASE_TAG.fullmatch(v):
+        raise ValueError(f"owl:versionInfo is {v!r}, not a release tag vX.Y.Z")
+    if iris != [str(b.version_iri(v))]:
+        raise ValueError(f"owl:versionInfo says {v}, but owl:versionIRI is {', '.join(iris) or 'missing'}")
+    return {"version": v, "version_iri": iris[0], "prior_version": priors[0] if len(priors) == 1 else None}
+
+
+def prod_release(endpoint=PROD_ENDPOINT):
+    """The release that ERA-Onto serves in graph/ontology, read from its header."""
+    data = urllib.parse.urlencode({"query": PROD_QUERY, "infer": "false"}).encode()
+    req = urllib.request.Request(endpoint, data=data, headers={"Accept": "application/sparql-results+json",
+                                                                "User-Agent": "era-changelog-records/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        out = prod_release_of(json.load(r))
+    out.update(endpoint=endpoint, graph=PROD_GRAPH,
+               read_at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"))
+    return out
+
+
+def newest_released(records):
+    released = [r["version"] for _, r in records if r.get("issued")]
+    return max(released, key=b.semver_key) if released else None
+
+
+def prod_state(version, records):
+    """What a release seen in PROD means for the records: "up to date"; "in preparation", when its record has no
+    date yet (finish it by hand); or "new", when it has no record (`prod --update` adds it)."""
+    rec = next((r for _, r in records if r["version"] == version), None)
+    if rec is None:
+        return "new"
+    return "up to date" if rec.get("issued") else "in preparation"
+
+
+def missing_records(migrated, records):
+    """The migrated releases that have no record yet. A record already there is kept as it is: it may have been
+    reviewed, and a released change keeps its IRI."""
+    have = {r["version"] for _, r in records}
+    return [(v, rec) for v, rec in migrated if v not in have]
+
+
+def entry_differences(have, migrated):
+    """The releases already recorded whose entries differ in CHANGELOG.md at the new tag: ERA corrected them there.
+    The records are not changed (a reviewed record wins); the pull request lists them."""
+    out = []
+    for version, rec in migrated:
+        if version in have:
+            ours = collections.Counter(c["text"] for s in have[version].get("change_sets", []) for c in s["changes"])
+            theirs = collections.Counter(c["text"] for s in rec.get("change_sets", []) for c in s["changes"])
+            if ours != theirs:
+                out.append((version, sum((theirs - ours).values()), sum((ours - theirs).values())))
+    return out
+
+
+CURIE_PREFIX = re.compile(r"^([A-Za-z][\w-]*):")
+PREFIX_LINE = re.compile(r'^    "([^"]+)": "([^"]+)",?$')
+
+
+def controlled_values():
+    """Every value of the schema's enums: a prefix with one of these names would capture it (README: one trap, tested)."""
+    out, todo = set(), [json.loads(SCHEMA.read_text(encoding="utf-8"))]
+    while todo:
+        x = todo.pop()
+        if isinstance(x, dict):
+            out.update(v for v in x.get("enum", []) if isinstance(v, str))
+            todo.extend(x.values())
+        elif isinstance(x, list):
+            todo.extend(x)
+    return out
+
+
+def new_prefixes(added, ctx, declared):
+    """The prefixes the new records use that mapping/context.jsonld does not declare, with the namespace the release's
+    files declare for each. Returns ({prefix: namespace}, [problems])."""
+    have, used = prefixes(ctx), set()
+    for _, rec in added:
+        for s_ in rec.get("change_sets", []):
+            for c in s_["changes"]:
+                used.update(m[1] for t in c.get("terms", []) + c.get("mentions", []) if (m := CURIE_PREFIX.match(t)))
+    out, problems, reserved = {}, [], controlled_values()
+    for p in sorted(used - set(have) - {k for k in ctx if not isinstance(ctx[k], str)}):
+        if p in ctx:
+            continue
+        if p not in declared:
+            problems.append(f"{p}: used in the new entries, declared neither in mapping/context.jsonld nor in the release's files")
+        elif p in reserved:
+            problems.append(f"{p}: also a controlled value of the records; declare it by hand, scoped as `xsd2rdf` is")
+        else:
+            out[p] = declared[p]
+    return out, problems
+
+
+def context_with(text, add):
+    """mapping/context.jsonld with the prefixes `add` inserted in its alphabetical block of prefixes, the rest kept as
+    written."""
+    lines = text.split("\n")
+    block = [i for i, l in enumerate(lines) if PREFIX_LINE.match(l)]
+    end = block[-1]
+    start = end
+    while start - 1 in block:
+        start -= 1
+    entries = dict(PREFIX_LINE.match(l).groups() for l in lines[start:end + 1])
+    entries.update(add)
+    body = [f'    "{p}": "{ns}",' for p, ns in sorted(entries.items())]
+    body[-1] = body[-1].rstrip(",")
+    out = "\n".join(lines[:start] + body + lines[end + 1:])
+    json.loads(out)                                   # still JSON
+    return out
+
+
+def update_to(a, prod, records):
+    """Record the release PROD serves. Fetches its files into .sources/ (a missing tag stops here, with nothing
+    changed), adds a record for each release of its CHANGELOG.md that has none, moves era-release.txt to it and
+    rebuilds every output. Returns the Markdown that says what changed and what to review."""
+    tag, before = prod["version"], b.PINNED_REF
+    old_ttl = a.ttl.read_text(encoding="utf-8") if a.ttl.exists() else None
+    tmp = a.sources / ".incoming"                # inside .sources/, which git ignores
+    shutil.rmtree(tmp, ignore_errors=True)
+    try:
+        b.fetch(tag, tmp)
+    except OSError as e:                         # urllib's errors: no such file at the tag (HTTPError), or no answer
+        shutil.rmtree(tmp, ignore_errors=True)
+        what = (f"has no {str(e.filename).rsplit('/', 1)[-1]} at that tag ({e.code})" if isinstance(e, urllib.error.HTTPError)
+                else f"did not answer ({e})")
+        sys.exit(f"PROD serves {tag}, but GitLab {what}: nothing was changed")
+    for f in tmp.iterdir():                       # history/ (earlier ontologies) stays: a release tag does not move
+        os.replace(f, a.sources / f.name)
+    tmp.rmdir()
+    src = b.load_sources(a.sources)
+    migrated, _ = migrated_records(src)
+    if tag not in dict(migrated):
+        sys.exit(f"CHANGELOG.md at {tag} has no `## [{tag}] - date` section: nothing was recorded")
+    have = {r["version"]: r for _, r in records}
+    today = datetime.date.today().isoformat()
+    added = missing_records(migrated, records)
+    findings = collections.defaultdict(list)
+    findings["prefix conflicts"] = set()
+    add, problems = new_prefixes(added, context(), b.Terms(src["turtle"], findings).prefixes)
+    ctx = dict(context(), **add)
+    errors, _, _ = validate(records + [(a.records / f"{v}.yaml", rec) for v, rec in added], ctx)
+    if problems or errors:
+        for p in problems + errors:
+            print(f"error: {p}", file=sys.stderr)
+        sys.exit(f"{tag}: {len(problems) + len(errors)} problems in the new records: nothing was recorded. .sources/ now holds the "
+                 f"{tag} files and era-release.txt still names {before}: `changelog_records.py fetch` goes back")
+    if add:
+        CONTEXT.write_text(context_with(CONTEXT.read_text(encoding="utf-8"), add), encoding="utf-8")
+    for v, rec in added:
+        write_record(a.records / f"{v}.yaml", rec, FROM_PROD.format(version=v, date=today, prod=tag))
+    b.RELEASE_FILE.write_text(tag + "\n", encoding="utf-8")
+    b.PINNED_REF = tag
+    resolver, g = cmd_build(a)
+    lost = since_problems(Graph().parse(data=old_ttl, format="turtle"), g) if old_ttl else []
+
+    gitlab = {r["tag_name"]: r for r in src["releases"]}.get(tag) or {}
+    tag_commit, release_commit = src["commit"].get("id", ""), (gitlab.get("commit") or {}).get("id", "")
+    L = [f"## ERA ontology {tag} is in PROD", "",
+         f"ERA-Onto `graph/ontology` on PROD names `owl:versionInfo \"{tag}\"` and `owl:versionIRI <{prod['version_iri']}>` "
+         f"(read {prod['read_at']} from {prod['endpoint']})."
+         + (f" GitLab released {tag} at {gitlab['released_at']}." if gitlab.get("released_at") else f" GitLab has no release for {tag}."),
+         "", "This update:", ""]
+    for v, rec in added:
+        changes = [c for s in rec.get("change_sets", []) for c in s["changes"]]
+        types = collections.Counter(t for c in changes for t in c["type"])
+        areas = collections.Counter(x for c in changes for x in c["areas"])
+        L.append(f"- adds `records/{v}.yaml`, issued {rec['issued']}: {len(changes)} entries "
+                 f"({', '.join(f'{n} {t}' for t, n in types.most_common())}; areas: {', '.join(f'{x} {n}' for x, n in areas.most_common())})"
+                 + (f", {sum(1 for c in changes if c.get('breaking'))} declared not backward compatible" if any(c.get("breaking") for c in changes) else "")
+                 + ";")
+    if add:
+        L.append(f"- declares {len(add)} prefixes in `mapping/context.jsonld` that the new entries use, with the namespaces "
+                 f"the {tag} files declare: " + ", ".join(f"`{p}:` <{ns}>" for p, ns in add.items()) + ";")
+    L += [f"- moves `era-release.txt` from {before} to {tag}: the build now types the terms against the {tag} ontology, shapes and code lists;",
+          "- rebuilds `data/changelog.ttl`, `data/CHANGELOG.md`, `examples/ontology-header.ttl` and `ontology-changes.html` "
+          f"({len(resolver.versions)} versions, {len(resolver.changes)} changes, {len(g)} triples).", "",
+          "## To review before merging", "",
+          "- **The classification.** The type, components, areas and terms of each new entry were derived by rule from its "
+          "text, as for the migrated records (the README's audit of 30 entries: type 28, component 29, area 25 right). "
+          "Correct them in the record, then run `changelog_records.py build`."]
+    named = sorted({w for w in resolver.warnings if any(w.startswith(f"{v}: ") for v, _ in added)})
+    if named:
+        L.append(f"- **{len(named)} terms named in the new entries are not in the {tag} files** (removed, renamed or misspelt):")
+        L += [f"  - {w}" for w in named]
+    diffs = entry_differences(have, migrated)
+    if diffs:
+        L.append("- **Releases already recorded differ in `CHANGELOG.md` at the new tag.** The records were not changed:")
+        L += [f"  - {v}: {n_new} entries only in ERA's file, {n_old} only in the record" for v, n_new, n_old in diffs]
+    else:
+        L.append(f"- The entries of the releases already recorded are the same in `CHANGELOG.md` at {tag}.")
+    if tag_commit and release_commit and tag_commit != release_commit:
+        L.append(f"- The tag {tag} points to `{tag_commit[:8]}`, the GitLab release to `{release_commit[:8]}`: the files were read at the tag.")
+    L.append("- **Not run here:** `scripts/check.py` (OWL 2 DL profile, HermiT, Openllet, the competency questions and the README's "
+             "results) needs Java and ROBOT. Run it by hand, and commit `results/` and the README.")
+    L += ["", "## Checks", "",
+          f"- No change set or change published before loses its IRI: {'pass' if not lost else 'FAIL'}."]
+    L += [f"  - {p}" for p in lost]
+    if lost:
+        sys.stdout.write("\n".join(L) + "\n")
+        sys.exit(f"{len(lost)} published IRIs would be lost")
+    return "\n".join(L) + "\n"
+
+
+def cmd_prod(a):
+    records = cmd_validate(a, quiet=True)
+    try:
+        prod = prod_release(a.endpoint)
+    except (OSError, ValueError, KeyError) as e:
+        sys.exit(f"could not read the release that {a.endpoint} serves: {e}")
+    state, newest = prod_state(prod["version"], records), newest_released(records)
+    print(f"{a.endpoint} serves {prod['version']}; the newest release in the records is {newest}; "
+          f"the build reads {b.PINNED_REF}: {state}")
+    if state == "in preparation":
+        print(f"  records/{prod['version']}.yaml has no release date: add `issued`, and check it against CHANGELOG.md at that tag")
+    elif state == "up to date" and b.PINNED_REF != prod["version"]:
+        print(f"  warning: era-release.txt names {b.PINNED_REF}, not {prod['version']}: the build reads another release's files")
+    outputs = {"state": state, "prod_version": prod["version"], "records_version": newest or "", "pinned": b.PINNED_REF,
+               "updated": "false"}
+    if state == "new" and a.update:
+        summary = update_to(a, prod, records)
+        outputs.update(updated="true", pinned=b.PINNED_REF)
+        if a.summary:
+            a.summary.write_text(summary, encoding="utf-8")
+            print(f"  what changed and what to review -> {_shown(a.summary)}")
+    elif state == "new":
+        print("  run with --update to record it")
+    if a.github_output:
+        with a.github_output.open("a", encoding="utf-8") as fh:
+            fh.writelines(f"{k}={v}\n" for k, v in outputs.items())
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("command", choices=["validate", "build", "check", "migrate", "fetch"])
+    ap.add_argument("command", choices=["validate", "build", "check", "migrate", "fetch", "prod"])
     ap.add_argument("--records", type=pathlib.Path, default=DEFAULTS["records"])
     ap.add_argument("--ttl", type=pathlib.Path, default=DEFAULTS["ttl"])
     ap.add_argument("--md", type=pathlib.Path, default=DEFAULTS["md"])
@@ -751,10 +1034,15 @@ def main(argv=None):
     ap.add_argument("--since", type=pathlib.Path)
     ap.add_argument("--release")
     ap.add_argument("--ontology", type=pathlib.Path)
+    ap.add_argument("--update", action="store_true")
+    ap.add_argument("--endpoint", default=PROD_ENDPOINT)
+    ap.add_argument("--summary", type=pathlib.Path)
+    ap.add_argument("--github-output", type=pathlib.Path)
     a = ap.parse_args(argv)
     a.viewer = None if a.viewer == "none" else pathlib.Path(a.viewer)
     a.header = None if a.header == "none" else pathlib.Path(a.header)
-    {"validate": cmd_validate, "build": cmd_build, "check": cmd_check, "migrate": cmd_migrate, "fetch": cmd_fetch}[a.command](a)
+    {"validate": cmd_validate, "build": cmd_build, "check": cmd_check, "migrate": cmd_migrate, "fetch": cmd_fetch,
+     "prod": cmd_prod}[a.command](a)
 
 
 if __name__ == "__main__":

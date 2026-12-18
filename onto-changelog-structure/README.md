@@ -18,6 +18,7 @@ ERA; the new IRIs are proposals.
 | The data | [data/changelog.ttl](data/changelog.ttl) and [data/CHANGELOG.md](data/CHANGELOG.md), built from the records by [scripts/changelog_records.py](scripts/changelog_records.py) through the mapping [mapping/context.jsonld](mapping/context.jsonld) |
 | The link from `ontology.ttl` | [examples/ontology-header.ttl](examples/ontology-header.ttl): `vann:changes` to the Turtle file of the version, built from the records |
 | On every change | [.github/workflows/changelog-records.yml](../.github/workflows/changelog-records.yml) here, [examples/gitlab-ci.yml](examples/gitlab-ci.yml) for ERA's repository; tests in [tests/](tests/) |
+| On a new release in PROD | [.github/workflows/changelog-prod-release.yml](../.github/workflows/changelog-prod-release.yml): every day, a pull request with the record of a release that PROD serves and the records lack ([below](#when-a-release-reaches-prod)) |
 | Validation | [shapes/changelog-shapes.ttl](shapes/changelog-shapes.ttl), probes in [shapes/probes-invalid.ttl](shapes/probes-invalid.ttl) |
 | Competency questions | [queries/](queries/) (CQ1 to CQ8), answers in [results/](results/) |
 | For railway experts | [ontology-changes.html](ontology-changes.html), a viewer for GitHub Pages: [live](https://gatemezing.github.io/onto-dissemination/ontology-changes.html) once merged |
@@ -301,7 +302,7 @@ On every change to this folder, [the workflow](../.github/workflows/changelog-re
 2. every output is what they build: the graph is compared as triples (so rdflib's formatting does not matter),
    and the other files byte for byte;
 3. on a pull request, `--since` the base branch's `changelog.ttl`: no released change set or change loses its IRI;
-4. the 30 tests in [tests/](tests/) run.
+4. the 34 tests in [tests/](tests/) run.
 
 For a release tag, two more checks:
 - `--release vX.Y.Z`: the record has its date, and it is the newest;
@@ -313,6 +314,52 @@ On ERA's `ontology.ttl` v4.0.0 as published, `--ontology` gives:
 [examples/gitlab-ci.yml](examples/gitlab-ci.yml) does the same in ERA's repository, with the records in
 `changelog/`. It adds a manual job that loads `changelog.ttl` of the tag into `graph/changelog` on ERA-Onto.
 Its commands were run on a copy of that layout: they build the same two files as this folder.
+
+### When a release reaches PROD
+
+[A second workflow](../.github/workflows/changelog-prod-release.yml) runs every day. It reads which release PROD
+serves from the header of `graph/ontology` on ERA-Onto: `owl:versionInfo` and `owl:versionIRI`, which must name the
+same release (UAT's header once said v4.0.0 while it served rc.4). When that release has no record, the workflow
+prepares the update and opens a pull request:
+
+1. `changelog_records.py prod --update` fetches the files of the release from GitLab. If the tag has no files, it
+   stops there and changes nothing.
+2. It adds a record for each release of that tag's `CHANGELOG.md` that has none, migrated as `migrate` does. The
+   records already there are kept as they are, reviewed or not, so no published IRI moves.
+3. It declares in `mapping/context.jsonld` the prefixes the new entries use, with the namespaces the release's
+   files declare. A prefix named like a controlled value (`rinf`, `shapes`, …) would capture that value (the trap
+   above), so the update stops and asks for a hand edit. Everything is validated before a file is written.
+4. It moves [era-release.txt](era-release.txt) to the release, so the build types the terms against its ontology,
+   shapes and code lists, and it rebuilds every output. `check` and `build` refuse ERA files in `.sources/` that are
+   not the release `era-release.txt` names.
+5. The workflow runs the checks of the first one (`check --since` the `changelog.ttl` of `main`, then the tests),
+   pushes the branch `changelog/prod-<version>` and opens the pull request. Its body says what changed and what to
+   review:
+   - the classification of the new entries, derived by rule;
+   - the terms they name that the release does not declare;
+   - the prefixes added;
+   - any entry of an earlier release that ERA changed in its file (reported, not applied).
+
+Nothing reaches `main` without review. While the pull request is open, the next runs do nothing; once it is merged,
+PROD and the records agree. `scripts/check.py` needs Java and ROBOT, so the reviewer runs it before merging.
+
+```bash
+python3 -I scripts/changelog_records.py prod            # which release PROD serves, against the records
+python3 -I scripts/changelog_records.py prod --update   # record it and rebuild: what the workflow runs
+```
+
+**Run on 16 December 2026.** PROD served v4.0.1, released on GitLab that morning, and the records stopped at v4.0.0.
+On a copy of this folder, the update:
+- added `records/v4.0.1.yaml` with its 23 entries;
+- declared 11 prefixes, among them `era-mf:`, `era-pub-act:` and `era-sh-eratv:`;
+- built 24 versions, 401 changes and 4,038 triples, with no published IRI lost.
+
+The result passed the 34 tests, `check.py` (10 of 10, the OWL 2 DL profile, HermiT and Openllet included) and the
+viewer check (16 of 16). A second run found nothing to do. The workflow opens that pull request on its first run.
+
+A workflow can open a pull request only if "Allow GitHub Actions to create and approve pull requests" is on
+(Settings > Actions > General). Otherwise, it pushes the branch and opens an issue with the link that opens the
+pull request.
 
 ### Nothing lost
 
@@ -529,10 +576,11 @@ It is published with the other tools by [.github/workflows/pages.yml](../.github
 
 ```bash
 pip install -r requirements.txt                   # rdflib, pyshacl, PyYAML, jsonschema, Jinja2, pytest (the tested versions)
-python3 -I scripts/changelog_records.py fetch     # the ERA files at v4.0.0 into .sources/: ontology, shapes, code lists
+python3 -I scripts/changelog_records.py fetch     # the ERA files at the tag in era-release.txt into .sources/: ontology, shapes, code lists
 python3 -I scripts/changelog_records.py build     # records/ -> data/changelog.ttl, data/CHANGELOG.md, examples/ontology-header.ttl, the viewer
 python3 -I scripts/changelog_records.py check     # the same, comparing instead of writing (what CI runs)
-python3 -m pytest -q tests                        # the 30 tests
+python3 -I scripts/changelog_records.py prod      # which release PROD serves; --update records a new one (see above)
+python3 -m pytest -q tests                        # the 34 tests
 python3 scripts/check.py                          # syntax, SHACL, OWL 2 DL profile, HermiT, Openllet, the CQs -> results/, this README
 python3 scripts/viewer_check.py                   # the viewer in a headless browser
 ```

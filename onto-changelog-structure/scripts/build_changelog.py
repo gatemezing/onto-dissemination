@@ -12,7 +12,7 @@ viewer, so by default this script writes only results/build-report.md. It is the
 written as Markdown, and `changelog_records.py migrate` uses it to bootstrap the records.
 Options:
     --data               write data/changelog.ttl and ontology-changes.html too (from CHANGELOG.md)
-    --ref v4.0.0         the git ref of the ERA ontology repository to read (default: the pinned tag)
+    --ref v4.0.0         the git ref of the ERA ontology repository to read (default: the tag in era-release.txt)
     --sources DIR        where the downloaded sources are kept (default: .sources/ in this folder)
     --date YYYY-MM-DD    the date recorded for this conversion (default: today), so a rerun is reproducible
 
@@ -44,7 +44,10 @@ VIEWER = HERE / "ontology-changes.html"
 PROJECT = "era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology"
 GITLAB = f"https://gitlab.com/{PROJECT}"
 API = "https://gitlab.com/api/v4/projects/" + urllib.parse.quote(PROJECT, safe="")
-PINNED_REF = "v4.0.0"
+# The ERA release whose files the build reads (ontology, shapes, code lists). It is data, not code: one line in
+# era-release.txt, which `changelog_records.py prod --update` moves when PROD serves a newer release.
+RELEASE_FILE = HERE / "era-release.txt"
+PINNED_REF = RELEASE_FILE.read_text(encoding="utf-8").strip()
 SOURCE_FILES = ["CHANGELOG.md", "ontology.ttl", "era-shapes.ttl", "era-skos.ttl",
                 "era-shacl/ERA-RINF-shapes.ttl", "era-shacl/ERA-ERATV-shapes.ttl",
                 "era-shacl/ERA-EVR-shapes.ttl", "era-shacl/ERA-ERADIS-shapes.ttl"]

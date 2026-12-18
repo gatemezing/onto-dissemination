@@ -1,0 +1,152 @@
+name: Change log - a new ERA ontology release in PROD
+
+# Watches the release of the ERA ontology that PROD serves (ERA-Onto, graph/ontology: owl:versionInfo and
+# owl:versionIRI of the header). When it is a release the records of onto-changelog-structure/ do not have, it
+# prepares the change log update for review:
+#   1. `changelog_records.py prod --update` fetches the files of that release from GitLab, adds a record for it from
+#      its CHANGELOG.md (the records already there are kept as they are), declares the prefixes its entries use,
+#      moves era-release.txt to it, rebuilds every output, and writes what changed and what to review;
+#   2. the checks of changelog-records.yml: no change set or change published before loses its IRI (--since the
+#      changelog.ttl of main), and the tests;
+#   3. a branch changelog/prod-<version> and a pull request, whose body is that summary.
+# The type, components, areas and terms of the new entries are derived by rule, so a person reviews and merges:
+# nothing reaches main unreviewed. Nothing is done when PROD serves a release that has a record, or when the branch
+# for it already exists (its pull request is waiting).
+#
+# Opening the pull request needs "Allow GitHub Actions to create and approve pull requests" (Settings > Actions >
+# General > Workflow permissions). Without it, the branch is pushed and an issue holds the summary and the link that
+# opens the pull request. A pull request opened with GITHUB_TOKEN starts no pull_request workflow, so this one runs
+# changelog-records.yml on the branch: its checks show on the pull request.
+#
+# The OWL checks (scripts/check.py: ROBOT, HermiT, Openllet, the competency questions, the README's results) need
+# Java, ROBOT and Maven: the reviewer runs them before merging, as for any change to the records.
+
+on:
+  schedule:
+    - cron: '30 5 * * *'   # every day at 05:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write          # push the branch
+  pull-requests: write     # open the pull request
+  issues: write            # or the issue, when Actions may not open pull requests
+  actions: write           # run changelog-records.yml on the branch
+
+concurrency:
+  group: changelog-prod-release
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: onto-changelog-structure
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+          cache-dependency-path: onto-changelog-structure/requirements.txt
+      - run: pip install -r requirements.txt
+
+      - name: Which release PROD serves, against the records
+        id: prod
+        run: python3 -I scripts/changelog_records.py prod --github-output "$GITHUB_OUTPUT"
+
+      - name: Is its branch already waiting for review?
+        id: branch
+        if: steps.prod.outputs.state == 'new'
+        env:
+          VERSION: ${{ steps.prod.outputs.prod_version }}
+        run: |
+          name="changelog/prod-$VERSION"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --heads origin "$name" > /dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The earlier ontologies in .sources/history/ type the terms a release no longer defines; a tag does not
+      # move, so they are cached. The files of the new release itself are fetched by the next step. The key is
+      # this workflow's own: the cache it saves holds the new release, not the one era-release.txt names on main.
+      - name: The ERA files read before
+        if: steps.branch.outputs.exists == 'false'
+        uses: actions/cache@v4
+        with:
+          path: onto-changelog-structure/.sources
+          key: era-sources-prod-release-${{ hashFiles('onto-changelog-structure/era-release.txt', 'onto-changelog-structure/scripts/build_changelog.py') }}
+
+      - name: Record the release and rebuild the outputs
+        if: steps.branch.outputs.exists == 'false'
+        run: |
+          cp data/changelog.ttl "$RUNNER_TEMP/main-changelog.ttl"
+          python3 -I scripts/changelog_records.py prod --update --summary "$RUNNER_TEMP/summary.md"
+
+      - name: The checks of changelog-records.yml
+        if: steps.branch.outputs.exists == 'false'
+        run: |
+          python3 -I scripts/changelog_records.py check --since "$RUNNER_TEMP/main-changelog.ttl"
+          python3 -m pytest -q tests
+          echo '- `check --since` the changelog.ttl of main, and the tests: pass (this workflow).' >> "$RUNNER_TEMP/summary.md"
+
+      - name: Push the branch and open the pull request
+        if: steps.branch.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ steps.branch.outputs.name }}
+          VERSION: ${{ steps.prod.outputs.prod_version }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git add -A .
+          git commit -q -m "Change log: record the ERA ontology $VERSION, now in PROD"
+          git push -q origin "$BRANCH"
+          title="Change log: the ERA ontology $VERSION is in PROD"
+          if gh pr create --base main --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/summary.md"; then
+            echo "opened=pull request" >> "$GITHUB_ENV"
+          else
+            compare="https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+            { printf 'Actions may not open pull requests in this repository, so the update is on the branch `%s`.\n' "$BRANCH"
+              printf '**[Open the pull request](%s)** (Settings > Actions > General lets this workflow open it next time).\n\n' "$compare"
+              cat "$RUNNER_TEMP/summary.md"; } > "$RUNNER_TEMP/issue.md"
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+            echo "opened=issue" >> "$GITHUB_ENV"
+          fi
+          gh workflow run changelog-records.yml --ref "$BRANCH"
+
+      - name: Report
+        if: always()
+        env:
+          STATE: ${{ steps.prod.outputs.state }}
+          VERSION: ${{ steps.prod.outputs.prod_version }}
+          RECORDS: ${{ steps.prod.outputs.records_version }}
+          EXISTS: ${{ steps.branch.outputs.exists }}
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          {
+            if [ -z "$STATE" ]; then
+              echo "### Could not read the release PROD serves"
+              echo "The ERA-Onto endpoint did not answer, or its header does not name one release: see the log."
+            elif [ "$STATE" = "up to date" ]; then
+              echo "### PROD serves $VERSION: the change log has it"
+            elif [ "$STATE" = "in preparation" ]; then
+              echo "### PROD serves $VERSION, whose record has no release date"
+              echo "Add \`issued\` to records/$VERSION.yaml and check it against CHANGELOG.md at that tag."
+            elif [ "$EXISTS" = "true" ]; then
+              echo "### PROD serves $VERSION: its update is waiting for review"
+              echo "Branch \`$BRANCH\`, opened on an earlier run."
+            elif [ -n "${opened:-}" ]; then
+              echo "### PROD serves $VERSION (the records had $RECORDS): update ready for review, as a $opened"
+              echo
+              cat "$RUNNER_TEMP/summary.md"
+            else
+              echo "### PROD serves $VERSION (the records have $RECORDS): the update failed"
+              echo "Nothing was pushed: see the log."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

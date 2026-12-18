@@ -9,6 +9,7 @@ name: Change log records
 #   4. the tests: the records build the graph the Markdown converter builds, the generated CHANGELOG.md
 #      reads back, the shapes hold, and a release in preparation builds.
 # The OWL checks (ROBOT, HermiT, Openllet) need Java, ROBOT and Maven: run scripts/check.py by hand before a release.
+# changelog-prod-release.yml runs this workflow on the branch of each update it prepares (workflow_dispatch).
 
 on:
   pull_request:
@@ -42,13 +43,13 @@ jobs:
           cache: pip
           cache-dependency-path: onto-changelog-structure/requirements.txt
       - run: pip install -r requirements.txt
-      - name: The ERA files the build reads (ontology, shapes and code lists at the pinned tag)
+      - name: The ERA files the build reads (ontology, shapes and code lists at the tag in era-release.txt)
         uses: actions/cache@v4
         with:
           path: onto-changelog-structure/.sources
-          key: era-sources-${{ hashFiles('onto-changelog-structure/scripts/build_changelog.py') }}
-      - name: Fetch them when the cache is empty
-        run: test -f .sources/ref.txt || python3 -I scripts/changelog_records.py fetch
+          key: era-sources-${{ hashFiles('onto-changelog-structure/era-release.txt', 'onto-changelog-structure/scripts/build_changelog.py') }}
+      - name: Fetch them when the cache is empty or holds another release
+        run: test "$(cat .sources/ref.txt 2>/dev/null)" = "$(cat era-release.txt)" || python3 -I scripts/changelog_records.py fetch
       - name: The records are valid, and every output is what they build
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
