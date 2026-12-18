@@ -1,0 +1,51 @@
+# ERA Organisation Codes Register (OCR-KG): for each organisation code, the legal entity's name, its
+# address, its VAT number, its national registration (legal) number, and when its record was last modified.
+#
+# Run on https://graph.data.era.europa.eu/repositories/OCR-KG with infer=false. One row per code
+# (5,706 on 2026-12-18, about 2 s); ask for text/csv. Values are as the register holds them, placeholders
+# included ("To be provided", "Tobeprovided", "notavailable"): see queries/README.md.
+PREFIX dct:  <http://purl.org/dc/terms/>
+PREFIX era:  <http://data.europa.eu/949/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX gr:   <http://purl.org/goodrelations/v1#>
+PREFIX locn: <http://www.w3.org/ns/locn#>
+PREFIX org:  <http://www.w3.org/ns/org#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?organisationCode
+       (GROUP_CONCAT(DISTINCT ?name; separator=" | ")      AS ?legalEntityName)
+       (GROUP_CONCAT(DISTINCT ?street; separator=" | ")    AS ?street)
+       (GROUP_CONCAT(DISTINCT ?postCode; separator=" | ")  AS ?postCode)
+       (GROUP_CONCAT(DISTINCT ?city; separator=" | ")      AS ?city)
+       (GROUP_CONCAT(DISTINCT ?iso; separator=" | ")       AS ?countryCode)
+       (GROUP_CONCAT(DISTINCT ?countryName; separator=" | ") AS ?country)
+       (GROUP_CONCAT(DISTINCT ?oneLine; separator=" | ")   AS ?address)
+       (GROUP_CONCAT(DISTINCT ?vat; separator=" | ")       AS ?vatNumber)
+       (GROUP_CONCAT(DISTINCT ?legal; separator=" | ")     AS ?legalNumber)
+       (MAX(?modified)                                     AS ?lastModified)
+WHERE {
+  ?body a era:Body ;
+        era:organisationCode ?organisationCode .
+  OPTIONAL { ?body foaf:name ?name }
+  OPTIONAL {
+    ?body org:hasSite/org:siteAddress ?a .
+    OPTIONAL { ?a locn:thoroughfare ?street }
+    OPTIONAL { ?a locn:postCode ?postCode }
+    OPTIONAL { ?a locn:postName ?city }
+    # the register's own composition (street, post code and city, country), on one line
+    OPTIONAL { ?a locn:fullAddress ?full
+               BIND(REPLACE(STR(?full), "\\s*[\\r\\n]+\\s*", ", ") AS ?oneLine) }
+    OPTIONAL {
+      ?a locn:adminUnitL1 ?countryIri
+      BIND(STRAFTER(STR(?countryIri), "/country/") AS ?iso)
+      OPTIONAL { ?countryIri skos:prefLabel ?countryName FILTER(LANGMATCHES(LANG(?countryName), "en")) }
+    }
+  }
+  OPTIONAL { ?body gr:vatID ?vat }
+  OPTIONAL { ?body gr:legalNumber ?legal }
+  # when the register's record was last written: see queries/README.md before reading it as the date
+  # the organisation's details last changed
+  OPTIONAL { ?body dct:modified ?modified }
+}
+GROUP BY ?organisationCode
+ORDER BY ?organisationCode

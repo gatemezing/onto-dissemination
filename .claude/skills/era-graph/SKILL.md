@@ -616,11 +616,19 @@ workbook of teleref.era.europa.eu (5,666 codes in both):
 - **Model.** `era:Body` (also `org:Organization`) with `era:organisationCode`,
   `foaf:name` (= `rdfs:label`), `foaf:nick` (the acronym, 4,213), and
   `era:alternativeCode` (the "second code", 146). Then:
-  - `dcterms:issued` is the portal's **allocation date**. `created` and
-    `modified` are load timestamps.
+  - `dcterms:issued` is the portal's **allocation date**. `created` is when
+    the record was created, `modified` when it was last written. Don't read
+    `modified` as "details changed": measured 2026-12-18, no record is older
+    than 2026-08-13, and two bulk writes hold 5,600 of 5,706 records (2,061 on
+    13 Aug, 3,539 on 18 Dec 2026). The register keeps no history of the details.
   - `org:hasSite/org:siteAddress` leads to a `locn:Address`: `thoroughfare`,
     `postCode`, `postName`, and `adminUnitL1` (an EU country IRI, labelled in
     `graph/countries`).
+  - `locn:fullAddress` (street, post code and city, country, on separate
+    lines) is on every address. 1,046 addresses are "To be provided" in all
+    three fields, and 1,231 `gr:legalNumber`s are placeholders
+    ("Tobeprovided", "notavailable", "-", "N/A"). `reference-codes/queries/`
+    has the code → name, address, VAT, legal number, modified query.
   - Websites sit at `foaf:homepage/foaf:page`, normalised to a full URL.
   - `gr:vatID` and `gr:legalNumber` are not in the portal.
   - Roles are `era:OrganisationRole`s (`era:roleOf` → body,
