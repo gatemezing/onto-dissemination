@@ -1,5 +1,6 @@
-# ERA Organisation Codes Register (OCR-KG): for each organisation code, the legal entity's name, its
-# address, its VAT number, its national registration (legal) number, and when its record was last modified.
+# ERA Organisation Codes Register (OCR-KG): for each organisation code, its second code, the legal entity's
+# name and acronym, its address, its VAT number, its national registration (legal) number, and when its
+# record was last modified.
 #
 # Run on https://graph.data.era.europa.eu/repositories/OCR-KG with infer=false. One row per code
 # (5,706 on 2026-12-18, about 2 s); ask for text/csv. Values are as the register holds them, placeholders
@@ -13,7 +14,9 @@ PREFIX org:  <http://www.w3.org/ns/org#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 
 SELECT ?organisationCode
+       (GROUP_CONCAT(DISTINCT ?second; separator=" | ")    AS ?secondCode)
        (GROUP_CONCAT(DISTINCT ?name; separator=" | ")      AS ?legalEntityName)
+       (GROUP_CONCAT(DISTINCT ?nick; separator=" | ")      AS ?acronym)
        (GROUP_CONCAT(DISTINCT ?street; separator=" | ")    AS ?street)
        (GROUP_CONCAT(DISTINCT ?postCode; separator=" | ")  AS ?postCode)
        (GROUP_CONCAT(DISTINCT ?city; separator=" | ")      AS ?city)
@@ -26,7 +29,9 @@ SELECT ?organisationCode
 WHERE {
   ?body a era:Body ;
         era:organisationCode ?organisationCode .
+  OPTIONAL { ?body era:alternativeCode ?second }
   OPTIONAL { ?body foaf:name ?name }
+  OPTIONAL { ?body foaf:nick ?nick }
   OPTIONAL {
     ?body org:hasSite/org:siteAddress ?a .
     OPTIONAL { ?a locn:thoroughfare ?street }

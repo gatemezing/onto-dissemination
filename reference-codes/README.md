@@ -62,8 +62,8 @@ Elements on one page share their reads, so the register is fetched once however 
   no DOM and no dependencies, so it can be reused without the element.
 - `index.html` — the standalone page, with this guide.
 - `usage.html` — the live examples.
-- `queries/` — SPARQL to run on its own: the legal entity details of every organisation code (name,
-  address, VAT and registration number, last modified), with what each column means.
+- `queries/` — SPARQL to run on its own: the legal entity details of every organisation code (second
+  code, name, acronym, address, VAT and registration number, last modified), with what each column means.
 
 ## How it behaves
 
@@ -146,7 +146,7 @@ which the page says so and offers to try again, rather than waiting for ever.
 ```sh
 npm install --no-save sparqljs@3.7.3 && node --test reference-codes/tests/core.test.mjs   # 13 tests, offline
 python3 reference-codes/tests/live_check.py                                               # 42 checks, live, in Chromium
-python3 reference-codes/tests/legal_entities_check.py                                     # 20 checks of queries/, live
+python3 reference-codes/tests/legal_entities_check.py                                     # 24 checks of queries/, live
 ```
 
 The unit tests:

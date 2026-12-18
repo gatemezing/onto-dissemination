@@ -628,7 +628,8 @@ workbook of teleref.era.europa.eu (5,666 codes in both):
     lines) is on every address. 1,046 addresses are "To be provided" in all
     three fields, and 1,231 `gr:legalNumber`s are placeholders
     ("Tobeprovided", "notavailable", "-", "N/A"). `reference-codes/queries/`
-    has the code → name, address, VAT, legal number, modified query.
+    has the code → second code, name, acronym, address, VAT, legal number,
+    modified query.
   - Websites sit at `foaf:homepage/foaf:page`, normalised to a full URL.
   - `gr:vatID` and `gr:legalNumber` are not in the portal.
   - Roles are `era:OrganisationRole`s (`era:roleOf` → body,

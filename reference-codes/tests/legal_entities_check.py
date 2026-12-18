@@ -3,7 +3,7 @@
 
 - One row per organisation code, as many as OCR-KG holds (counted apart), codes unique and in order.
 - No value is lost: each column is filled for as many codes as hold the property (counted apart).
-- Spot checks on two organisations, a one-line address, and a parseable UTC timestamp in every row.
+- Spot checks on three organisations, second codes of 4 letters or digits, a one-line address, and a parseable UTC timestamp in every row.
 - Reports, without failing: codes with two values in a field, placeholders, and the days on which
   most records were last modified.
 
@@ -13,7 +13,7 @@ import collections, csv, datetime, io, pathlib, re, sys, time, urllib.parse, url
 
 ENDPOINT = sys.argv[1] if len(sys.argv) > 1 else "https://graph.data.era.europa.eu/repositories/OCR-KG"
 QUERY = (pathlib.Path(__file__).resolve().parent.parent / "queries" / "organisation-legal-entities.rq").read_text()
-COLUMNS = ["organisationCode", "legalEntityName", "street", "postCode", "city", "countryCode", "country",
+COLUMNS = ["organisationCode", "secondCode", "legalEntityName", "acronym", "street", "postCode", "city", "countryCode", "country",
            "address", "vatNumber", "legalNumber", "lastModified"]
 PREFIXES = """PREFIX dct: <http://purl.org/dc/terms/> PREFIX era: <http://data.europa.eu/949/>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/> PREFIX gr: <http://purl.org/goodrelations/v1#>
@@ -21,7 +21,9 @@ PREFIX locn: <http://www.w3.org/ns/locn#> PREFIX org: <http://www.w3.org/ns/org#
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>"""
 # column -> the codes that hold the property, counted on their own
 HOLDERS = {
+    "secondCode": "?b era:alternativeCode ?x",
     "legalEntityName": "?b foaf:name ?x",
+    "acronym": "?b foaf:nick ?x",
     "street": "?b org:hasSite/org:siteAddress/locn:thoroughfare ?x",
     "postCode": "?b org:hasSite/org:siteAddress/locn:postCode ?x",
     "city": "?b org:hasSite/org:siteAddress/locn:postName ?x",
@@ -32,8 +34,9 @@ HOLDERS = {
     "lastModified": "?b dct:modified ?x",
 }
 SPOT = {
-    "0087": {"countryCode": "FRA", "country": "France", "vatNumber": "FR73412280737", "legalNumber": "412280737"},
+    "0087": {"acronym": "SNCF Réseau", "secondCode": "", "countryCode": "FRA", "country": "France", "vatNumber": "FR73412280737", "legalNumber": "412280737"},
     "0010": {"legalEntityName": "VR-Yhtymä Oyj", "city": "Helsinki", "countryCode": "FIN", "vatNumber": "FI10035215"},
+    "1181": {"secondCode": "1281"},
 }
 PLACEHOLDER = re.compile(r"^\s*(to ?be ?provided|not ?available|n/?a|-+|none|unknown)\s*$", re.I)
 
@@ -77,6 +80,8 @@ def main():
     check(len(set(codes)) == len(codes), "each code once")
     check(codes == sorted(codes), "rows in code order")
     check(all(re.fullmatch(r"[A-Z0-9]{4}", c) for c in codes), "every code is 4 letters or digits")
+    second_codes = [r["secondCode"] for r in rows if r["secondCode"]]
+    check(all(re.fullmatch(r"[A-Z0-9]{4}", c) for c in second_codes), f"every second code is 4 letters or digits ({len(second_codes)})")
 
     for col, pattern in HOLDERS.items():
         filled, holders = sum(1 for r in rows if r[col]), count(pattern)
@@ -101,9 +106,11 @@ def main():
             print(f"  {col}: {len(cs)} codes with several values, joined by \" | \", e.g. {cs[:5]}")
     if not any(multi.values()):
         print("  no code has two values in any field")
-    for col in ("street", "postCode", "city", "vatNumber", "legalNumber"):
+    for col in ("acronym", "street", "postCode", "city", "vatNumber", "legalNumber"):
         ph = collections.Counter(r[col] for r in rows if PLACEHOLDER.match(r[col]))
         print(f"  {col}: {sum(ph.values())} placeholders {dict(ph.most_common(4))}")
+    also = sorted(set(second_codes) & set(codes))
+    print(f"  second codes that are also an organisation code of their own: {also}")
     days = collections.Counter(r["lastModified"][:10] for r in rows if r["lastModified"])
     top = days.most_common(2)
     print(f"  lastModified: {sum(n for _, n in top)} of {len(rows)} records on {[d for d, _ in top]} ({dict(top)});"

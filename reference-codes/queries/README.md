@@ -1,8 +1,8 @@
 # Legal entity details for each organisation code
 
 [`organisation-legal-entities.rq`](organisation-legal-entities.rq) answers, for every code of ERA's
-Organisation Codes Register: the legal entity's name, its address, its VAT number and national
-registration number, and when its record was last modified. It reads **OCR-KG**, ERA's public knowledge
+Organisation Codes Register: its second code, the legal entity's name and acronym, its address, its VAT
+number and national registration number, and when its record was last modified. It reads **OCR-KG**, ERA's public knowledge
 graph of the register. There is one row per code: 5,706 rows on 18 December 2026, returned in about 2 s
 as a 1 MB CSV file.
 
@@ -24,7 +24,9 @@ register holds in place of a value.
 | Column | OCR-KG | Codes with a value | Of which placeholders |
 |---|---|---|---|
 | `organisationCode` | `era:organisationCode` of the `era:Body` | 5,706 | — |
+| `secondCode` | `era:alternativeCode`, the portal's "Second code" | 147 | — |
 | `legalEntityName` | `foaf:name`, the portal's "Organisation Name" | 5,706 | — |
+| `acronym` | `foaf:nick`, the portal's "Organisation Acronym" | 4,241 | 9 |
 | `street`, `postCode`, `city` | `org:hasSite/org:siteAddress` → `locn:thoroughfare`, `locn:postCode`, `locn:postName` | 5,706, 5,706, 5,705 | 1,047 each |
 | `countryCode`, `country` | `locn:adminUnitL1`, an EU country IRI, and its English `skos:prefLabel` | 5,706 | — |
 | `address` | `locn:fullAddress`, the register's own composition, with its line breaks replaced by commas; it ends with the country | 5,706 | 1,046 |
@@ -51,6 +53,7 @@ register holds in place of a value.
   - `legalNumber` (1,231): "Tobeprovided" (1,164), "notavailable" in three spellings (47), "-" (9),
     "N/A" or "NA" (9) and two "TOBEPROVIDED".
   - `vatNumber` (7): "n/a", "notavailable", "-" and "---".
+  - `acronym` (9): "not available" (5), "---" (3) and "-".
   - Addresses: 1,046 hold "To be provided" for street, post code and city alike (the city sometimes in
     lower case). Code 4237 lacks only the street and post code, and 3878 only the city. Code `3ABB` has
     no city at all.
@@ -59,10 +62,12 @@ register holds in place of a value.
   single-valued in OCR-KG. Note that the value itself can contain the separator: code 3768's street
   holds a " | " of its own. `tests/legal_entities_check.py` counts real multiple values in the graph
   rather than looking for the separator.
-- **Rows are organisation codes only.** The 147 second codes (`era:alternativeCode`) and the revoked
-  codes do not have rows of their own. Look them up with the
-  [reference-codes search](https://gatemezing.github.io/onto-dissemination/reference-codes/), which
-  finds an organisation by any of its codes.
+- **Rows are organisation codes only.** A second code appears in `secondCode`, on the row of the
+  organisation that holds it, and has no row of its own, with one exception: 2179 is the second code of
+  9AHR ("SŽ – Tovorni promet, d.o.o.") and also the organisation code of "Slovenske železnice - Tovorni
+  promet, d.o.o.", so it appears in both places. Revoked codes are not included. To find an organisation
+  by any of its codes, use the
+  [reference-codes search](https://gatemezing.github.io/onto-dissemination/reference-codes/).
 
 ## Check
 
@@ -74,11 +79,13 @@ It runs the query against OCR-KG and checks that:
 - there is one row per code, and the number of rows matches a separate count of the codes;
 - each column is filled for exactly as many codes as hold the property;
 - the addresses are on one line and the timestamps parse;
-- two spot checks hold, for SNCF Réseau (0087) and VR-Yhtymä (0010).
+- every second code is 4 letters or digits;
+- three spot checks hold, for SNCF Réseau (0087), VR-Yhtymä (0010) and the second code of 1181.
 
-It then reports placeholders, multiple values and the days on which most records were last modified. It
+It then reports placeholders, multiple values, second codes that are also organisation codes, and the
+days on which most records were last modified. It
 needs only the Python standard library.
 
 The query was also compared with the register query of the reference-codes page (`ORG_INDEX_QUERY` in
-`era-reference-codes-core.js`): name, street, post code, city, country, VAT and legal number agree for all
-5,706 codes.
+`era-reference-codes-core.js`): second code, name, acronym, street, post code, city, country, VAT and legal
+number agree for all 5,706 codes.
