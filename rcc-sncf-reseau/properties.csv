@@ -1,0 +1,21 @@
+property,label,rinf_index,used_in_rcc,d2_index,range,sncf_documents
+etcsRestrictionsConditionsDoc,document with operating restrictions or conditions,,no,,era:Document,2
+preEngagementBaseline,Pre-engagement baseline,,no,,era:Document,0
+hasDocumentFile,has document file,,no,,era:Document,0
+compatibilityProcedureDocument,Document with the procedure(s) for static and dynamic route compatibility checks,1.1.1.1.2.4.4,yes,,era:Document,2
+gaugingTransversalDocument,Document with the transversal section of the particular points requiring specific checks,1.1.1.1.3.1.3 1.2.1.0.3.6,yes,,era:Document,4
+eddyCurrentBrakingConditionsDocument,Document with the conditions for the use of eddy current brakes,1.1.1.1.6.4,yes,3.4.5,era:Document,4
+magneticBrakingConditionsDocument,Document with the conditions for the use of magnetic brakes,1.1.1.1.6.5,yes,3.4.6,era:Document,1
+accelerationLevelCrossing,Acceleration allowed near level crossing,1.1.1.1.7.3,no,,era:Document,2
+tunnelDocRef,Document available from the IM with precise description of the tunnel,1.1.1.1.8.8.2,no,,era:Document,1
+conditionsAppliedRegenerativeBraking,Conditions applying in regards to regenerative braking,1.1.1.2.2.4.1,no,3.3.7,era:Document,1
+documentRestrictionPowerConsumption,Document with restriction related to power consumption of specific electric traction unit(s),1.1.1.2.5.4,no,,era:Document,1
+documentRestrictionPositionContactLineSeparation,Document with restriction related to the position of Multiple Traction unit(s) to comply with contact line separation,1.1.1.2.5.5,no,,era:Document,1
+additionalBrakingInformationDocument,Documents available by the IM relating to braking performance,1.1.1.3.11.3,yes,,era:Document,451
+gsmRAdditionalInfo,Additional information on network characteristics,1.1.1.3.3.3.1 1.2.1.1.2.3.1,no,,era:Document,2
+trainDetectionSystemSpecificCheckDocument,"Document with the procedure(s) related to the type of train detection systems declared in ""Type of track circuits or axle counters to which specific checks are needed""",1.1.1.3.7.1.3 1.2.1.1.6.2,yes,,era:Document,1
+instructionsSwitchRadioSystems,Special instructions to switch over between different radio systems,1.1.1.3.8.2.1 1.2.1.1.7.2.1,no,3.4.4,era:Document,2
+conditionsSwitchClassBSystems,Special technical conditions required to switch over between ERTMS/ETCS and Class B systems,1.1.1.3.8.3 1.2.1.1.7.3,no,3.4.3,era:Document,0
+localRulesOrRestrictionsDoc,Documents regarding the rules or restrictions of a strictly local nature available by the IM,1.1.1.4.2 1.2.3.2,no,,era:Document,6
+nationalRollingStockFireCategory,National fire category of rolling stock required,1.1.1.1.8.11 1.2.1.0.5.8 1.2.2.0.5.8,yes,,text address,2
+specificInformation,Specific information,1.1.1.1.3.5.1,no,,text address,1

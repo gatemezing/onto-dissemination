@@ -1,0 +1,64 @@
+# Route compatibility check: SNCF Réseau's documents in RINF
+
+The documents SNCF Réseau (organisation code 0087) gives in RINF for the route compatibility check (RCC) of
+TSI OPE (Regulation 2019/773) Appendix D1, downloaded where that is possible, and an analysis of how far the
+check can be automated from RINF-KG, OCR-KG and ERATV-KG: [analysis.md](analysis.md).
+
+Measured on 22 December 2026, on the resources in force that day.
+
+## What is here
+
+| Path | What |
+|---|---|
+| [manifest.csv](manifest.csv) | one row per document: RINF property, RINF index, RCC flag, how many resources point at it (in force), web address, download result, file, size, SHA-256 |
+| [properties.csv](properties.csv) | the 20 properties that hold documents (18 with range `era:Document`, 2 that SNCF Réseau fills with a web address), and how many SNCF documents each has |
+| `documents/rcc/` | documents for the RCC: pointed at by a property flagged `era:usedInRCCCalculations`, or named as an input by an SNCF Réseau procedure |
+| `documents/other/` | the other documents SNCF Réseau gives in RINF (local rules, tunnels, level crossings) |
+| [scripts/fetch_documents.py](scripts/fetch_documents.py) | finds the documents and downloads them (standard library only) |
+
+`documents/` is not in git (`.gitignore`): these are SNCF Réseau's files, and FOVEA.zip alone is 1.13 GiB.
+
+## The documents
+
+RINF graph `graph/0087` points at **482 documents**: 479 `era:Document` resources, plus 3 web addresses that
+SNCF Réseau writes as text in other properties. Every one is referenced by at least one resource in force.
+465 are for the RCC.
+
+| Result | Documents | Of which for the RCC |
+|---|---|---|
+| Downloaded | 15 (11 distinct files, 1.2 GB) | 11 |
+| ERA's document service answers HTTP 404 "Document not found" | 119 | 106 |
+| On www.sncf-reseau.com, not requested: the site's bot filter refuses scripted downloads | 348 | 348 |
+
+- **Downloaded, for the RCC:**
+  - the two procedures cited by RINF 1.1.1.1.2.4.4:
+    - IG02038, compatibility with the track construction ("armement de voie"), version 03 of 11 January 2022;
+    - IG02042, compatibility with railway bridges ("ponts rails");
+  - for gauging (1.1.1.1.3.1.3): IG02040 and FOVEA.zip;
+  - for train detection and eddy-current brakes (1.1.1.3.7.1.3, 1.1.1.1.6.4): IG02037 and RFN-CG-SE 02 C-00 n°007;
+  - for braking (1.1.1.3.11.3): IG02354 and the EPSF rules RC A-B 7a n°1.
+- **Not downloaded:**
+  - **348 documents on www.sncf-reseau.com:**
+    - 345 braking "Renseignements Techniques" (`RINF/RT/DST-EXP-RTECH-*.pdf`);
+    - the track-construction workbook `RINF_ARMEMENT.xlsx`, which IG02038 needs;
+    - two tunnel-safety PDFs.
+
+    The site's bot filter answered HTTP 403 to every scripted request. The script records this and stops
+    asking; it does not try to get round the filter. To get these files, open their addresses in
+    `manifest.csv` in a browser, or ask SNCF Réseau for them.
+  - **119 documents on ERA's own document service** (`rinf.data.era.europa.eu/api/v1/document/<id>/download/`),
+    which answers 404 "Document not found". RINF still references these documents, but the files are gone.
+- **Duplicates:** four documents are the same file as another (FOVEA.zip, IG02040, IG02037, OP56183). They
+  are hard links, so they take no extra space.
+
+## Rerun
+
+```sh
+python3 -I rcc-sncf-reseau/scripts/fetch_documents.py --day 2026-12-22 --skip-host www.sncf-reseau.com
+```
+
+- `--day` sets the date the resources must be in force on. It defaults to today.
+- `--no-download` writes the manifest only.
+- Files that are already there are kept, and identical files become hard links.
+- Each host gets a pause between requests: 2 s for www.sncf-reseau.com, 0.5 s for the others.
+- After three refusals in a row (HTTP 403), a host is not asked again in that run.
