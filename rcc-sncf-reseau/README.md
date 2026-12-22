@@ -15,6 +15,8 @@ Measured on 22 December 2026, on the resources in force that day.
 | `documents/rcc/` | documents for the RCC: pointed at by a property flagged `era:usedInRCCCalculations`, or named as an input by an SNCF Réseau procedure |
 | `documents/other/` | the other documents SNCF Réseau gives in RINF (local rules, tunnels, level crossings) |
 | [scripts/fetch_documents.py](scripts/fetch_documents.py) | finds the documents and downloads them (standard library only) |
+| [rules/ig02038/](rules/ig02038/) | IG02038's tables as CSV, with the document's worked examples as test cases |
+| [scripts/ig02038.py](scripts/ig02038.py), [tests/test_ig02038.py](tests/test_ig02038.py) | applies those tables to one vehicle on one stretch of track; 21 tests (`python3 -m unittest discover -s rcc-sncf-reseau/tests`) |
 
 `documents/` is not in git (`.gitignore`): these are SNCF Réseau's files, and FOVEA.zip alone is 1.13 GiB.
 

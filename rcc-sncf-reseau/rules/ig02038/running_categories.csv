@@ -1,0 +1,4 @@
+category,iadm_min_mm,iadm_below_mm,vehicles_fr,admission_cd_mm,normal_operating_limit_mm,exceptional_operating_limit_mm,exceptional_limit_above_160_kmh_mm,source
+I,130,150,véhicules dédiés au trafic fret et véhicules de maintenance de l'infrastructure,130,110,130,,"§6.3 and Table 3 (p. 6-7)"
+II,150,165,véhicules dédiés au trafic voyageurs (locomotives voitures automoteurs) et véhicules dédiés au trafic fret rapide,150,150,160,150,"§6.3 and Table 3 (p. 6-7)"
+III,165,,automoteurs dédiés au trafic voyageurs autres que ceux de catégorie II,165,160,180,160,"§6.3 and Table 3 (p. 6-7): I_adm = 165 mm"

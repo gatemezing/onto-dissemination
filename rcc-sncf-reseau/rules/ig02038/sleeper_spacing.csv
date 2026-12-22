@@ -1,0 +1,4 @@
+laying,label_fr,k,formula,source
+LRS,Longs rails soudés,0,L = 1000 / N,Table 1 (p. 5)
+BN-JC,Barres normales en joints concordants,1000,L = 1000 / (N - 1000 / B),Table 1 (p. 5)
+BN-JA,Barres normales en joints alternés,3000,L = 1000 / (N - 3000 / B),Table 1 (p. 5)

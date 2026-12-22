@@ -1,0 +1,12 @@
+class,axles,axle_mass_mno_t,bqst_ref_130_kN,bqst_ref_150_kN,aggressivity,source
+LOC4_17,4,17,133,137,low,Table 35 (Annex 3) and §6.5
+LOC4_18,4,18,141,145,low,Table 35 (Annex 3) and §6.5
+LOC4_20,4,20,156,162,low,Table 35 (Annex 3) and §6.5
+LOC4_20.5,4,20.5,160,166,high,Table 35 (Annex 3) and §6.5
+LOC4_21,4,21,164,170,high,Table 35 (Annex 3) and §6.5
+LOC4_21.5,4,21.5,168,174,high,Table 35 (Annex 3) and §6.5
+LOC4_22,4,22,172,178,high,Table 35 (Annex 3) and §6.5
+LOC4_22.5,4,22.5,176,180,high,"Table 35 (Annex 3) and §6.5; 180 kN is the limit value of (Bqst)ref for R = 350 m"
+LOC6_19,6,19,148,154,low,Table 35 (Annex 3) and §6.5
+LOC6_20,6,20,156,162,low,Table 35 (Annex 3) and §6.5
+LOC6_21,6,21,164,170,high,Table 35 (Annex 3) and §6.5

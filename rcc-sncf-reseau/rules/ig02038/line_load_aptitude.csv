@@ -1,0 +1,3 @@
+rinf_concept,label,accepts_load_categories,note,source
+http://data.europa.eu/949/concepts/load-capability-line-categories/90,D4,C D,line apt to load D,§6.6 and §8.5 (p. 10 and 18); RINF 1.1.1.1.2.4
+http://data.europa.eu/949/concepts/load-capability-line-categories/60,C4,C,"only load C: no mention of load D means load C only",§6.6 example 1 and §8.5 (p. 10 and 18); RINF 1.1.1.1.2.4

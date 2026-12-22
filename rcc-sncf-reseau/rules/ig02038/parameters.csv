@@ -1,0 +1,11 @@
+key,value,unit,meaning,source
+bqst_low_max_130,156,kN,a locomotive is of low aggressivity if Bqst <= this at I = 130 mm,§6.5 (p. 9)
+bqst_low_max_150,162,kN,a locomotive is of low aggressivity if Bqst <= this at I = 150 mm,§6.5 (p. 9)
+low_aggressivity_axle_mass_max,20,t,without Bqst: low aggressivity if the axle mass in MNO is <= this,§6.5 (p. 9)
+loc4_axle_mass_max,22.5,t,a 4-axle locomotive above this axle mass (MNO) is outside the classes,§6.7.1 (p. 10)
+loc6_axle_mass_max,21,t,a 6-axle locomotive above this axle mass (MNO) is outside the classes,§6.7.2 (p. 11)
+bqst_reference_radius,350,m,radius of the Bqst reference conditions,§6.4 (p. 8)
+cant_coefficient,11.8,,I = 11.8 V^2 / R - dp on standard gauge,§6.2 (p. 6)
+lgv_speed_threshold,220,km/h,on an LGV a vehicle at V <= this needs no further track-construction check,§10 (p. 20)
+lgv_mxd_speed_cap,220,km/h,in MXD above the largest mass of Table 11 the speed on an LGV is capped at this,§10 (p. 20)
+hauled_only_speed,30,km/h,"""en véhicule à 30 km/h"": only as a vehicle not taking part in traction",§8.1 (p. 14) and Tables 7 to 9

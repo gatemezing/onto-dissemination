@@ -1,0 +1,7 @@
+table,rank,ratio_min_mm2,ratio_max_mm2,rail_mass_min_kg_m,sleeper_spacing_max_m,monthly_freight_tonnage_max_t,max_speed_kmh,max_cant_deficiency_mm,applies_to,source
+Table 36,1,120,,30,0.90,5000,50,70,"low-aggressivity locomotives on Demaux group 1: LOC4_17 and LOC4_18 on Vignole rail (Table 7), LOC4_17 on DC rail (Table 8)","Table 36 (Annex 4); caption as printed: I/v/L < 271 mm2, Vignole or DC rail"
+Table 36,2,120,,30,0.90,,40,70,"low-aggressivity locomotives on Demaux group 1: LOC4_17 and LOC4_18 on Vignole rail (Table 7), LOC4_17 on DC rail (Table 8)",Table 36 (Annex 4): no tonnage restriction
+Table 37,1,160,179,34,0.80,20000,40,90,"high-aggressivity locomotives LOC4_20.5 and LOC4_21 on Demaux group 2, Vignole rail (Table 9)",Table 37 (Annex 5)
+Table 37,2,160,179,34,0.80,,30,90,"high-aggressivity locomotives LOC4_20.5 and LOC4_21 on Demaux group 2, Vignole rail (Table 9)",Table 37 (Annex 5): no condition (néant)
+Table 37,3,160,179,30,0.80,20000,30,90,"high-aggressivity locomotives LOC4_20.5 and LOC4_21 on Demaux group 2, Vignole rail (Table 9)",Table 37 (Annex 5)
+Table 37,4,141,178,30,0.80,5000,30,90,"high-aggressivity locomotives LOC4_20.5 and LOC4_21 on Demaux group 2, Vignole rail (Table 9)","Table 37 (Annex 5): range printed as 141 à 178"

@@ -1,0 +1,5 @@
+speed_rate_kmh,normal_limit_mm,exceptional_limit_mm,source
+230,110,140,Table 4 (p. 8)
+270,100,130,Table 4 (p. 8)
+300,80,100,Table 4 (p. 8)
+320,75,90,Table 4 (p. 8)

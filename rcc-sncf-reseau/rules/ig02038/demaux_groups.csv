@@ -1,0 +1,8 @@
+group,label_fr,ratio_min_mm2,ratio_max_mm2,rinf_value,section,source
+1,Groupe Demaux 1,100,140,1,8,Table 2 (p. 5)
+2,Groupe Demaux 2,141,179,2,8,Table 2 (p. 5)
+3b,Groupe Demaux 3 (partie basse),180,219,3-,8,Table 2 (p. 5)
+3h,Groupe Demaux 3 (partie haute),220,235,3+,8,Table 2 (p. 5)
+4b,Groupe Demaux 4 (partie basse),236,300,4-,8,Table 2 (p. 5)
+4h,Groupe Demaux 4 (partie haute),301,350,4+,9,Table 2 (p. 5)
+5,Groupe Demaux 5,351,,5,9,Table 2 (p. 5): "> 350"
