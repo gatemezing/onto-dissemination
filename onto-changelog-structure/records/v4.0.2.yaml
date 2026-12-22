@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../mapping/release.schema.json
+# The change log of the ERA ontology v4.0.2: the source of CHANGELOG.md and changelog.ttl.
+# Added by `changelog_records.py prod --update` on 2026-12-19, when PROD served v4.0.2: migrated from
+# CHANGELOG.md at that tag. The type, components, areas and terms of each entry were derived by rule
+# from its text (scripts/build_changelog.py). Review them here.
+version: v4.0.2
+issued: 2026-12-17
+released_at: 2026-12-18T08:56:49.249Z
+change_sets:
+  - changes:
+      - text: >-
+          Reverted the v4.0.1 change that required a `era:PrimaryLocation` to be the primary location of exactly
+          one `era:OperationalPoint`: it may again be the primary location of at most one. The shape `era-sh:IsPrimaryLocationOfExactlyOneOP`
+          is renamed back to `era-sh:IsPrimaryLocationOfMaxOneOP`. See issue [579](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/579).
+        type: [changed]
+        components: [shapes]
+        areas: [rinf]
+        terms:
+          - era:PrimaryLocation
+          - era:OperationalPoint
+          - era-sh:IsPrimaryLocationOfExactlyOneOP
+          - era-sh:IsPrimaryLocationOfMaxOneOP
+        issues:
+          - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/579

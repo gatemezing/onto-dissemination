@@ -20,27 +20,29 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <http://data.europa.eu/949/graph/changelog> a prov:Entity ;
-    dct:description "The change log of the ERA ontology up to v4.0.0: change sets and changes with their dates, versions, change types, affected terms and issues, built from the YAML records of each release. For the releases up to v4.0.0, the records were bootstrapped from CHANGELOG.md, and the type, components, areas and terms of each entry were derived by rule from its text."@en ;
+    dct:description "The change log of the ERA ontology up to v4.0.2: change sets and changes with their dates, versions, change types, affected terms and issues, built from the YAML records of each release. For the releases up to v4.0.0, the records were bootstrapped from CHANGELOG.md, and the type, components, areas and terms of each entry were derived by rule from its text."@en ;
     dct:title "ERA ontology change log, structured"@en ;
-    prov:wasDerivedFrom <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.0.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.1.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.2.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.3.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.4.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.5.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.6.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.7.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.8.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.2.0.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.2.1.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.2.2.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.0.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.1.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.2.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.3.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.4.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v4.0.0.yaml> ;
-    prov:wasGeneratedBy <http://data.europa.eu/949/id/changelog/build/v4.0.0> .
+    prov:wasDerivedFrom <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.0.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.1.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.2.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.3.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.4.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.5.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.6.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.7.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.8.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.2.0.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.2.1.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.2.2.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.0.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.1.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.2.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.3.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.4.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v4.0.0.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v4.0.1.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v4.0.2.yaml> ;
+    prov:wasGeneratedBy <http://data.europa.eu/949/id/changelog/build/v4.0.2> .
 
 <http://data.europa.eu/949/id/changelog/v3.1.1/2025-04-30/e893b8a7> a chg:Change ;
     chg:affectedClass era:Feature,
@@ -3611,26 +3613,334 @@
     dct:description "Labels keep acronyms together (#51); `xml:lang` of `xs:documentation` is used (#49); further documentation of enumeration values stays in SKOS (#28); documentation at a ref no longer ends up in the global comment (#27)."@en ;
     dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.0/rc.5/xsd2rdf> .
 
-<https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/CHANGELOG.md> a prov:Entity ;
-    prov:wasDerivedFrom <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.0.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.1.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.2.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.3.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.4.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.5.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.6.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.7.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.8.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.2.0.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.2.1.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.2.2.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.0.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.1.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.2.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.3.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.4.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v4.0.0.yaml> ;
-    prov:wasGeneratedBy <http://data.europa.eu/949/id/changelog/build/v4.0.0> .
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/00f93916> a chg:Change ;
+    chg:affectedClass era:VehicleType ;
+    chg:affectedProperty era:alternativeTypeName ;
+    chg:affectedTerm era-sh:AlternativeTypeName,
+        era-sh:TypeName ;
+    chg:area chgar:eratv ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:ontology,
+        chgcp:shapes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/574> ;
+    chg:mentions rdf:langString,
+        rdfs:label,
+        xsd:string ;
+    dct:description "The ERATV type name (`rdfs:label` on `era:VehicleType`, 1.1) and alternative type name (`era:alternativeTypeName`, 1.2) are plain strings (`xsd:string`) without a language tag, as in the ERATV database and Decision 2011/665; the shapes `era-sh:TypeName` and `era-sh:AlternativeTypeName` no longer require `rdf:langString`, and the range of `era:alternativeTypeName` is `xsd:string`. A vehicle type has at most one type name and at most one alternative type name. See issue [574](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/574)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/08ff6d66> a chg:Change ;
+    chg:affectedTerm <http://data.europa.eu/949/concepts/independence-categories/IndependenceCategories>,
+        era-sh:AsBoIndependenceCategory ;
+    chg:area chgar:eradis ;
+    chg:changeType chgct:added ;
+    chg:component chgcp:concept-schemes,
+        chgcp:shapes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/557> ;
+    chg:mentions dct:conformsTo ;
+    dct:description "Added the `IndependenceCategories` concept scheme with the ISO/IEC 17020 independence types of CSM assessment bodies (A, B, C for the 2012 edition; A, non-A for the 2026 edition) and the `era-sh:AsBoIndependenceCategory` warning for AsBo permissions without exactly one of these concepts in `dcterms:conformsTo`. See issue [557](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/557)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/0b08cd1f> a chg:Change ;
+    chg:affectedTerm <http://data.europa.eu/949/concepts/organisation-roles/OrgRoles> ;
+    chg:area chgar:organisations ;
+    chg:changeType chgct:added,
+        chgct:changed ;
+    chg:component chgcp:concept-schemes,
+        chgcp:shapes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/556> ;
+    chg:mentions <http://www.w3.org/2004/02/skos/core#notation> ;
+    dct:description "Made the `skos:notation` values unique in the `OrgRoles` concept scheme (`ECM-CB`, `RU-SCB`, `NSA-ECM-CB`, `NSA-RU-SCB`, `ASBO`) and added a SKOS validation warning for duplicate notations within a concept scheme. See issue [556](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/556)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/182ce369> a chg:Change ;
+    chg:affectedClass era:LinearPositioningSystem ;
+    chg:affectedProperty era:inCountry ;
+    chg:affectedTerm era-sh:LinearPositioningSystemShape ;
+    chg:area chgar:rinf ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:shapes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/544> ;
+    dct:description "`era-sh:LinearPositioningSystemShape` now accepts `era:inCountry` on an `era:LinearPositioningSystem` instead of reporting it as a closed-shape violation. See issue [544](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/544)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/29b96c56> a chg:Change ;
+    chg:affectedProperty era:solNature ;
+    chg:affectedTerm era-sh:HasPartSoL ;
+    chg:area chgar:rinf ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:shapes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/504> ;
+    dct:description "`era-sh:HasPartSoL` no longer requires a Track on a Link SoL (`era:solNature` `sol-natures/20`). A SoL that is not a Link and has no parts at all is now reported as a violation. See issue [504](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/504)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/2d8f3f5a> a chg:Change ;
+    chg:affectedClass era:Certificate,
+        era:CertificationLevelDocument,
+        era:VehicleRegistrationApplication ;
+    chg:area chgar:eradis,
+        chgar:eratv,
+        chgar:evr,
+        chgar:legislation,
+        chgar:ocr ;
+    chg:changeType chgct:added,
+        chgct:removed ;
+    chg:component chgcp:ontology ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/560> ;
+    chg:mentions era:eratvIndex,
+        era:usedInEradis,
+        <http://data.europa.eu/eli/ontology#consolidated_by>,
+        <http://data.europa.eu/eli/ontology#consolidates>,
+        dct:author,
+        dct:identifier,
+        dct:issued,
+        dct:modifed,
+        dct:modified,
+        dct:source,
+        dct:title,
+        rdfs:comment,
+        rdfs:label,
+        rdfs:seeAslo,
+        prov:Entity,
+        <https://w3id.org/vpa#checkedSection>,
+        <https://w3id.org/vpa#regarding>,
+        <https://w3id.org/vpa#supportsCase>,
+        <https://w3id.org/vpa#valid>,
+        <https://w3id.org/vpa#withRestriction> ;
+    dct:description "Added `rdfs:label` to all reused external classes and properties (`dcterms:`, `vpa:`, `prov:`, `eli:`, `locn:`, `skos:`, `org:`, `time:` and others), `era:eratvIndex` and `era:usedInEradis` to the reused properties used for ERATV vehicle type authorisations (`dcterms:identifier`, `dcterms:issued`, `dcterms:modified`, `dcterms:source`, `dcterms:title`, `rdfs:comment`, `vpa:supportsCase`, `vpa:withRestriction`, `vpa:regarding`, `vpa:checkedSection`, `vpa:valid`); declared `prov:Entity` as a superclass of `era:CertificationLevelDocument`, `era:Certificate` and `era:VehicleRegistrationApplication`, and declared `eli:consolidates` and `eli:consolidated_by`; and removed the unused `dcterms:author` and the misspelt `dcterms:modifed` and `rdfs:seeAslo`. See issue [560](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/560)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/33db36bb> a chg:Change ;
+    chg:affectedClass era:ETCS,
+        era:Track ;
+    chg:affectedProperty era:etcsNationalPacket44Function,
+        era:etcsRestrictionsConditionsDoc ;
+    chg:area chgar:rinf ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:ontology,
+        chgcp:shapes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/541>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/543>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/555> ;
+    dct:description "`era:etcsNationalPacket44Function` and `era:etcsRestrictionsConditionsDoc` (1.1.1.3.2.5, 1.1.1.3.2.6) are now properties of `era:ETCS` instead of `era:Track`: their domain and property shapes moved to `era:ETCS`, so an ETCS of level 1, 2 or 3 can carry the values its applicability rules require. See issues [541](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/541), [543](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/543), [555](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/555)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/35f17c2e> a chg:Change ;
+    chg:affectedTerm <http://data.europa.eu/949/concepts/rolling-stock-fire/20> ;
+    chg:area chgar:eratv,
+        chgar:legislation,
+        chgar:rinf ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:concept-schemes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/533> ;
+    dct:description "Updated the definition of `era-rsf:20` (\"Requires Cat. B\") in the `RollingStockFireCategories` concept scheme to the wording of SRT TSI 4.2.3(a): all tunnels on lines within the scope of the TSI, not only the trans-European Network. See issue [533](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/533)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/3e5c45b4> a chg:Change ;
+    chg:affectedTerm <http://data.europa.eu/949/concepts/maintenance-functions/MaintenanceFunctions> ;
+    chg:area chgar:general ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:concept-schemes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/556> ;
+    chg:mentions <http://www.w3.org/2004/02/skos/core#notation> ;
+    dct:description "Made the `skos:notation` values unique in the `MaintenanceFunctions` concept scheme (`MDEV-INT`, `MDEV-PEXT`, `MDEV-FEXT`) and the `NationalRuleClassification` concept scheme (`12.1.2.1`, `12.1.2.2`, `8.4.2.1.1`–`8.4.2.1.5`, `8.4.2.2.1`, `8.4.2.2.2`); each of these concepts now has its own concept code as notation. See issue [556](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/556)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/45a32d67> a chg:Change ;
+    chg:affectedTerm <http://data.europa.eu/949/concepts/vehicle-types/SubCategories> ;
+    chg:area chgar:eratv ;
+    chg:changeType chgct:added ;
+    chg:component chgcp:concept-schemes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/575> ;
+    dct:description "Added the vehicle subcategory 37 \"Vehicle for services (e.g. kitchen)\" to the `SubCategories` concept scheme. It was a valid code until Decision 2023/1696 made it reserved, and vehicle types registered before still use it, as with subcategory 15. See issue [575](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/575)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/5dcd265a> a chg:Change ;
+    chg:affectedProperty era:etcsBaseline,
+        era:etcsBaselineCompatibility ;
+    chg:area chgar:eratv,
+        chgar:rinf ;
+    chg:changeType chgct:renamed ;
+    chg:component chgcp:application-guides,
+        chgcp:ontology ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/540> ;
+    dct:description "Renamed the label of `era:etcsBaselineCompatibility` (ERATV 4.13.1.2) from \"ETCS baseline\" to \"ETCS baseline compatibility\". It had the same label as `era:etcsBaseline` under the same parameter group, so the application guides dropped `era:etcsBaseline` (RINF 1.1.1.3.2.2, 1.2.1.1.1.2) from the parameter groups hierarchy. See issue [540](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/540)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/6ad18c20> a chg:Change ;
+    chg:affectedProperty era:vehicleSubCategory ;
+    chg:affectedTerm <http://data.europa.eu/949/concepts/vehicle-types/SubCategories> ;
+    chg:area chgar:eratv ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:concept-schemes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/551> ;
+    dct:description "Linked `era:vehicleSubCategory` to the `SubCategories` concept scheme instead of `Categories`. See issue [551](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/551)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/70280271> a chg:Change ;
+    chg:affectedClass era:OperationalPoint,
+        era:PrimaryLocation ;
+    chg:area chgar:rinf ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:ontology ;
+    dct:description "A `era:PrimaryLocation` must now be the primary location of exactly one `era:OperationalPoint` instead of at most one."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/80ab3219> a chg:Change ;
+    chg:affectedTerm <http://data.europa.eu/949/concepts/profile-num-semi-trailers/ProfileNumbersSemiTrailers>,
+        <http://data.europa.eu/949/concepts/profile-num-swap-bodies/ProfileNumbersSwapBodies> ;
+    chg:area chgar:rinf ;
+    chg:changeType chgct:added ;
+    chg:component chgcp:concept-schemes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/539> ;
+    dct:description "Added the profile number 447 to the `ProfileNumbersSwapBodies` (`C 447`) and `ProfileNumbersSemiTrailers` (`P 447`) concept schemes (1.1.1.1.3.4, 1.1.1.1.3.5), used on Swedish lines. See issue [539](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/539)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/a19cbcba> a chg:Change ;
+    chg:area chgar:general ;
+    chg:changeType chgct:removed ;
+    chg:component chgcp:shapes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/558> ;
+    chg:mentions <http://www.w3.org/ns/shacl#declare> ;
+    dct:description "Removed the duplicate `geosparql` prefix from the shapes' `sh:declare` block. See issue [558](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/558)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/a37cb568> a chg:Change ;
+    chg:affectedClass era:VehicleType ;
+    chg:affectedProperty era:wheelSetGauge ;
+    chg:affectedTerm <http://data.europa.eu/949/eratv/shapes/WheelSetGauge>,
+        <http://data.europa.eu/949/eratv/shapes/WheelSetGaugeRestriction> ;
+    chg:area chgar:eratv,
+        chgar:evr,
+        chgar:rinf ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:ontology,
+        chgcp:shapes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/566> ;
+    chg:mentions owl:FunctionalProperty ;
+    dct:description "`era:wheelSetGauge` (4.1.3) accepts several values on `era:VehicleType`: it is no longer an `owl:FunctionalProperty`, as already decided in issue 205 but undone in March 2026, and the ERATV shape `era-sh-eratv:WheelSetGauge` no longer limits a vehicle type to one value. Restrictions keep at most one value in the new shape `era-sh-eratv:WheelSetGaugeRestriction`; the RINF and EVR shapes are unchanged. See issue [566](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/566)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/af473f22> a chg:Change ;
+    chg:affectedProperty era:vehiclePantographHead ;
+    chg:affectedTerm <http://data.europa.eu/949/concepts/compliant-pantograph-heads/CompliantPantographHeads>,
+        <http://data.europa.eu/949/concepts/other-pantograph-heads/OtherPantographHeads>,
+        era-sh:InSkosConceptScheme ;
+    chg:area chgar:eradis,
+        chgar:eratv,
+        chgar:evr,
+        chgar:rinf ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:concept-schemes,
+        chgcp:shapes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/567> ;
+    chg:mentions era:inSkosConceptScheme ;
+    dct:description "`era-sh:InSkosConceptScheme` now accepts a value that is in at least one of the concept schemes listed in `era:inSkosConceptScheme`; before, it required the value to be in each of them, so every valid value of `era:vehiclePantographHead` (CompliantPantographHeads or OtherPantographHeads) was reported as a violation. See issue [567](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/567)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/c59bba33> a chg:Change ;
+    chg:affectedTerm <http://data.europa.eu/949/concepts/subsidiary-location-types/SubsidiaryLocationTypes> ;
+    chg:area chgar:rinf,
+        chgar:telematics ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:concept-schemes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/514> ;
+    dct:description "Restored `era-skos/era-skos-SubsidiaryLocationTypes.ttl`, now generated from the telematics bundle, so the `SubsidiaryLocationTypes` scheme is again published to the RINF SKOS graph. See issue [514](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/514)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/cf190a40> a chg:Change ;
+    chg:affectedProperty era:etcsBaselineCompatibility ;
+    chg:affectedTerm <http://data.europa.eu/949/concepts/etcs-baselines/ETCSBaselines> ;
+    chg:area chgar:eratv,
+        chgar:rinf ;
+    chg:changeType chgct:added,
+        chgct:changed ;
+    chg:component chgcp:concept-schemes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/561> ;
+    dct:description "Linked `era:etcsBaselineCompatibility` to the `ETCSBaselines` concept scheme and added three provisional ERATV concepts (`2-2-2`, `2-0`, `3-0`). See issue [561](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/561)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/da42724c> a chg:Change ;
+    chg:area chgar:legislation,
+        chgar:rinf ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:concept-schemes,
+        chgcp:shapes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/550> ;
+    dct:description "Seven applicability constraints on running tracks, train detection systems and tunnels now fire: they used the removed `/rinf/` concept IRIs. The two `Tsi*` ones now report warnings. See issue [550](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/550)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/ee6010e7> a chg:Change ;
+    chg:affectedTerm <http://data.europa.eu/949/concepts/edp-activity-types/Amend>,
+        <http://data.europa.eu/949/concepts/evidence-document-states/amended>,
+        <http://data.europa.eu/949/concepts/evidence-document-states/corrected>,
+        <http://data.europa.eu/949/concepts/pub-activity-types/EDPAmend>,
+        <http://data.europa.eu/949/concepts/pub-activity-types/EDPCorrect>,
+        <http://data.europa.eu/949/concepts/pub-activity-types/Undo> ;
+    chg:area chgar:eradis ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:concept-schemes ;
+    dct:description "Separated amending from correcting an Evidence Document or Permission: `era-doc-states:amended` (alt. label \"Correction\") is now the state of an EDP amended with a new resource, and the new `era-doc-states:corrected` (alt. label \"Minor Correction\") the state of an EDP corrected without a new resource; the definition of `era-edp-act:Amend` follows this, and `era-pub-act:Undo` no longer has the non-existent narrower publication activities `era-pub-act:EDPCorrect` and `era-pub-act:EDPAmend`."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/efad39ae> a chg:Change ;
+    chg:affectedProperty era:coversDangerousGoods ;
+    chg:affectedTerm <http://data.europa.eu/949/concepts/dangerous-goods-coverage/DangerousGoodsCoverage> ;
+    chg:area chgar:general ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:concept-schemes,
+        chgcp:ontology,
+        chgcp:shapes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/559> ;
+    chg:mentions dct:type,
+        xsd:boolean ;
+    dct:description "Changed `era:coversDangerousGoods` from an `xsd:boolean` to an object property with values from the new `DangerousGoodsCoverage` concept scheme (\"False\", \"True\", \"True, with Tank Wagons\", \"True, with Specialised Wagons, other than Tank Wagons\"); ECM certificates and ECM certification body attestations can state both tank wagons and other specialised wagons, while the safety certificates and MWS certificates use only \"True\" or \"False\". The SCA, SCB, SSC, MWS and ECM certification body shapes now validate only certificates of their own `dct:type` (as the ECM shape already did), and the MWS shape uses the existing type `MaintenanceFunctionsCertificate`. See issue [559](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/559)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes/f1f8d6c1> a chg:Change ;
+    chg:affectedProperty era:otherCantDeficiencyBasicSSP ;
+    chg:affectedTerm era-sh:OtherCantDeficiencyBasicSSP ;
+    chg:area chgar:rinf ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:shapes ;
+    chg:mentions <http://www.w3.org/ns/shacl#maxCount> ;
+    dct:description "`era:otherCantDeficiencyBasicSSP` now accepts multiple values (removed `sh:maxCount 1` from `era-sh:OtherCantDeficiencyBasicSSP`)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.1/notes> .
+
+<http://data.europa.eu/949/id/changelog/v4.0.2/notes/993d5ced> a chg:Change ;
+    chg:affectedClass era:OperationalPoint,
+        era:PrimaryLocation ;
+    chg:affectedTerm era-sh:IsPrimaryLocationOfExactlyOneOP,
+        era-sh:IsPrimaryLocationOfMaxOneOP ;
+    chg:area chgar:rinf ;
+    chg:changeType chgct:changed ;
+    chg:component chgcp:shapes ;
+    chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/579> ;
+    dct:description "Reverted the v4.0.1 change that required a `era:PrimaryLocation` to be the primary location of exactly one `era:OperationalPoint`: it may again be the primary location of at most one. The shape `era-sh:IsPrimaryLocationOfExactlyOneOP` is renamed back to `era-sh:IsPrimaryLocationOfMaxOneOP`. See issue [579](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/579)."@en ;
+    dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.2/notes> .
+
+<https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/CHANGELOG.md> a prov:Entity ;
+    prov:wasDerivedFrom <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.0.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.1.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.2.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.3.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.4.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.5.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.6.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.7.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.8.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.2.0.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.2.1.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.2.2.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.0.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.1.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.2.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.3.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.4.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v4.0.0.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v4.0.1.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v4.0.2.yaml> ;
+    prov:wasGeneratedBy <http://data.europa.eu/949/id/changelog/build/v4.0.2> .
 
 <http://data.europa.eu/949/id/changelog/v3.1.1/2025-04-30> a chg:ChangeSet ;
     rdfs:label "v3.1.1, revision of 2025-04-30"@en ;
@@ -3783,6 +4093,10 @@
     chg:releasedIn release:v4.0.0 ;
     dct:date "2026-10-27"^^xsd:date .
 
+<http://data.europa.eu/949/id/changelog/v4.0.2/notes> a chg:ChangeSet ;
+    rdfs:label "v4.0.2 release notes"@en ;
+    chg:releasedIn release:v4.0.2 .
+
 <https://github.com/gatemezing/onto-dissemination/blob/main/onto-changelog-structure/scripts/changelog_records.py> a prov:SoftwareAgent .
 
 release:v3.1.0 a adms:Asset,
@@ -3796,35 +4110,47 @@ release:v3.1.0 a adms:Asset,
     dcat:version "v3.1.0" ;
     prov:generatedAtTime "2025-03-30T22:00:00+00:00"^^xsd:dateTime .
 
-<http://data.europa.eu/949/id/changelog/build/v4.0.0> a prov:Activity ;
-    rdfs:label "Build of the ERA ontology change log at v4.0.0, from its YAML records"@en ;
+release:v4.0.2 a adms:Asset,
+        prov:Entity ;
+    rdfs:label "ERA ontology v4.0.2"@en ;
+    chg:releaseType chgrt:patch ;
+    dct:isVersionOf era: ;
+    dct:issued "2026-12-17"^^xsd:date ;
+    dcat:previousVersion release:v4.0.1 ;
+    dcat:version "v4.0.2" ;
+    prov:generatedAtTime "2026-12-18T08:56:49.249000+00:00"^^xsd:dateTime .
+
+<http://data.europa.eu/949/id/changelog/build/v4.0.2> a prov:Activity ;
+    rdfs:label "Build of the ERA ontology change log at v4.0.2, from its YAML records"@en ;
     prov:used <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v3.1.5/ontology.ttl>,
         <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v3.3.4/ontology.ttl>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.0.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.1.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.2.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.3.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.4.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.5.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.6.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.7.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.1.8.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.2.0.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.2.1.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.2.2.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.0.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.1.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.2.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.3.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v3.3.4.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/changelog/v4.0.0.yaml>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/era-shacl/ERA-ERADIS-shapes.ttl>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/era-shacl/ERA-ERATV-shapes.ttl>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/era-shacl/ERA-EVR-shapes.ttl>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/era-shacl/ERA-RINF-shapes.ttl>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/era-shapes.ttl>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/era-skos.ttl>,
-        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.0/ontology.ttl> ;
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.0.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.1.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.2.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.3.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.4.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.5.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.6.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.7.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.1.8.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.2.0.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.2.1.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.2.2.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.0.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.1.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.2.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.3.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v3.3.4.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v4.0.0.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v4.0.1.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/changelog/v4.0.2.yaml>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/era-shacl/ERA-ERADIS-shapes.ttl>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/era-shacl/ERA-ERATV-shapes.ttl>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/era-shacl/ERA-EVR-shapes.ttl>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/era-shacl/ERA-RINF-shapes.ttl>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/era-shapes.ttl>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/era-skos.ttl>,
+        <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/blob/v4.0.2/ontology.ttl> ;
     prov:wasAssociatedWith <https://github.com/gatemezing/onto-dissemination/blob/main/onto-changelog-structure/scripts/changelog_records.py> .
 
 <http://data.europa.eu/949/id/changelog/v3.1.3/2025-08-18> a chg:ChangeSet ;
@@ -3958,6 +4284,16 @@ release:v4.0.0-rc.4 a adms:Asset,
     dcat:previousVersion release:v4.0.0-rc.3 ;
     dcat:version "v4.0.0-rc.4" ;
     prov:generatedAtTime "2026-10-27T19:19:49+00:00"^^xsd:dateTime .
+
+release:v4.0.1 a adms:Asset,
+        prov:Entity ;
+    rdfs:label "ERA ontology v4.0.1"@en ;
+    chg:releaseType chgrt:patch ;
+    dct:isVersionOf era: ;
+    dct:issued "2026-12-15"^^xsd:date ;
+    dcat:previousVersion release:v4.0.0 ;
+    dcat:version "v4.0.1" ;
+    prov:generatedAtTime "2026-12-16T11:54:53.182000+00:00"^^xsd:dateTime .
 
 <http://data.europa.eu/949/id/changelog/v3.1.1/2025-05-05> a chg:ChangeSet ;
     rdfs:label "v3.1.1, revision of 2025-05-05"@en ;
@@ -4177,6 +4513,11 @@ release:v3.1.8 a adms:Asset,
     dcat:version "v3.1.8" ;
     prov:generatedAtTime "2026-03-03T11:05:35.970000+00:00"^^xsd:dateTime .
 
+<http://data.europa.eu/949/id/changelog/v3.1.8/2026-02-23> a chg:ChangeSet ;
+    rdfs:label "v3.1.8, revision of 2026-02-23"@en ;
+    chg:releasedIn release:v3.1.8 ;
+    dct:date "2026-02-23"^^xsd:date .
+
 release:v4.0.0 a adms:Asset,
         prov:Entity ;
     rdfs:label "ERA ontology v4.0.0"@en ;
@@ -4186,11 +4527,6 @@ release:v4.0.0 a adms:Asset,
     dcat:previousVersion release:v3.3.4 ;
     dcat:version "v4.0.0" ;
     prov:generatedAtTime "2026-11-23T18:31:21.619000+00:00"^^xsd:dateTime .
-
-<http://data.europa.eu/949/id/changelog/v3.1.8/2026-02-23> a chg:ChangeSet ;
-    rdfs:label "v3.1.8, revision of 2026-02-23"@en ;
-    chg:releasedIn release:v3.1.8 ;
-    dct:date "2026-02-23"^^xsd:date .
 
 <http://data.europa.eu/949/id/changelog/v3.3.1/notes> a chg:ChangeSet ;
     rdfs:label "v3.3.1 release notes"@en ;
@@ -4227,6 +4563,10 @@ release:v3.1.5 a adms:Asset,
     chg:preReleasedIn release:v4.0.0-rc.1 ;
     chg:releasedIn release:v4.0.0 ;
     dct:date "2026-09-27"^^xsd:date .
+
+<http://data.europa.eu/949/id/changelog/v4.0.1/notes> a chg:ChangeSet ;
+    rdfs:label "v4.0.1 release notes"@en ;
+    chg:releasedIn release:v4.0.1 .
 
 <http://data.europa.eu/949/id/changelog/v4.0.0/rc.5> a chg:ChangeSet ;
     rdfs:label "v4.0.0 release candidate 5"@en ;
