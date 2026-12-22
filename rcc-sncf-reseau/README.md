@@ -2,7 +2,8 @@
 
 The documents SNCF Réseau (organisation code 0087) gives in RINF for the route compatibility check (RCC) of
 TSI OPE (Regulation 2019/773) Appendix D1, downloaded where that is possible, and an analysis of how far the
-check can be automated from RINF-KG, OCR-KG and ERATV-KG: [analysis.md](analysis.md).
+check can be automated from RINF-KG, OCR-KG and ERATV-KG: [analysis.md](analysis.md), also as a page,
+<https://gatemezing.github.io/onto-dissemination/rcc-sncf-reseau.html> ([analysis.html](analysis.html)).
 
 Measured on 22 December 2026, on the resources in force that day.
 

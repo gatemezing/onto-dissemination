@@ -23,6 +23,7 @@ on:
       - 'scripts/assets/crd-rinf-comparison.html'
       - 'scripts/assets/era-etcs-extension-review.html'
       - 'scripts/assets/era-plc-extraction.html'
+      - 'rcc-sncf-reseau/analysis.html'
       - 'scripts/assets/era-synthetic-rdf.html'
       - 'scripts/assets/era-eradis-snapshot.json.gz'
       - 'scripts/assets/era-eradis-certificates.json.gz'
@@ -90,6 +91,8 @@ jobs:
           cp scripts/assets/crd-rinf-comparison.html _site/crd-rinf.html
           cp scripts/assets/era-etcs-extension-review.html _site/etcs-extension-review.html
           cp scripts/assets/era-plc-extraction.html _site/plc-extraction.html
+          # How far SNCF Réseau's route compatibility check can be automated from RINF, ERATV-KG and OCR-KG.
+          cp rcc-sncf-reseau/analysis.html _site/rcc-sncf-reseau.html
           # The page used to be /op-rcc.html: keep its shared links (#c=…&l=…) working.
           printf '%s\n' '<!doctype html><meta charset="utf-8"><title>Primary Locations in RINF</title>' \
             '<meta http-equiv="refresh" content="0; url=plc-extraction.html">' \

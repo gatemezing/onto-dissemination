@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNCF Réseau RCC analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15181d,#e8eaed);--soft:light-dark(#545b66,#a7adb6);--rule:light-dark(#d9dce1,#30343a);--field:light-dark(#f1f2f4,#1b1e22);--go:#1f9d55;--wait:#e9a100;--stop:#d6312b;--rail:light-dark(#2a2f36,#c9cdd3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.58 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Barlow,"Arial Narrow",system-ui,sans-serif;line-height:1.05;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px);max-width:20ch}
+h2{font-size:clamp(26px,3.2vw,34px);margin-top:.2em}
+h3{font-size:21px;margin-top:1.4em}
+p,li{max-width:70ch}
+a{color:inherit}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--field);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:clamp(18px,2vw,21px);max-width:62ch;margin:.4em 0 0}
+.meta{color:var(--soft);font-size:15px;margin-top:14px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:24px}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:12px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg)}
+nav a{padding:10px 12px;border-radius:6px;text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--field)}
+a:focus-visible{outline:3px solid var(--wait);outline-offset:2px}
+/* the line diagram */
+.line{position:relative;margin:34px 0 8px;padding:0}
+.line ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;position:relative}
+.line ol::before{content:"";position:absolute;left:8%;right:8%;top:22px;height:10px;background:repeating-linear-gradient(90deg,var(--rail) 0 3px,transparent 3px 14px),linear-gradient(var(--rail),var(--rail)) 0 0/100% 2px no-repeat,linear-gradient(var(--rail),var(--rail)) 0 100%/100% 2px no-repeat}
+.line li{position:relative;text-align:center;padding:0 6px}
+.dot{width:54px;height:54px;border-radius:50%;margin:0 auto 12px;border:6px solid var(--bg);box-shadow:0 0 0 3px var(--rail);position:relative;display:grid;place-items:center;font:700 17px Barlow,sans-serif;color:#fff}
+.go .dot{background:var(--go)}.wait .dot{background:var(--wait);color:#15181d}.stop .dot{background:var(--stop)}.mix .dot{background:conic-gradient(var(--go) 0 50%,var(--wait) 0 80%,var(--stop) 0)}
+.line b{display:block;font:700 18px/1.15 Barlow,sans-serif}
+.line span{display:block;color:var(--soft);font-size:14.5px;line-height:1.35;margin-top:4px}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin:22px 0 0;padding:0;list-style:none;font-size:15px}
+.key li::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-2px;background:var(--c)}
+@media(max-width:760px){.line ol{grid-template-columns:minmax(0,1fr);gap:18px}.line ol::before{left:24px;right:auto;top:20px;bottom:20px;width:10px;height:auto;background:repeating-linear-gradient(180deg,var(--rail) 0 3px,transparent 3px 14px),linear-gradient(var(--rail),var(--rail)) 0 0/2px 100% no-repeat,linear-gradient(var(--rail),var(--rail)) 100% 0/2px 100% no-repeat}.line li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;text-align:left;padding:0}.dot{margin:0}}
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin-top:34px;border-top:3px solid var(--ink)}
+.figs div{padding:16px 18px 6px 0}
+.figs strong{display:block;font:700 clamp(34px,4.4vw,46px)/1 Barlow,sans-serif}
+.figs span{display:block;color:var(--soft);font-size:15px;margin-top:6px;max-width:28ch}
+/* bars */
+.bars{margin:18px 0 8px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.2em;gap:12px;align-items:center;font-size:15.5px}
+.bar i{display:block;height:22px;border-radius:3px;background:var(--c,var(--rail))}
+.bar em{font-style:normal;font-weight:700;text-align:right}
+.stackbar{display:flex;height:34px;border-radius:4px;overflow:hidden;margin:16px 0 10px}
+.stackbar i{display:block}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 3.6em}.bar i{grid-column:1/-1;grid-row:2}}
+/* tables */
+.tbl{overflow-x:auto;margin:14px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule)}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.go{color:var(--go);font-weight:600}
+.alt{background:var(--field)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 48px}
+ol.steps{padding-left:1.3em}ol.steps li{margin:.35em 0}
+.note{border-left:4px solid var(--wait);padding:4px 0 4px 14px;margin:18px 0}
+footer{color:var(--soft);font-size:15px}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-weight:600}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+<h1>About two thirds of SNCF Réseau's route compatibility check can be computed from the ERA graphs</h1>
+<p class="lead">The rest needs SNCF Réseau's rules written as data once, inputs no graph holds, and documents that can actually be downloaded. A first tool would be a pre-check: a verdict per track, with its reasons and the documents still to read. It doesn't replace the check, which stays the railway undertaking's responsibility under TSI OPE Appendix D1.</p>
+<p class="meta">Measured on 22 December 2026, on resources in force that day. Sources: RINF and OCR-KG on production (graph.data.era.europa.eu); ERATV-KG on the acceptance server (graph.uat.data.test-era.europa.eu), the only ERATV-KG that answers anonymous queries.</p>
+
+<div class="line" aria-label="The pre-check as a line of six steps">
+<ol>
+<li class="go"><div class="dot">1</div><div><b>Vehicle</b><span>ERATV type, parameter sets, a case for France (439 types)</span></div></li>
+<li class="go"><div class="dot">2</div><div><b>Route</b><span>RINF tracks in force on the date, with their parameters</span></div></li>
+<li class="go"><div class="dot">3</div><div><b>Shared parameters</b><span>16 with the same IRI on both sides: direct comparison</span></div></li>
+<li class="wait"><div class="dot">4</div><div><b>SNCF Réseau rules</b><span>IG02038 and IG02042 tables, codified once from the PDFs</span></div></li>
+<li class="stop"><div class="dot">5</div><div><b>Missing inputs</b><span>track construction, Bqst, axles and bogies, bridge diagrams</span></div></li>
+<li class="mix"><div class="dot">6</div><div><b>Verdict and documents</b><span>per track, with reasons and the documents still to read</span></div></li>
+</ol>
+<ul class="key">
+<li style="--c:var(--go)">Automatic today</li>
+<li style="--c:var(--wait)">Codify once, check at each new version</li>
+<li style="--c:var(--stop)">Not in any graph: stays manual</li>
+</ul>
+</div>
+
+<div class="figs">
+<div><strong>69 of 79</strong><span>RCC route parameters that SNCF Réseau publishes in RINF</span></div>
+<div><strong>439</strong><span>ERATV types with an authorisation case for France</span></div>
+<div><strong>16</strong><span>RCC parameters with the same IRI in RINF and ERATV</span></div>
+<div><strong>15 of 482</strong><span>documents that could be downloaded by script</span></div>
+</div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#documents">Documents</a><a href="#procedure">The procedure</a><a href="#inputs">Where each input is</a><a href="#automation">What can be automated</a><a href="#precheck">A pre-check</a><a href="#asks">What would help</a><a href="#limits">Limits</a>
+</nav>
+
+<section class="band" id="documents"><div class="wrap">
+<h2>Most documents can't be fetched: 119 are gone and 348 sit behind a bot filter</h2>
+<p>RINF graph <code>graph/0087</code> points at 482 documents: 479 <code>era:Document</code> resources, plus 3 web addresses that SNCF Réseau writes as text in other properties. Every one is referenced by at least one resource in force, and 465 are for the route compatibility check.</p>
+<div class="stackbar" role="img" aria-label="15 downloaded, 119 not found, 348 refused, of 482">
+<i style="width:3.1%;background:var(--go)"></i><i style="width:24.7%;background:var(--wait)"></i><i style="width:72.2%;background:var(--stop)"></i>
+</div>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Result</th><th>Documents</th><th>For the check</th></tr></thead>
+<tbody>
+<tr><td>Downloaded (11 distinct files, 1.2 GB)</td><td>15</td><td>11</td></tr>
+<tr><td>ERA's document service answers HTTP 404 "Document not found"</td><td>119</td><td>106</td></tr>
+<tr><td>On www.sncf-reseau.com: the site's bot filter refuses scripted downloads</td><td>348</td><td>348</td></tr>
+</tbody></table></div>
+<div class="two">
+<div>
+<h3>Downloaded, for the check</h3>
+<ul>
+<li>The two procedures named by RINF 1.1.1.1.2.4.4: <b>IG02038</b>, compatibility with the track construction (v03, 11 January 2022), and <b>IG02042</b>, compatibility with railway bridges.</li>
+<li>Gauging (1.1.1.1.3.1.3): IG02040 and FOVEA.zip (1.13 GiB).</li>
+<li>Train detection and eddy-current brakes (1.1.1.3.7.1.3, 1.1.1.1.6.4): IG02037 and RFN-CG-SE 02 C-00 n°007.</li>
+<li>Braking (1.1.1.3.11.3): IG02354 and the EPSF rules RC A-B 7a n°1.</li>
+</ul>
+</div>
+<div>
+<h3>Not downloaded</h3>
+<ul>
+<li><b>348 on www.sncf-reseau.com:</b> 345 braking "Renseignements Techniques", the track-construction workbook <code>RINF_ARMEMENT.xlsx</code> that IG02038 needs, and two tunnel-safety PDFs. The site answered HTTP 403 to every scripted request; the script stopped asking and did not try to get round the filter.</li>
+<li><b>119 on ERA's own document service</b>, which answers "Document not found": RINF still references them, but the files are gone.</li>
+<li>Four documents are the same file as another, and are kept as hard links.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="procedure"><div class="wrap">
+<h2>SNCF Réseau gives two procedures, each a chain of classifications ending in a table</h2>
+<p>Under TSI OPE Appendix D1 the railway undertaking checks a vehicle against a route, using RINF for the infrastructure and the vehicle's authorisation (ERATV, or the technical file) for the vehicle. SNCF Réseau names its procedures in RINF 1.1.1.1.2.4.4 (<code>era:compatibilityProcedureDocument</code>).</p>
+<div class="two">
+<div>
+<h3>IG02038: the track construction</h3>
+<ol class="steps">
+<li><b>Classify the vehicle</b> by type (locomotive, multiple unit, coach, wagon, maintenance vehicle); by running category from the cant deficiency of its authorisation, I_adm: I for 130–150 mm, II for 150–165 mm, III at 165 mm; by load category from the axle load under normal payload, C up to 20 t, D up to 22.5 t. A locomotive also gets a class, LOC420 … LOC620, from Bqst or, when Bqst is unknown, from its axle load in working order and its number of axles. Bqst also decides low against high aggressivity (≤ 156 kN at 130 mm); without it, 20 t per axle decides.</li>
+<li><b>Classify the track:</b> high-speed (LGV) or classic line; for a classic line, its Demaux group (1, 2, 3 low or high, 4 low or high, 5), from RINF 1.1.1.1.2.4.1 or computed from the ratio I/v/L of the rail profile and sleeper spacing given under 1.1.1.1.3.5.1; Vignole or double-headed rail.</li>
+<li><b>Read Table 6 and §8–10</b> for the case: compatible, compatible with a speed restriction, or not compatible.</li>
+<li><b>Compute the speed the cant deficiency allows</b> (RINF 1.1.1.1.4.2) and keep the lower of that and the construction speed.</li>
+</ol>
+</div>
+<div>
+<h3>IG02042: railway bridges</h3>
+<ol class="steps">
+<li><b>Classify the vehicle</b> into AUTOM, VOIT, LOC or WAG at level 1, 2 or 3, using the §9 tables: vehicle and bogie type, static load of the most loaded axle in working order, under normal and under exceptional payload, and the axle positions.</li>
+<li><b>Read the route:</b> its EN 15528 line category (RINF 1.1.1.1.2.4; SNCF Réseau's lines are D4, about 20 % C4), and the bridges "en exception" by kilometre point (1.1.1.1.2.4.3).</li>
+<li><b>Apply the class's speed ceiling</b>, for example 200 km/h on bridges for AUTOM_2; add the extra restrictions at bridges in exception; for wagons, the payload of the line category.</li>
+<li><b>Send the reader to other documents:</b> the signalling diagrams at those bridges, and the braking "Renseignements Techniques" and EPSF rules of 1.1.1.3.11.3.</li>
+</ol>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="inputs"><div class="wrap">
+<h2>The route inputs are nearly all in RINF; the vehicle inputs are in ERATV for most French types</h2>
+
+<h3>Route: RINF, graph/0087, running tracks in force</h3>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Input</th><th>RINF</th><th>Property</th><th>Published</th></tr></thead>
+<tbody>
+<tr><td>Demaux group</td><td>1.1.1.1.2.4.1</td><td><code>era:nationalLoadCapability</code> (text)</td><td>23,081 tracks: <code>5</code> 17,750, <code>4+</code> 2,206, <code>4-</code> 1,899, <code>voie locale</code> 742, <code>3-</code> 234, <code>2</code> 132, <code>3+</code> 105, <code>1</code> 13</td></tr>
+<tr><td>Cant deficiency</td><td>1.1.1.1.4.2</td><td><code>era:cantDeficiency</code></td><td>22,517 tracks</td></tr>
+<tr><td>Track construction (rail profile, sleepers)</td><td>1.1.1.1.3.5.1</td><td><code>era:specificInformation</code> (text)</td><td>23,676 tracks, all with the same address: <code>RINF_ARMEMENT.xlsx</code></td></tr>
+<tr><td>EN 15528 line category</td><td>1.1.1.1.2.4</td><td><code>era:trackLoadCapability</code> → <code>era:loadCapabilityLineCategory</code></td><td>D4 on 22,059 tracks, C4 on 1,590; every speed given is 0</td></tr>
+<tr><td>Bridges to check</td><td>1.1.1.1.2.4.3</td><td><code>era:structureCheckLocation</code> (km)</td><td>4,482 tracks, 3,675 positions</td></tr>
+<tr><td>HSLM compliance</td><td>1.1.1.1.2.4.2</td><td><code>era:highSpeedLoadModelCompliance</code></td><td>802 tracks, all <code>false</code></td></tr>
+<tr><td>LGV or classic</td><td>1.1.1.1.2.2, 1.1.1.1.2.5</td><td><code>era:lineCategory</code> (P1, P2 are high-speed), <code>era:maximumPermittedSpeed</code></td><td>both published; whether they match SNCF Réseau's own list of LGV is not checked</td></tr>
+<tr><td>Procedure documents</td><td>1.1.1.1.2.4.4</td><td><code>era:compatibilityProcedureDocument</code></td><td>IG02038, IG02042: downloaded</td></tr>
+</tbody></table></div>
+<p>Of the 79 route-side RCC parameters, SNCF Réseau doesn't publish 10: <code>standardCombinedTransportContainers</code>, <code>standardCombinedTransportRollerUnits</code>, <code>hotAxleBoxDetectorDirection</code>, <code>currentLimitationRequired</code>, <code>frequencyBandsForDetection</code>, <code>maximumInterferenceCurrent</code>, <code>maximumInterferenceCurrentEvaluation</code>, <code>minVehicleImpedance</code>, <code>tdsMaximumMagneticField</code> and <code>minimumVerticalRadius</code>.</p>
+
+<h3>Vehicle: ERATV-KG, types with a value, of the 439 with a case for France</h3>
+<p>A value counts whether it is on the type or on one of its parameter sets; a case for France means France as authorising Member State or in the area of use.</p>
+<div class="bars" id="vbars"></div>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Input</th><th>ERATV</th><th>Property</th><th>Types</th></tr></thead>
+<tbody id="vtable"></tbody></table></div>
+<div class="note">
+<p><b>The payload per line category is back on its own resource</b>, one category and one mass each, so the pairing the old model lost is restored. <b>But the categories use two schemes:</b> 4,451 payloads use the RINF scheme <code>load-capability-line-categories/*</code>, labelled (<code>/90</code> = D4, <code>/60</code> = C4); 1,227 use <code>line-category/*</code> (<code>C</code>, <code>D</code>, <code>D5</code>, <code>a12</code> …), which has no labels and isn't the scheme RINF's load capability uses. Those can't be compared with RINF without a mapping.</p>
+</div>
+
+<h3>Parameters with the same IRI on both sides</h3>
+<p>16 RCC parameters are on RINF tracks and on ERATV types with the same IRI: <code>temperatureRange</code>, <code>gaugingProfile</code>, <code>minimumHorizontalRadius</code>, <code>wheelSetGauge</code>, <code>railInclination</code>, <code>energySupplySystem</code>, <code>maxCurrentStandstillPantograph</code>, <code>maximumContactWireHeight</code>, <code>minimumContactWireHeight</code>, <code>contactStripMaterial</code>, <code>etcsSystemCompatibility</code>, <code>usesGroup555</code>, <code>minVehicleImpedance</code>, <code>protectionLegacySystem</code>, <code>legacyRadioSystem</code> and <code>trainDetectionSystemType</code>.</p>
+<p>Since the ERATV-KG reload the coded ones mostly use the official concepts. Share of SNCF Réseau's resources whose value ERATV also uses, over all validity windows:</p>
+<div class="bars" id="cbars"></div>
+<p>Energy supply (18,487), legacy radio (23,677), rail inclination, temperature range, Group 555 and wheelset gauge: all of them. <code>train-detection/20</code> never occurs in ERATV.</p>
+
+<h3>Organisations: OCR-KG</h3>
+<ul>
+<li><b>Infrastructure manager:</b> RINF's <code>era:infrastructureManager</code> resolves to OCR code 0087, which gives SNCF Réseau's legal name, address and VAT number (query <a href="https://github.com/gatemezing/onto-dissemination/blob/main/reference-codes/queries/organisation-legal-entities.rq"><code>organisation-legal-entities.rq</code></a>).</li>
+<li><b>Authorisation holders don't resolve.</b> ERATV-KG's 1,083 organisations carry ERATV's own identifiers and none links to OCR-KG; only 34 identifiers equal an OCR code, by coincidence. So the graphs can't say which railway undertaking or keeper holds a type, or check that against OCR's roles.</li>
+<li>The <code>vpa:status</code> of the French authorisations is empty, so whether an authorisation is in force can't be read either.</li>
+</ul>
+</div></section>
+
+<section class="band alt" id="automation"><div class="wrap">
+<h2>What is automatic, what needs codifying once, and what stays manual</h2>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Step</th><th>Automatic today</th><th>Codify once</th><th>Stays manual</th></tr></thead>
+<tbody>
+<tr><td>The route's tracks in force on a date, with their parameters</td><td>yes, with RINF's validity rules (window per track; ETCS, train-detection and contact-line objects read their track's window)</td><td></td><td></td></tr>
+<tr><td>The 16 shared parameters</td><td>yes: equality or inclusion of coded values, comparison of numbers (radius, wire heights, current)</td><td>the comparison per parameter, from Appendix D1 (≤, ≥, ∈)</td><td>the 1,227 payloads in the other scheme, until mapped</td></tr>
+<tr><td>IG02038 vehicle classification</td><td>category I/II/III from I_adm (235 types); load category C/D from the axle load (393); locomotive aggressivity from the axle load when Bqst is unknown</td><td>the class limits of Annex 3 (LOC420 … LOC620)</td><td>Bqst where known: in test reports, not in ERATV</td></tr>
+<tr><td>IG02038 track classification</td><td>Demaux group from 1.1.1.1.2.4.1 (23,081 tracks)</td><td>LGV or classic, by line category and speed</td><td>the I/v/L ratio and rail type: only in <code>RINF_ARMEMENT.xlsx</code></td></tr>
+<tr><td>IG02038 verdict and speed</td><td></td><td>Table 6 and §8–10 as a decision table; the cant-deficiency speed rule</td><td></td></tr>
+<tr><td>IG02042 classification</td><td>vehicle type and axle loads</td><td>the §9 tables</td><td>bogie type and number of axles: not in ERATV-KG</td></tr>
+<tr><td>IG02042 route</td><td>D4/C4 (23,649 tracks) and the 3,675 bridge positions</td><td>the class speed ceilings and the extra restrictions at bridges in exception</td><td>the signalling diagrams ("Doc Explore")</td></tr>
+<tr><td>Wagons: payload per line category</td><td>yes, for the 84 types that publish it in the RINF scheme</td><td></td><td></td></tr>
+<tr><td>Documents to read</td><td>yes: per track, the documents that apply, with their status</td><td></td><td>the 451 braking documents are free text</td></tr>
+</tbody></table></div>
+<p>Everything codified comes from a dated PDF, so each table has to carry the document's version and SHA-256 (in <code>manifest.csv</code>) and be checked again when SNCF Réseau publishes a new version.</p>
+</div></section>
+
+<section class="band" id="precheck"><div class="wrap">
+<h2>A pre-check takes a vehicle type, a route and a date, and returns a verdict per track</h2>
+<p>Input: an ERATV type (<code>vt-&lt;EIN&gt;</code>) and optionally one of its configurations; a route as a list of sections of line; a date.</p>
+<ol class="steps">
+<li><b>Vehicle.</b> Read the type and its parameter sets from ERATV-KG; check it has a case for France, as authorising Member State or in the area of use; report missing values. Of 439 types, I_adm is missing for 204 and axle spacing for 207.</li>
+<li><b>Route.</b> Read the tracks of each section in force on the date in two phases (resolve the tracks, then their parameters in chunks), following the ETCS, train-detection and contact-line sub-objects, as the repo's RCC tool already does.</li>
+<li><b>Generic D1 checks.</b> One rule per shared parameter: "compatible", "not compatible", or "not decidable" when a value is missing, naming the side and the parameter.</li>
+<li><b>SNCF Réseau's rules.</b> IG02038 and IG02042 as decision tables in CSV or RDF, each row citing the section it comes from, run by a small engine in Python or as SPARQL with <code>VALUES</code> tables. A missing input gives "to be checked by hand" and names it: the track construction, Bqst, the bogie type.</li>
+<li><b>Documents.</b> For each track, the infrastructure manager's documents that apply (braking, gauging, train detection, eddy-current and magnetic brakes), each listed as available, gone (HTTP 404) or to fetch by hand.</li>
+<li><b>Output.</b> One row per track and rule, with the verdict, any speed limit, the values used and their sources; a summary per section; CSV for people, and RDF with PROV-O for traceability: which graph, which day, which version of each document.</li>
+</ol>
+<p>It reuses the <a href="rcc.html">RCC parameters tool</a>'s queries (<a href="https://github.com/gatemezing/onto-dissemination/tree/main/scripts/assets/rcc"><code>scripts/assets/rcc/</code></a>), RINF's validity rules and the <a href="eratv.html">ERATV explorer</a>'s reading of types and configurations. It could also be one tool of the proposed ERA MCP server (<a href="https://github.com/gatemezing/onto-dissemination/tree/main/era-mcp"><code>era-mcp/</code></a>), so an assistant can run it and show the queries behind each verdict.</p>
+</div></section>
+
+<section class="band alt" id="asks"><div class="wrap">
+<h2>What SNCF Réseau and ERA could publish to automate more</h2>
+<div class="two">
+<div>
+<h3>SNCF Réseau</h3>
+<ul>
+<li><b>Publish the track construction as RINF data</b>, or at least the workbook as an <code>era:Document</code>. It is written as text in <code>era:specificInformation</code>, so RINF can't say it is a document, and it sits behind the bot filter.</li>
+<li><b>Publish the tunnel-safety PDFs as <code>era:Document</code>.</b> They are given as text in <code>era:nationalRollingStockFireCategory</code>, where a fire category is expected.</li>
+<li><b>Give the load-capability speed.</b> Every value is 0.</li>
+<li><b>Make the 348 documents on www.sncf-reseau.com downloadable</b> by scripts, or deposit them in RINF's document service.</li>
+</ul>
+<h3>ERA: RINF</h3>
+<ul>
+<li><b>Fix or remove the 119 references whose file is gone</b>, 106 of them for the check.</li>
+</ul>
+</div>
+<div>
+<h3>ERA: ERATV</h3>
+<ul>
+<li><b>Publish ERATV-KG on production.</b> It is only on the acceptance server, and its model changed twice in December.</li>
+<li><b>Publish the number of axles and the bogie type</b>, which the ontology already defines.</li>
+<li><b>Map the 1,227 payloads in <code>line-category/*</code></b> onto the load-capability categories.</li>
+<li><b>Fill <code>vpa:status</code>,</b> and <b>link authorisation holders to OCR codes.</b></li>
+</ul>
+<h3>ERA: ontology</h3>
+<ul>
+<li><b>Flag the vehicle-side inputs with <code>era:usedInRCCCalculations</code></b>: design speed, axle loads, cant deficiency, axle spacing and payload carry an ERATV index but not the flag, so a tool that follows the flag misses them.</li>
+<li><b>Give each RCC parameter its D1 comparison</b> (vehicle ≤ route, value ∈ set …) as an annotation, so the generic checks need no hand-written list.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+<h2>Limits</h2>
+<ul>
+<li><b>IG02038 was read in full, and §7 of IG02042.</b> No table has been codified yet, so the coverage figures say which inputs exist, not that a verdict was computed.</li>
+<li><b>The gauging (IG02040, FOVEA), train-detection (IG02037) and braking documents</b> were not read beyond their titles.</li>
+<li><b>ERATV-KG is acceptance-server data</b> and may change before it reaches production.</li>
+<li><b>Coverage counts a value as present, not as usable.</b> Across ERATV-KG the units are mixed: static axle loads are mostly in kg (3,550 working-order values over 1,000), with about 20 per state under 100, so in tonnes or 0, and some up to 194,100, which looks like a total mass; axle spacings are mostly in metres (3,321 under 100), with about 110 per distance over 1,000, so in millimetres; 11 cant deficiencies are over 1,000 mm. A pre-check has to normalise units and flag implausible values before applying a rule.</li>
+</ul>
+<footer><p>The script that found and downloaded the documents, the <a href="https://github.com/gatemezing/onto-dissemination/blob/main/rcc-sncf-reseau/manifest.csv">manifest of all 482 documents</a> and this analysis as <a href="https://github.com/gatemezing/onto-dissemination/blob/main/rcc-sncf-reseau/analysis.md">Markdown</a> are in the repository folder <a href="https://github.com/gatemezing/onto-dissemination/tree/main/rcc-sncf-reseau"><code>rcc-sncf-reseau/</code></a>. The downloaded files themselves are SNCF Réseau's and are not redistributed.</p></footer>
+</div></section>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N = 439;
+const veh = [
+  ['Vehicle type', '1.4, 1.5', 'era:vehicleCategory, era:vehicleSubCategory', 439],
+  ['Wheelset gauge', '4.x', 'era:wheelSetGauge (same IRI as RINF)', 439],
+  ['Gauging profile', '4.x', 'era:gaugingProfile (same IRI as RINF)', 426],
+  ['Maximum design speed', '4.1.2.1', 'era:maximumDesignSpeed', 420],
+  ['Static axle load, normal payload', '4.5.3.2', 'era:staticAxleLoadNormalPayload', 393],
+  ['Minimum horizontal radius', '4.x', 'era:minimumHorizontalRadius (same IRI as RINF)', 393],
+  ['Static axle load, working order', '4.5.3.1', 'era:staticAxleLoadWorkingOrder', 383],
+  ['Energy supply', '4.x', 'era:energySupplySystem (same IRI as RINF)', 351],
+  ['Static axle load, exceptional payload', '4.5.3.3', 'era:staticAxleLoadExceptionalPayload', 338],
+  ['Fire category', '4.4.1', 'era:fireSafetyCategory', 335],
+  ['Cant deficiency of the authorisation (I_adm)', '4.6.4', 'era:vehicleTypeMaximumSpeedAndCantDeficiency → era:vehicleTypeMaximumCantDeficiency', 235],
+  ['Axle spacing', '4.5.3.4', 'era:axleSpacingDistance → era:axleSpacingDistanceA/B/C', 232],
+  ['Assessed cant deficiency', '4.6.1', 'era:assessedCantDeficiency', 130],
+  ['Payload per EN 15528 category (wagons)', '4.5.1', 'era:permissiblePayloadForLineCategory → category and mass', 84],
+  ['Number of axles, bogie type', '—', 'era:numberOfAxles, era:numberOfBogies exist in the ontology', 0],
+  ['Bqst', '—', 'none', 0]
+];
+const col = n => n / N >= .85 ? 'var(--go)' : n / N >= .4 ? 'var(--wait)' : 'var(--stop)';
+document.getElementById('vbars').innerHTML = veh.map(([l, , , n]) =>
+  `<div class="bar"><span>${esc(l)}</span><i style="width:${Math.max(n / N * 100, .6)}%;--c:${col(n)}"></i><em>${n}</em></div>`).join('');
+document.getElementById('vtable').innerHTML = veh.map(([l, i, p, n]) =>
+  `<tr><td>${esc(l)}</td><td>${esc(i)}</td><td><code>${esc(p)}</code></td><td>${n} of ${N}</td></tr>`).join('');
+const coded = [
+  ['Legacy protection', 32305, 32378],
+  ['Gauging profile', 76713, 92810],
+  ['Train detection type', 47354, 71031],
+  ['Contact strip material', 18487, 36974],
+  ['ETCS system compatibility', 75, 273]
+];
+document.getElementById('cbars').innerHTML = coded.map(([l, a, b]) => {
+  const p = a / b * 100;
+  return `<div class="bar"><span>${esc(l)}: ${a.toLocaleString('en')} of ${b.toLocaleString('en')}</span><i style="width:${p}%;--c:${p >= 85 ? 'var(--go)' : p >= 40 ? 'var(--wait)' : 'var(--stop)'}"></i><em>${Math.round(p)} %</em></div>`;
+}).join('');
+}
+</script>
+</body>
+</html>
