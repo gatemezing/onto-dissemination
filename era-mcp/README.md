@@ -18,6 +18,84 @@ Nothing in this folder is published or run by ERA. The package name, tool names 
 | Setup | [Stack, layout, configuration, clients, hosting](#setup) |
 | Plan | [Testing and evaluation](#testing-and-evaluation), [phases](#phases), [what ERA IT would change](#what-era-it-would-change-on-graphdbs-mcp-server), [risks](#risks), [open decisions](#open-decisions) |
 | Evidence | [evidence/probe_native_mcp.py](evidence/probe_native_mcp.py) writes [evidence/native_mcp.json](evidence/native_mcp.json) (standard library only, anonymous reads) |
+| The server | [Running it](#running-it): phase 1 started on 22 December 2026, in [src/era_mcp/](src/era_mcp/) |
+
+## Running it
+
+**Status, 22 December 2026:** the start of phase 1. The server runs locally over stdio, with 9 tools, 2 resources
+and 2 prompts. It calls ERA's SPARQL endpoints directly, on PROD, UAT and TST. 37 unit tests and 7 live contract
+tests pass.
+
+| Tool | Reads | Does |
+|---|---|---|
+| `find_terms` | ERA-Onto `graph/ontology` | terms by label, name, RINF, ERATV or D2 index; deprecated terms left out unless asked, with what replaces them |
+| `describe_term` | `graph/ontology`, `graph/shacl` | one term: definitions, domains and ranges (union members once), indices, RCC flag, code list, unit, and its shapes, with whether any node shape applies them |
+| `concepts` | `graph/skos` | the codes of a scheme, or of a property's scheme; no label, or two, flagged |
+| `organisation` | OCR-KG | by code, name or acronym (`foaf:nick` too: "ADIF" is only an acronym); address, VAT, roles with one label picked per role |
+| `operational_points` | rinf-plus, OCR-KG | in force on a date, one row per OP id, IM name from OCR (also through the primary location, which is where France has it), a `POINT` preferred, unpublished fields listed |
+| `vehicle_types` | UAT ERATV-KG | by name or type number, per Member State, on the model of the December 2026 reload |
+| `registers` | all | every register per environment, its access, whether credentials are configured (never their values); `probe` asks each one |
+| `sparql` | any register | read-only SPARQL after `lint_sparql`, with a LIMIT added when there is none, rows, cut flag and provenance |
+| `lint_sparql` | none | 8 rules that give wrong answers without an error (`era://rules` lists them with the date each was measured) |
+
+Every answer carries its provenance: environment, repository, the queries run (with only the prefixes they use), time
+taken, when, and a workbench link when it fits. An empty answer says which gap it is (`no_match`, `not_published`,
+`not_reachable`, `bad_request`). Answers from UAT and TST say so first.
+
+**Install and run** (Python 3.11 or later; the MCP SDK is 2.x, where FastMCP is now `MCPServer`):
+
+```sh
+cd era-mcp
+python3 -m venv .venv && .venv/bin/pip install -e ".[test]"
+.venv/bin/era-mcp                      # stdio; ERA_TRANSPORT=http serves Streamable HTTP on ERA_PORT
+claude mcp add era -- "$PWD/.venv/bin/era-mcp"
+```
+
+**Registers and access**, measured on 22 December 2026 from each host's `/rest/security/free-access`:
+
+| Host | Anonymous | Needs credentials |
+|---|---|---|
+| PROD | rinf-plus, OCR-KG, ERA-Onto, era-lex | EVR-KG, ERADIS-KG |
+| UAT | rinf-plus, OCR-KG, ERA-Onto, era-lex, ERATV-KG, ERADIS-KG, VKM-KG, iss-onto | EVR-KG |
+| TST | rinf-plus, OCR-KG, ERA-Onto, era-lex, ERATV-KG, ERADIS-KG, VKM-KG | EVR-KG |
+
+**Credentials for EVR-KG** (and PROD ERADIS-KG). The server reads them where it starts, never from a client:
+
+| Variable | For |
+|---|---|
+| `ERA_<ENV>_<REPO>_USER`, `ERA_<ENV>_<REPO>_PASSWORD` | one register, e.g. `ERA_UAT_EVR_KG_USER` |
+| `ERA_<ENV>_USER`, `ERA_<ENV>_PASSWORD` | every closed register of one host, e.g. `ERA_UAT_USER` |
+| `…_PASSWORD_FILE` instead of `…_PASSWORD` | a file holding only the password, as container secrets are mounted |
+| the OS keychain, with `pip install -e ".[keychain]"` | a user variable with no password: service `era-mcp`, account `<env>:<user>`, set with `keyring set era-mcp uat:<user>` |
+
+How they are kept:
+- **Only where they belong:** a credential goes only to the closed register it is for. Open registers never
+  receive it, even when an environment-wide user is set.
+- **Only over HTTPS, and no redirects:** a redirect is not followed with the `Authorization` header.
+- **Never shown:** the password never appears in an answer, a log line, an error or the provenance. `registers`
+  shows only where a credential came from, e.g. `ERA_UAT_USER + ERA_UAT_PASSWORD`, and an error echoed by the
+  server is redacted. Answers from closed registers carry no workbench link.
+- **Not shared over HTTP:** over Streamable HTTP every client would use the operator's credential, so closed
+  registers are off there unless `ERA_ALLOW_SHARED_CREDENTIALS=1`. Phase 3 puts OAuth in front of the server
+  instead.
+- **Clear when missing:** without credentials, a closed register answers with a `not_reachable` gap that names the
+  variables to set. A user with no password stops the call with the same hint.
+
+Put them in the client's server entry, which stays on your machine, not in this repository. For example, in Claude
+Code's `~/.claude.json`, or with `claude mcp add era -e ERA_UAT_EVR_KG_USER=… -- …`, and the password in the
+keychain.
+
+**Tests:**
+
+```sh
+.venv/bin/pytest tests/unit                    # no network: credentials, read-only checks, rules, tools on recorded answers
+ERA_LIVE=1 .venv/bin/pytest tests/contract     # known answers on PROD and UAT; they break when a reload changes the model
+```
+
+**Not built yet:** the other phase 1 tools (`class_profile`, `shapes`, `find_places` beyond operational points,
+`describe_place`), the resources `catalogue` and `queries`, the release-file cache (`ERA_CACHE_DIR`), the ontology version in the provenance, cursors past
+`max_rows`, and the evaluation against GraphDB's own MCP server. No EVR-KG tool reads its model yet: EVR-KG has
+never answered this project, so its data is reachable only through `sparql`, once credentials are set.
 
 ## What exists today
 
@@ -259,13 +337,14 @@ era-mcp/
 | Variable | Default | Meaning |
 |---|---|---|
 | `ERA_ENV` | `prod` | Default environment |
-| `ERA_ENDPOINT_PROD`, `_UAT`, `_TST`, `_DEV` | The four GraphDB hosts | Base URLs |
-| `ERA_TST_USER`, `ERA_TST_PASSWORD` | unset | Basic auth for TST, read from the environment or the OS keychain; never logged, never written to disk |
+| `ERA_ENDPOINT_PROD`, `_UAT`, `_TST` | The three GraphDB hosts | Base URLs |
+| `ERA_<ENV>[_<REPO>]_USER`, `…_PASSWORD`, `…_PASSWORD_FILE` | unset | Credentials for closed registers (EVR-KG), from the environment, a secret file or the OS keychain; never logged, never written to disk (see [Running it](#running-it)) |
 | `ERA_MAX_ROWS` | `200` | Rows per answer before a cursor |
 | `ERA_TIMEOUT_S` | `110` | Per query, under GraphDB's 120 s |
 | `ERA_CONCURRENCY` | `6` | Queries in flight per request |
 | `ERA_CACHE_DIR` | `~/.cache/era-mcp` | Release files, by version |
-| `ERA_TRANSPORT`, `ERA_PORT` | `stdio` | `http` to serve Streamable HTTP |
+| `ERA_TRANSPORT`, `ERA_PORT` | `stdio`, `8000` | `http` to serve Streamable HTTP |
+| `ERA_ALLOW_SHARED_CREDENTIALS` | unset | `1` lets closed registers use the operator's credentials over HTTP |
 
 ### Connecting a client
 
