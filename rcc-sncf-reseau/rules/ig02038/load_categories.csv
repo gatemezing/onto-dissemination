@@ -1,0 +1,3 @@
+load_category,axle_mass_above_t,axle_mass_max_t,load_case,source
+C,,20,MND for wagons and track maintenance vehicles,Table 5 and §6.6 (p. 10)
+D,20,22.5,MND for wagons and track maintenance vehicles,Table 5 and §6.6 (p. 10)

@@ -1,0 +1,62 @@
+profile,aliases,designation_fr,rail_type,i_over_v_cm3,linear_mass_kg_m,source
+36E2/S40,36E2|S40,Rail Vignole régional Standard S 40,vignole,141.0,36.59,Annex 1
+36E1,36E1,Rail Vignole unifié 36E1,vignole,139,36.26,Annex 1
+40E1/S41,40E1|S41,Rail Vignole étranger Allemand 40.950 ou S41,vignole,172.0,40.95,Annex 1
+46E2/S33/U33,46E2|S33|U33,Rail Vignole unifié 46E2 / Rail Vignole régional Standard S 33 / Rail Vignole unifié U33,vignole,180.8,46.27,Annex 1
+49E2/S49,49E2|S49,Rail Vignole étranger Allemand 48.700 ou S49,vignole,195.0,49.10,Annex 1
+50E1/U50E,50E1|U50E,Rail Vignole unifié 50E1,vignole,213.7,50.37,Annex 1
+50E6/U50,50E6|U50,Rail Vignole unifié 50E6,vignole,223.9,50.90,Annex 1
+S36,S36,Rail Vignole régional Standard S 36,vignole,223.9,50.67,Annex 1
+U36,U36,Rail Vignole unifié U36,vignole,223.9,50.63,Annex 1
+U36E,U36E,Rail Vignole unifié U36 étroit,vignole,213.7,50.00,Annex 1
+52E1/PO52,52E1|PO52,Rail Vignole régional 52 Métro ou PO 52,vignole,214.3,52.15,Annex 1
+54E1/UIC54/U78,54E1|UIC54|U78,Rail Vignole unifié 54E1 / Rail Vignole unifié UIC54 (ex U78),vignole,243.4,54.77,Annex 1
+55E1/U55,55E1|U55,Rail Vignole unifié 55E1 / Rail Vignole unifié U55,vignole,236.1,56.03,Annex 1
+U39/S39,U39|S39,Rail Vignole unifié U39 / Rail Vignole régional Standard S 39,vignole,236.1,55.70,Annex 1
+60E1/UIC60/U80,60E1|UIC60|U80,Rail Vignole unifié 60E1 / Rail Vignole unifié UIC60 (ex U80),vignole,276.4,60.21,Annex 1
+UIC60E,UIC60E,Rail Vignole unifié UIC60 étroit,vignole,268.4,60.00,Annex 1
+U87,U87,Rail Vignole unifié U87,vignole,298,61.00,Annex 1
+30 kg Etat / DES 30 kg,30 kg Etat|DES 30 kg,Rail Vignole régional 30 kg Etat,vignole,113.8,30.03,Annex 1
+30 kg Nord,30 kg Nord,Rail Vignole régional 30 kg Nord,vignole,115.4,30.38,Annex 1
+30 kg Est,30 kg Est,Rail Vignole régional 30kg Est,vignole,117.4,30.86,Annex 1
+AL type 17,AL type 17,Rail Vignole régional AL type 17,vignole,141.2,33.40,Annex 1
+Russe 33,Russe 33,Rail Vignole étranger 33 kg Russe ou PO 3a,vignole,129.1,33.69,Annex 1
+PLM A; PLM 34,PLM A|PLM 34,Rail Vignole régional PLM 34.200 (PLMA),vignole,140.3,34.33,Annex 1
+36 kg Est,36 kg Est,Rail Vignole régional 36kg Est,vignole,120.6,35.62,Annex 1
+Standard S13,Standard S13,Rail Vignole régional Standard S 13,vignole,141.5,36.32,Annex 1
+Anglais 37,Anglais 37,Rail Vignole étranger Anglais 37,vignole,134.9,37.24,Annex 1
+GC 37; PO 37; OC 37,GC 37|PO 37|OC 37,Rail Vignole régional PO 37,vignole,142.0,37.30,Annex 1
+AL type 11,AL type 11,Rail Vignole régional AL type 11,vignole,146.0,37.75,Annex 1
+AL type 11 a,AL type 11 a,Rail Vignole régional AL type 11a,vignole,154.0,37.91,Annex 1
+PMA; PLM 38,PMA|PLM 38,Rail Vignole régional PLM 38.950 (PM),vignole,147.7,38.95,Annex 1
+Pershing 39; ARA B,Pershing 39|ARA B,Rail Vignole étranger Pershing 39.680 ARA.B,vignole,140.0,39.68,Annex 1
+Canadien 39,Canadien 39,Rail Vignole étranger Canadien 39.684 kg (80 Lbs/yard),vignole,148.0,39.73,Annex 1
+Américain 40,Américain 40,Américain 40,vignole,134.9,39.68,Annex 1
+AL type 16,AL type 16,Rail Vignole régional AL type 16,vignole,184.0,41.05,Annex 1
+G33,G33,Rail Vignole régional Unifié type Guerre 33,vignole,168.0,41.40,Annex 1
+Etat 42; EA 42,Etat 42|EA 42,Rail Vignole régional 42 kg Etat,vignole,168.0,42.13,Annex 1
+43 kg Nord,43 kg Nord,Rail Vignole régional 43 kg Nord,vignole,168.1,43.35,Annex 1
+44 kg Est,44 kg Est,Rail Vignole régional 44kg Est,vignole,173.6,44.21,Annex 1
+45 kg Est,45 kg Est,Rail Vignole régional 45kg Est,vignole,177.3,44.78,Annex 1
+AL type 16 a,AL type 16 a,Rail Vignole régional AL type 16a,vignole,201.0,45.05,Annex 1
+45 kg Nord,45 kg Nord,Rail Vignole régional 45 kg Nord,vignole,153.0,45.12,Annex 1
+Etat 45; 45 EV; Maryland,Etat 45|45 EV|Maryland,Rail Vignole régional 45 kg Ouest ou 45 kg Etat,vignole,171.0,45.52,Annex 1
+46 kg Est,46 kg Est,Rail Vignole régional 46kg Est,vignole,181.9,46.33,Annex 1
+Standard S12,Standard S12,Rail Vignole régional Standard S 12,vignole,193.5,46.31,Annex 1
+PLM 48; 48 LP,PLM 48|48 LP,Rail Vignole régional PLM 48 (LP),vignole,197.5,48.35,Annex 1
+Américain 49.600; ARAA49,Américain 49.600|ARAA49,Rail Vignole étranger Américain 49.600 ARA.A,vignole,204.4,49.60,Annex 1
+Belge 50 kg; B50,Belge 50 kg|B50,Rail Vignole étranger Belge 50,vignole,209.2,50.00,Annex 1
+Standard S11,Standard S11,Rail Vignole régional Standard S 11,vignole,237.0,55.53,Annex 1
+Standard S52,Standard S52,Rail Vignole régional Standard S 52,vignole,303.6,62.53,Annex 1
+Midi 38; PL 38; DCM38,Midi 38|PL 38|DCM38,Rail Double Champignon Midi 38 ou PL 38,dc,140.0,38.02,Annex 1
+Etat 38; DCE38,Etat 38|DCE38,Rail Double Champignon Etat 38,dc,134.0,38.00,Annex 1
+PO 38 symétrique; DCP38S,PO 38 symétrique|DCP38S,Rail Double Champignon PO 38 symétrique,dc,135.0,38.20,Annex 1
+PO 38 dissymétrique; DCP38D,PO 38 dissymétrique|DCP38D,Rail Double Champignon PO 38 dissymétrique,dc,131.0,38.31,Annex 1
+Ouest 38 symétrique; DCO38S,Ouest 38 symétrique|DCO38S,Rail Double Champignon Ouest 38 symétrique,dc,134.0,38.75,Annex 1
+Ouest 38 dissymétrique; DCO38D,Ouest 38 dissymétrique|DCO38D,Rail Double Champignon Ouest 38 dissymétrique,dc,141.0,38.75,Annex 1
+Etat 40ED; DCED40,Etat 40ED|DCED40,Rail Double Champignon Etat 40,dc,155.0,39.76,Annex 1
+Ceinture 41 dissymétrique; DCCe41,Ceinture 41 dissymétrique|DCCe41,Rail Double Champignon Ceinture 41,dc,142.8,40.97,Annex 1
+DCPO42,DCPO42,Rail Double Champignon PO 42,dc,144.0,42.54,Annex 1
+Midi 44 dissymétrique; DCM44,Midi 44 dissymétrique|DCM44,Rail Double Champignon Midi 44,dc,165.0,44.00,Annex 1
+DCO44,DCO44,Rail Double Champignon Ouest 44,dc,164.0,44.00,Annex 1
+Etat 46; 250 ED; DCO46,Etat 46|250 ED|DCO46,Rail Double Champignon Ouest 46 ou Etat 46,dc,193.0,46.25,Annex 1

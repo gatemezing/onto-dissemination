@@ -1,0 +1,14 @@
+input,procedure_ref,register,property,unit,note
+Demaux group,§6.1 and §11,RINF 1.1.1.1.2.4.1,era:nationalLoadCapability,,"text values 1, 2, 3-, 3+, 4-, 4+, 5 (demaux_groups.csv rinf_value); 'voie locale' is not a Demaux group"
+line cant deficiency limit,§6.2,RINF 1.1.1.1.4.2,era:cantDeficiency,mm,the section's maximum operating cant deficiency
+line load aptitude,§6.6 §8.5,RINF 1.1.1.1.2.4,era:trackLoadCapability/era:loadCapabilityLineCategory,,see line_load_aptitude.csv
+"rail profile, laying, sleepers per km, bar length, monthly freight tonnage",§6.1 and Tables 36-37,RINF 1.1.1.1.3.5.1,era:specificInformation,,"SNCF Réseau gives one address, RINF_ARMEMENT.xlsx, not the values"
+radius and prescribed cant of the curve,§6.2,,,m and mm,not in RINF per curve (era:minimumHorizontalRadius is a minimum per track)
+LGV or classic line,§7 §10,RINF 1.1.1.1.2.2 or 1.1.1.1.2.5,era:lineCategory or era:maximumPermittedSpeed,,"assumption, not checked against SNCF Réseau's list of LGV"
+vehicle type,§7,ERATV 1.5,era:vehicleSubCategory,,see vehicle_types.csv
+cant deficiency of the authorisation (I_adm),§6.3,ERATV 4.6.4,era:vehicleTypeMaximumSpeedAndCantDeficiency/era:vehicleTypeMaximumCantDeficiency,mm,"speed and cant deficiency come in pairs; take the largest cant deficiency"
+maximum speed of the authorisation,§11,ERATV 4.1.2.1,era:maximumDesignSpeed,km/h,
+axle mass (MNO for locomotives; MND otherwise),§6.5 §6.6 §10,ERATV 4.5.3.2,era:staticAxleLoadNormalPayload,kg in most types,"design value (MND); ERATV has no operational MNO; values over 100 are in kg"
+axle mass in exceptional payload (MXD),§10,ERATV 4.5.3.3,era:staticAxleLoadExceptionalPayload,kg in most types,used only on LGV above 220 km/h
+number of axles (locomotives),§6.7,ERATV,era:numberOfAxles,,defined in the ontology but not published in ERATV-KG
+Bqst and the cant deficiency it was measured at,§6.4,,,kN,"not in ERATV; from the test report (NF EN 14363); optional, the axle mass replaces it"

@@ -1,0 +1,18 @@
+{
+  "id": "IG02038",
+  "title": "Procédure de vérification de la compatibilité des matériels roulants avec l'armement de voie",
+  "publisher": "SNCF Réseau",
+  "version": "03",
+  "version_date": "2022-01-11",
+  "applicable_from": "2022-01-25",
+  "replaces": "IG02038 version 02 of 2020-05-20",
+  "applies": "TSI OPE (Regulation 2019/773) Appendix D1, item 'Traffic loads and load capability of the infrastructure'",
+  "rinf_document": "http://data.europa.eu/949/document/819806b828",
+  "rinf_property": "http://data.europa.eu/949/compatibilityProcedureDocument",
+  "rinf_index": "1.1.1.1.2.4.4",
+  "url": "https://rinf.data.era.europa.eu/api/v1/document/819806b828/download/",
+  "sha256": "b8e46a429192739ac296452fa152b2c88db1a7531ea30ff44c4f5b543674602c",
+  "bytes": 1200990,
+  "pages": "page numbers in the 'source' columns are the document's own (PDF page = document page + 6)",
+  "codified": "2026-12-22"
+}

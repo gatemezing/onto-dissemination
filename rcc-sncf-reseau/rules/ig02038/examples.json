@@ -1,0 +1,106 @@
+{
+  "about": "The worked examples of IG02038 (§6.3, §6.4 and §11), as inputs and the results the document gives. Axle masses in tonnes. radius_m 0 means straight track, as in the document. rt_speed_kmh is the speed the document reads from the RT (Renseignements Techniques) for trains of the vehicle's category; it is not derivable from the tables and is recorded, not tested.",
+  "categories": [
+    {"source": "§6.3 example 1", "iadm_mm": 130, "category": "I"},
+    {"source": "§6.3 example 2", "iadm_mm": 153, "category": "II"},
+    {"source": "§6.3 example 3", "iadm_mm": 165, "category": "III"},
+    {"source": "§6.3 example 4", "iadm_mm": 150, "category": "II"}
+  ],
+  "loco_classes": [
+    {"source": "§6.4 example 1", "axles": 4, "axle_mass_t": 21, "bqst_kN": 175, "bqst_at_mm": 130, "loco_class": "LOC4_22.5"},
+    {"source": "§6.4 example 2", "axles": 6, "axle_mass_t": 21, "bqst_kN": 160, "bqst_at_mm": 150, "loco_class": "LOC6_20"},
+    {"source": "§6.4 example 3", "axles": 4, "axle_mass_t": 19, "loco_class": "LOC4_20"},
+    {"source": "§6.4 example 4", "axles": 6, "axle_mass_t": 20, "loco_class": "LOC6_20"}
+  ],
+  "cases": [
+    {
+      "source": "§11.1 example 1, locomotive BB 1111",
+      "vehicle": {"type": "locomotive", "axles": 4, "axle_mass_t": 18, "max_speed_kmh": 160, "iadm_mm": 150},
+      "track": {"lgv": false, "rinf_group": "1", "rinf_cant_deficiency_mm": 0, "profile": "30 kg Est", "laying": "BN-JC",
+                "bar_length_m": 18, "sleepers_per_km": 1200, "radius_m": 0, "prescribed_cant_mm": 0, "monthly_freight_tonnage_t": 15000},
+      "expected": {"verdict": "compatible_with_restrictions", "loco_class": "LOC4_18", "aggressivity": "low",
+                   "ratio_mm2": 134, "demaux_group": "1", "speed_kmh": 40, "max_cant_deficiency_mm": 70}
+    },
+    {
+      "source": "§11.2 example 2, locomotive BB 2222",
+      "vehicle": {"type": "locomotive", "axles": 4, "axle_mass_t": 20, "max_speed_kmh": 200, "iadm_mm": 150},
+      "track": {"lgv": false, "rinf_group": "5", "rinf_cant_deficiency_mm": 127, "profile": "50E6", "laying": "LRS",
+                "sleepers_per_km": 1666, "radius_m": 365, "prescribed_cant_mm": 80},
+      "expected": {"verdict": "compatible", "loco_class": "LOC4_20", "aggressivity": "low", "category": "II",
+                   "demaux_group": "5", "speed_kmh": 80},
+      "rt_speed_kmh": 80
+    },
+    {
+      "source": "§11.3 example 3, locomotive CC 3333",
+      "vehicle": {"type": "locomotive", "axles": 6, "axle_mass_t": 20.5, "max_speed_kmh": 160, "iadm_mm": 150,
+                  "bqst_kN": 165, "bqst_at_mm": 150},
+      "track": {"lgv": false, "rinf_group": "2", "rinf_cant_deficiency_mm": 0, "profile": "Midi 38", "laying": "BN-JC",
+                "bar_length_m": 22, "sleepers_per_km": 1300, "radius_m": 0, "prescribed_cant_mm": 0, "monthly_freight_tonnage_t": 15000},
+      "expected": {"verdict": "not_compatible", "loco_class": "LOC6_21", "aggressivity": "high", "demaux_group": "2"}
+    },
+    {
+      "source": "§11.4 example 4, multiple unit A 1111",
+      "vehicle": {"type": "multiple unit", "axle_mass_t": 18, "max_speed_kmh": 220, "iadm_mm": 153},
+      "track": {"lgv": false, "rinf_group": "5", "rinf_cant_deficiency_mm": 160, "profile": "60E1", "laying": "LRS",
+                "sleepers_per_km": 1666, "radius_m": 2169, "prescribed_cant_mm": 80},
+      "expected": {"verdict": "compatible", "category": "II", "speed_kmh": 205},
+      "rt_speed_kmh": 205
+    },
+    {
+      "source": "§11.5 example 5, multiple unit A 2222",
+      "vehicle": {"type": "multiple unit", "axle_mass_t": 18, "max_speed_kmh": 220, "iadm_mm": 165},
+      "track": {"lgv": false, "rinf_group": "5", "rinf_cant_deficiency_mm": 160, "profile": "60E1", "laying": "LRS",
+                "sleepers_per_km": 1666, "radius_m": 2169, "prescribed_cant_mm": 80},
+      "expected": {"verdict": "compatible", "category": "III", "speed_kmh": 210},
+      "rt_speed_kmh": 210
+    },
+    {
+      "source": "§11.6 example 6, coach V 1111",
+      "vehicle": {"type": "coach", "axle_mass_t": 17, "max_speed_kmh": 200, "iadm_mm": 150},
+      "track": {"lgv": false, "rinf_group": "5", "rinf_cant_deficiency_mm": 160, "profile": "60E1", "laying": "LRS",
+                "sleepers_per_km": 1666, "radius_m": 2169, "prescribed_cant_mm": 80},
+      "expected": {"verdict": "compatible", "category": "II", "speed_kmh": 200},
+      "rt_speed_kmh": 205
+    },
+    {
+      "source": "§11.7 example 7, wagon C 1111 in load C",
+      "vehicle": {"type": "wagon", "axle_mass_t": 20, "max_speed_kmh": 120, "iadm_mm": 130},
+      "track": {"lgv": false, "rinf_group": "5", "rinf_line_load": "D4", "rinf_cant_deficiency_mm": 156, "profile": "50E6",
+                "laying": "LRS", "sleepers_per_km": 1666, "radius_m": 1400, "prescribed_cant_mm": 60},
+      "expected": {"verdict": "compatible", "category": "I", "load_category": "C", "speed_kmh": 120},
+      "rt_speed_kmh": 80,
+      "rt_note": "80 km/h for a train of composition index MA80, up to 130 km/h for ME140 (RT part A, chapter 3)"
+    },
+    {
+      "source": "§11.8 example 8, wagon D 2222 in load D on a line apt to load D",
+      "vehicle": {"type": "wagon", "axle_mass_t": 22.5, "max_speed_kmh": 120, "iadm_mm": 130},
+      "track": {"lgv": false, "rinf_group": "3+", "rinf_line_load": "D4", "rinf_cant_deficiency_mm": 0, "profile": "36E2",
+                "laying": "LRS", "sleepers_per_km": 1666, "radius_m": 0, "prescribed_cant_mm": 0},
+      "expected": {"verdict": "compatible", "category": "I", "load_category": "D", "demaux_group": "3h", "speed_kmh": 120},
+      "rt_speed_kmh": 40
+    },
+    {
+      "source": "§11.9 example 9, wagon D 3333 in load D on a line apt to load C only",
+      "vehicle": {"type": "wagon", "axle_mass_t": 22.5, "max_speed_kmh": 120, "iadm_mm": 130},
+      "track": {"lgv": false, "rinf_group": "1", "rinf_line_load": "C4", "rinf_cant_deficiency_mm": 0, "profile": "30 kg Etat",
+                "laying": "BN-JC", "sleepers_per_km": 1200, "radius_m": 0, "prescribed_cant_mm": 0},
+      "expected": {"verdict": "not_compatible", "load_category": "D"}
+    },
+    {
+      "source": "§11.10 example 10, track maintenance vehicle EM1111 in load D",
+      "vehicle": {"type": "track maintenance vehicle", "axle_mass_t": 20.5, "max_speed_kmh": 100, "iadm_mm": 130},
+      "track": {"lgv": false, "rinf_group": "3+", "rinf_line_load": "D4", "rinf_cant_deficiency_mm": 0, "profile": "36E2",
+                "laying": "LRS", "sleepers_per_km": 1666, "radius_m": 0, "prescribed_cant_mm": 0},
+      "expected": {"verdict": "compatible", "category": "I", "load_category": "D", "speed_kmh": 100},
+      "rt_speed_kmh": 80
+    },
+    {
+      "source": "§11.11 example 11, multiple unit A 3333 on an LGV",
+      "vehicle": {"type": "multiple unit", "axle_mass_t": 19.5, "max_speed_kmh": 300, "iadm_mm": 165},
+      "track": {"lgv": true, "rinf_group": "5", "rinf_cant_deficiency_mm": 87, "profile": "60E1", "laying": "LRS",
+                "sleepers_per_km": 1666, "radius_m": 6001, "prescribed_cant_mm": 90},
+      "expected": {"verdict": "compatible_with_restrictions", "category": "III", "speed_kmh": 270},
+      "rt_speed_kmh": 300
+    }
+  ]
+}

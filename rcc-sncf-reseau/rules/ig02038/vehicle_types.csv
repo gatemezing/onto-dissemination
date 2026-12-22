@@ -1,0 +1,23 @@
+eratv_subcategory,label,ig02038_type,basis
+http://data.europa.eu/949/concepts/vehicle-types/Locomotive,Locomotive,locomotive,same notion
+http://data.europa.eu/949/concepts/vehicle-types/Shunter,Shunter,locomotive,assumed: a shunting locomotive
+http://data.europa.eu/949/concepts/vehicle-types/PowerUnit,Power Unit (or power car),locomotive,assumed: IG02042 groups locomotives and power cars (motrices)
+http://data.europa.eu/949/concepts/vehicle-types/PassengerTrainset,Self-propelled passenger trainset,multiple unit,same notion (automoteur)
+http://data.europa.eu/949/concepts/vehicle-types/Railcar,Railcar,multiple unit,assumed
+http://data.europa.eu/949/concepts/vehicle-types/Coach,Coach,coach,same notion (voiture)
+http://data.europa.eu/949/concepts/vehicle-types/DrivingCoach,Driving Coach,coach,assumed
+http://data.europa.eu/949/concepts/vehicle-types/FixedRakeOfCoaches,Fixed rake of coaches,coach,assumed
+http://data.europa.eu/949/concepts/vehicle-types/PersonnelCarriage,Personnel carriage,coach,assumed
+http://data.europa.eu/949/concepts/vehicle-types/CarCarrier,Car Carrier,coach,assumed: IG02042 counts car carriers in passenger trains with coaches
+http://data.europa.eu/949/concepts/vehicle-types/Van,Van,coach,assumed: IG02042 counts luggage and postal vans with coaches
+http://data.europa.eu/949/concepts/vehicle-types/OtherHauledPassenger,Other hauled vehicles,coach,assumed
+http://data.europa.eu/949/concepts/vehicle-types/FreightWagon,Freight wagon,wagon,same notion
+http://data.europa.eu/949/concepts/vehicle-types/FreightWagonsRake,Fixed rake of freight wagons,wagon,assumed
+http://data.europa.eu/949/concepts/vehicle-types/OnTrackMachines,On track Machines,track maintenance vehicle,same notion (engin de maintenance de la voie ou de travaux)
+http://data.europa.eu/949/concepts/vehicle-types/SelfPropelledSpecialVehicle,Self-propelled special vehicle,track maintenance vehicle,assumed
+http://data.europa.eu/949/concepts/vehicle-types/HauledSpecialVehicle,Hauled special vehicle,track maintenance vehicle,assumed
+http://data.europa.eu/949/concepts/vehicle-types/InfraInspectionVehicles,Infrastructure inspection vehicles,track maintenance vehicle,assumed
+http://data.europa.eu/949/concepts/vehicle-types/RoadRailVehicles,Road-Rail vehicles,track maintenance vehicle,assumed
+http://data.europa.eu/949/concepts/vehicle-types/EmergencyVehicles,Emergency vehicles,track maintenance vehicle,assumed
+http://data.europa.eu/949/concepts/vehicle-types/EnvrionmentVehicles,Environment vehicles,track maintenance vehicle,assumed (the concept IRI is spelled Envrionment in ERATV)
+http://data.europa.eu/949/concepts/vehicle-types/OtherTractionVehicles,"Other (tramways, light rail vehicles, etc)",,not covered by IG02038
