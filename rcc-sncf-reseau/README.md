@@ -18,6 +18,11 @@ Measured on 22 December 2026, on the resources in force that day.
 | [scripts/fetch_documents.py](scripts/fetch_documents.py) | finds the documents and downloads them (standard library only) |
 | [rules/ig02038/](rules/ig02038/) | IG02038's tables as CSV, with the document's worked examples as test cases |
 | [scripts/ig02038.py](scripts/ig02038.py), [tests/test_ig02038.py](tests/test_ig02038.py) | applies those tables to one vehicle on one stretch of track; 21 tests (`python3 -m unittest discover -s rcc-sncf-reseau/tests`) |
+| [rules/ig02037/](rules/ig02037/) | IG02037's five train-detection checks as CSV, with the document's worked examples |
+| [scripts/ig02037.py](scripts/ig02037.py), [tests/test_ig02037.py](tests/test_ig02037.py) | applies them to one vehicle on one track; 17 tests |
+| [queries/ig02037-route-facts.rq](queries/ig02037-route-facts.rq) | the RINF inputs of IG02037 for every SNCF Réseau running track in force |
+| [proposals/d1-comparisons/](proposals/d1-comparisons/) | proposal to ERA: each RCC parameter's Appendix D1 comparison as data (23 examples, the code order, SHACL), with a worked example on a Régiolis |
+| [scripts/d1_compare.py](scripts/d1_compare.py), [tests/test_d1_comparisons.py](tests/test_d1_comparisons.py), [tests/d1_live_check.py](tests/d1_live_check.py) | applies those comparisons to one vehicle type and one track, live or on the worked example; 17 tests, and a live check against ERA's ontology (needs rdflib) |
 
 `documents/` is not in git (`.gitignore`): these are SNCF Réseau's files, and FOVEA.zip alone is 1.13 GiB.
 

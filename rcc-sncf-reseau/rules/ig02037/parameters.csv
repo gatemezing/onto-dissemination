@@ -1,0 +1,5 @@
+name,value,unit,source,meaning
+impedance_limit_50hz,0.3,ohm,§6.2 p.9 and §6.2.1 p.9,"a vehicle or train below this impedance at 50 Hz, pantograph to rail, disturbs 50 Hz track circuits (SAM S 003)"
+impedance_presumed_after_year,2004,year,§6.2 p.9 and §6.2.2 p.10,"vehicles authorised on the network after 2004 don't have a low impedance at 50 Hz: it was checked at their authorisation"
+ecb_lines,LGV Est Européenne; LGV Rhin-Rhône,,§7.2 p.11,the only lines whose hot-axle-box detectors (generation 4 bis) are immune to the brake design of §7.2
+era_ertms_033281_min_version,2.0,version,§7.1 p.11,"the version of ERA/ERTMS/033281 from which conformity shows compatibility with Zp30H/Zp30K; EN 50592 gives presumption of conformity"

@@ -1,0 +1,203 @@
+# Proposed terms for describing TSI OPE Appendix D1 comparisons as data.
+#
+# Status: proposal, not published by ERA. The IRIs follow the pattern ERA reserves for
+# non-regulated extensions (http://data.europa.eu/dy6/def/{prefix}/ for terms,
+# http://data.europa.eu/dy6/id/concepts/{scheme}/ for concepts). ERA decides the final
+# namespace; rcc:tsiOPEAppendixD1Index would sit naturally in the core, next to
+# era:tsiOPEAppendixD2Index and era:tsiOPEAppendixD3Index.
+#
+# The comparisons themselves are data (comparisons.ttl), kept apart from the ontology:
+# they are rules a route compatibility tool applies, not statements about railways.
+
+@prefix rcc:    <http://data.europa.eu/dy6/def/rcc/> .
+@prefix rccop:  <http://data.europa.eu/dy6/id/concepts/rcc-comparison-operators/> .
+@prefix rccres: <http://data.europa.eu/dy6/id/concepts/rcc-results/> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix vs:     <http://www.w3.org/2003/06/sw-vocab-status/ns#> .
+
+<http://data.europa.eu/dy6/def/rcc/> a owl:Ontology ;
+    rdfs:label "Route compatibility comparisons (proposal)"@en ;
+    dct:description "Terms for stating, per TSI OPE Appendix D1 parameter, how a vehicle value is compared with a route value."@en ;
+    owl:versionInfo "0.1.0" ;
+    dct:created "2026-12-22"^^xsd:date .
+
+# ---------------------------------------------------------------- annotations on ERA properties
+
+rcc:tsiOPEAppendixD1Index a owl:AnnotationProperty ;
+    rdfs:label "TSI OPE Appendix D1 index"@en ;
+    skos:definition "The number of the row of TSI OPE Appendix D1 (Implementing Regulation (EU) 2019/773, as amended by (EU) 2023/1693) that names this parameter."@en ;
+    rdfs:range xsd:string ;
+    vs:term_status "unstable" .
+
+rcc:hasComparison a owl:AnnotationProperty ;
+    rdfs:label "has route compatibility comparison"@en ;
+    skos:definition "A comparison that reads this property, as the route parameter or the vehicle parameter."@en ;
+    skos:scopeNote "Lets a tool start from the ontology: follow era:usedInRCCCalculations to the property, then this annotation to the rule."@en ;
+    vs:term_status "unstable" .
+
+# ---------------------------------------------------------------- the comparison
+
+rcc:Comparison a owl:Class ;
+    rdfs:label "Route compatibility comparison"@en ;
+    skos:definition "One check of TSI OPE Appendix D1: how the values of one vehicle parameter are compared with the values of one route parameter, and what the result is when either side is missing."@en ;
+    vs:term_status "unstable" .
+
+rcc:Outcome a owl:Class ;
+    rdfs:label "Comparison outcome"@en ;
+    skos:definition "One row of a comparison's outcome table: the result for one route value."@en ;
+    vs:term_status "unstable" .
+
+rcc:routeParameter a owl:ObjectProperty ;
+    rdfs:label "route parameter"@en ;
+    skos:definition "The ERA property, with a RINF index, that holds the route's value."@en ;
+    rdfs:domain rcc:Comparison .
+
+rcc:routePath a owl:ObjectProperty ;
+    rdfs:label "route path"@en ;
+    skos:definition "How the route value is reached from a track, written as a SHACL property path (an RDF list of properties). Absent when the value sits on the track itself."@en ;
+    skos:example "( era:contactLineSystem era:energySupplySystem )" ;
+    rdfs:domain rcc:Comparison .
+
+rcc:vehicleParameter a owl:ObjectProperty ;
+    rdfs:label "vehicle parameter"@en ;
+    skos:definition "The ERA property, with an ERATV index, that holds the vehicle's value, on the vehicle type or on one of its configuration parameter sets."@en ;
+    rdfs:domain rcc:Comparison .
+
+rcc:operator a owl:ObjectProperty ;
+    rdfs:label "operator"@en ;
+    skos:definition "How the two sides are compared: a concept of the scheme rcc-comparison-operators."@en ;
+    rdfs:domain rcc:Comparison ;
+    rdfs:range skos:Concept .
+
+rcc:dimension a owl:ObjectProperty ;
+    rdfs:label "dimension"@en ;
+    skos:definition "A collection of codes compared only among themselves, e.g. the profiles for high obstacles apart from those for low obstacles."@en ;
+    rdfs:domain rcc:Comparison ;
+    rdfs:range skos:Collection .
+
+rcc:noRequirement a owl:ObjectProperty ;
+    rdfs:label "no requirement"@en ;
+    skos:definition "A route value that means there is nothing to check (e.g. 'None' for the legacy radio)."@en ;
+    rdfs:domain rcc:Comparison .
+
+rcc:satisfiedByVehicleValue a owl:ObjectProperty ;
+    rdfs:label "satisfied by vehicle value"@en ;
+    skos:definition "A vehicle value that meets the comparison whatever the route value (e.g. rail inclination 'All')."@en ;
+    rdfs:domain rcc:Comparison .
+
+rcc:outcome a owl:ObjectProperty ;
+    rdfs:label "outcome"@en ;
+    skos:definition "A row of the comparison's outcome table, for the operator outcome-table."@en ;
+    rdfs:domain rcc:Comparison ;
+    rdfs:range rcc:Outcome .
+
+rcc:routeValue a owl:ObjectProperty ;
+    rdfs:label "route value"@en ;
+    rdfs:domain rcc:Outcome .
+
+rcc:result a owl:ObjectProperty ;
+    rdfs:label "result"@en ;
+    skos:definition "A concept of the scheme rcc-results."@en ;
+    rdfs:range skos:Concept .
+
+rcc:whenRouteMissing a owl:ObjectProperty ;
+    rdfs:label "result when the route value is missing"@en ;
+    skos:scopeNote "Defaults to manual."@en ;
+    rdfs:domain rcc:Comparison ;
+    rdfs:range skos:Concept .
+
+rcc:whenVehicleMissing a owl:ObjectProperty ;
+    rdfs:label "result when the vehicle value is missing"@en ;
+    skos:scopeNote "Defaults to manual."@en ;
+    rdfs:domain rcc:Comparison ;
+    rdfs:range skos:Concept .
+
+rcc:accepts a owl:ObjectProperty ;
+    rdfs:label "accepts"@en ;
+    skos:definition "Between two codes: where a comparison asks whether the first accepts the second, the answer is yes. A code always accepts itself; this property lists the other pairs, closed under transitivity, so a tool needs no reasoner."@en ;
+    skos:example "gaugings/30 (GC) accepts gaugings/40 (G1): a route cleared for GC accepts a vehicle built to G1."@en ;
+    rdfs:domain skos:Concept ;
+    rdfs:range skos:Concept .
+
+# ---------------------------------------------------------------- operators
+
+rccop:Operators a skos:ConceptScheme ;
+    skos:prefLabel "Route compatibility comparison operators"@en .
+
+rccop:vehicle-le-route a skos:Concept ; skos:inScheme rccop:Operators ; skos:notation "vehicle ≤ route" ;
+    skos:prefLabel "vehicle at most route"@en ;
+    skos:definition "Numbers: every vehicle value is at most every route value."@en ;
+    skos:example "Minimum horizontal radius: the smallest radius the vehicle can run through is at most the route's smallest radius."@en .
+
+rccop:vehicle-ge-route a skos:Concept ; skos:inScheme rccop:Operators ; skos:notation "vehicle ≥ route" ;
+    skos:prefLabel "vehicle at least route"@en ;
+    skos:definition "Numbers: every vehicle value is at least every route value."@en ;
+    skos:example "Maximum contact wire height: the pantograph reaches at least the route's highest wire."@en .
+
+rccop:route-subset-of-vehicle a skos:Concept ; skos:inScheme rccop:Operators ; skos:notation "route ⊆ vehicle" ;
+    skos:prefLabel "route values among vehicle values"@en ;
+    skos:definition "Codes: every route value is one of the vehicle's values (with one route value: route ∈ vehicle)."@en ;
+    skos:example "Energy supply system: the route's AC 25 kV 50 Hz is among the systems the vehicle runs on."@en .
+
+rccop:vehicle-subset-of-route a skos:Concept ; skos:inScheme rccop:Operators ; skos:notation "vehicle ⊆ route" ;
+    skos:prefLabel "vehicle values among route values"@en ;
+    skos:definition "Codes: every vehicle value is one the route permits."@en ;
+    skos:example "Contact strip material: the vehicle's strips are of a material the route permits."@en .
+
+rccop:intersects a skos:Concept ; skos:inScheme rccop:Operators ; skos:notation "route ∩ vehicle ≠ ∅" ;
+    skos:prefLabel "at least one value in common"@en ;
+    skos:definition "Codes: the route and the vehicle share at least one value."@en .
+
+rccop:route-accepts-vehicle a skos:Concept ; skos:inScheme rccop:Operators ; skos:notation "route accepts vehicle" ;
+    skos:prefLabel "route value accepts vehicle value"@en ;
+    skos:definition "Ordered codes: in each dimension where the vehicle has a value, some route value equals or rcc:accepts some vehicle value."@en ;
+    skos:example "Gauging: a route cleared for GB1 accepts a vehicle built to G1."@en .
+
+rccop:vehicle-accepts-route a skos:Concept ; skos:inScheme rccop:Operators ; skos:notation "vehicle accepts route" ;
+    skos:prefLabel "vehicle value accepts route value"@en ;
+    skos:definition "Ordered codes: every route value is equalled or rcc:accepted by some vehicle value."@en ;
+    skos:example "Temperature range: a vehicle built for T3 (−25 to +45 °C) covers a route in T1 (−25 to +40 °C)."@en .
+
+rccop:route-true-requires-vehicle-true a skos:Concept ; skos:inScheme rccop:Operators ; skos:notation "route ⇒ vehicle" ;
+    skos:prefLabel "route true requires vehicle true"@en ;
+    skos:definition "Booleans: where the route value is true, the vehicle value must be true; where it is false, there is nothing to check."@en ;
+    skos:example "GSM-R group 555."@en .
+
+rccop:outcome-table a skos:Concept ; skos:inScheme rccop:Operators ; skos:notation "table" ;
+    skos:prefLabel "outcome by route value"@en ;
+    skos:definition "Where the vehicle value is true, the result is read from the comparison's outcomes by route value; where it is false, there is nothing to check."@en ;
+    skos:example "Eddy-current brakes: 'not allowed' gives not compatible, 'allowed under conditions' gives compatible with conditions."@en .
+
+rccop:limits-operation a skos:Concept ; skos:inScheme rccop:Operators ; skos:notation "limit" ;
+    skos:prefLabel "sets an operating limit"@en ;
+    skos:definition "Not a pass or fail condition: the two values set a limit for running, for speed the lower of the two."@en .
+
+rccop:lookup a skos:Concept ; skos:inScheme rccop:Operators ; skos:notation "lookup" ;
+    skos:prefLabel "vehicle value read for the route value"@en ;
+    skos:definition "The vehicle states a value per route value, and the one for the route's value applies (e.g. payload per line category)."@en .
+
+rccop:document a skos:Concept ; skos:inScheme rccop:Operators ; skos:notation "document" ;
+    skos:prefLabel "read a document"@en ;
+    skos:definition "The route gives a document or a structured value no rule reads yet: the check is manual."@en .
+
+# ---------------------------------------------------------------- results
+
+rccres:Results a skos:ConceptScheme ;
+    skos:prefLabel "Route compatibility comparison results"@en .
+
+rccres:compatible a skos:Concept ; skos:inScheme rccres:Results ; skos:notation "compatible" ;
+    skos:prefLabel "compatible"@en .
+rccres:compatible-with-conditions a skos:Concept ; skos:inScheme rccres:Results ; skos:notation "compatible_with_conditions" ;
+    skos:prefLabel "compatible with conditions"@en .
+rccres:manual a skos:Concept ; skos:inScheme rccres:Results ; skos:notation "manual" ;
+    skos:prefLabel "check by hand"@en .
+rccres:not-compatible a skos:Concept ; skos:inScheme rccres:Results ; skos:notation "not_compatible" ;
+    skos:prefLabel "not compatible"@en .
+rccres:not-applicable a skos:Concept ; skos:inScheme rccres:Results ; skos:notation "not_applicable" ;
+    skos:prefLabel "nothing to check"@en .
+rccres:limit a skos:Concept ; skos:inScheme rccres:Results ; skos:notation "limit" ;
+    skos:prefLabel "operating limit"@en .

@@ -1,0 +1,4 @@
+check,family,series,source,name_pattern,pattern_note
+5.1,ATER,X 73500 + X 73900,§5.1.1 p.7,\bATER\b|\bX ?73[59]\d\d\b,from the series IG02037 gives
+5.1,AGC,all series,§5.1.1 p.7,\bAGC\b|\bX ?76[5-9]\d\d\b|\bZ ?27[5-9]\d\d\b|\bB ?8[12]5\d\d\b,"the AGC series numbers are those of IG02040 Annex A (X 76500, Z 27500, B 81500, B 82500)"
+5.1,Régiolis,all series,§5.1.1 p.7,R[ée]giolis,the family name only: IG02037 gives no series numbers

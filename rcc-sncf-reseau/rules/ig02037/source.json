@@ -1,0 +1,25 @@
+{
+  "id": "IG02037",
+  "title": "Procédure de vérification de compatibilité du véhicule avec la signalisation",
+  "publisher": "SNCF Réseau",
+  "version": "02",
+  "version_date": "2022-02-01",
+  "applicable_from": "2022-02-14",
+  "replaces": "IG02037 version 01 of 2019-06-14",
+  "applies": "TSI OPE (Regulation 2019/773) Appendix D1, item 'Train detection systems'",
+  "rinf_documents": [
+    {"document": "http://data.europa.eu/949/document/c3e9772f3e",
+     "properties": ["http://data.europa.eu/949/trainDetectionSystemSpecificCheckDocument", "http://data.europa.eu/949/eddyCurrentBrakingConditionsDocument"],
+     "rinf_index": ["1.1.1.3.7.1.3", "1.2.1.1.6.2", "1.1.1.1.6.4"],
+     "url": "https://rinf.data.era.europa.eu/api/v1/document/c3e9772f3e/download/"},
+    {"document": "http://data.europa.eu/949/document/e91ffd860c",
+     "properties": ["http://data.europa.eu/949/eddyCurrentBrakingConditionsDocument"],
+     "rinf_index": ["1.1.1.1.6.4"],
+     "url": "https://rinf.data.era.europa.eu/api/v1/document/e91ffd860c/download/"}
+  ],
+  "sha256": "911bebca8c484dfeee68b52f9623212baee77ed2b5dc9962566173d6f662e454",
+  "bytes": 791436,
+  "copy": "the RINF file is marked 'COPIE non tenue à jour du 20/05/2022' (an uncontrolled copy)",
+  "pages": "page numbers in the 'source' columns are the document's own (PDF page = document page + 4)",
+  "codified": "2026-12-22"
+}

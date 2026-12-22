@@ -1,0 +1,198 @@
+# TSI OPE Appendix D1 comparisons as data: examples. Proposal, not published by ERA.
+#
+# Each comparison names the route property (RINF index), the vehicle property (ERATV
+# index) and the operator. The operators follow from what the parameters mean, and for
+# gauging from SNCF Réseau's IG02040; each is to be confirmed against Appendix D1's text
+# before use. rcc:tsiOPEAppendixD1Index is left for ERA to fill.
+
+@prefix rcc:    <http://data.europa.eu/dy6/def/rcc/> .
+@prefix rccop:  <http://data.europa.eu/dy6/id/concepts/rcc-comparison-operators/> .
+@prefix rccres: <http://data.europa.eu/dy6/id/concepts/rcc-results/> .
+@prefix rccd:   <http://data.europa.eu/dy6/id/rcc-dimensions/> .
+@prefix rcck:   <http://data.europa.eu/dy6/id/rcc-comparisons/> .
+@prefix era:    <http://data.europa.eu/949/> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix ecb:    <http://data.europa.eu/949/concepts/eddy-current-braking/> .
+
+# ---------------------------------------------------------------- shared IRIs, numbers
+
+rcck:minimum-horizontal-radius a rcc:Comparison ;
+    rdfs:label "Minimum radius of horizontal curve"@en ;
+    rcc:routeParameter era:minimumHorizontalRadius ;      # RINF 1.1.1.1.3.7, 1.2.2.0.3.2
+    rcc:vehicleParameter era:minimumHorizontalRadius ;    # ERATV 4.8.4
+    rcc:operator rccop:vehicle-le-route .
+
+rcck:maximum-contact-wire-height a rcc:Comparison ;
+    rdfs:label "Maximum contact wire height"@en ;
+    rcc:routeParameter era:maximumContactWireHeight ;     # RINF 1.1.1.2.2.5
+    rcc:routePath ( era:contactLineSystem era:maximumContactWireHeight ) ;
+    rcc:vehicleParameter era:maximumContactWireHeight ;   # ERATV 4.10.5
+    rcc:operator rccop:vehicle-ge-route ;
+    rcc:whenRouteMissing rccres:not-applicable ;
+    skos:scopeNote "No contact line on the track: nothing to check."@en .
+
+rcck:minimum-contact-wire-height a rcc:Comparison ;
+    rdfs:label "Minimum contact wire height"@en ;
+    rcc:routeParameter era:minimumContactWireHeight ;     # RINF 1.1.1.2.2.6
+    rcc:routePath ( era:contactLineSystem era:minimumContactWireHeight ) ;
+    rcc:vehicleParameter era:minimumContactWireHeight ;   # ERATV 4.10.5
+    rcc:operator rccop:vehicle-le-route ;
+    rcc:whenRouteMissing rccres:not-applicable .
+
+rcck:max-current-standstill a rcc:Comparison ;
+    rdfs:label "Maximum current at standstill per pantograph"@en ;
+    rcc:routeParameter era:maxCurrentStandstillPantograph ;   # RINF 1.1.1.2.2.3, 1.2.2.0.6.1
+    rcc:routePath ( era:contactLineSystem era:maxCurrentStandstillPantograph ) ;
+    rcc:vehicleParameter era:maxCurrentStandstillPantograph ; # ERATV 4.10.4
+    rcc:operator rccop:vehicle-le-route .
+
+# ---------------------------------------------------------------- shared IRIs, codes
+
+rcck:nominal-track-gauge a rcc:Comparison ;
+    rdfs:label "Nominal track gauge"@en ;
+    rcc:routeParameter era:wheelSetGauge ;                # RINF 1.1.1.1.4.1, 1.2.1.0.4.1
+    rcc:vehicleParameter era:wheelSetGauge ;              # ERATV 4.1.3
+    rcc:operator rccop:route-subset-of-vehicle .
+
+rcck:energy-supply-system a rcc:Comparison ;
+    rdfs:label "Energy supply system"@en ;
+    rcc:routeParameter era:energySupplySystem ;           # RINF 1.1.1.2.2.1.2
+    rcc:routePath ( era:contactLineSystem era:energySupplySystem ) ;
+    rcc:vehicleParameter era:energySupplySystem ;         # ERATV 4.10.1
+    rcc:operator rccop:route-subset-of-vehicle ;
+    rcc:satisfiedByVehicleValue <http://data.europa.eu/949/concepts/energy-supply-systems/eratv/autonomous> ;
+    rcc:whenRouteMissing rccres:not-applicable ;
+    skos:scopeNote "A vehicle with autonomous traction runs whatever the line's system."@en .
+
+rcck:contact-strip-material a rcc:Comparison ;
+    rdfs:label "Contact strip material"@en ;
+    rcc:routeParameter era:contactStripMaterial ;         # RINF 1.1.1.2.3.4
+    rcc:vehicleParameter era:contactStripMaterial ;       # ERATV 4.10.10
+    rcc:operator rccop:vehicle-subset-of-route ;
+    skos:scopeNote "Compared per configuration: each configuration's strips must be permitted."@en .
+
+rcck:rail-inclination a rcc:Comparison ;
+    rdfs:label "Rail inclination"@en ;
+    rcc:routeParameter era:railInclination ;              # RINF 1.1.1.1.4.3
+    rcc:vehicleParameter era:railInclination ;            # ERATV 4.6.5
+    rcc:operator rccop:route-subset-of-vehicle ;
+    rcc:satisfiedByVehicleValue <http://data.europa.eu/949/concepts/rail-inclinations/eratv/100> .   # "All"
+
+rcck:train-detection-system-type a rcc:Comparison ;
+    rdfs:label "Type of train detection system"@en ;
+    rcc:routeParameter era:trainDetectionSystemType ;     # RINF 1.1.1.3.7.1.1, 1.2.1.1.3.1.1
+    rcc:routePath ( era:trainDetectionSystem era:trainDetectionSystemType ) ;
+    rcc:vehicleParameter era:trainDetectionSystemType ;   # ERATV 4.14.1
+    rcc:operator rccop:route-subset-of-vehicle ;
+    skos:scopeNote "The vehicle must be detected by every system on the track. Uses the mapping of ERATV's 'axle counters' to ERA's 'wheel detector'."@en .
+
+rcck:protection-legacy-system a rcc:Comparison ;
+    rdfs:label "Train protection legacy system"@en ;
+    rcc:routeParameter era:protectionLegacySystem ;       # RINF 1.1.1.3.5.3, 1.2.1.1.4.1
+    rcc:vehicleParameter era:protectionLegacySystem ;     # ERATV 4.13.1.5
+    rcc:operator rccop:route-subset-of-vehicle ;
+    skos:editorialNote "Whether a vehicle with ETCS needs the class B systems of a track that also has ETCS is for Appendix D1 and the national rules to say; not modelled here."@en .
+
+rcck:legacy-radio-system a rcc:Comparison ;
+    rdfs:label "Legacy radio system"@en ;
+    rcc:routeParameter era:legacyRadioSystem ;            # RINF 1.1.1.3.6.1, 1.2.1.1.5.1
+    rcc:vehicleParameter era:legacyRadioSystem ;          # ERATV 4.13.2.3
+    rcc:operator rccop:intersects ;
+    rcc:noRequirement <http://data.europa.eu/949/concepts/legacy-radio-systems/100> .   # "None"
+
+rcck:etcs-system-compatibility a rcc:Comparison ;
+    rdfs:label "ETCS system compatibility"@en ;
+    rcc:routeParameter era:etcsSystemCompatibility ;      # RINF 1.1.1.3.2.9, 1.2.1.1.1.9
+    rcc:routePath ( era:etcs era:etcsSystemCompatibility ) ;
+    rcc:vehicleParameter era:etcsSystemCompatibility ;    # ERATV 4.13.1.8
+    rcc:operator rccop:route-subset-of-vehicle ;
+    rcc:whenRouteMissing rccres:not-applicable ;
+    skos:scopeNote "No ETCS on the track: nothing to check."@en .
+
+rcck:gsmr-group-555 a rcc:Comparison ;
+    rdfs:label "GSM-R use of group 555"@en ;
+    rcc:routeParameter era:usesGroup555 ;                 # RINF 1.1.1.3.3.4, 1.2.1.1.2.4
+    rcc:vehicleParameter era:usesGroup555 ;               # ERATV 4.13.2.12
+    rcc:operator rccop:route-true-requires-vehicle-true .
+
+# ---------------------------------------------------------------- ordered codes
+
+rcck:gauging a rcc:Comparison ;
+    rdfs:label "Gauging"@en ;
+    rcc:routeParameter era:gaugingProfile ;               # RINF 1.1.1.1.3.1.1, 1.2.1.0.3.4
+    rcc:vehicleParameter era:gaugingProfile ;             # ERATV 4.2.1
+    rcc:operator rccop:route-accepts-vehicle ;
+    rcc:dimension rccd:high-obstacle-profiles, rccd:low-obstacle-profiles ;
+    skos:scopeNote "A vehicle that exceeds its maximum construction gauge also needs the national study (IG02040 in France)."@en .
+
+rcck:temperature-range a rcc:Comparison ;
+    rdfs:label "Temperature range"@en ;
+    rcc:routeParameter era:temperatureRange ;             # RINF 1.1.1.1.2.6
+    rcc:vehicleParameter era:temperatureRange ;           # ERATV 4.3.1
+    rcc:operator rccop:vehicle-accepts-route .
+
+# ---------------------------------------------------------------- different IRIs on each side
+
+rcck:fire-category a rcc:Comparison ;
+    rdfs:label "Fire category of rolling stock"@en ;
+    rcc:routeParameter era:rollingStockFireCategory ;     # RINF 1.1.1.1.8.10 (tunnels), 1.2.1.0.5.7, 1.2.2.0.5.7
+    rcc:vehicleParameter era:fireSafetyCategory ;         # ERATV 4.4.1
+    rcc:operator rccop:route-accepts-vehicle ;
+    rcc:noRequirement <http://data.europa.eu/949/concepts/rolling-stock-fire/30> ;   # "none"
+    rcc:whenRouteMissing rccres:not-applicable ;
+    skos:scopeNote "Read on the tunnels along the route, not on the track."@en .
+
+rcck:minimum-vertical-radius-convex a rcc:Comparison ;
+    rdfs:label "Minimum vertical radius, crest"@en ;
+    rcc:routeParameter era:minimumVerticalRadius ;        # RINF 1.2.2.0.3.3 (sidings)
+    rcc:vehicleParameter era:minimumConvexVerticalRadius ;   # ERATV 4.8.5
+    rcc:operator rccop:vehicle-le-route ;
+    rcc:whenRouteMissing rccres:not-applicable ;
+    skos:scopeNote "RINF gives the vertical radius for sidings only: nothing to check on a running track."@en .
+
+rcck:minimum-vertical-radius-concave a rcc:Comparison ;
+    rdfs:label "Minimum vertical radius, hollow"@en ;
+    rcc:routeParameter era:minimumVerticalRadius ;        # RINF 1.2.2.0.3.3 (sidings)
+    rcc:vehicleParameter era:minimumConcaveVerticalRadius ;  # ERATV 4.8.6
+    rcc:operator rccop:vehicle-le-route ;
+    rcc:whenRouteMissing rccres:not-applicable ;
+    skos:scopeNote "RINF gives the vertical radius for sidings only: nothing to check on a running track."@en .
+
+rcck:eddy-current-brake a rcc:Comparison ;
+    rdfs:label "Use of eddy-current brakes"@en ;
+    rcc:routeParameter era:eddyCurrentBraking ;           # RINF 1.1.1.1.6.2, 1.2.1.0.4.2
+    rcc:vehicleParameter era:hasEddyCurrentBrake ;        # ERATV 4.7.4.1.1
+    rcc:operator rccop:outcome-table ;
+    rcc:outcome [ rcc:routeValue ecb:10 ; rcc:result rccres:compatible ] ,                    # allowed
+                [ rcc:routeValue ecb:20 ; rcc:result rccres:compatible-with-conditions ] ,    # allowed under conditions
+                [ rcc:routeValue ecb:30 ; rcc:result rccres:compatible-with-conditions ] ,    # emergency brake only
+                [ rcc:routeValue ecb:40 ; rcc:result rccres:compatible-with-conditions ] ,    # under conditions, emergency only
+                [ rcc:routeValue ecb:50 ; rcc:result rccres:not-compatible ] .               # not allowed
+
+rcck:maximum-speed a rcc:Comparison ;
+    rdfs:label "Maximum speed"@en ;
+    rcc:routeParameter era:maximumPermittedSpeed ;        # RINF 1.1.1.1.2.5
+    rcc:vehicleParameter era:maximumDesignSpeed ;         # ERATV 4.1.2.1
+    rcc:operator rccop:limits-operation .
+
+rcck:cant-deficiency a rcc:Comparison ;
+    rdfs:label "Cant deficiency"@en ;
+    rcc:routeParameter era:cantDeficiency ;               # RINF 1.1.1.1.4.2
+    rcc:vehicleParameter era:vehicleTypeMaximumCantDeficiency ;   # ERATV 4.6.4
+    rcc:operator rccop:limits-operation ;
+    skos:scopeNote "What a lower vehicle value means for speed is national: in France, IG02038's running categories."@en .
+
+rcck:load-capability a rcc:Comparison ;
+    rdfs:label "Load capability"@en ;
+    rcc:routeParameter era:trackLoadCapability ;          # RINF 1.1.1.1.2.4
+    rcc:vehicleParameter era:permissiblePayloadForLineCategory ;  # ERATV 4.5.1
+    rcc:operator rccop:lookup ;
+    skos:editorialNote "Needs the vehicle's payload paired with each line category; ERATV-KG publishes the categories and the masses as two unordered sets. The order of the EN 15528 categories is in acceptance.ttl."@en .
+
+rcck:vehicle-impedance a rcc:Comparison ;
+    rdfs:label "Vehicle impedance"@en ;
+    rcc:routeParameter era:minVehicleImpedance ;          # RINF 1.1.1.3.4.2.2, 1.2.1.1.3.2.2
+    rcc:vehicleParameter era:minVehicleImpedance ;        # ERATV 4.14.2.17
+    rcc:operator rccop:document ;
+    skos:editorialNote "Should be vehicle ≥ route on the impedance at each frequency, once both sides publish it as numbers (see IG02037 §6.2)."@en .

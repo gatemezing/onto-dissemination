@@ -1,0 +1,78 @@
+# Which code accepts which, for the comparisons with an ordered operator, and the code
+# mappings the comparisons need. Proposal, not published by ERA.
+#
+# rcc:accepts is listed closed under transitivity, so a tool needs no reasoner. A code
+# always accepts itself; those pairs are not listed.
+
+@prefix rcc:   <http://data.europa.eu/dy6/def/rcc/> .
+@prefix rccd:  <http://data.europa.eu/dy6/id/rcc-dimensions/> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+@prefix g:     <http://data.europa.eu/949/concepts/gaugings/> .
+@prefix t:     <http://data.europa.eu/949/concepts/temperature-ranges/> .
+@prefix fire:  <http://data.europa.eu/949/concepts/rolling-stock-fire/> .
+@prefix lc:    <http://data.europa.eu/949/concepts/load-capability-line-categories/> .
+@prefix tds:   <http://data.europa.eu/949/concepts/train-detection/> .
+
+# ---------------------------------------------------------------- gauging (route accepts vehicle)
+# IG02040 §6: GC ⊃ GB1 ⊃ GB ⊃ GA ⊃ G1, and FR3.3 ⊃ G1, at the same speed and in the same
+# conditions. The low-obstacle profiles (GI1, GI2, GI3) are compared among themselves.
+# Codes: 30 GC, 70 GB1, 20 GB, 10 GA, 40 G1, 120 FR-3.3, 340 GI1, 350 GI2, 360 GI3.
+
+g:30  rcc:accepts g:70, g:20, g:10, g:40 .
+g:70  rcc:accepts g:20, g:10, g:40 .
+g:20  rcc:accepts g:10, g:40 .
+g:10  rcc:accepts g:40 .
+g:120 rcc:accepts g:40 .
+
+rccd:high-obstacle-profiles a skos:Collection ;
+    skos:prefLabel "Gauging profiles for high obstacles in this order"@en ;
+    dct:source "SNCF Réseau IG02040 v02, §6" ;
+    skos:member g:30, g:70, g:20, g:10, g:40, g:120 .
+
+rccd:low-obstacle-profiles a skos:Collection ;
+    skos:prefLabel "Gauging profiles for low obstacles"@en ;
+    skos:scopeNote "IG02040 gives two families, 'classique' (GI1, GI2) and rolling motorway (GI3), without an order between them."@en ;
+    dct:source "SNCF Réseau IG02040 v02, §6" ;
+    skos:member g:340, g:350, g:360 .
+
+# ---------------------------------------------------------------- temperature (vehicle accepts route)
+# The ranges are the codes' own altLabels: T1 −25 to +40, T2 −40 to +35, T3 −25 to +45,
+# Tx −40 to +50 °C. A range accepts another when it contains it.
+
+t:40 rcc:accepts t:10, t:20, t:30 .
+t:30 rcc:accepts t:10 .
+
+# ---------------------------------------------------------------- fire category (route accepts vehicle)
+# Route codes (RINF): 10 Requires Cat. A, 20 Requires Cat. B, 30 none. Vehicle codes: the
+# ERATV-KG data uses eratv/A and eratv/B; the PROD SKOS defines eratv/10 (Cat. A) and
+# eratv/20 (Cat. B). Category B vehicles also meet a Category A requirement.
+
+fire:10 rcc:accepts fire:eratv\/A, fire:eratv\/B, fire:eratv\/10, fire:eratv\/20 .
+fire:20 rcc:accepts fire:eratv\/B, fire:eratv\/20 .
+
+fire:eratv\/A skos:exactMatch fire:eratv\/10 .
+fire:eratv\/B skos:exactMatch fire:eratv\/20 .
+
+# ---------------------------------------------------------------- EN 15528 line categories
+# A category accepts another when its axle load and its mass per metre are both at least
+# as high: A 16 t, 5.0 t/m; B1 18, 5.0; B2 18, 6.4; C2 20, 6.4; C3 20, 7.2; C4 20, 8.0;
+# D2 22.5, 6.4; D3 22.5, 7.2; D4 22.5, 8.0; E4 25, 8.0; E5 25, 8.8.
+# Codes: 10 A, 20 B1, 30 B2, 40 C2, 50 C3, 60 C4, 70 D2, 80 D3, 90 D4, 110 E4, 120 E5.
+
+lc:20  rcc:accepts lc:10 .
+lc:30  rcc:accepts lc:10, lc:20 .
+lc:40  rcc:accepts lc:10, lc:20, lc:30 .
+lc:50  rcc:accepts lc:10, lc:20, lc:30, lc:40 .
+lc:60  rcc:accepts lc:10, lc:20, lc:30, lc:40, lc:50 .
+lc:70  rcc:accepts lc:10, lc:20, lc:30, lc:40 .
+lc:80  rcc:accepts lc:10, lc:20, lc:30, lc:40, lc:50, lc:70 .
+lc:90  rcc:accepts lc:10, lc:20, lc:30, lc:40, lc:50, lc:60, lc:70, lc:80 .
+lc:110 rcc:accepts lc:10, lc:20, lc:30, lc:40, lc:50, lc:60, lc:70, lc:80, lc:90 .
+lc:120 rcc:accepts lc:10, lc:20, lc:30, lc:40, lc:50, lc:60, lc:70, lc:80, lc:90, lc:110 .
+
+# ---------------------------------------------------------------- train detection
+# ERATV-KG gives "axle counters" its own code. ERA's "wheel detector" code carries the
+# hidden label CCSTMS_axleCounter_0, so the two name the same system. To confirm by ERA.
+
+tds:eratv\/axle-counters skos:exactMatch tds:20 .

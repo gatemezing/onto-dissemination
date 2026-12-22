@@ -1,0 +1,6 @@
+parameter,unit,min,max,source
+coils,count,8,8,§7.2 p.11 and §7.2.1 p.12
+coil_spacing,mm,180,180,§7.2 p.11 and §7.2.1 p.12 (centre to centre)
+brake_length,mm,1508,1508,§7.2 p.11 and §7.2.1 p.12
+coil_width,mm,130,130,§7.2 p.11 and §7.2.1 p.12
+coil_current,A,20,95,§7.2 p.11 and §7.2.1 p.12

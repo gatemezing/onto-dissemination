@@ -24,7 +24,8 @@ RINF counts are of resources in force that day.
   1. **SNCF Réseau's rules, written as data.** IG02038 and IG02042 are PDFs, and their decision tables (Demaux
      groups, locomotive classes, bridge classes AUTOM/VOIT/LOC/WAG 1–3) must be codified once, by hand, and
      re-checked at each new version. IG02038's are now codified in [rules/ig02038/](rules/ig02038/), and the
-     engine reproduces the document's 11 worked examples. IG02042's are not codified yet.
+     engine reproduces the document's 11 worked examples. IG02037's five train-detection checks are codified in
+     [rules/ig02037/](rules/ig02037/). IG02042's are not codified yet.
   2. **Inputs that no graph holds:**
      - the track construction (rail profile, sleepers and their spacing), which SNCF Réseau publishes only as
        one workbook, `RINF_ARMEMENT.xlsx`, behind a bot filter;
@@ -40,8 +41,10 @@ RINF counts are of resources in force that day.
   - for train detection (IG02037), whether it has a powered UIC 552 train line, and its series;
   - for eddy-current brakes, the design of the brake.
 
-  What they do give is where to look. RINF locates the points to check, and IG02037's five rules can be
-  written as a table. ERATV has the eddy-current and magnetic brakes fitted, and, as text, the impedance at
+  What they do give is where to look. RINF locates the points to check, and IG02037's five rules are now a
+  table ([rules/ig02037/](rules/ig02037/)). Run on SNCF Réseau's 31,728 running tracks in force, they find a
+  Régiolis not compatible on the 576 with a detection limitation, and a vehicle with eddy-current brakes not
+  compatible on 31,604, with the other 124 to be checked against the brake design. ERATV has the eddy-current and magnetic brakes fitted, and, as text, the impedance at
   50 Hz.
 - **FOVEA.zip, the gauging data, can't be used as published.** Its detailed profiles are in a 7z archive split
   into volumes, and the archive's own header shows the last 221 MB are missing. Only its summary table opens.
@@ -304,7 +307,7 @@ These counts span all validity windows.
 | Wagons: payload per line category | yes, for the 84 types that publish it in the RINF scheme | | |
 | IG02040 gauging: the profile comparison | yes: the reference profile on 426 types and on the tracks | the nesting of §6 (GC ⊃ GB1 ⊃ GB ⊃ GA ⊃ G1, FR3.3 ⊃ G1) as a table | the 10 ERATV-only values (`gaugings/eratv/*`, such as "UIC 505-1" on 89 types), until mapped |
 | IG02040 gauging: vehicles that exceed their maximum construction gauge | where to look: 20,484 positions on 7,174 tracks, and the documents that describe them | Annex A as a list of ERATV types | whether a vehicle exceeds its gauge; the EN 15273 study itself; FOVEA's profiles, whose archive is incomplete |
-| IG02037 train detection | the route side: 614 + 59 + 20 tracks to check, 576 with the detection limitation; the eddy-current brake fitted (335 types) | the five rules as a table; the series of §5.1 as ERATV types; the impedance as a number | the UIC 552 train line; a train's impedance, which needs its composition; Zp30H/Zp30K compatibility, unless 4.14.1 "axle counters" is accepted as evidence of ERA/ERTMS/033281 |
+| IG02037 train detection | the route side: 614 + 59 + 20 tracks to check, 576 with the detection limitation; the eddy-current brake fitted (335 types); the five rules, codified in [rules/ig02037/](rules/ig02037/) | the series of §5.1 as ERATV types; the impedance as a number | the UIC 552 train line; a train's impedance, which needs its composition; Zp30H/Zp30K compatibility, unless 4.14.1 "axle counters" is accepted as evidence of ERA/ERTMS/033281 |
 | Eddy-current and magnetic brakes | the brake fitted (335 and 340 types) against where it may be used (124 and 393 tracks) | | the brake design IG02037 §7.2 requires; whether a magnetic brake is used in service braking |
 | Braking | the vehicle's deceleration against the track's maximum (1.1.1.1.6.1) for 210 types | IG02354's Tables 2 and 3, and RC A-B 7a n°1's composition codes (IG02038 already has those for its categories) | the train's category for a given composition; the speed of each category per section, only in the RT |
 | Documents to read | yes: per track, the documents that apply, with their status | | the 449 RT can't be downloaded |
@@ -329,7 +332,8 @@ line; a date.
 4. **SNCF Réseau's rules:**
    - IG02038 and IG02042 as decision tables, in CSV or RDF, each row citing the section of the document it
      comes from;
-   - IG02037's five rules, and IG02040's profile nesting and Annex A, in the same form;
+   - IG02037's five rules (done, [rules/ig02037/](rules/ig02037/)), and IG02040's profile nesting and Annex A, in
+     the same form;
    - run by a small engine, in Python or as SPARQL with `VALUES` tables.
 
    Where an input is missing, the rule gives "to be checked by hand" and names the input: the track
@@ -389,7 +393,9 @@ run it and show the queries behind each verdict.
   cant deficiency, axle spacing and payload. They carry an ERATV index, but not the flag, so a tool that
   follows the flag misses them.
 - **Give each RCC parameter its D1 comparison** (vehicle ≤ route, value ∈ set …) as an annotation, so the
-  generic checks need no hand-written list.
+  generic checks need no hand-written list. [proposals/d1-comparisons/](proposals/d1-comparisons/) proposes the
+  terms, with 23 example comparisons, the order of the gauges, temperature ranges, fire and line categories,
+  and a worked example on a Régiolis.
 - **Consider vehicle parameters for what national procedures ask:** a powered UIC 552 train line, and
   whether the vehicle exceeds its maximum construction gauge. Both decide checks in IG02037 and IG02040.
 
@@ -401,7 +407,8 @@ run it and show the queries behind each verdict.
     that a verdict was computed for real vehicles and tracks.
   - IG02042 is not codified.
 - **I read IG02040, IG02037 and RFN-CG-SE 02 C-00 n°007 in full.** Of IG02354 and RC A-B 7a n°1 I read the
-  scope and the parts that say what a railway undertaking must check. Their tables are not codified.
+  scope and the parts that say what a railway undertaking must check. IG02037's checks are codified; the
+  others' tables are not.
 - **FOVEA's profiles couldn't be read**, since the archive is incomplete. The comparison with RINF uses its
   summary table, and matches on line and kilometre, as written in both.
 - **The series of Annex A and §5.1 were matched on type names**, which are free text.

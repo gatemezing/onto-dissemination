@@ -1,0 +1,52 @@
+{
+  "note": "IG02037's worked examples (§4 to §7). The vehicle is the fictitious 'RFN Express' (§4.1 p.4-5) and the route the fictitious study line (§4.2 p.5). §7.1 has no example; the document's reasoning for the other checks applies.",
+  "rfn_express": {
+    "source": "§4.1 p.4-5",
+    "vehicle": {
+      "type_name": "RFN Express, a series of Régiolis",
+      "series_family": "Régiolis",
+      "powered_train_line": false,
+      "first_authorised_year": 2013,
+      "units": 1,
+      "impedance_50hz_ohm": [0.9],
+      "zp30_compatible_by_authorisation": false,
+      "conforms_era_ertms_033281_v2": false,
+      "non_electric_traction": false,
+      "eddy_current_brake": false
+    },
+    "facts": [
+      "in service since 2013, identified as needing measures against loss of shunt",
+      "tests to SAM S003, S004 and S005 done in 2013 with conclusive results",
+      "no tests with Thales Zp30K and Zp30H, and not checked to ERA/ERTMS/033281",
+      "no train line in the sense of UIC 552",
+      "impedance between overhead line and rail of one unit: 0.9 Ω at 50 Hz"
+    ]
+  },
+  "study_line": {
+    "source": "§4.2 p.5",
+    "track": {
+      "specific_checks": [],
+      "detection_limitation": false,
+      "lgv": false,
+      "eddy_current_braking": null
+    },
+    "facts": [
+      "electrified at 1500 V DC",
+      "track circuits with ITE in stations, UM71 between stations",
+      "RINF 1.1.1.3.7.1.2 = NA and 1.1.1.3.7.1.4 = NA"
+    ]
+  },
+  "expected": [
+    {"check": "5.1", "source": "§5.1.2 p.7", "verdict": "compatible", "why": "1.1.1.3.7.1.4 is NA"},
+    {"check": "6.1", "source": "§6.1.2 p.8", "verdict": "compatible", "why": "no train line (UIC 552)"},
+    {"check": "6.2", "source": "§6.2.2 p.10", "verdict": "compatible", "why": "authorised after 2004, so not low-impedance; and the line has no 50 Hz track circuits"},
+    {"check": "7.2", "source": "§7.2.2 p.13", "verdict": "compatible", "why": "no eddy-current brakes"}
+  ],
+  "impedance": {
+    "source": "§6.2 p.9",
+    "units_ohm": [0.6, 0.6, 0.2],
+    "train_ohm": 0.12,
+    "verdict_on_50hz_track_circuits": "not_compatible",
+    "why": "two identical units in multiple pushing (0.6 Ω each) and a different unit pulling (0.2 Ω): Z = 1 / (1/0.6 + 1/0.6 + 1/0.2) = 0.12 Ω < 0.3 Ω"
+  }
+}
