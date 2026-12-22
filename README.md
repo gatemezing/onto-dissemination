@@ -25,6 +25,7 @@ the same search live on request (see [Data snapshots](#data-snapshots)).
 | RDF Exporter | https://gatemezing.github.io/onto-dissemination/exporter.html |
 | RINF Parameter Values explorer | https://gatemezing.github.io/onto-dissemination/values.html |
 | RCC Parameters (route compatibility) | https://gatemezing.github.io/onto-dissemination/rcc.html |
+| Route compatibility for SNCF Réseau (the documents SNCF Réseau gives in RINF for the check, and how far its two procedures can be automated from RINF, ERATV-KG and OCR-KG; see [rcc-sncf-reseau/](rcc-sncf-reseau/)) | https://gatemezing.github.io/onto-dissemination/rcc-sncf-reseau.html |
 | Route Book (TSI OPE Appendix D2) | https://gatemezing.github.io/onto-dissemination/routebook.html |
 | Eurostat Exporter (sections of line / TEN-T flags as CSV or Excel) | https://gatemezing.github.io/onto-dissemination/eurostat.html |
 | ERADIS Explorer (EC declarations and NoBo certificates, ERADIS search forms; applicants and representatives with their OCR organisation code where the link is beyond doubt) | https://gatemezing.github.io/onto-dissemination/eradis.html |
