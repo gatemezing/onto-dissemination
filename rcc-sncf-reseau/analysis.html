@@ -71,7 +71,7 @@ footer{color:var(--soft);font-size:15px}
 
 <header class="band"><div class="wrap">
 <h1>About two thirds of SNCF Réseau's route compatibility check can be computed from the ERA graphs</h1>
-<p class="lead">The rest needs SNCF Réseau's rules written as data once, inputs no graph holds, and documents that can actually be downloaded. A first tool would be a pre-check: a verdict per track, with its reasons and the documents still to read. It doesn't replace the check, which stays the railway undertaking's responsibility under TSI OPE Appendix D1.</p>
+<p class="lead">The rest needs SNCF Réseau's rules written as data once, inputs no graph holds, and the braking data of each line, which can't be downloaded. The gauging, train-detection and braking procedures add little that is automatic: their decisions turn on facts about the vehicle that ERATV doesn't record. A first tool would be a pre-check: a verdict per track, with its reasons and the documents still to read. It doesn't replace the check, which stays the railway undertaking's responsibility under TSI OPE Appendix D1.</p>
 <p class="meta">Measured on 22 December 2026, on resources in force that day. Sources: RINF and OCR-KG on production (graph.data.era.europa.eu); ERATV-KG on the acceptance server (graph.uat.data.test-era.europa.eu), the only ERATV-KG that answers anonymous queries.</p>
 
 <div class="line" aria-label="The pre-check as a line of six steps">
@@ -79,8 +79,8 @@ footer{color:var(--soft);font-size:15px}
 <li class="go"><div class="dot">1</div><div><b>Vehicle</b><span>ERATV type, parameter sets, a case for France (439 types)</span></div></li>
 <li class="go"><div class="dot">2</div><div><b>Route</b><span>RINF tracks in force on the date, with their parameters</span></div></li>
 <li class="go"><div class="dot">3</div><div><b>Shared parameters</b><span>16 with the same IRI on both sides: direct comparison</span></div></li>
-<li class="wait"><div class="dot">4</div><div><b>SNCF Réseau rules</b><span>IG02038 and IG02042 tables, codified once from the PDFs</span></div></li>
-<li class="stop"><div class="dot">5</div><div><b>Missing inputs</b><span>track construction, Bqst, axles and bogies, bridge diagrams</span></div></li>
+<li class="wait"><div class="dot">4</div><div><b>SNCF Réseau rules</b><span>tables codified once from the PDFs: IG02038 done, IG02042 and IG02037 to do</span></div></li>
+<li class="stop"><div class="dot">5</div><div><b>Missing inputs</b><span>track construction, Bqst, axles and bogies, train line, gauge exceedance, the lines' braking data</span></div></li>
 <li class="mix"><div class="dot">6</div><div><b>Verdict and documents</b><span>per track, with reasons and the documents still to read</span></div></li>
 </ol>
 <ul class="key">
@@ -99,7 +99,7 @@ footer{color:var(--soft);font-size:15px}
 </div></header>
 
 <nav class="scroll" aria-label="Sections">
-<a href="#documents">Documents</a><a href="#procedure">The procedure</a><a href="#inputs">Where each input is</a><a href="#automation">What can be automated</a><a href="#precheck">A pre-check</a><a href="#asks">What would help</a><a href="#limits">Limits</a>
+<a href="#documents">Documents</a><a href="#procedure">The procedure</a><a href="#other">Gauging, detection, braking</a><a href="#inputs">Where each input is</a><a href="#automation">What can be automated</a><a href="#precheck">A pre-check</a><a href="#asks">What would help</a><a href="#limits">Limits</a>
 </nav>
 
 <section class="band" id="documents"><div class="wrap">
@@ -137,8 +137,8 @@ footer{color:var(--soft);font-size:15px}
 </div></section>
 
 <section class="band alt" id="procedure"><div class="wrap">
-<h2>SNCF Réseau gives two procedures, each a chain of classifications ending in a table</h2>
-<p>Under TSI OPE Appendix D1 the railway undertaking checks a vehicle against a route, using RINF for the infrastructure and the vehicle's authorisation (ERATV, or the technical file) for the vehicle. SNCF Réseau names its procedures in RINF 1.1.1.1.2.4.4 (<code>era:compatibilityProcedureDocument</code>).</p>
+<h2>SNCF Réseau gives two procedures for the track and the bridges, each a chain of classifications ending in a table</h2>
+<p>Under TSI OPE Appendix D1 the railway undertaking checks a vehicle against a route, using RINF for the infrastructure and the vehicle's authorisation (ERATV, or the technical file) for the vehicle. SNCF Réseau names these two procedures in RINF 1.1.1.1.2.4.4 (<code>era:compatibilityProcedureDocument</code>). Its gauging, train-detection and braking rules are given as the documents of particular parameters (<a href="#other">next section</a>).</p>
 <div class="two">
 <div>
 <h3>IG02038: the track construction</h3>
@@ -148,6 +148,7 @@ footer{color:var(--soft);font-size:15px}
 <li><b>Read Table 6 and §8–10</b> for the case: compatible, compatible with a speed restriction, or not compatible.</li>
 <li><b>Compute the speed the cant deficiency allows</b> (RINF 1.1.1.1.4.2) and keep the lower of that and the construction speed.</li>
 </ol>
+<p class="note">IG02038's tables are now codified as data in <a href="https://github.com/gatemezing/onto-dissemination/tree/main/rcc-sncf-reseau/rules/ig02038"><code>rules/ig02038/</code></a>: 16 CSV files, each row citing its table. A small engine applies them and reproduces the document's 11 worked examples.</p>
 </div>
 <div>
 <h3>IG02042: railway bridges</h3>
@@ -161,8 +162,60 @@ footer{color:var(--soft);font-size:15px}
 </div>
 </div></section>
 
-<section class="band" id="inputs"><div class="wrap">
-<h2>The route inputs are nearly all in RINF; the vehicle inputs are in ERATV for most French types</h2>
+<section class="band" id="other"><div class="wrap">
+<h2>Gauging, train detection and braking: short rules, decided by facts about the vehicle that ERATV doesn't record</h2>
+<p>RINF does locate what to check: 20,484 gauging positions, the track circuits and detectors, the sections with a detection limitation, and where eddy-current and magnetic brakes may be used.</p>
+<div class="two">
+<div>
+<h3>IG02040: gauging (v02, 15 November 2021)</h3>
+<p>Four items, each checked on its own: high obstacles (above 400 mm from the rail), low obstacles, track centres and platforms.</p>
+<ol class="steps">
+<li><b>If the vehicle stays within its maximum construction gauge when moving</b>, the only check is the D1 comparison of reference profiles: ERATV 4.2.1 against RINF 1.1.1.1.3.1.1 on sections and 1.2.1.0.3.4 at operational points. The profiles nest: GC ⊃ GB1 ⊃ GB ⊃ GA ⊃ G1, and FR3.3 ⊃ G1. Low obstacles have two profiles: "classique" (GI1, GI2) and rolling motorway (GI3).</li>
+<li><b>If it exceeds that gauge when moving</b>, a study is needed as well. For the 19 series of Annex A (AGC, TGV, Velaro D, Francilien, Z2N …) the study covers only the critical points RINF locates and describes. It follows EN 15273, with margins of 30 mm, and 10 mm at platforms. Other vehicles are also studied against the whole line's limit gauge, from data SNCF Réseau sends on request.</li>
+</ol>
+</div>
+<div>
+<h3>FOVEA.zip, the gauging data, can't be used as published</h3>
+<ul>
+<li><b>The detailed profiles are in a 7z archive split into 12 volumes, and it is incomplete.</b> Its header says the archive is 1,353,618,631 bytes long, with its index at the end. The volumes hold 1,132,462,080 bytes, so the last 221 MB are missing.</li>
+<li><b>Only the summary table opens:</b> 326,846 profiles of 3,625 obstacles, on 255 lines. 239,438 of the profiles are platforms and 72,573 tunnels. The reference gauges are filled for only 6,524.</li>
+<li><b>It locates RINF's points only roughly.</b> Of RINF's 18,462 positions on tracks of sections of line, 71 % are within 50 m of an obstacle on the same line, but only 27 % on the same track.</li>
+</ul>
+</div>
+</div>
+
+<h3>IG02037: train detection (v02, 1 February 2022)</h3>
+<p>Five checks. Each applies to some vehicles, and fails where RINF says the route has the equipment concerned.</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>§</th><th>Applies to</th><th>Not compatible where</th><th>RINF, SNCF Réseau's tracks in force</th></tr></thead>
+<tbody>
+<tr><td>5.1</td><td>ATER, AGC and Régiolis, all series: vehicles known to lose the shunt of track circuits</td><td>the section has a train-detection limitation ("Y+1")</td><td>1.1.1.3.7.1.4: 576 tracks</td></tr>
+<tr><td>6.1</td><td>a vehicle with a powered train line (UIC 552)</td><td>DC track circuits; it may run with the train line unpowered</td><td>1.1.1.3.7.1.2: 59 tracks</td></tr>
+<tr><td>6.2</td><td>a vehicle or train whose impedance at 50 Hz, pantograph to rail, is below 0.3 Ω. A train's is 1/Σ(1/Zᵢ) over its units</td><td>50 Hz track circuits, only on 1,500 V DC lines</td><td>1.1.1.3.7.1.2: 614 tracks</td></tr>
+<tr><td>7.1</td><td>a vehicle not shown compatible with Thales Zp30H/Zp30K wheel detectors (authorisation, ERA/ERTMS/033281 v2.0 or later, or non-electric traction)</td><td>Zp30H or Zp30K detectors</td><td>1.1.1.3.7.1.2: 20 tracks</td></tr>
+<tr><td>7.2</td><td>a vehicle with eddy-current brakes used in braking</td><td>every classic line, and every high-speed line but LGV Est and Rhin-Rhône. Those two accept only one brake design: 8 coils, 1,508 mm, 20 to 95 A</td><td>1.1.1.1.6.2: "allowed under conditions" on 124 tracks, "not allowed" on 31,604</td></tr>
+</tbody></table></div>
+
+<div class="two">
+<div>
+<h3>Braking: RC A-B 7a n°1, IG02354 and the line's RT</h3>
+<ol class="steps">
+<li><b>The train's category</b>, from its composition: a composition index for hauled trains, a code for multiple units. These are the EPSF rules RC A-B 7a n°1 (version 6, 13 December 2020).</li>
+<li><b>The speed that category may run at on each section.</b> It is given only in the line's "Renseignements Techniques" (RT): 449 PDFs, 1 to 6 per track, none of which can be downloaded.</li>
+<li><b>The braking the line's signalling requires</b> (IG02354, v01 of 28 September 2026). For lateral signalling, Tables 2 and 3 give the minimum announcement distance per category and speed: 1,400 m for AUT160 at 160 km/h, for example. TVM and ETCS have their own coefficients.</li>
+</ol>
+</div>
+<div>
+<h3>Eddy-current brakes on high-speed lines</h3>
+<p>RFN-CG-SE 02 C-00 n°007 (v05, 24 February 2020) allows them from the line speed down to 50 km/h, only on LGV Est and LGV Rhin-Rhône.</p>
+<p>From 1 April to 15 October, the number of trains using them is limited per track and hour, by rail temperature and brake type: from 10 down to 1. That is an operating rule, applied day by day, not a compatibility verdict.</p>
+<p class="note"><b>RINF's own braking parameters don't help:</b> the maximum braking distance is 100 on every track of a section of line, which looks like a placeholder.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="inputs"><div class="wrap">
+<h2>The route inputs are nearly all in RINF; ERATV has most vehicle inputs for the track and bridges, few for detection and braking</h2>
 
 <h3>Route: RINF, graph/0087, running tracks in force</h3>
 <div class="tbl"><table class="stack">
@@ -176,6 +229,16 @@ footer{color:var(--soft);font-size:15px}
 <tr><td>HSLM compliance</td><td>1.1.1.1.2.4.2</td><td><code>era:highSpeedLoadModelCompliance</code></td><td>802 tracks, all <code>false</code></td></tr>
 <tr><td>LGV or classic</td><td>1.1.1.1.2.2, 1.1.1.1.2.5</td><td><code>era:lineCategory</code> (P1, P2 are high-speed), <code>era:maximumPermittedSpeed</code></td><td>both published; whether they match SNCF Réseau's own list of LGV is not checked</td></tr>
 <tr><td>Procedure documents</td><td>1.1.1.1.2.4.4</td><td><code>era:compatibilityProcedureDocument</code></td><td>IG02038, IG02042: downloaded</td></tr>
+<tr><td>Reference profile</td><td>1.1.1.1.3.1.1, 1.2.1.0.3.4</td><td><code>era:gaugingProfile</code></td><td>GI2 on 31,613 tracks, FR-3.3 24,807, GB1 16,097, GA 7,432, G1 6,782, GB 5,277, GC 661, GI3 115, G2 23; a track has several</td></tr>
+<tr><td>Points requiring specific gauging checks</td><td>1.1.1.1.3.1.2, 1.2.1.0.3.5</td><td><code>era:gaugingCheckLocation</code> (km, as text)</td><td>7,174 tracks (5,152 in sections of line, 2,022 in operational points), 20,484 positions</td></tr>
+<tr><td>Transversal sections of those points</td><td>1.1.1.1.3.1.3, 1.2.1.0.3.6</td><td><code>era:gaugingTransversalDocument</code></td><td>the same 7,174 tracks: IG02040 and FOVEA.zip</td></tr>
+<tr><td>Track circuits or detectors to check</td><td>1.1.1.3.7.1.2</td><td><code>era:trainDetectionSystem</code> → <code>era:trainDetectionSystemSpecificCheck</code></td><td>50 Hz track circuits on 614 tracks, DC track circuits on 59, Zp30H/Zp30K on 20</td></tr>
+<tr><td>Train-detection limitation ("Y+1")</td><td>1.1.1.3.7.1.4</td><td><code>era:trainDetectionSystem</code> → <code>era:tdsFrenchTrainDetectionSystemLimitation</code></td><td>576 tracks, as a resource with <code>era:frenchTrainDetectionSystemLimitationApplicable true</code></td></tr>
+<tr><td>Eddy-current brakes</td><td>1.1.1.1.6.2, 1.1.1.1.6.4</td><td><code>era:eddyCurrentBraking</code>, <code>…ConditionsDocument</code></td><td>"allowed under conditions" on 124 tracks, with IG02037 and RFN-CG-SE 02 C-00 n°007; "not allowed" on 31,604</td></tr>
+<tr><td>Magnetic brakes</td><td>1.1.1.1.6.3, 1.1.1.1.6.5</td><td><code>era:magneticBraking</code>, <code>…ConditionsDocument</code></td><td>emergency braking only on 29,296 tracks; "under conditions" on 393. The conditions document has a sentence for a label, and its file is gone</td></tr>
+<tr><td>Maximum train deceleration</td><td>1.1.1.1.6.1</td><td><code>era:maximumTrainDeceleration</code></td><td>2.0 m/s² on 23,351 tracks, 2.5 on 325</td></tr>
+<tr><td>Maximum braking distance</td><td>1.1.1.3.11.1</td><td><code>era:maximumBrakingDistance</code></td><td>100 on all 23,676 tracks of sections of line</td></tr>
+<tr><td>Braking documents</td><td>1.1.1.3.11.3</td><td><code>era:additionalBrakingInformationDocument</code></td><td>on all 23,676: RC A-B 7a n°1, IG02354, and 1 to 6 RT (449 distinct, none downloadable)</td></tr>
 </tbody></table></div>
 <p>Of the 79 route-side RCC parameters, SNCF Réseau doesn't publish 10: <code>standardCombinedTransportContainers</code>, <code>standardCombinedTransportRollerUnits</code>, <code>hotAxleBoxDetectorDirection</code>, <code>currentLimitationRequired</code>, <code>frequencyBandsForDetection</code>, <code>maximumInterferenceCurrent</code>, <code>maximumInterferenceCurrentEvaluation</code>, <code>minVehicleImpedance</code>, <code>tdsMaximumMagneticField</code> and <code>minimumVerticalRadius</code>.</p>
 
@@ -186,6 +249,8 @@ footer{color:var(--soft);font-size:15px}
 <thead><tr><th>Input</th><th>ERATV</th><th>Property</th><th>Types</th></tr></thead>
 <tbody id="vtable"></tbody></table></div>
 <div class="note">
+<p><b>The 50 Hz impedance is text in about ten formats</b> ("0,98 for 50Hz", "000000.980000 Ohm per 000050.000000 Hz", "0.628" …), though the ontology expects a resource. Read as numbers, 56 of the 86 types have a value of at least 0.3 Ω at 50 Hz and none has one below; 51 have 0, which reads as "not given". <b>Only 2 types have an eddy-current brake:</b> Velaro D, and Velaro D in multiple unit.</p>
+<p><b>The series named by IG02040 and IG02037 can only be found by type name</b>, which is free text. A name search finds 74 types for 8 of Annex A's 19 entries, and AGC 10 and Régiolis 33 for IG02037 §5.1. Each match needs confirming.</p>
 <p><b>The payload per line category is back on its own resource</b>, one category and one mass each, so the pairing the old model lost is restored. <b>But the categories use two schemes:</b> 4,451 payloads use the RINF scheme <code>load-capability-line-categories/*</code>, labelled (<code>/90</code> = D4, <code>/60</code> = C4); 1,227 use <code>line-category/*</code> (<code>C</code>, <code>D</code>, <code>D5</code>, <code>a12</code> …), which has no labels and isn't the scheme RINF's load capability uses. Those can't be compared with RINF without a mapping.</p>
 </div>
 
@@ -203,7 +268,7 @@ footer{color:var(--soft);font-size:15px}
 </ul>
 </div></section>
 
-<section class="band alt" id="automation"><div class="wrap">
+<section class="band" id="automation"><div class="wrap">
 <h2>What is automatic, what needs codifying once, and what stays manual</h2>
 <div class="tbl"><table class="stack">
 <thead><tr><th>Step</th><th>Automatic today</th><th>Codify once</th><th>Stays manual</th></tr></thead>
@@ -216,26 +281,31 @@ footer{color:var(--soft);font-size:15px}
 <tr><td>IG02042 classification</td><td>vehicle type and axle loads</td><td>the §9 tables</td><td>bogie type and number of axles: not in ERATV-KG</td></tr>
 <tr><td>IG02042 route</td><td>D4/C4 (23,649 tracks) and the 3,675 bridge positions</td><td>the class speed ceilings and the extra restrictions at bridges in exception</td><td>the signalling diagrams ("Doc Explore")</td></tr>
 <tr><td>Wagons: payload per line category</td><td>yes, for the 84 types that publish it in the RINF scheme</td><td></td><td></td></tr>
-<tr><td>Documents to read</td><td>yes: per track, the documents that apply, with their status</td><td></td><td>the 451 braking documents are free text</td></tr>
+<tr><td>IG02040 gauging: the profile comparison</td><td>yes: the reference profile on 426 types and on the tracks</td><td>the nesting of profiles (GC ⊃ GB1 ⊃ GB ⊃ GA ⊃ G1, FR3.3 ⊃ G1)</td><td>the 10 ERATV-only values (<code>gaugings/eratv/*</code>, such as "UIC 505-1" on 89 types), until mapped</td></tr>
+<tr><td>IG02040 gauging: vehicles that exceed their maximum construction gauge</td><td>where to look: 20,484 positions on 7,174 tracks, and the documents that describe them</td><td>Annex A as a list of ERATV types</td><td>whether a vehicle exceeds its gauge; the EN 15273 study; FOVEA's profiles, whose archive is incomplete</td></tr>
+<tr><td>IG02037 train detection</td><td>the route side: 614 + 59 + 20 tracks to check, 576 with the limitation; the eddy-current brake fitted (335 types)</td><td>the five rules as a table; the series of §5.1 as ERATV types; the impedance as a number</td><td>the UIC 552 train line; a train's impedance, which needs its composition; Zp30H/Zp30K compatibility, unless 4.14.1 "axle counters" is accepted as evidence</td></tr>
+<tr><td>Eddy-current and magnetic brakes</td><td>the brake fitted (335 and 340 types) against where it may be used (124 and 393 tracks)</td><td></td><td>the brake design IG02037 §7.2 requires; whether a magnetic brake is used in service braking</td></tr>
+<tr><td>Braking</td><td>the vehicle's deceleration against the track's maximum (1.1.1.1.6.1), for 210 types</td><td>IG02354's Tables 2 and 3, and RC A-B 7a n°1's composition codes</td><td>the train's category for a given composition; the speed of each category per section, only in the RT</td></tr>
+<tr><td>Documents to read</td><td>yes: per track, the documents that apply, with their status</td><td></td><td>the 449 RT can't be downloaded</td></tr>
 </tbody></table></div>
 <p>Everything codified comes from a dated PDF, so each table has to carry the document's version and SHA-256 (in <code>manifest.csv</code>) and be checked again when SNCF Réseau publishes a new version.</p>
 </div></section>
 
-<section class="band" id="precheck"><div class="wrap">
+<section class="band alt" id="precheck"><div class="wrap">
 <h2>A pre-check takes a vehicle type, a route and a date, and returns a verdict per track</h2>
 <p>Input: an ERATV type (<code>vt-&lt;EIN&gt;</code>) and optionally one of its configurations; a route as a list of sections of line; a date.</p>
 <ol class="steps">
 <li><b>Vehicle.</b> Read the type and its parameter sets from ERATV-KG; check it has a case for France, as authorising Member State or in the area of use; report missing values. Of 439 types, I_adm is missing for 204 and axle spacing for 207.</li>
 <li><b>Route.</b> Read the tracks of each section in force on the date in two phases (resolve the tracks, then their parameters in chunks), following the ETCS, train-detection and contact-line sub-objects, as the repo's RCC tool already does.</li>
 <li><b>Generic D1 checks.</b> One rule per shared parameter: "compatible", "not compatible", or "not decidable" when a value is missing, naming the side and the parameter.</li>
-<li><b>SNCF Réseau's rules.</b> IG02038 and IG02042 as decision tables in CSV or RDF, each row citing the section it comes from, run by a small engine in Python or as SPARQL with <code>VALUES</code> tables. A missing input gives "to be checked by hand" and names it: the track construction, Bqst, the bogie type.</li>
-<li><b>Documents.</b> For each track, the infrastructure manager's documents that apply (braking, gauging, train detection, eddy-current and magnetic brakes), each listed as available, gone (HTTP 404) or to fetch by hand.</li>
+<li><b>SNCF Réseau's rules.</b> IG02038 and IG02042 as decision tables in CSV or RDF, each row citing the section it comes from, run by a small engine in Python or as SPARQL with <code>VALUES</code> tables; IG02037's five rules, and IG02040's profile nesting and Annex A, in the same form. A missing input gives "to be checked by hand" and names it: the track construction, Bqst, the bogie type, the train line, whether the vehicle exceeds its maximum construction gauge.</li>
+<li><b>Documents.</b> For each track, the infrastructure manager's documents that apply (braking, gauging, train detection, eddy-current and magnetic brakes), each listed as available, gone (HTTP 404) or to fetch by hand. For gauging, the positions to check are listed with them.</li>
 <li><b>Output.</b> One row per track and rule, with the verdict, any speed limit, the values used and their sources; a summary per section; CSV for people, and RDF with PROV-O for traceability: which graph, which day, which version of each document.</li>
 </ol>
 <p>It reuses the <a href="rcc.html">RCC parameters tool</a>'s queries (<a href="https://github.com/gatemezing/onto-dissemination/tree/main/scripts/assets/rcc"><code>scripts/assets/rcc/</code></a>), RINF's validity rules and the <a href="eratv.html">ERATV explorer</a>'s reading of types and configurations. It could also be one tool of the proposed ERA MCP server (<a href="https://github.com/gatemezing/onto-dissemination/tree/main/era-mcp"><code>era-mcp/</code></a>), so an assistant can run it and show the queries behind each verdict.</p>
 </div></section>
 
-<section class="band alt" id="asks"><div class="wrap">
+<section class="band" id="asks"><div class="wrap">
 <h2>What SNCF Réseau and ERA could publish to automate more</h2>
 <div class="two">
 <div>
@@ -244,7 +314,11 @@ footer{color:var(--soft);font-size:15px}
 <li><b>Publish the track construction as RINF data</b>, or at least the workbook as an <code>era:Document</code>. It is written as text in <code>era:specificInformation</code>, so RINF can't say it is a document, and it sits behind the bot filter.</li>
 <li><b>Publish the tunnel-safety PDFs as <code>era:Document</code>.</b> They are given as text in <code>era:nationalRollingStockFireCategory</code>, where a fire category is expected.</li>
 <li><b>Give the load-capability speed.</b> Every value is 0.</li>
-<li><b>Make the 348 documents on www.sncf-reseau.com downloadable</b> by scripts, or deposit them in RINF's document service.</li>
+<li><b>Make the 348 documents on www.sncf-reseau.com downloadable</b> by scripts, or deposit them in RINF's document service. The 345 RT among them hold the speed of each train category, which the braking check needs.</li>
+<li><b>Publish FOVEA.zip whole.</b> Its 7z archive lacks its last volumes, so the profiles can't be read.</li>
+<li><b>Give the maximum braking distance.</b> Every track says 100.</li>
+<li><b>Publish the magnetic-brake conditions as a document</b>, or as a value. The present one has a sentence for a label and no file.</li>
+<li><b>Replace RINF's copy of IG02354.</b> Every page carries the name and staff number of the employee who downloaded it. The copies of IG02037 and IG02040 are marked as not kept up to date since 20 May 2022.</li>
 </ul>
 <h3>ERA: RINF</h3>
 <ul>
@@ -256,6 +330,7 @@ footer{color:var(--soft);font-size:15px}
 <ul>
 <li><b>Publish ERATV-KG on production.</b> It is only on the acceptance server, and its model changed twice in December.</li>
 <li><b>Publish the number of axles and the bogie type</b>, which the ontology already defines.</li>
+<li><b>Publish the impedance at 50 Hz as numbers</b>, as the ontology's <code>era:MinVehicleImpedance</code> expects, not as text in ten formats.</li>
 <li><b>Map the 1,227 payloads in <code>line-category/*</code></b> onto the load-capability categories.</li>
 <li><b>Fill <code>vpa:status</code>,</b> and <b>link authorisation holders to OCR codes.</b></li>
 </ul>
@@ -263,20 +338,23 @@ footer{color:var(--soft);font-size:15px}
 <ul>
 <li><b>Flag the vehicle-side inputs with <code>era:usedInRCCCalculations</code></b>: design speed, axle loads, cant deficiency, axle spacing and payload carry an ERATV index but not the flag, so a tool that follows the flag misses them.</li>
 <li><b>Give each RCC parameter its D1 comparison</b> (vehicle ≤ route, value ∈ set …) as an annotation, so the generic checks need no hand-written list.</li>
+<li><b>Consider vehicle parameters for what national procedures ask:</b> a powered UIC 552 train line, and whether the vehicle exceeds its maximum construction gauge. Both decide checks in IG02037 and IG02040.</li>
 </ul>
 </div>
 </div>
 </div></section>
 
-<section class="band" id="limits"><div class="wrap">
+<section class="band alt" id="limits"><div class="wrap">
 <h2>Limits</h2>
 <ul>
-<li><b>IG02038 was read in full, and §7 of IG02042.</b> No table has been codified yet, so the coverage figures say which inputs exist, not that a verdict was computed.</li>
-<li><b>The gauging (IG02040, FOVEA), train-detection (IG02037) and braking documents</b> were not read beyond their titles.</li>
+<li><b>IG02038 was read in full, and §7 of IG02042.</b> IG02038's tables are codified and tested against its worked examples, but the engine hasn't been run on RINF and ERATV data yet. So the coverage figures say which inputs exist, not that a verdict was computed. IG02042 isn't codified.</li>
+<li><b>IG02040, IG02037 and RFN-CG-SE 02 C-00 n°007 were read in full</b>; of IG02354 and RC A-B 7a n°1, the scope and the parts that say what to check. Their tables aren't codified.</li>
+<li><b>FOVEA's profiles couldn't be read</b>, since the archive is incomplete; the comparison with RINF uses its summary table. The RT couldn't be read at all.</li>
+<li><b>The series of IG02040 Annex A and IG02037 §5.1 were matched on type names</b>, which are free text.</li>
 <li><b>ERATV-KG is acceptance-server data</b> and may change before it reaches production.</li>
-<li><b>Coverage counts a value as present, not as usable.</b> Across ERATV-KG the units are mixed: static axle loads are mostly in kg (3,550 working-order values over 1,000), with about 20 per state under 100, so in tonnes or 0, and some up to 194,100, which looks like a total mass; axle spacings are mostly in metres (3,321 under 100), with about 110 per distance over 1,000, so in millimetres; 11 cant deficiencies are over 1,000 mm. A pre-check has to normalise units and flag implausible values before applying a rule.</li>
+<li><b>Coverage counts a value as present, not as usable.</b> Across ERATV-KG the units are mixed: static axle loads are mostly in kg (3,550 working-order values over 1,000), with about 20 per state under 100, so in tonnes or 0, and some up to 194,100, which looks like a total mass; axle spacings are mostly in metres (3,321 under 100), with about 110 per distance over 1,000, so in millimetres; 11 cant deficiencies are over 1,000 mm; braking decelerations go up to 99, with 6 French types above 2.5 m/s²; λ runs from 0.72 to 210, with 3 French types under 10, so given as a fraction. A pre-check has to normalise units and flag implausible values before applying a rule.</li>
 </ul>
-<footer><p>The script that found and downloaded the documents, the <a href="https://github.com/gatemezing/onto-dissemination/blob/main/rcc-sncf-reseau/manifest.csv">manifest of all 482 documents</a> and this analysis as <a href="https://github.com/gatemezing/onto-dissemination/blob/main/rcc-sncf-reseau/analysis.md">Markdown</a> are in the repository folder <a href="https://github.com/gatemezing/onto-dissemination/tree/main/rcc-sncf-reseau"><code>rcc-sncf-reseau/</code></a>. The downloaded files themselves are SNCF Réseau's and are not redistributed.</p></footer>
+<footer><p>IG02038's tables are in <a href="https://github.com/gatemezing/onto-dissemination/tree/main/rcc-sncf-reseau/rules/ig02038"><code>rules/ig02038/</code></a>, with the engine <a href="https://github.com/gatemezing/onto-dissemination/blob/main/rcc-sncf-reseau/scripts/ig02038.py"><code>scripts/ig02038.py</code></a> and its tests. The script that found and downloaded the documents, the <a href="https://github.com/gatemezing/onto-dissemination/blob/main/rcc-sncf-reseau/manifest.csv">manifest of all 482 documents</a> and this analysis as <a href="https://github.com/gatemezing/onto-dissemination/blob/main/rcc-sncf-reseau/analysis.md">Markdown</a> are in the repository folder <a href="https://github.com/gatemezing/onto-dissemination/tree/main/rcc-sncf-reseau"><code>rcc-sncf-reseau/</code></a>. The downloaded files themselves are SNCF Réseau's and are not redistributed.</p></footer>
 </div></section>
 
 <script>
@@ -294,13 +372,25 @@ const veh = [
   ['Energy supply', '4.x', 'era:energySupplySystem (same IRI as RINF)', 351],
   ['Static axle load, exceptional payload', '4.5.3.3', 'era:staticAxleLoadExceptionalPayload', 338],
   ['Fire category', '4.4.1', 'era:fireSafetyCategory', 335],
+  ['Train detection systems assessed', '4.14.1', 'era:trainDetectionSystemType', 425],
+  ['Magnetic brake fitted', '4.7.4.2.1', 'era:hasMagneticBrake', 340],
+  ['Eddy-current brake fitted', '4.7.4.1.1', 'era:hasEddyCurrentBrake', 335],
+  ['Braking performance', '4.7', 'era:hasBrakingPerformance', 234],
+  ['Braking deceleration', '4.7.5, 4.7.7', 'era:hasBrakingPerformance → profiles → era:profileDeceleration', 210],
+  ['Braked-mass percentage (λ)', '4.7.6', 'era:withBrakedMassPercentage', 179],
   ['Cant deficiency of the authorisation (I_adm)', '4.6.4', 'era:vehicleTypeMaximumSpeedAndCantDeficiency → era:vehicleTypeMaximumCantDeficiency', 235],
   ['Axle spacing', '4.5.3.4', 'era:axleSpacingDistance → era:axleSpacingDistanceA/B/C', 232],
   ['Assessed cant deficiency', '4.6.1', 'era:assessedCantDeficiency', 130],
+  ['Impedance at 50 Hz', '4.14.2.17', 'era:minVehicleImpedance (as text)', 86],
   ['Payload per EN 15528 category (wagons)', '4.5.1', 'era:permissiblePayloadForLineCategory → category and mass', 84],
   ['Number of axles, bogie type', '—', 'era:numberOfAxles, era:numberOfBogies exist in the ontology', 0],
-  ['Bqst', '—', 'none', 0]
+  ['Bqst', '—', 'none', 0],
+  ['Exceeds its maximum construction gauge', '—', 'none', 0],
+  ['Powered UIC 552 train line', '—', 'none', 0],
+  ['Eddy-current brake design', '—', 'none', 0],
+  ['Composition code or index', '—', 'none', 0]
 ];
+veh.sort((a, b) => b[3] - a[3]);
 const col = n => n / N >= .85 ? 'var(--go)' : n / N >= .4 ? 'var(--wait)' : 'var(--stop)';
 document.getElementById('vbars').innerHTML = veh.map(([l, , , n]) =>
   `<div class="bar"><span>${esc(l)}</span><i style="width:${Math.max(n / N * 100, .6)}%;--c:${col(n)}"></i><em>${n}</em></div>`).join('');
