@@ -1,0 +1,22 @@
+# The RINF inputs of IG02037 for SNCF Réseau's running tracks in force on a date: one row per track.
+# Run on https://graph.data.era.europa.eu/repositories/rinf-plus with infer=false. Replace the date to move it.
+# specificChecks: 1.1.1.3.7.1.2 (concepts of train-detection-specific-checks/), space-separated
+# limitation:     1.1.1.3.7.1.4, true for "Y+1"
+# eddy:           1.1.1.1.6.2 (concept of eddy-current-braking/)
+# The train-detection objects carry no validity of their own: they read their track's window.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?track (GROUP_CONCAT(DISTINCT STR(?check); separator=" ") AS ?specificChecks)
+       (MAX(?lim) AS ?limitation) (SAMPLE(?ecb) AS ?eddy)
+WHERE {
+  GRAPH <http://data.europa.eu/949/graph/0087> {
+    ?track a era:RunningTrack .
+    FILTER NOT EXISTS { ?track era:validity/time:hasBeginning/time:inXSDDate ?b FILTER(?b > "2026-12-22"^^xsd:date) }
+    FILTER NOT EXISTS { ?track era:validity/time:hasEnd/time:inXSDDate ?e FILTER(?e < "2026-12-22"^^xsd:date) }
+    { ?track era:trainDetectionSystem/era:trainDetectionSystemSpecificCheck ?check }
+    UNION { ?track era:trainDetectionSystem/era:tdsFrenchTrainDetectionSystemLimitation/era:frenchTrainDetectionSystemLimitationApplicable ?lim }
+    UNION { ?track era:eddyCurrentBraking ?ecb }
+  }
+}
+GROUP BY ?track

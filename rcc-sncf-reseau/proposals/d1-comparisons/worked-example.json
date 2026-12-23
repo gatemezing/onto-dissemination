@@ -1,0 +1,234 @@
+{
+ "measured": "2026-12-22",
+ "note": "Values as published: vehicle from UAT ERATV-KG, track from PROD rinf-plus (graph/0087). Regenerate with d1_compare.py live ... --save.",
+ "set": "http://data.europa.eu/949/vehicleType/parameterSet/ps-13-271-0001-0-001-001-1",
+ "vehicle": {
+  "iri": "http://data.europa.eu/949/vehicleType/vt-13-271-0001-0-001-001",
+  "label": "B84800 - REGIOLIS 4 caisses",
+  "type": {
+   "http://data.europa.eu/949/energySupplySystem": [
+    "http://data.europa.eu/949/concepts/energy-supply-systems/eratv/autonomous",
+    "http://data.europa.eu/949/concepts/energy-supply-systems/AC10",
+    "http://data.europa.eu/949/concepts/energy-supply-systems/eratv/dc-1-5kv-specific-case-fr"
+   ],
+   "http://data.europa.eu/949/etcsSystemCompatibility": [
+    "http://data.europa.eu/949/concepts/etcs-system-compatibilities/222",
+    "http://data.europa.eu/949/concepts/etcs-system-compatibilities/201"
+   ],
+   "http://data.europa.eu/949/fireSafetyCategory": [
+    "http://data.europa.eu/949/concepts/rolling-stock-fire/eratv/A"
+   ],
+   "http://data.europa.eu/949/gaugingProfile": [
+    "http://data.europa.eu/949/concepts/gaugings/40"
+   ],
+   "http://data.europa.eu/949/hasEddyCurrentBrake": [
+    false
+   ],
+   "http://data.europa.eu/949/legacyRadioSystem": [
+    "http://data.europa.eu/949/concepts/legacy-radio-systems/100"
+   ],
+   "http://data.europa.eu/949/minimumConcaveVerticalRadius": [
+    500.0
+   ],
+   "http://data.europa.eu/949/minimumConvexVerticalRadius": [
+    500.0
+   ],
+   "http://data.europa.eu/949/minimumHorizontalRadius": [
+    96.0
+   ],
+   "http://data.europa.eu/949/protectionLegacySystem": [
+    "http://data.europa.eu/949/concepts/train-protection-legacy-systems/07",
+    "http://data.europa.eu/949/concepts/train-protection-legacy-systems/12"
+   ],
+   "http://data.europa.eu/949/railInclination": [
+    "http://data.europa.eu/949/concepts/rail-inclinations/20"
+   ],
+   "http://data.europa.eu/949/temperatureRange": [
+    "http://data.europa.eu/949/concepts/temperature-ranges/30"
+   ],
+   "http://data.europa.eu/949/trainDetectionSystemType": [
+    "http://data.europa.eu/949/concepts/train-detection/10",
+    "http://data.europa.eu/949/concepts/train-detection/eratv/axle-counters"
+   ],
+   "http://data.europa.eu/949/usesGroup555": [
+    true
+   ],
+   "http://data.europa.eu/949/wheelSetGauge": [
+    "http://data.europa.eu/949/concepts/nominal-track-gauges/30"
+   ]
+  },
+  "sets": {
+   "http://data.europa.eu/949/vehicleType/parameterSet/ps-13-271-0001-0-001-001-7": {
+    "http://data.europa.eu/949/contactStripMaterial": [
+     "http://data.europa.eu/949/concepts/contact-strip-materials/20"
+    ],
+    "http://data.europa.eu/949/maxCurrentStandstillPantograph": [
+     280.0
+    ],
+    "http://data.europa.eu/949/maximumContactWireHeight": [
+     6.63
+    ],
+    "http://data.europa.eu/949/maximumDesignSpeed": [
+     160.0
+    ],
+    "http://data.europa.eu/949/minimumContactWireHeight": [
+     4.5
+    ]
+   },
+   "http://data.europa.eu/949/vehicleType/parameterSet/ps-13-271-0001-0-001-001-8": {
+    "http://data.europa.eu/949/contactStripMaterial": [
+     "http://data.europa.eu/949/concepts/contact-strip-materials/20"
+    ],
+    "http://data.europa.eu/949/maxCurrentStandstillPantograph": [
+     280.0
+    ],
+    "http://data.europa.eu/949/maximumContactWireHeight": [
+     6.63
+    ],
+    "http://data.europa.eu/949/maximumDesignSpeed": [
+     160.0
+    ],
+    "http://data.europa.eu/949/minimumContactWireHeight": [
+     4.5
+    ]
+   },
+   "http://data.europa.eu/949/vehicleType/parameterSet/ps-13-271-0001-0-001-001-9": {
+    "http://data.europa.eu/949/contactStripMaterial": [
+     "http://data.europa.eu/949/concepts/contact-strip-materials/20"
+    ],
+    "http://data.europa.eu/949/maxCurrentStandstillPantograph": [
+     280.0
+    ],
+    "http://data.europa.eu/949/maximumContactWireHeight": [
+     6.63
+    ],
+    "http://data.europa.eu/949/maximumDesignSpeed": [
+     160.0
+    ],
+    "http://data.europa.eu/949/minimumContactWireHeight": [
+     4.5
+    ]
+   },
+   "http://data.europa.eu/949/vehicleType/parameterSet/ps-13-271-0001-0-001-001-2": {
+    "http://data.europa.eu/949/contactStripMaterial": [
+     "http://data.europa.eu/949/concepts/contact-strip-materials/20"
+    ],
+    "http://data.europa.eu/949/maximumContactWireHeight": [
+     6.63
+    ],
+    "http://data.europa.eu/949/maximumDesignSpeed": [
+     160.0
+    ],
+    "http://data.europa.eu/949/minimumContactWireHeight": [
+     4.5
+    ]
+   },
+   "http://data.europa.eu/949/vehicleType/parameterSet/ps-13-271-0001-0-001-001-3": {
+    "http://data.europa.eu/949/contactStripMaterial": [
+     "http://data.europa.eu/949/concepts/contact-strip-materials/20"
+    ],
+    "http://data.europa.eu/949/maximumContactWireHeight": [
+     6.63
+    ],
+    "http://data.europa.eu/949/maximumDesignSpeed": [
+     160.0
+    ],
+    "http://data.europa.eu/949/minimumContactWireHeight": [
+     4.5
+    ]
+   },
+   "http://data.europa.eu/949/vehicleType/parameterSet/ps-13-271-0001-0-001-001-1": {
+    "http://data.europa.eu/949/contactStripMaterial": [
+     "http://data.europa.eu/949/concepts/contact-strip-materials/20"
+    ],
+    "http://data.europa.eu/949/maximumContactWireHeight": [
+     6.63
+    ],
+    "http://data.europa.eu/949/maximumDesignSpeed": [
+     160.0
+    ],
+    "http://data.europa.eu/949/minimumContactWireHeight": [
+     4.5
+    ]
+   },
+   "http://data.europa.eu/949/vehicleType/parameterSet/ps-13-271-0001-0-001-001-5": {
+    "http://data.europa.eu/949/maximumDesignSpeed": [
+     160.0
+    ]
+   },
+   "http://data.europa.eu/949/vehicleType/parameterSet/ps-13-271-0001-0-001-001-6": {
+    "http://data.europa.eu/949/maximumDesignSpeed": [
+     160.0
+    ]
+   },
+   "http://data.europa.eu/949/vehicleType/parameterSet/ps-13-271-0001-0-001-001-4": {
+    "http://data.europa.eu/949/maximumDesignSpeed": [
+     160.0
+    ]
+   }
+  }
+ },
+ "track": {
+  "iri": "http://data.europa.eu/949/track/ea240dfd8a",
+  "label": "Voie 2, section of line Faisceau Garages Impair - Le Quesnoy",
+  "values": {
+   "http://data.europa.eu/949/cantDeficiency": [
+    0.0
+   ],
+   "http://data.europa.eu/949/contactStripMaterial": [
+    "http://data.europa.eu/949/concepts/contact-strip-materials/50",
+    "http://data.europa.eu/949/concepts/contact-strip-materials/20"
+   ],
+   "http://data.europa.eu/949/eddyCurrentBraking": [
+    "http://data.europa.eu/949/concepts/eddy-current-braking/50"
+   ],
+   "http://data.europa.eu/949/energySupplySystem": [
+    "http://data.europa.eu/949/concepts/energy-supply-systems/AC10"
+   ],
+   "http://data.europa.eu/949/gaugingProfile": [
+    "http://data.europa.eu/949/concepts/gaugings/350",
+    "http://data.europa.eu/949/concepts/gaugings/120",
+    "http://data.europa.eu/949/concepts/gaugings/70"
+   ],
+   "http://data.europa.eu/949/usesGroup555": [
+    false
+   ],
+   "http://data.europa.eu/949/legacyRadioSystem": [
+    "http://data.europa.eu/949/concepts/legacy-radio-systems/100"
+   ],
+   "http://data.europa.eu/949/trackLoadCapability": [
+    "http://data.europa.eu/949/trackside/loadCapability/90_000"
+   ],
+   "http://data.europa.eu/949/maximumContactWireHeight": [
+    6.2
+   ],
+   "http://data.europa.eu/949/maximumPermittedSpeed": [
+    140.0
+   ],
+   "http://data.europa.eu/949/minimumContactWireHeight": [
+    5.0
+   ],
+   "http://data.europa.eu/949/minimumHorizontalRadius": [
+    99999.0
+   ],
+   "http://data.europa.eu/949/wheelSetGauge": [
+    "http://data.europa.eu/949/concepts/nominal-track-gauges/30"
+   ],
+   "http://data.europa.eu/949/protectionLegacySystem": [
+    "http://data.europa.eu/949/concepts/train-protection-legacy-systems/12",
+    "http://data.europa.eu/949/concepts/train-protection-legacy-systems/07"
+   ],
+   "http://data.europa.eu/949/railInclination": [
+    "http://data.europa.eu/949/concepts/rail-inclinations/20"
+   ],
+   "http://data.europa.eu/949/temperatureRange": [
+    "http://data.europa.eu/949/concepts/temperature-ranges/10"
+   ],
+   "http://data.europa.eu/949/trainDetectionSystemType": [
+    "http://data.europa.eu/949/concepts/train-detection/10",
+    "http://data.europa.eu/949/concepts/train-detection/20",
+    "http://data.europa.eu/949/concepts/train-detection/30"
+   ]
+  }
+ }
+}

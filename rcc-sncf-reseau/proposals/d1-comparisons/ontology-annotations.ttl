@@ -1,0 +1,36 @@
+# Level 1 of the proposal: each ERA property names the comparisons that read it.
+# Generated from comparisons.ttl (tests check the two agree). Proposal, not published by ERA.
+
+@prefix rcc:  <http://data.europa.eu/dy6/def/rcc/> .
+@prefix rcck: <http://data.europa.eu/dy6/id/rcc-comparisons/> .
+@prefix era:  <http://data.europa.eu/949/> .
+
+era:cantDeficiency rcc:hasComparison rcck:cant-deficiency .
+era:contactStripMaterial rcc:hasComparison rcck:contact-strip-material .
+era:eddyCurrentBraking rcc:hasComparison rcck:eddy-current-brake .
+era:energySupplySystem rcc:hasComparison rcck:energy-supply-system .
+era:etcsSystemCompatibility rcc:hasComparison rcck:etcs-system-compatibility .
+era:fireSafetyCategory rcc:hasComparison rcck:fire-category .
+era:gaugingProfile rcc:hasComparison rcck:gauging .
+era:hasEddyCurrentBrake rcc:hasComparison rcck:eddy-current-brake .
+era:legacyRadioSystem rcc:hasComparison rcck:legacy-radio-system .
+era:maxCurrentStandstillPantograph rcc:hasComparison rcck:max-current-standstill .
+era:maximumContactWireHeight rcc:hasComparison rcck:maximum-contact-wire-height .
+era:maximumDesignSpeed rcc:hasComparison rcck:maximum-speed .
+era:maximumPermittedSpeed rcc:hasComparison rcck:maximum-speed .
+era:minVehicleImpedance rcc:hasComparison rcck:vehicle-impedance .
+era:minimumConcaveVerticalRadius rcc:hasComparison rcck:minimum-vertical-radius-concave .
+era:minimumContactWireHeight rcc:hasComparison rcck:minimum-contact-wire-height .
+era:minimumConvexVerticalRadius rcc:hasComparison rcck:minimum-vertical-radius-convex .
+era:minimumHorizontalRadius rcc:hasComparison rcck:minimum-horizontal-radius .
+era:minimumVerticalRadius rcc:hasComparison rcck:minimum-vertical-radius-concave, rcck:minimum-vertical-radius-convex .
+era:permissiblePayloadForLineCategory rcc:hasComparison rcck:load-capability .
+era:protectionLegacySystem rcc:hasComparison rcck:protection-legacy-system .
+era:railInclination rcc:hasComparison rcck:rail-inclination .
+era:rollingStockFireCategory rcc:hasComparison rcck:fire-category .
+era:temperatureRange rcc:hasComparison rcck:temperature-range .
+era:trackLoadCapability rcc:hasComparison rcck:load-capability .
+era:trainDetectionSystemType rcc:hasComparison rcck:train-detection-system-type .
+era:usesGroup555 rcc:hasComparison rcck:gsmr-group-555 .
+era:vehicleTypeMaximumCantDeficiency rcc:hasComparison rcck:cant-deficiency .
+era:wheelSetGauge rcc:hasComparison rcck:nominal-track-gauge .

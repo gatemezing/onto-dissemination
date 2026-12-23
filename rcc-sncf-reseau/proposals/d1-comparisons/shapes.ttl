@@ -1,0 +1,81 @@
+# SHACL shapes that keep the comparison data well formed. Proposal, not published by ERA.
+
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix rcc:    <http://data.europa.eu/dy6/def/rcc/> .
+@prefix rccop:  <http://data.europa.eu/dy6/id/concepts/rcc-comparison-operators/> .
+@prefix rccres: <http://data.europa.eu/dy6/id/concepts/rcc-results/> .
+@prefix rccsh:  <http://data.europa.eu/dy6/def/rcc/shapes/> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+
+rccsh:ComparisonShape a sh:NodeShape ;
+    sh:targetClass rcc:Comparison ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:property [
+        sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ; sh:languageIn ( "en" ) ;
+        sh:message "A comparison has one English label."@en ] ,
+    [   sh:path rcc:routeParameter ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+        sh:pattern "^http://data\\.europa\\.eu/949/" ;
+        sh:message "A comparison names one ERA property for the route."@en ] ,
+    [   sh:path rcc:vehicleParameter ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+        sh:pattern "^http://data\\.europa\\.eu/949/" ;
+        sh:message "A comparison names one ERA property for the vehicle."@en ] ,
+    [   sh:path rcc:operator ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( rccop:vehicle-le-route rccop:vehicle-ge-route rccop:route-subset-of-vehicle
+                rccop:vehicle-subset-of-route rccop:intersects rccop:route-accepts-vehicle
+                rccop:vehicle-accepts-route rccop:route-true-requires-vehicle-true
+                rccop:outcome-table rccop:limits-operation rccop:lookup rccop:document ) ;
+        sh:message "A comparison has one operator of the scheme."@en ] ,
+    [   sh:path rcc:routePath ; sh:maxCount 1 ;
+        sh:message "A comparison has at most one route path."@en ] ,
+    [   sh:path rcc:dimension ; sh:class skos:Collection ] ,
+    [   sh:path rcc:noRequirement ; sh:nodeKind sh:IRI ] ,
+    [   sh:path rcc:satisfiedByVehicleValue ; sh:nodeKind sh:IRI ] ,
+    [   sh:path rcc:outcome ; sh:node rccsh:OutcomeShape ] ,
+    [   sh:path rcc:whenRouteMissing ; sh:maxCount 1 ;
+        sh:in ( rccres:compatible rccres:manual rccres:not-compatible rccres:not-applicable ) ] ,
+    [   sh:path rcc:whenVehicleMissing ; sh:maxCount 1 ;
+        sh:in ( rccres:compatible rccres:manual rccres:not-compatible rccres:not-applicable ) ] ,
+    [   sh:path rcc:tsiOPEAppendixD1Index ; sh:datatype <http://www.w3.org/2001/XMLSchema#string> ] ,
+    [   sh:path skos:scopeNote ; sh:languageIn ( "en" ) ] ,
+    [   sh:path skos:editorialNote ; sh:languageIn ( "en" ) ] ;
+    sh:sparql [
+        sh:message "The operator outcome-table needs at least one rcc:outcome, and only it may have them."@en ;
+        sh:prefixes rccsh:prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              $this rcc:operator ?op .
+              { FILTER(?op = rccop:outcome-table) FILTER NOT EXISTS { $this rcc:outcome ?o } }
+              UNION
+              { FILTER(?op != rccop:outcome-table) FILTER EXISTS { $this rcc:outcome ?o } }
+            }""" ] ,
+    [
+        sh:message "The last property of the route path is the route parameter."@en ;
+        sh:prefixes rccsh:prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              $this rcc:routePath ?list ; rcc:routeParameter ?p .
+              ?list rdf:rest* ?node . ?node rdf:rest rdf:nil ; rdf:first ?last .
+              FILTER(?last != ?p)
+            }""" ] ,
+    [
+        sh:message "The ordered operators need codes, not numbers or booleans: give no dimension to the others."@en ;
+        sh:prefixes rccsh:prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              $this rcc:dimension ?d ; rcc:operator ?op .
+              FILTER(?op NOT IN (rccop:route-accepts-vehicle, rccop:vehicle-accepts-route))
+            }""" ] .
+
+rccsh:OutcomeShape a sh:NodeShape ;
+    sh:property [ sh:path rcc:routeValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ,
+                [ sh:path rcc:result ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( rccres:compatible rccres:compatible-with-conditions rccres:manual
+                          rccres:not-compatible rccres:not-applicable ) ] .
+
+rccsh:prefixes sh:declare
+    [ sh:prefix "rcc" ;   sh:namespace "http://data.europa.eu/dy6/def/rcc/"^^<http://www.w3.org/2001/XMLSchema#anyURI> ] ,
+    [ sh:prefix "rccop" ; sh:namespace "http://data.europa.eu/dy6/id/concepts/rcc-comparison-operators/"^^<http://www.w3.org/2001/XMLSchema#anyURI> ] ,
+    [ sh:prefix "rdf" ;   sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^<http://www.w3.org/2001/XMLSchema#anyURI> ] .
