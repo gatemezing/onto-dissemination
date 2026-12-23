@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="Pattern A: an assessment names the entity it examines and carries the stage; the entity is inferred to be an object of assessment. In the example, R1, I1 and I2 all meet at part 1, so telling which covers the same object needs the stages as well.">
+  <style>
+    .bg{fill:#fbfbf2}.ink{fill:#13242e}.line{stroke:#13242e}.mute{fill:#5b6b75}
+    .old{fill:#bfe3ee;stroke:#13242e}.new{fill:#fbfbf2;stroke:#a8551b}.ind{fill:#fbe3ef;stroke:#d6127e}
+    .inf{stroke:#d6127e}.inft{fill:#d6127e}.band{fill:#f1f1e4}
+    .mk{fill:#13242e}.mki{fill:#d6127e}
+    .lbl{paint-order:stroke;stroke:#fbfbf2;stroke-width:4px;stroke-linejoin:round}.lblb{paint-order:stroke;stroke:#f1f1e4;stroke-width:4px;stroke-linejoin:round}
+    @media (prefers-color-scheme:dark){.bg{fill:#0d1c24}.ink{fill:#e8f0f2}.line{stroke:#e8f0f2}.mute{fill:#9fb0b8}
+      .old{fill:#163a48;stroke:#e8f0f2}.new{fill:#0d1c24;stroke:#e39a5b}.ind{fill:#3d1430;stroke:#ff5fae}
+      .inf{stroke:#ff5fae}.inft{fill:#ff5fae}.band{fill:#12262f}.mk{fill:#e8f0f2}.mki{fill:#ff5fae}.lbl{stroke:#0d1c24}.lblb{stroke:#12262f}}
+  </style>
+  <defs>
+    <marker id="f2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="f2-i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mki" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+  <rect class="bg" width="960" height="600" rx="8"/>
+  <g font-family="Overpass, Helvetica, Arial, sans-serif" font-size="13">
+    <text class="mute" x="30" y="32" font-weight="700" font-size="12">SCHEMA</text>
+    <!-- schema -->
+    <rect class="old" x="30" y="60" width="180" height="44" rx="6" stroke-width="1.5"/>
+    <text class="ink" x="120" y="87" text-anchor="middle" font-weight="700">vpa:EvidenceDocument</text>
+    <rect class="new" x="370" y="60" width="150" height="44" rx="6" stroke-width="2"/>
+    <text class="ink" x="445" y="87" text-anchor="middle" font-weight="700">asmt:Assessment</text>
+    <rect class="old" x="700" y="60" width="230" height="44" rx="6" stroke-width="1.5"/>
+    <text class="ink" x="815" y="80" text-anchor="middle" font-weight="700">any entity</text>
+    <text class="ink" x="815" y="96" text-anchor="middle" font-size="11">vehicle type, product, subsystem, QMS</text>
+    <rect class="new" x="700" y="160" width="230" height="44" rx="6" stroke-width="2" stroke-dasharray="6 4"/>
+    <text class="ink" x="815" y="180" text-anchor="middle" font-weight="700">asmta:ObjectOfAssessment</text>
+    <text class="ink" x="815" y="196" text-anchor="middle" font-size="11">≡ ∃ isObjectOfAssessmentIn.Assessment</text>
+    <rect class="old" x="345" y="160" width="200" height="44" rx="6" stroke-width="1.5"/>
+    <text class="ink" x="445" y="187" text-anchor="middle" font-weight="700">skos:Concept (stage)</text>
+    <line class="line" x1="210" y1="82" x2="366" y2="82" stroke-width="1.5" marker-end="url(#f2-a)"/>
+    <text class="ink" x="290" y="74" text-anchor="middle" font-size="12">documentsAssessment</text>
+    <line class="line" x1="520" y1="82" x2="696" y2="82" stroke-width="1.5" marker-end="url(#f2-a)"/>
+    <text class="ink" x="608" y="74" text-anchor="middle" font-weight="700" font-size="12">hasObjectOfAssessment</text>
+    <line class="line" x1="445" y1="104" x2="445" y2="156" stroke-width="1.5" marker-end="url(#f2-a)"/>
+    <text class="ink" x="455" y="135">atStage</text>
+    <line class="inf" x1="815" y1="104" x2="815" y2="156" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f2-i)"/>
+    <text class="inft" x="825" y="135" font-size="12">inferred type</text>
+    <path class="inf" d="M120,104 C120,240 600,250 696,196" fill="none" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f2-i)"/>
+    <text class="inft" x="400" y="249" text-anchor="middle" font-size="12">coversObject = documentsAssessment ∘ hasObjectOfAssessment</text>
+
+    <!-- example -->
+    <rect class="band" x="0" y="262" width="960" height="338"/>
+    <text class="mute" x="30" y="292" font-weight="700" font-size="12">EXAMPLE: PART 1 OF THE LINE A TRACKSIDE CCS SUBSYSTEM</text>
+    <rect class="ind" x="30" y="320" width="150" height="38" rx="19" stroke-width="1.5"/>
+    <text class="ink" x="105" y="344" text-anchor="middle">R1, AsBo report</text>
+    <rect class="ind" x="30" y="400" width="150" height="38" rx="19" stroke-width="1.5"/>
+    <text class="ink" x="105" y="424" text-anchor="middle">I1, ISV</text>
+    <rect class="ind" x="30" y="480" width="150" height="38" rx="19" stroke-width="1.5"/>
+    <text class="ink" x="105" y="504" text-anchor="middle">I2, ISV</text>
+    <rect class="ind" x="290" y="320" width="150" height="38" rx="19" stroke-width="1.5"/>
+    <text class="ink" x="365" y="336" text-anchor="middle">as-r1</text>
+    <text class="ink" x="365" y="351" text-anchor="middle" font-size="11">stage: design</text>
+    <rect class="ind" x="290" y="400" width="150" height="38" rx="19" stroke-width="1.5"/>
+    <text class="ink" x="365" y="416" text-anchor="middle">as-i1</text>
+    <text class="ink" x="365" y="431" text-anchor="middle" font-size="11">stage: design</text>
+    <rect class="ind" x="290" y="480" width="150" height="38" rx="19" stroke-width="1.5"/>
+    <text class="ink" x="365" y="496" text-anchor="middle">as-i2</text>
+    <text class="ink" x="365" y="511" text-anchor="middle" font-size="11">stage: production</text>
+    <line class="line" x1="180" y1="339" x2="286" y2="339" stroke-width="1.5" marker-end="url(#f2-a)"/>
+    <line class="line" x1="180" y1="419" x2="286" y2="419" stroke-width="1.5" marker-end="url(#f2-a)"/>
+    <line class="line" x1="180" y1="499" x2="286" y2="499" stroke-width="1.5" marker-end="url(#f2-a)"/>
+    <text class="mute" x="233" y="378" text-anchor="middle" font-size="11">documentsAssessment</text>
+    <rect class="ind" x="700" y="400" width="230" height="38" rx="19" stroke-width="2.5"/>
+    <text class="ink" x="815" y="424" text-anchor="middle" font-weight="700">part 1, train protection</text>
+    <line class="line" x1="440" y1="345" x2="697" y2="410" stroke-width="1.5" marker-end="url(#f2-a)"/>
+    <line class="line" x1="440" y1="419" x2="696" y2="419" stroke-width="1.5" marker-end="url(#f2-a)"/>
+    <line class="line" x1="440" y1="493" x2="697" y2="428" stroke-width="1.5" marker-end="url(#f2-a)"/>
+    <text class="ink lblb" x="590" y="364" text-anchor="middle" font-size="12">hasObjectOfAssessment</text>
+    <text class="inft" x="815" y="462" text-anchor="middle" font-size="12">inferred: asmta:ObjectOfAssessment</text>
+    <text class="ink" x="480" y="570" text-anchor="middle" font-weight="700">R1, I1 and I2 meet at one entity: "the same object as R1" gives I1 and I2 unless every query compares stages</text>
+  </g>
+</svg>

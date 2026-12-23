@@ -1,0 +1,147 @@
+@prefix asmt:  <http://data.europa.eu/dy6/def/asmt/> .
+@prefix stage: <http://data.europa.eu/dy6/id/concepts/verification-stages/> .
+@prefix era:   <http://data.europa.eu/949/> .
+@prefix vpa:   <https://w3id.org/vpa#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+# Terms both patterns need. They are not the object of assessment itself: they are the assessment
+# (the activity), the documents that record it, and classes for things the ERA ontology v4.0.2 has
+# no class for (a manufactured interoperability constituent, a subsystem as built, a quality
+# management system). Proposal only, in ERA's dy6 namespace for non-regulated extension work.
+
+asmt: a owl:Ontology ;
+    dct:title "Assessments: terms shared by the object-of-assessment patterns (proposal)"@en ;
+    dct:description "Shared terms for comparing two ways of modelling the object of assessment of Implementing Regulation (EU) 2019/250, Annexes IV and V, against the ERA ontology v4.0.2 and VPA v1.2."@en ;
+    owl:versionInfo "0.1" ;
+    dct:created "2026-12-23"^^xsd:date ;
+    rdfs:comment "Does not import the ERA ontology or VPA: the reasoning tests merge them, as ERA's own data does."@en .
+
+# ------------------------------------------------------------------ declarations of reused terms
+era:VehicleType a owl:Class .
+era:InteroperabilityConstituent a owl:Class .
+era:CertificationLevelDocument a owl:Class .
+era:TSI a owl:Class .
+vpa:EvidenceDocument a owl:Class .
+vpa:Requirement a owl:Class .
+vpa:Scope a owl:Class .
+prov:Activity a owl:Class .
+skos:Concept a owl:Class .
+skos:ConceptScheme a owl:Class .
+skos:inScheme a owl:ObjectProperty .
+skos:prefLabel a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+skos:notation a owl:DatatypeProperty .
+skos:hasTopConcept a owl:ObjectProperty .
+skos:topConceptOf a owl:ObjectProperty .
+dct:title a owl:AnnotationProperty .
+dct:description a owl:DatatypeProperty .   # as the ERA ontology declares it
+dct:type a owl:ObjectProperty .            # the certificate type, as ERADIS-KG uses it
+dct:source a owl:AnnotationProperty .
+dct:created a owl:AnnotationProperty .
+skos:scopeNote a owl:AnnotationProperty .
+
+# ------------------------------------------------------------------ the assessment
+asmt:Assessment a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Assessment"@en ;
+    skos:definition "An activity demonstrating whether specified requirements are fulfilled, whose result a document records."@en ;
+    dct:source <https://www.iso.org/standard/73029.html> ;
+    rdfs:comment "Covers conformity assessment by notified and designated bodies, independent safety assessment by assessment bodies, and the applicant's or manufacturer's own decision behind an EC declaration."@en ;
+    skos:scopeNote "After ISO/IEC 17000:2020, 4.1, 'demonstration that specified requirements are fulfilled'. The bodies' assessments are third-party activities (4.5); the one behind an EC declaration is first-party (4.3), and the declaration is a first-party attestation (7.5)."@en .
+
+asmt:ConformityAssessment a owl:Class ;
+    rdfs:subClassOf asmt:Assessment ;
+    rdfs:label "Conformity assessment"@en ;
+    skos:definition "The process demonstrating whether specified requirements relating to a product, process, service, subsystem, person or body have been fulfilled."@en ;
+    dct:source <http://data.europa.eu/eli/dir/2016/797/oj> ;
+    rdfs:comment "Directive (EU) 2016/797, Article 2(41). Carried out by a notified body (TSIs) or a designated body (national rules), or, for an EC declaration, by the applicant or manufacturer itself."@en ;
+    skos:scopeNote "ISO/IEC 17000:2020, 4.1 defines conformity assessment without listing what is assessed; the list moves to the object of conformity assessment (4.2)."@en .
+
+asmt:SafetyAssessment a owl:Class ;
+    rdfs:subClassOf asmt:Assessment ;
+    rdfs:label "Independent safety assessment"@en ;
+    skos:definition "The independent assessment by an assessment body of the risk management process applied to a system under assessment, concluded by a safety assessment report."@en ;
+    dct:source <http://data.europa.eu/eli/reg_impl/2013/402/oj> ;
+    rdfs:comment "Regulation (EU) No 402/2013, Article 6 and Annex III. The regulation's own word for the object is 'system under assessment'."@en .
+
+asmt:documentsAssessment a owl:ObjectProperty ;
+    rdfs:label "documents assessment"@en ;
+    rdfs:domain vpa:EvidenceDocument ;
+    rdfs:range asmt:Assessment ;
+    skos:definition "Relates a certificate, intermediate statement of verification, safety assessment report or EC declaration to the assessment whose result it records."@en ;
+    rdfs:comment "Not prov:wasGeneratedBy: in ERADIS-KG that already points to the ERADIS submission activity, and PROV allows one generation per entity."@en .
+
+asmt:appliedModule a owl:ObjectProperty ;
+    rdfs:label "module applied"@en ;
+    rdfs:domain asmt:Assessment ;
+    rdfs:range skos:Concept ;
+    skos:definition "A conformity assessment module applied, from the scheme era:concepts/cld-modules/CLDModules: the 'Module(s) applied' field of Implementing Regulation (EU) 2019/250, Annexes IV and V."@en .
+
+asmt:assessmentRequirement a owl:ObjectProperty ;
+    rdfs:label "assessment requirement"@en ;
+    rdfs:domain asmt:Assessment ;
+    rdfs:range vpa:Requirement ;
+    skos:definition "A requirement the assessment checks against: the 'Assessment Requirements' field of Implementing Regulation (EU) 2019/250, Annexes IV and V."@en ;
+    skos:scopeNote "A specified requirement in the sense of ISO/IEC 17000:2020, 5.1: 'need or expectation that is stated'."@en .
+
+asmt:reliesOn a owl:ObjectProperty ;
+    rdfs:label "relies on"@en ;
+    rdfs:domain vpa:EvidenceDocument ;
+    rdfs:range vpa:EvidenceDocument ;
+    skos:definition "A document whose results this document takes into account: an intermediate statement of verification (Directive (EU) 2016/797, Annex IV, 2.3.2), an assessment body's safety assessment report (ERA 1209/186), or a certificate an EC declaration is 'in accordance with' (Implementing Regulation (EU) 2019/250, Annexes I to III)."@en ;
+    rdfs:comment "ERADIS-KG links a declaration to its certificates through dct:requires to an era:CABEvidence whose rdfs:member are the certificates."@en .
+
+# ------------------------------------------------------------------ things that are assessed
+# ERA v4.0.2 has no class for these. era:InteroperabilityConstituent is a vpa:Requirement and an
+# eli:LegalResourceSubdivision: the constituent as a TSI specifies it, not the product a notified
+# body examines. VPA makes vpa:Requirement disjoint with vpa:Scope.
+
+asmt:InteroperabilityConstituentProduct a owl:Class ;
+    rdfs:label "Interoperability constituent product"@en ;
+    skos:definition "A manufactured component, group of components, subassembly or complete assembly of equipment, identified by model and version, that is an interoperability constituent within the meaning of Directive (EU) 2016/797, Article 2(7)."@en ;
+    owl:disjointWith vpa:Requirement .
+
+asmt:specifiedBy a owl:ObjectProperty ;
+    rdfs:label "specified by"@en ;
+    rdfs:domain asmt:InteroperabilityConstituentProduct ;
+    rdfs:range era:InteroperabilityConstituent ;
+    skos:definition "The interoperability constituent, as a TSI specifies it, that the product is an instance of."@en .
+
+asmt:Subsystem a owl:Class ;
+    rdfs:label "Subsystem"@en ;
+    skos:definition "A structural or functional part of the Union rail system, as set out in Annex II to Directive (EU) 2016/797, as designed or built in one project."@en ;
+    dct:source <http://data.europa.eu/eli/dir/2016/797/oj> .
+
+asmt:subsystemKind a owl:ObjectProperty ;
+    rdfs:label "subsystem kind"@en ;
+    rdfs:domain asmt:Subsystem ;
+    rdfs:range skos:Concept ;
+    skos:definition "The kind of subsystem, from the scheme era:concepts/subsystems/Subsystems."@en .
+
+asmt:QualityManagementSystem a owl:Class ;
+    rdfs:label "Quality management system"@en ;
+    skos:definition "The quality management system of a manufacturer or applicant for design, production or final inspection, as approved under modules CD, CF, CH, CH1, SD or SH1."@en ;
+    skos:scopeNote "ISO/IEC 17000:2020, 6.4, Note 2 to entry names management systems among the objects of an audit."@en .
+
+asmt:partOf a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "part of"@en ;
+    skos:definition "A part of a subsystem or of a product, as a part of a subsystem in Directive (EU) 2016/797, Annex IV, 2.2.1."@en .
+
+# ------------------------------------------------------------------ stages of verification
+stage:VerificationStages a skos:ConceptScheme ;
+    skos:prefLabel "Stages of EC verification"@en ;
+    dct:source <http://data.europa.eu/eli/dir/2016/797/oj> ;
+    rdfs:comment "Directive (EU) 2016/797, Annex IV, 2.2.3 (a) to (c). The ERA SKOS has no such scheme (checked 2026-12-23)."@en ;
+    skos:hasTopConcept stage:design , stage:production , stage:final-testing .
+
+stage:design a skos:Concept ; skos:inScheme stage:VerificationStages ; skos:topConceptOf stage:VerificationStages ;
+    skos:prefLabel "Overall design"@en ; skos:notation "a" .
+stage:production a skos:Concept ; skos:inScheme stage:VerificationStages ; skos:topConceptOf stage:VerificationStages ;
+    skos:prefLabel "Production"@en ; skos:notation "b" .
+stage:final-testing a skos:Concept ; skos:inScheme stage:VerificationStages ; skos:topConceptOf stage:VerificationStages ;
+    skos:prefLabel "Final testing"@en ; skos:notation "c" .

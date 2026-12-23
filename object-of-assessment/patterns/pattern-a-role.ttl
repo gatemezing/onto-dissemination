@@ -1,0 +1,62 @@
+@prefix asmt:  <http://data.europa.eu/dy6/def/asmt/> .
+@prefix asmta: <http://data.europa.eu/dy6/def/asmt-a/> .
+@prefix vpa:   <https://w3id.org/vpa#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+# Pattern A: the object of assessment is a ROLE that an existing entity plays in an assessment.
+# Content ODPs: Participation and ObjectRole (ontologydesignpatterns.org); W3C n-ary relations,
+# use case 3 (the assessment is the reified relation). OntoClean: anti-rigid and relationally
+# dependent, so it is never asserted, only inferred. The players are of different kinds (vehicle
+# types, constituent products, subsystems, quality management systems): a role mixin, with no
+# common superclass and so no range on the property.
+
+asmta: a owl:Ontology ;
+    dct:title "Pattern A: the object of assessment as a role (proposal)"@en ;
+    owl:versionInfo "0.1" ;
+    dct:created "2026-12-23"^^xsd:date .
+
+dct:title a owl:AnnotationProperty .
+dct:created a owl:AnnotationProperty .
+dct:source a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+skos:scopeNote a owl:AnnotationProperty .
+skos:Concept a owl:Class .
+vpa:EvidenceDocument a owl:Class .
+asmt:Assessment a owl:Class .
+asmt:documentsAssessment a owl:ObjectProperty .
+
+asmta:hasObjectOfAssessment a owl:ObjectProperty ;
+    rdfs:label "has object of assessment"@en ;
+    rdfs:domain asmt:Assessment ;
+    skos:definition "Relates an assessment to an entity it examines against the assessment requirements: the 'Object of Assessment' field of Implementing Regulation (EU) 2019/250, Annexes IV and V."@en ;
+    rdfs:comment "No range: the objects are of many kinds, as in ISO/IEC 17000:2020, 4.2 ('Product, process, service, system, installation, project, data, design, material, claim, person, body or organization, or any combination thereof'). Not a sub-property of vpa:concerns, whose range vpa:Scope is disjoint with vpa:Requirement, and so with era:InteroperabilityConstituent."@en .
+
+asmta:isObjectOfAssessmentIn a owl:ObjectProperty ;
+    rdfs:label "is object of assessment in"@en ;
+    owl:inverseOf asmta:hasObjectOfAssessment .
+
+asmta:ObjectOfAssessment a owl:Class ;
+    rdfs:label "Object of assessment (role)"@en ;
+    owl:equivalentClass [ a owl:Restriction ;
+        owl:onProperty asmta:isObjectOfAssessmentIn ;
+        owl:someValuesFrom asmt:Assessment ] ;
+    skos:definition "Anything that is the object of at least one assessment."@en ;
+    rdfs:comment "A defined class: never assert it. An entity is classified here only while some assessment examines it."@en ;
+    dct:source <https://www.iso.org/standard/73029.html> ;
+    skos:scopeNote "The object of conformity assessment of ISO/IEC 17000:2020, 4.2: 'entity to which specified requirements apply'. ISO keeps what part of it, and which characteristics, an attestation covers apart, as the scope of attestation (7.4); this pattern has no place for that."@en .
+
+asmta:atStage a owl:ObjectProperty ;
+    rdfs:label "at stage"@en ;
+    rdfs:domain asmt:Assessment ;
+    rdfs:range <http://www.w3.org/2004/02/skos/core#Concept> ;
+    skos:definition "The stage of verification an assessment covers (Directive (EU) 2016/797, Annex IV, 2.2.3). The stage belongs to the assessment, not to the object."@en .
+
+asmta:coversObject a owl:ObjectProperty ;
+    rdfs:label "covers object"@en ;
+    rdfs:domain vpa:EvidenceDocument ;
+    owl:propertyChainAxiom ( asmt:documentsAssessment asmta:hasObjectOfAssessment ) ;
+    skos:definition "The object of the assessment a document records: inferred, never asserted."@en .

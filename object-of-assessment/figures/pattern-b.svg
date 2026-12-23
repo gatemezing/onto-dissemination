@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="Pattern B: each assessment examines one object of assessment, a vpa:Scope that says what it is about, which parts and which stages. In the example, R1 and I1 share one object, I2 has its own, and both are part of the final certificate's object.">
+  <style>
+    .bg{fill:#fbfbf2}.ink{fill:#13242e}.line{stroke:#13242e}.mute{fill:#5b6b75}
+    .old{fill:#bfe3ee;stroke:#13242e}.new{fill:#fbfbf2;stroke:#a8551b}.ind{fill:#fbe3ef;stroke:#d6127e}
+    .oa{fill:#fbfbf2;stroke:#a8551b}
+    .inf{stroke:#d6127e}.inft{fill:#d6127e}.band{fill:#f1f1e4}
+    .mk{fill:#13242e}.mki{fill:#d6127e}
+    .lbl{paint-order:stroke;stroke:#fbfbf2;stroke-width:4px;stroke-linejoin:round}.lblb{paint-order:stroke;stroke:#f1f1e4;stroke-width:4px;stroke-linejoin:round}
+    @media (prefers-color-scheme:dark){.bg{fill:#0d1c24}.ink{fill:#e8f0f2}.line{stroke:#e8f0f2}.mute{fill:#9fb0b8}
+      .old{fill:#163a48;stroke:#e8f0f2}.new{fill:#0d1c24;stroke:#e39a5b}.ind{fill:#3d1430;stroke:#ff5fae}
+      .oa{fill:#0d1c24;stroke:#e39a5b}
+      .inf{stroke:#ff5fae}.inft{fill:#ff5fae}.band{fill:#12262f}.mk{fill:#e8f0f2}.mki{fill:#ff5fae}.lbl{stroke:#0d1c24}.lblb{stroke:#12262f}}
+  </style>
+  <defs>
+    <marker id="f3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="f3-i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mki" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+  <rect class="bg" width="960" height="640" rx="8"/>
+  <g font-family="Overpass, Helvetica, Arial, sans-serif" font-size="13">
+    <text class="mute" x="30" y="32" font-weight="700" font-size="12">SCHEMA</text>
+    <rect class="old" x="30" y="60" width="180" height="44" rx="6" stroke-width="1.5"/>
+    <text class="ink" x="120" y="87" text-anchor="middle" font-weight="700">vpa:EvidenceDocument</text>
+    <rect class="new" x="360" y="60" width="160" height="44" rx="6" stroke-width="2"/>
+    <text class="ink" x="440" y="87" text-anchor="middle" font-weight="700">asmt:Assessment</text>
+    <rect class="new" x="600" y="60" width="220" height="44" rx="6" stroke-width="2"/>
+    <text class="ink" x="710" y="80" text-anchor="middle" font-weight="700">asmtb:ObjectOfAssessment</text>
+    <text class="ink" x="710" y="96" text-anchor="middle" font-size="11">subClassOf vpa:Scope</text>
+    <rect class="old" x="600" y="170" width="220" height="44" rx="6" stroke-width="1.5"/>
+    <text class="ink" x="710" y="190" text-anchor="middle" font-weight="700">any entity</text>
+    <text class="ink" x="710" y="206" text-anchor="middle" font-size="11">vehicle type, product, subsystem, QMS</text>
+    <rect class="old" x="360" y="170" width="160" height="44" rx="6" stroke-width="1.5"/>
+    <text class="ink" x="440" y="197" text-anchor="middle" font-weight="700">skos:Concept (stage)</text>
+    <line class="line" x1="210" y1="82" x2="356" y2="82" stroke-width="1.5" marker-end="url(#f3-a)"/>
+    <text class="ink" x="283" y="74" text-anchor="middle" font-size="12">documentsAssessment</text>
+    <line class="line" x1="520" y1="82" x2="596" y2="82" stroke-width="1.5" marker-end="url(#f3-a)"/>
+    <text class="ink" x="558" y="74" text-anchor="middle" font-weight="700">assesses</text>
+    <text class="ink" x="558" y="100" text-anchor="middle" font-size="11">functional</text>
+    <line class="line" x1="710" y1="104" x2="710" y2="166" stroke-width="1.5" marker-end="url(#f3-a)"/>
+    <text class="ink" x="720" y="132" font-size="12">isAbout</text>
+    <text class="ink" x="720" y="148" font-size="12">includesPart, changedPart</text>
+    <path class="line" d="M670,104 C650,150 590,185 524,192" fill="none" stroke-width="1.5" marker-end="url(#f3-a)"/>
+    <text class="ink" x="648" y="158" font-size="12">atStage</text>
+    <path class="line" d="M820,72 C890,60 890,104 824,96" fill="none" stroke-width="1.5" marker-end="url(#f3-a)"/>
+    <text class="ink" x="855" y="50" text-anchor="middle" font-size="11">partOfObject (transitive)</text>
+    <path class="inf" d="M120,104 C120,160 480,160 620,108" fill="none" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f3-i)"/>
+    <text class="inft" x="40" y="182" font-size="12">objectOfAssessment = documentsAssessment ∘ assesses</text>
+
+    <!-- example -->
+    <rect class="band" x="0" y="252" width="960" height="388"/>
+    <text class="mute" x="30" y="282" font-weight="700" font-size="12">EXAMPLE: THE SAME DOCUMENTS</text>
+    <rect class="ind" x="30" y="320" width="150" height="38" rx="19" stroke-width="1.5"/>
+    <text class="ink" x="105" y="344" text-anchor="middle">R1, AsBo report</text>
+    <rect class="ind" x="30" y="390" width="150" height="38" rx="19" stroke-width="1.5"/>
+    <text class="ink" x="105" y="414" text-anchor="middle">I1, ISV</text>
+    <rect class="ind" x="30" y="480" width="150" height="38" rx="19" stroke-width="1.5"/>
+    <text class="ink" x="105" y="504" text-anchor="middle">I2, ISV</text>
+    <rect class="ind" x="30" y="570" width="150" height="38" rx="19" stroke-width="1.5"/>
+    <text class="ink" x="105" y="594" text-anchor="middle">C2, certificate</text>
+    <!-- objects -->
+    <rect class="oa" x="300" y="345" width="250" height="56" rx="6" stroke-width="2"/>
+    <text class="ink" x="425" y="368" text-anchor="middle" font-weight="700">oa-protection-design</text>
+    <text class="ink" x="425" y="386" text-anchor="middle" font-size="11">part 1 · stage: design</text>
+    <rect class="oa" x="300" y="470" width="250" height="56" rx="6" stroke-width="2"/>
+    <text class="ink" x="425" y="493" text-anchor="middle" font-weight="700">oa-protection-production</text>
+    <text class="ink" x="425" y="511" text-anchor="middle" font-size="11">part 1 · stage: production</text>
+    <rect class="oa" x="660" y="410" width="200" height="56" rx="6" stroke-width="2"/>
+    <text class="ink" x="760" y="433" text-anchor="middle" font-weight="700">oa-protection</text>
+    <text class="ink" x="760" y="451" text-anchor="middle" font-size="11">part 1 · every stage (I3)</text>
+    <rect class="oa" x="660" y="561" width="200" height="56" rx="6" stroke-width="2"/>
+    <text class="ink" x="760" y="584" text-anchor="middle" font-weight="700">oa-ccs</text>
+    <text class="ink" x="760" y="602" text-anchor="middle" font-size="11">the whole subsystem</text>
+    <line class="line" x1="180" y1="339" x2="296" y2="364" stroke-width="1.5" marker-end="url(#f3-a)"/>
+    <line class="inf" x1="180" y1="409" x2="296" y2="384" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f3-i)"/>
+    <line class="inf" x1="180" y1="499" x2="296" y2="499" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f3-i)"/>
+    <line class="inf" x1="180" y1="589" x2="656" y2="589" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f3-i)"/>
+    <text class="mute" x="240" y="322" text-anchor="middle" font-size="11">asserted</text>
+    <text class="inft lblb" x="420" y="580" text-anchor="middle" font-size="12">objectOfAssessment, inferred from the assessments</text>
+    <line class="line" x1="550" y1="380" x2="656" y2="428" stroke-width="1.5" marker-end="url(#f3-a)"/>
+    <line class="line" x1="550" y1="495" x2="656" y2="450" stroke-width="1.5" marker-end="url(#f3-a)"/>
+    <text class="ink lblb" x="615" y="376" text-anchor="middle" font-size="12">partOfObject</text>
+    <line class="line" x1="760" y1="466" x2="760" y2="557" stroke-width="1.5" marker-end="url(#f3-a)"/>
+    <text class="ink" x="770" y="516" font-size="12">partOfObject</text>
+    <text class="ink" x="300" y="440" font-weight="700" font-size="12">R1 and I1 share one object; I2 has its own</text>
+  </g>
+</svg>

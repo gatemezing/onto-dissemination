@@ -1,0 +1,54 @@
+@prefix ex:    <https://example.org/oa/> .
+@prefix asmt:  <http://data.europa.eu/dy6/def/asmt/> .
+@prefix era:   <http://data.europa.eu/949/> .
+@prefix vpa:   <https://w3id.org/vpa#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix role:  <http://data.europa.eu/949/concepts/organisation-roles/> .
+
+# ILLUSTRATIVE entities, the same for both patterns. Names and identifiers are invented; the kinds
+# of certificate are those ERADIS-KG (UAT, 2026-12-23) holds. Nothing here is an ERADIS record.
+
+# Reused terms this file uses that the patterns don't, declared as the ERA ontology declares them.
+era:Body a owl:Class .
+era:OrganisationRole a owl:Class .
+era:roleOf a owl:ObjectProperty .
+era:hasOrganisationRole a owl:ObjectProperty .
+
+# --- a constituent product, as a TSI specifies it and as manufactured
+ex:tsi-pantograph a era:InteroperabilityConstituent ;
+    rdfs:label "Pantograph, as the TSI specifies the constituent (illustrative)"@en .
+ex:px200 a asmt:InteroperabilityConstituentProduct ;
+    rdfs:label "Pantograph PX-200, version 3 (illustrative)"@en ;
+    asmt:specifiedBy ex:tsi-pantograph .
+ex:qms-plant-1 a asmt:QualityManagementSystem ;
+    rdfs:label "Quality management system of manufacturer M, plant 1, for the design and production of PX-200 (illustrative)"@en .
+
+# --- a trackside CCS subsystem in one project, and two of its parts
+ex:ccs-line-a a asmt:Subsystem ;
+    rdfs:label "Trackside CCS subsystem, ETCS level 2 project on line A (illustrative)"@en ;
+    asmt:subsystemKind <http://data.europa.eu/949/concepts/subsystems/TracksideControlCommandSignalling> .
+ex:ccs-line-a-protection rdfs:label "Part 1, train protection, of the line A trackside CCS subsystem (illustrative)"@en ;
+    asmt:partOf ex:ccs-line-a .
+ex:ccs-line-a-radio rdfs:label "Part 3, radio communication, of the line A trackside CCS subsystem (illustrative)"@en ;
+    asmt:partOf ex:ccs-line-a .
+
+# --- vehicle types: one changed, one never assessed in this example
+ex:vt-regio-x a era:VehicleType ; rdfs:label "Regio-X (illustrative)"@en .
+ex:bcu-2 rdfs:label "Brake control unit BCU-2 replacing BCU-1 on Regio-X (illustrative)"@en ;
+    asmt:partOf ex:vt-regio-x .
+ex:vt-regio-y a era:VehicleType ; rdfs:label "Regio-Y, no assessment recorded here (illustrative)"@en .
+
+# --- bodies, in the roles ERADIS-KG gives the issuer of a document (dct:creator): a notified body
+# and an assessment body are third parties, the applicant is the first party (ISO/IEC 17000:2020, 4.3, 4.5)
+ex:nobo-1 a era:Body ; rdfs:label "Notified body N (illustrative)"@en .
+ex:asbo-1 a era:Body ; rdfs:label "Assessment body S (illustrative)"@en .
+ex:applicant-1 a era:Body ; rdfs:label "Applicant P, infrastructure manager of line A (illustrative)"@en .
+ex:nobo-1-role a era:OrganisationRole ; era:roleOf ex:nobo-1 ; era:hasOrganisationRole role:NOBO .
+ex:asbo-1-role a era:OrganisationRole ; era:roleOf ex:asbo-1 ; era:hasOrganisationRole role:NAB-ASBO .
+ex:applicant-1-role a era:OrganisationRole ; era:roleOf ex:applicant-1 ; era:hasOrganisationRole role:Applicant .
+
+# --- requirements (stand-ins for the TSI sections, national rules and the CSM RA)
+ex:tsi-locpas a era:TSI ; rdfs:label "TSI LOC&PAS (illustrative reference)"@en .
+ex:tsi-ccs a era:TSI ; rdfs:label "TSI CCS (illustrative reference)"@en .
+ex:csm-ra a vpa:Requirement ; rdfs:label "CSM on risk evaluation and assessment, Regulation (EU) No 402/2013 (illustrative reference)"@en .

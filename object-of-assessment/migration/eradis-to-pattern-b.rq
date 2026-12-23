@@ -1,0 +1,40 @@
+# Sketch: ERADIS-KG certificates and statements as pattern B. A CONSTRUCT: it writes nothing.
+# Each current era:CertificationLevelDocument gets one assessment and one object of assessment.
+# The object takes the text ERADIS-KG holds today: dct:description (the "Object of Assessment"
+# field) and the identification typed in ERADIS's serial-number field, which holds serial numbers,
+# project numbers, drawing numbers or a stretch of line. Which entity the object is about
+# (asmtb:isAbout) and its parts and stages are not in ERADIS-KG as data: they need the text read.
+# The two minted IRIs are illustrative: ERA would choose the pattern.
+# Tested on UAT ERADIS-KG (graph.uat.data.test-era.europa.eu) on 2026-12-23 with the LIMIT below;
+# remove it to convert every certificate, and run the branches separately if the server times out.
+PREFIX era:    <http://data.europa.eu/949/>
+PREFIX dct:    <http://purl.org/dc/terms/>
+PREFIX vpa:    <https://w3id.org/vpa#>
+PREFIX asmt:   <http://data.europa.eu/dy6/def/asmt/>
+PREFIX asmtb:  <http://data.europa.eu/dy6/def/asmt-b/>
+PREFIX s4inma: <https://saref.etsi.org/saref4inma/>
+
+CONSTRUCT {
+  ?c asmt:documentsAssessment ?as ; asmtb:objectOfAssessment ?oa .
+  ?as a asmt:ConformityAssessment ; asmtb:assesses ?oa ;
+      asmt:appliedModule ?module ; asmt:assessmentRequirement ?requirement .
+  ?oa a asmtb:ObjectOfAssessment ; dct:description ?description ;
+      dct:identifier ?identification ; dct:subject ?subsystem .
+}
+WHERE {
+  { SELECT ?c WHERE {
+      ?c a era:CertificationLevelDocument
+      FILTER NOT EXISTS { ?c dct:isReplacedBy ?newer } }
+    ORDER BY ?c LIMIT 5 }
+  BIND(IRI(CONCAT(STR(?c), "/assessment")) AS ?as)
+  BIND(IRI(CONCAT(STR(?c), "/object-of-assessment")) AS ?oa)
+  # One branch per field, so that multi-valued fields add rows instead of multiplying them.
+  { ?c a era:CertificationLevelDocument }
+  UNION { ?c dct:description ?description }
+  UNION { ?c s4inma:hasSerialNumber ?identification }
+  UNION { ?c dct:subject ?subsystem
+          FILTER STRSTARTS(STR(?subsystem), "http://data.europa.eu/949/concepts/subsystems/") }
+  UNION { ?c dct:conformsTo ?module
+          FILTER STRSTARTS(STR(?module), "http://data.europa.eu/949/concepts/cld-modules/") }
+  UNION { ?c vpa:checkedCompliance/vpa:checkedRequirement ?requirement }
+}

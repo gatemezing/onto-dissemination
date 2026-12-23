@@ -1,0 +1,54 @@
+@prefix ex:    <https://example.org/oa/> .
+@prefix asmtb: <http://data.europa.eu/dy6/def/asmt-b/> .
+@prefix stage: <http://data.europa.eu/dy6/id/concepts/verification-stages/> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+
+# Pattern B on the illustrative scenario: one object of assessment per template field, each with
+# its delimitation. dct:description holds the template text, as ERADIS-KG holds it today, and
+# dct:identifier the identification ERADIS-KG holds as saref4inma:hasSerialNumber.
+
+dct:identifier a owl:DatatypeProperty .    # as the ERA ontology declares it
+
+ex:oa-c1 a asmtb:ObjectOfAssessment ; asmtb:isAbout ex:px200 ;
+    dct:description "Pantograph PX-200, version 3" ;
+    dct:identifier "Type PX-200, version 3, drawing PX200-000-03" .
+ex:as-c1 asmtb:assesses ex:oa-c1 .
+ex:as-c5 asmtb:assesses ex:oa-c1 .          # the renewal keeps the object of assessment, and its IRI
+
+ex:oa-c3 a asmtb:ObjectOfAssessment ; asmtb:isAbout ex:qms-plant-1 ;
+    dct:description "Quality management system of manufacturer M, plant 1, for the design and production of PX-200" .
+ex:as-c3 asmtb:assesses ex:oa-c3 .
+
+# The trackside CCS subsystem: the whole, part 1, and part 1 at two stages.
+ex:oa-ccs a asmtb:ObjectOfAssessment ; asmtb:isAbout ex:ccs-line-a ;
+    dct:description "Trackside CCS subsystem, ETCS level 2 project on line A" ;
+    dct:identifier "Line A, km 12.300 to km 48.750" .
+ex:oa-protection a asmtb:ObjectOfAssessment ; asmtb:isAbout ex:ccs-line-a ;
+    asmtb:includesPart ex:ccs-line-a-protection ; asmtb:partOfObject ex:oa-ccs ;
+    dct:description "Line A trackside CCS subsystem, part 1: train protection" .
+ex:oa-protection-design a asmtb:ObjectOfAssessment ; asmtb:isAbout ex:ccs-line-a ;
+    asmtb:includesPart ex:ccs-line-a-protection ; asmtb:atStage stage:design ; asmtb:partOfObject ex:oa-protection ;
+    dct:description "Line A trackside CCS subsystem, part 1: train protection; stage (a) overall design" .
+ex:oa-protection-production a asmtb:ObjectOfAssessment ; asmtb:isAbout ex:ccs-line-a ;
+    asmtb:includesPart ex:ccs-line-a-protection ; asmtb:atStage stage:production ; asmtb:partOfObject ex:oa-protection ;
+    dct:description "Line A trackside CCS subsystem, part 1: train protection; stage (b) production" .
+
+ex:as-c2 asmtb:assesses ex:oa-ccs .
+ex:as-d1 asmtb:assesses ex:oa-ccs .          # the applicant's declaration: the same object as C2
+ex:as-i3 asmtb:assesses ex:oa-protection .
+ex:as-i1 asmtb:assesses ex:oa-protection-design .
+ex:as-i2 asmtb:assesses ex:oa-protection-production .
+# The assessment body's report states the object directly, as ERADIS would record it: the same
+# entity as I1's, which is what ERA 1209/186 asks the notified body to verify.
+ex:r1 asmtb:objectOfAssessment ex:oa-protection-design .
+
+# The type as first authorised: about the type, and limited to nothing.
+ex:oa-c0 a asmtb:ObjectOfAssessment ; asmtb:isAbout ex:vt-regio-x ;
+    dct:description "Regio-X electric multiple unit, as first authorised" .
+ex:as-c0 asmtb:assesses ex:oa-c0 .
+
+# A change: the type is what it is about, the changed part what it is limited to.
+ex:oa-c4 a asmtb:ObjectOfAssessment ; asmtb:isAbout ex:vt-regio-x ; asmtb:changedPart ex:bcu-2 ;
+    dct:description "Regio-X: replacement of brake control unit BCU-1 by BCU-2, and its interfaces" .
+ex:as-c4 asmtb:assesses ex:oa-c4 .
