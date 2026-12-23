@@ -12,7 +12,7 @@ A proposal, 23 December 2026. It finds what the railway legislation means by "ob
 - **Pattern B** makes it an entity of its own, a `vpa:Scope` that says what was examined: which entity, which parts, which stages, which change.
 - **Both are consistent** with the ERA ontology and VPA and are in OWL 2 DL. All 59 checks of `tests/run_reasoning.py` pass.
 - **22 competency questions:** pattern B answers 20, and the other two each need one more term. Pattern A answers 12 fully and 2 in part. It answers the other 8 wrongly or not at all, because a stage, a part or a change has no node to hang on.
-- **Recommendation: pattern B.** It is what the templates describe, a uniquely identified object, and it plugs into VPA through `vpa:Scope` and `vpa:documentScope`. It answers "do these documents cover the same object of assessment?" with one join, where pattern A needs four nested negations. It keeps pattern A's role as an inferred class.
+- **Recommendation: pattern B.** It is what the templates describe, a uniquely identified object, and it plugs into VPA through `vpa:Scope` and `vpa:documentScope`. It answers "do these documents cover the same object of assessment?" with one join, where pattern A needs four nested negations. It keeps pattern A's role as an inferred class. On eleven weighted criteria it scores 85 out of 100 against pattern A's 50 (section 7.1).
 
 ## Contents
 
@@ -316,6 +316,37 @@ Results of `python3 tests/run_reasoning.py`, 23 December 2026: 59 of 59 checks p
   - names the entities assessed against a TSI, but not which stages (CQ20);
   - lets I2's production condition reach the design of part 1 (CQ22).
 - CQ13 (partial suspension) and CQ17 (interfaces of a change) have no test: neither pattern has the term.
+
+### 7.1 Scores
+
+Each criterion is scored 0 to 5 and weighted; the weights add up to 100. The weights are a judgement of what matters to ERA. The scores rest on the tests and the competency questions above.
+
+| Criterion | Weight | A | B | Evidence |
+|---|---|---|---|---|
+| Matches the legal notion (2019/250 field and footnotes) | 15 | 2 | 5 | A models the entity only. B models what the field delimits: the entity, its parts, its stages and a change, uniquely identified. |
+| Competency questions answered (of 22) | 20 | 3 | 4.5 | A answers 12 fully and 2 in part; B answers 20. The score is 5 × the share answered. |
+| No silent wrong answers | 15 | 2 | 4 | A gives plausible wrong answers on CQ2 (the simple query), CQ18 and CQ22. B's risk: two object IRIs on one assessment merge as `owl:sameAs` without an error, so it needs a SHACL `sh:maxCount`. |
+| Simple queries and shapes | 10 | 2 | 5 | "Same object" (CQ2) is one join in B and four nested negations in A. The ERA 1209/186 shape is 4 lines in B and 15 in A. |
+| Fits VPA and the ERA ontology | 10 | 1 | 5 | B is a `vpa:Scope`, reached through `vpa:documentScope`. A can't connect to VPA without making every assessed entity a Scope. |
+| Matches ISO/IEC 17000:2020 | 5 | 3 | 4 | A matches 4.2 exactly but has no place for 7.4 or 8.2. B covers both 4.2 and 7.4, but its class name means something else in ISO, so it needs the scope note. |
+| Conceptually sound (OntoClean) | 5 | 5 | 4 | A's role is inferred and never asserted. B keeps that role as an inferred class (`asmtb:AssessedEntity`), and the object itself is a descriptive entity. |
+| Small | 5 | 5 | 3 | A has 5 terms and needs 15 triples for the example. B has 13 terms and needs 46, plus one object for each of ERADIS's 43,645 certificates. |
+| Migration from ERADIS-KG | 5 | 2 | 3 | B moves ERADIS's description and identification texts onto the object unchanged. In both patterns, links to entities, parts and stages still have to be read from text. |
+| Operations and governance | 5 | 4 | 2 | B needs shared object IRIs: someone must mint each one, and later documents must reuse it. That is a change to the ERADIS process. |
+| Room to grow (CQ13, CQ17) | 5 | 1 | 4 | B can add each missing question with one term that points at a sub-object. A has no node to attach either to. |
+| **Total** | **100** | **50** | **85** | |
+
+With no weights at all, B still averages 3.95 out of 5 and A 2.7.
+
+**What would change the result:** A wins on three criteria: small size, governance and OntoClean. It comes out ahead only if those three carry more than about 60% of the weight together. That would fit a lightweight index of which entities were assessed, and nothing more. It doesn't fit:
+- the check of ERA 1209/186 that two documents cover "the same object of assessment" (CQ2, CQ18);
+- the "unique identification" that 2019/250 requires (CQ8);
+- a partial suspension of a scope, under ISO/IEC 17000 (CQ13).
+
+**Caveats:**
+- **The questions may favour B.** They come from the legal texts, but the author chose them, and several were picked because they separate parts and stages. On 8 of the 15 questions added last (CQ8 to CQ22), the two patterns tie.
+- **The scenario is small and invented:** 11 documents. B's costs, data volume and minting shared IRIs, show at ERADIS scale, not in the tests. The weights on size and governance may understate them.
+- **Room to grow is untested:** CQ13 and CQ17 have no test, so B's score there is an expectation, not a result.
 
 ## 8. Recommendation
 
