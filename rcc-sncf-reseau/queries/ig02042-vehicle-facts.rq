@@ -1,0 +1,20 @@
+# The ERATV inputs of IG02042 for the types with an authorisation case for France (authorising Member State or
+# area of use): one row per value, on the type or on one of its parameter sets (?set).
+# Run on https://graph.uat.data.test-era.europa.eu/repositories/ERATV-KG with infer=false.
+# Axle loads are mostly in kg and distances mostly in metres, but not always: normalise before use.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX vpa: <https://w3id.org/vpa#>
+SELECT DISTINCT ?type ?set ?p ?o
+WHERE {
+  { SELECT DISTINCT ?type WHERE { GRAPH ?g0 {
+      ?case vpa:concerns ?type ; era:authorisingMemberState|era:areaOfUse <http://publications.europa.eu/resource/authority/country/FRA> } } }
+  VALUES ?p { era:vehicleSubCategory era:maximumDesignSpeed era:staticAxleLoadWorkingOrder
+              era:staticAxleLoadNormalPayload era:staticAxleLoadExceptionalPayload
+              era:axleSpacingDistanceA era:axleSpacingDistanceB era:axleSpacingDistanceC }
+  GRAPH ?g {
+    { ?type ?p ?o }
+    UNION { ?type era:axleSpacingDistance ?d . ?d ?p ?o }
+    UNION { ?type era:configDependentParameter ?set . ?set ?p ?o }
+    UNION { ?type era:configDependentParameter ?set . ?set era:axleSpacingDistance ?d . ?d ?p ?o }
+  }
+}
