@@ -1,0 +1,6 @@
+vehicle_kind,class,load_states,source
+coach,VOIT,MND MXD,Table 2 p.7; Table 8 p.12 (light freight run in passenger trains counts as a coach)
+locomotive,LOC,MVD,Table 2 p.7; Table 8 p.12
+multiple unit,AUTOM,MND MXD,Table 2 p.7; Table 8 p.12
+wagon,WAG,,Table 2 p.7; §7.2.1 p.11 (geometry only)
+special vehicle,WAG,MXD,Table 2 p.7; Table 8 p.12

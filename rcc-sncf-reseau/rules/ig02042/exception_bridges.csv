@@ -1,0 +1,23 @@
+class,level,bogies,line_category,composition_index,source
+VOIT,1,any,C4,V160,Table 13 p.18
+VOIT,1,any,D4,V160,Table 13 p.18
+VOIT,2,any,C4,V140,Table 13 p.18
+VOIT,2,any,D4,V140,Table 13 p.18
+VOIT,3,any,C4,ME120,Table 13 p.18
+VOIT,3,any,D4,V120,Table 13 p.18
+AUTOM,1,any,C4,ME120,Table 13 p.18
+AUTOM,1,any,D4,V120,Table 13 p.18
+AUTOM,2,any,C4,ME120,Table 13 p.18
+AUTOM,2,any,D4,ME120,Table 13 p.18
+AUTOM,3,any,C4,ME100,Table 13 p.18
+AUTOM,3,any,D4,ME100,Table 13 p.18
+LOC,1,any,C4,ME120,Table 13 p.18
+LOC,1,any,D4,ME120,Table 13 p.18
+LOC,2,other,C4,ME100,Table 13 p.18
+LOC,2,other,D4,ME120,Table 13 p.18
+LOC,2,CC,C4,MA80,Table 13 p.18
+LOC,2,CC,D4,ME100,Table 13 p.18
+LOC,3,other,C4,forbidden,Table 13 p.18
+LOC,3,other,D4,ME120,Table 13 p.18
+LOC,3,CC,C4,forbidden,Table 13 p.18
+LOC,3,CC,D4,ME100,Table 13 p.18

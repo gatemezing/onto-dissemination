@@ -1,0 +1,5 @@
+name,value,unit,source,meaning
+axle_load_tolerance,0.03,ratio,"§7.2.2 p.12, Table 8",ERATV axle loads may exceed Pmax by up to 3%
+special_vehicle_max_mxd,22.6,t,§9.5 p.34,"heaviest axle in MXD of a special vehicle that may be classified, tolerance included"
+high_speed_above,220,km/h,§4 p.5; §7.3 a) p.16,"a line run above this speed is an LGV; at or below it, a classic line"
+en15528_ceiling,80,km/h,§7.4.1 p.19,highest speed for a vehicle checked by its EN 15528 category
