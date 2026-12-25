@@ -1,0 +1,109 @@
+@prefix asmt:  <http://data.europa.eu/dy6/def/asmt/> .
+@prefix asmtb: <http://data.europa.eu/dy6/def/asmt-b/> .
+@prefix vpa:   <https://w3id.org/vpa#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+# Pattern B: the object of assessment is a FIRST-CLASS ENTITY, one per 'Object of Assessment'
+# field: the delimitation of what was examined (which entity, which parts, which stages, which
+# change), identified uniquely as the 2019/250 footnotes require. Content ODPs: Description and
+# Situation (the object is the description of the examined situation) and Part-of between objects.
+# It is the VPA notion of Scope ("the specific material object of the Case") made precise.
+
+asmtb: a owl:Ontology ;
+    dct:title "Pattern B: the object of assessment as a reified, delimited entity (proposal)"@en ;
+    owl:versionInfo "0.1" ;
+    dct:created "2026-12-23"^^xsd:date .
+
+dct:title a owl:AnnotationProperty .
+dct:created a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+dct:source a owl:AnnotationProperty .
+skos:scopeNote a owl:AnnotationProperty .
+skos:Concept a owl:Class .
+vpa:EvidenceDocument a owl:Class .
+vpa:Scope a owl:Class .
+vpa:documentScope a owl:ObjectProperty .
+asmt:Assessment a owl:Class .
+asmt:documentsAssessment a owl:ObjectProperty .
+
+asmtb:ObjectOfAssessment a owl:Class ;
+    rdfs:subClassOf vpa:Scope ;
+    rdfs:label "Object of assessment"@en ;
+    skos:definition "What one assessment examines, as delimited in the 'Object of Assessment' field of a certificate or intermediate statement of verification: the entities it is about, the parts it includes, the stages of verification it covers and the change it concerns."@en ;
+    dct:source <http://data.europa.eu/eli/reg_impl/2019/250/oj> , <https://www.iso.org/standard/73029.html> ;
+    rdfs:comment "Implementing Regulation (EU) 2019/250, Annex IV footnote 2 and Annex V footnote 3, and the same footnote 2 of the EC declarations in Annexes I to III: the description shall enable unique identification and allow for traceability. Today's ERADIS-KG texts become this entity's: dct:description (the description of each certificate and declaration) and dct:identifier (the identification typed as saref4inma:hasSerialNumber)."@en ;
+    skos:scopeNote "Not the object of conformity assessment of ISO/IEC 17000:2020, 4.2, which is the entity examined: that is what asmtb:isAbout points to, and asmtb:AssessedEntity classifies. This class is the entity together with what ISO calls the scope of attestation (7.4), 'range or characteristics of objects of conformity assessment covered by attestation': the parts, stages and change. The legal templates name the two together 'Object of Assessment', and the class keeps their name. Align it with ISO through its parts, not with owl:equivalentClass to 4.2."@en .
+
+asmtb:assesses a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "assesses"@en ;
+    rdfs:domain asmt:Assessment ;
+    rdfs:range asmtb:ObjectOfAssessment ;
+    skos:definition "The object of an assessment. Functional: a template has one 'Object of Assessment' field."@en .
+
+asmtb:objectOfAssessment a owl:ObjectProperty ;
+    rdfs:subPropertyOf vpa:documentScope ;
+    rdfs:label "object of assessment"@en ;
+    rdfs:domain vpa:EvidenceDocument ;
+    rdfs:range asmtb:ObjectOfAssessment ;
+    owl:propertyChainAxiom ( asmt:documentsAssessment asmtb:assesses ) ;
+    skos:definition "The object of assessment of a certificate, statement or report: asserted from ERADIS, or inferred from the assessment it documents."@en ;
+    rdfs:comment "A sub-property of vpa:documentScope ('as an Evidence Document, documenting/supporting the Scope explicitly'): the object of assessment is the Scope a certificate documents. Not functional: OWL 2 DL allows a functional property only if it is simple, and a property with a chain axiom is not."@en .
+
+asmtb:covers a owl:ObjectProperty ;
+    rdfs:label "covers"@en ;
+    rdfs:domain asmtb:ObjectOfAssessment ;
+    skos:definition "An entity the object of assessment covers, as a whole or as a part."@en .
+
+asmtb:isAbout a owl:ObjectProperty ;
+    rdfs:subPropertyOf asmtb:covers ;
+    rdfs:label "is about"@en ;
+    skos:definition "The entity the object of assessment delimits: a vehicle type, a constituent product, a subsystem, a quality management system."@en .
+
+asmtb:includesPart a owl:ObjectProperty ;
+    rdfs:subPropertyOf asmtb:covers ;
+    rdfs:label "includes part"@en ;
+    skos:definition "A part of the entity the object of assessment is limited to (Directive (EU) 2016/797, Annex IV, 2.2.1)."@en .
+
+asmtb:changedPart a owl:ObjectProperty ;
+    rdfs:subPropertyOf asmtb:includesPart ;
+    rdfs:label "changed part"@en ;
+    skos:definition "A part changed from an authorised or verified design: the assessment relates only to the changed parts and their interfaces (Directive (EU) 2016/797, Annex IV, 2.3.3)."@en .
+
+asmtb:coveredBy a owl:ObjectProperty ;
+    rdfs:label "covered by"@en ;
+    owl:inverseOf asmtb:covers .
+
+asmtb:atStage a owl:ObjectProperty ;
+    rdfs:label "at stage"@en ;
+    rdfs:domain asmtb:ObjectOfAssessment ;
+    rdfs:range <http://www.w3.org/2004/02/skos/core#Concept> ;
+    skos:definition "A stage of verification the object of assessment is limited to (Directive (EU) 2016/797, Annex IV, 2.2.3). None means every stage."@en .
+
+asmtb:partOfObject a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "part of object of assessment"@en ;
+    rdfs:domain asmtb:ObjectOfAssessment ;
+    rdfs:range asmtb:ObjectOfAssessment ;
+    skos:definition "An object of assessment that is a delimited part of another, as an intermediate statement's object is part of the final certificate's (Directive (EU) 2016/797, Annex IV, 2.3.2)."@en .
+
+# ------------------------------------------------------------------ defined classes (inferred)
+asmtb:AssessedEntity a owl:Class ;
+    rdfs:label "Assessed entity"@en ;
+    owl:equivalentClass [ a owl:Restriction ;
+        owl:onProperty asmtb:coveredBy ;
+        owl:someValuesFrom asmtb:ObjectOfAssessment ] ;
+    skos:definition "Anything an object of assessment covers: the role of pattern A, inferred here too."@en ;
+    skos:scopeNote "The object of conformity assessment of ISO/IEC 17000:2020, 4.2: 'entity to which specified requirements apply'."@en .
+
+asmtb:StagedObjectOfAssessment a owl:Class ;
+    rdfs:label "Object of assessment limited to stages"@en ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( asmtb:ObjectOfAssessment
+        [ a owl:Restriction ; owl:onProperty asmtb:atStage ; owl:someValuesFrom <http://www.w3.org/2004/02/skos/core#Concept> ] ) ] .
+
+asmtb:PartialObjectOfAssessment a owl:Class ;
+    rdfs:label "Object of assessment limited to parts"@en ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( asmtb:ObjectOfAssessment
+        [ a owl:Restriction ; owl:onProperty asmtb:includesPart ; owl:someValuesFrom owl:Thing ] ) ] .

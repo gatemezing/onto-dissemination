@@ -1,0 +1,65 @@
+@prefix asmtsh: <http://data.europa.eu/dy6/def/asmt/shapes/> .
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+
+# ERA 1209/186 (Clarification Note on the acceptance by a NoBo of the results of an independent
+# assessment carried out by an AsBo), Table 2: the notified body verifies that "the scope of the
+# AsBo safety assessment report covers the same object of assessment as the one in the scope of
+# the NoBo assessment", and that the applicant's declaration "covers the same object of
+# assessment". A closed-world check on documents, so SHACL, not OWL. Run on the data plus the
+# HermiT-inferred assertions.
+
+asmtsh:prefixes sh:declare
+    [ sh:prefix "asmt" ; sh:namespace "http://data.europa.eu/dy6/def/asmt/"^^xsd:anyURI ] ,
+    [ sh:prefix "asmta" ; sh:namespace "http://data.europa.eu/dy6/def/asmt-a/"^^xsd:anyURI ] ,
+    [ sh:prefix "asmtb" ; sh:namespace "http://data.europa.eu/dy6/def/asmt-b/"^^xsd:anyURI ] .
+
+# --- pattern B: one comparison of identifiers
+asmtsh:SameObjectB a sh:NodeShape ;
+    rdfs:label "Pattern B: a document relying on an assessment body's report has the same object of assessment"@en ;
+    sh:targetSubjectsOf <http://data.europa.eu/dy6/def/asmt/reliesOn> ;
+    sh:sparql [
+        sh:message "Relies on an assessment body's report whose object of assessment is not this document's (ERA 1209/186, Table 2 (4))" ;
+        sh:prefixes asmtsh:prefixes ;
+        sh:select """SELECT $this ?value WHERE {
+  $this asmt:reliesOn ?value . ?value asmt:documentsAssessment/a asmt:SafetyAssessment .
+  FILTER NOT EXISTS { $this asmtb:objectOfAssessment ?o . ?value asmtb:objectOfAssessment ?o }
+}""" ] .
+
+# --- pattern A, as people would first write it: compare the objects
+asmtsh:SameObjectANaive a sh:NodeShape ;
+    rdfs:label "Pattern A, objects only"@en ;
+    sh:targetSubjectsOf <http://data.europa.eu/dy6/def/asmt/reliesOn> ;
+    sh:sparql [
+        sh:message "Pattern A, objects only: relies on an assessment body's report about a different object" ;
+        sh:prefixes asmtsh:prefixes ;
+        sh:select """SELECT $this ?value WHERE {
+  $this asmt:reliesOn ?value . ?value asmt:documentsAssessment/a asmt:SafetyAssessment .
+  FILTER NOT EXISTS { $this asmta:coversObject ?o . ?value asmta:coversObject ?o }
+}""" ] .
+
+# --- pattern A, complete: the same objects and the same stages, both ways
+asmtsh:SameObjectAFull a sh:NodeShape ;
+    rdfs:label "Pattern A, objects and stages"@en ;
+    sh:targetSubjectsOf <http://data.europa.eu/dy6/def/asmt/reliesOn> ;
+    sh:sparql [
+        sh:message "Pattern A, objects and stages: relies on an assessment body's report on a different object or stage" ;
+        sh:prefixes asmtsh:prefixes ;
+        # Each branch binds both documents itself: SPARQL evaluates a UNION branch on its own, so a
+        # branch that only names ?value in its FILTER would test an unbound variable.
+        sh:select """SELECT DISTINCT $this ?value WHERE {
+  { $this asmt:reliesOn ?value . ?value asmt:documentsAssessment/a asmt:SafetyAssessment .
+    $this asmta:coversObject ?o FILTER NOT EXISTS { ?value asmta:coversObject ?o } }
+  UNION
+  { $this asmt:reliesOn ?value . ?value asmt:documentsAssessment/a asmt:SafetyAssessment .
+    ?value asmta:coversObject ?o FILTER NOT EXISTS { $this asmta:coversObject ?o } }
+  UNION
+  { $this asmt:reliesOn ?value . ?value asmt:documentsAssessment/a asmt:SafetyAssessment .
+    $this asmt:documentsAssessment/asmta:atStage ?s
+    FILTER NOT EXISTS { ?value asmt:documentsAssessment/asmta:atStage ?s } }
+  UNION
+  { $this asmt:reliesOn ?value . ?value asmt:documentsAssessment/a asmt:SafetyAssessment .
+    ?value asmt:documentsAssessment/asmta:atStage ?s
+    FILTER NOT EXISTS { $this asmt:documentsAssessment/asmta:atStage ?s } }
+}""" ] .
