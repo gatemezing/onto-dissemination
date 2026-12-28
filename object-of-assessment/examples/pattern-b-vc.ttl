@@ -1,0 +1,65 @@
+@prefix ex:     <https://example.org/oa/> .
+@prefix cred:   <https://www.w3.org/2018/credentials#> .
+@prefix status: <https://www.w3.org/ns/credentials/status#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+
+# ILLUSTRATIVE: two documents of the scenario issued as W3C verifiable credentials (Verifiable
+# Credentials Data Model 2.0), on top of pattern B. Not a proposal that ERA issue credentials: a check
+# that pattern B's assessment scope can be a credential's subject with no axiom linking the two
+# vocabularies. Each credential:
+# - is about the assessment scope (cred:credentialSubject). The claims about the scope are pattern B's
+#   own triples: isAbout, includesPart, atStage, dct:description, dct:identifier, and the assessment
+#   that asmtb:assesses it, with its module and requirements. In a real credential they travel inside
+#   it; here they are in pattern-b.ttl. A subject that is the entity itself would claim more than was
+#   assessed: the whole line A subsystem, not the design of its part 1.
+# - is issued by the body (cred:issuer), not by its organisation role: the role stays ERADIS's
+#   dct:creator on the document.
+# - gives as evidence the documents the issued one relies on (asmt:reliesOn).
+# - has a status entry (Bitstring Status List v1.0). A status is the whole credential's: suspending
+#   part of a scope (ISO/IEC 17000:2020, 8.2) takes a new credential whose subject is the part kept.
+# - is a format of its ERADIS document (dct:isFormatOf).
+# There is no proof: a real credential is secured (VC Data Model 2.0, 4.12), and the proof is a graph
+# of its own. cred:termsOfUse is not used: it is the issuer's policy for the credential, not the
+# conditions of use of what was assessed, which are claims (vpa:withRestriction).
+
+# Reused terms, declared as the W3C credentials vocabulary <https://www.w3.org/2018/credentials#>
+# declares them (read 2026-12-23), with the domains and ranges it states.
+cred:VerifiableCredential a owl:Class .
+cred:CredentialEvidence a owl:Class .
+cred:CredentialStatus a owl:Class .
+cred:credentialSubject a owl:ObjectProperty ; rdfs:domain cred:VerifiableCredential .
+cred:issuer a owl:ObjectProperty ; rdfs:domain cred:VerifiableCredential .
+cred:evidence a owl:ObjectProperty ; rdfs:domain cred:VerifiableCredential ; rdfs:range cred:CredentialEvidence .
+cred:credentialStatus a owl:ObjectProperty ; rdfs:domain cred:VerifiableCredential ; rdfs:range cred:CredentialStatus .
+cred:validFrom a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
+# The status list terms, typed as the VC 2.0 JSON-LD context <https://www.w3.org/ns/credentials/v2>
+# types them (a link or a literal): the Turtle of their vocabulary answered 404 on 2026-12-23.
+status:BitstringStatusListEntry a owl:Class .
+status:statusPurpose a owl:DatatypeProperty .
+status:statusListIndex a owl:DatatypeProperty .
+status:statusListCredential a owl:ObjectProperty .
+dct:isFormatOf a owl:AnnotationProperty .
+
+# The notified body's intermediate statement on the design of part 1 (third party).
+ex:vc-i1 a cred:VerifiableCredential ;
+    dct:isFormatOf ex:i1 ;
+    cred:issuer ex:nobo-1 ;
+    cred:validFrom "2026-05-04T00:00:00Z"^^xsd:dateTime ;
+    cred:credentialSubject ex:scope-protection-design ;
+    cred:evidence ex:r1 ;
+    cred:credentialStatus ex:vc-i1-status .
+ex:vc-i1-status a status:BitstringStatusListEntry ;
+    status:statusPurpose "suspension" ;
+    status:statusListIndex "1207" ;
+    status:statusListCredential ex:status-list-nobo-1 .
+
+# The applicant's EC declaration of verification (first party): the same subject as C2.
+ex:vc-d1 a cred:VerifiableCredential ;
+    dct:isFormatOf ex:d1 ;
+    cred:issuer ex:applicant-1 ;
+    cred:validFrom "2026-11-16T00:00:00Z"^^xsd:dateTime ;
+    cred:credentialSubject ex:scope-ccs ;
+    cred:evidence ex:c2 .

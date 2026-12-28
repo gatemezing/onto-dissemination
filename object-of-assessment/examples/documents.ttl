@@ -1,0 +1,117 @@
+@prefix ex:    <https://example.org/oa/> .
+@prefix asmt:  <http://data.europa.eu/dy6/def/asmt/> .
+@prefix era:   <http://data.europa.eu/949/> .
+@prefix vpa:   <https://w3id.org/vpa#> .
+@prefix cldt:  <http://data.europa.eu/949/concepts/cld-types/> .
+@prefix cldm:  <http://data.europa.eu/949/concepts/cld-modules/> .
+@prefix state: <http://data.europa.eu/949/concepts/evidence-document-states/> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+
+# ILLUSTRATIVE documents and assessments, the same for both patterns: what each pattern adds is
+# only how a document's object of assessment is stated (pattern-a.ttl, pattern-b.ttl).
+# Certificate types, modules, document states and organisation roles are the ERA code lists
+# cld-types, cld-modules, evidence-document-states and organisation-roles. The issuer (dct:creator),
+# the state (era:state), the replaced document (dct:replaces) and the conditions of use
+# (vpa:checkedCompliance/vpa:withRestriction) are recorded as ERADIS-KG records them.
+
+# Reused terms this file uses that the patterns don't, declared as the ERA ontology and VPA declare them.
+era:ECDeclaration a owl:Class .
+era:Compliance a owl:Class .
+era:CABAssessmentCheck a owl:Class .
+era:Restriction a owl:Class .
+era:CABRestriction a owl:Class .
+era:state a owl:ObjectProperty .
+vpa:checkedCompliance a owl:ObjectProperty .
+vpa:checkedRequirement a owl:ObjectProperty .
+vpa:withRestriction a owl:ObjectProperty .
+dct:creator a owl:AnnotationProperty .
+dct:replaces a owl:AnnotationProperty .
+
+# --- the pantograph product and its manufacturer's quality management system
+ex:c1 a era:CertificationLevelDocument ; dct:type cldt:1 ;
+    rdfs:label "C1, EC type examination certificate for PX-200 (illustrative)"@en ;
+    dct:creator ex:nobo-1-role ; era:state state:amended ;
+    asmt:documentsAssessment ex:as-c1 .
+ex:as-c1 a asmt:ConformityAssessment ; asmt:appliedModule cldm:CB ; asmt:assessmentRequirement ex:tsi-locpas .
+
+ex:c5 a era:CertificationLevelDocument ; dct:type cldt:1 ;
+    rdfs:label "C5, EC type examination certificate for PX-200, replacing C1 after a revision of the TSI (illustrative)"@en ;
+    dct:creator ex:nobo-1-role ; era:state state:inForce ;
+    dct:replaces ex:c1 ;
+    asmt:documentsAssessment ex:as-c5 .
+ex:as-c5 a asmt:ConformityAssessment ; asmt:appliedModule cldm:CB ; asmt:assessmentRequirement ex:tsi-locpas .
+
+ex:c3 a era:CertificationLevelDocument ; dct:type cldt:4 ;
+    rdfs:label "C3, quality management system approval, manufacturer M plant 1 (illustrative)"@en ;
+    dct:creator ex:nobo-1-role ; era:state state:inForce ;
+    asmt:documentsAssessment ex:as-c3 .
+ex:as-c3 a asmt:ConformityAssessment ; asmt:appliedModule cldm:CH1 ; asmt:assessmentRequirement ex:tsi-locpas .
+
+# --- the trackside CCS subsystem of line A: stages and parts, an assessment body's report, the final certificate
+ex:r1 a era:CertificationLevelDocument ;
+    rdfs:label "R1, assessment body's safety assessment report on the design of part 1, train protection (illustrative)"@en ;
+    dct:creator ex:asbo-1-role ; era:state state:inForce ;
+    asmt:documentsAssessment ex:as-r1 ;
+    vpa:checkedCompliance ex:chk-r1 .
+ex:as-r1 a asmt:SafetyAssessment ; asmt:assessmentRequirement ex:csm-ra .
+ex:chk-r1 a era:Compliance ; vpa:checkedRequirement ex:csm-ra ; vpa:withRestriction ex:lim-r1 .
+ex:lim-r1 a era:Restriction ;
+    rdfs:label "Design safe only with interlocking release 2.1 (illustrative)"@en .
+
+ex:i1 a era:CertificationLevelDocument ; dct:type cldt:8.6 ;
+    rdfs:label "I1, intermediate statement of verification: part 1, design stage (illustrative)"@en ;
+    dct:creator ex:nobo-1-role ; era:state state:inForce ;
+    asmt:documentsAssessment ex:as-i1 ;
+    asmt:reliesOn ex:r1 .                      # right: R1 covers the design of part 1
+ex:as-i1 a asmt:ConformityAssessment ; asmt:appliedModule cldm:SH1 ; asmt:assessmentRequirement ex:tsi-ccs .
+
+ex:i2 a era:CertificationLevelDocument ; dct:type cldt:8.6 ;
+    rdfs:label "I2, intermediate statement of verification: part 1, production stage (illustrative)"@en ;
+    dct:creator ex:nobo-1-role ; era:state state:inForce ;
+    asmt:documentsAssessment ex:as-i2 ;
+    asmt:reliesOn ex:r1 ;                      # wrong: R1 covers the design stage only
+    vpa:checkedCompliance ex:chk-i2 .
+ex:as-i2 a asmt:ConformityAssessment ; asmt:appliedModule cldm:SH1 ; asmt:assessmentRequirement ex:tsi-ccs .
+ex:chk-i2 a era:CABAssessmentCheck ; vpa:checkedRequirement ex:tsi-ccs ; vpa:withRestriction ex:lim-i2 .
+ex:lim-i2 a era:CABRestriction ;
+    rdfs:label "Balises of production batch 7 only (illustrative)"@en .
+
+ex:i3 a era:CertificationLevelDocument ; dct:type cldt:8.6 ;
+    rdfs:label "I3, intermediate statement of verification: part 1, every stage (illustrative)"@en ;
+    dct:creator ex:nobo-1-role ; era:state state:inForce ;
+    asmt:documentsAssessment ex:as-i3 ;
+    asmt:reliesOn ex:i1 , ex:i2 .
+ex:as-i3 a asmt:ConformityAssessment ; asmt:appliedModule cldm:SH1 ; asmt:assessmentRequirement ex:tsi-ccs .
+
+ex:c2 a era:CertificationLevelDocument ; dct:type cldt:6 ;
+    rdfs:label "C2, EC certificate of verification of the line A trackside CCS subsystem (illustrative)"@en ;
+    dct:creator ex:nobo-1-role ; era:state state:inForce ;
+    asmt:documentsAssessment ex:as-c2 ;
+    asmt:reliesOn ex:i3 ,
+        ex:r1 .                                # questionable: R1 covers one part at one stage
+ex:as-c2 a asmt:ConformityAssessment ; asmt:appliedModule cldm:SH1 ; asmt:assessmentRequirement ex:tsi-ccs .
+
+# The applicant's EC declaration of verification (2019/250, Annex II), "in accordance with" C2.
+# The applicant's own decision behind it is a first-party conformity assessment activity, and the
+# declaration a first-party attestation (ISO/IEC 17000:2020, 4.3 and 7.5): it documents that activity.
+ex:d1 a era:ECDeclaration ;
+    rdfs:label "D1, EC declaration of verification of the line A trackside CCS subsystem (illustrative)"@en ;
+    dct:creator ex:applicant-1-role ; era:state state:inForce ;
+    asmt:documentsAssessment ex:as-d1 ;
+    asmt:reliesOn ex:c2 .
+ex:as-d1 a asmt:ConformityAssessment ; asmt:appliedModule cldm:SH1 ; asmt:assessmentRequirement ex:tsi-ccs .
+
+# --- a vehicle type, as first authorised and after a change
+ex:c0 a era:CertificationLevelDocument ; dct:type cldt:1 ;
+    rdfs:label "C0, EC type examination certificate for the Regio-X type as first authorised (illustrative)"@en ;
+    dct:creator ex:nobo-1-role ; era:state state:inForce ;
+    asmt:documentsAssessment ex:as-c0 .
+ex:as-c0 a asmt:ConformityAssessment ; asmt:appliedModule cldm:SB ; asmt:assessmentRequirement ex:tsi-locpas .
+
+ex:c4 a era:CertificationLevelDocument ; dct:type cldt:1 ;
+    rdfs:label "C4, EC type examination certificate for the Regio-X brake control unit change (illustrative)"@en ;
+    dct:creator ex:nobo-1-role ; era:state state:inForce ;
+    asmt:documentsAssessment ex:as-c4 .
+ex:as-c4 a asmt:ConformityAssessment ; asmt:appliedModule cldm:SB ; asmt:assessmentRequirement ex:tsi-locpas .

@@ -1,0 +1,17 @@
+@prefix ex:    <https://example.org/oa/> .
+@prefix era:   <http://data.europa.eu/949/> .
+@prefix vpa:   <https://w3id.org/vpa#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+
+# What the ERA ontology v4.0.2 and VPA v1.2 allow today, without either pattern (ILLUSTRATIVE).
+# The material object of a case is a vpa:Scope (the range of vpa:concerns). ERA's only class for a
+# constituent is era:InteroperabilityConstituent, a vpa:Requirement: its scope note says it stands for
+# the TSI's definition of the constituent, not the physical component, but its skos:definition quotes
+# the Directive's definition of the equipment, and ERA has no class for the component. VPA makes
+# vpa:Requirement and vpa:Scope disjoint. Expected: inconsistent.
+
+ex:case-px200 a vpa:Case ;
+    rdfs:label "Case: conformity assessment of the pantograph constituent (illustrative)"@en ;
+    vpa:concerns ex:pantograph-constituent .
+ex:pantograph-constituent a era:InteroperabilityConstituent ;
+    rdfs:label "Pantograph PX-200, typed with ERA's only constituent class, against its scope note (illustrative)"@en .

@@ -1,0 +1,22 @@
+@prefix ex:    <https://example.org/oa/> .
+@prefix asmta: <http://data.europa.eu/dy6/def/asmt-a/> .
+@prefix stage: <http://data.europa.eu/dy6/id/concepts/verification-stages/> .
+
+# Pattern A on the illustrative scenario: each assessment names the entity it examines.
+# Stages sit on the assessment. A part of a subsystem is examined by naming the part.
+
+ex:as-c1 asmta:hasObjectOfAssessment ex:px200 .
+ex:as-c5 asmta:hasObjectOfAssessment ex:px200 .
+ex:as-c3 asmta:hasObjectOfAssessment ex:qms-plant-1 .
+
+ex:as-r1 asmta:hasObjectOfAssessment ex:ccs-line-a-protection ; asmta:atStage stage:design .
+ex:as-i1 asmta:hasObjectOfAssessment ex:ccs-line-a-protection ; asmta:atStage stage:design .
+ex:as-i2 asmta:hasObjectOfAssessment ex:ccs-line-a-protection ; asmta:atStage stage:production .
+ex:as-i3 asmta:hasObjectOfAssessment ex:ccs-line-a-protection .
+ex:as-c2 asmta:hasObjectOfAssessment ex:ccs-line-a .
+ex:as-d1 asmta:hasObjectOfAssessment ex:ccs-line-a .
+
+# The type as first authorised, then a change: the type and the changed part are both named, and
+# nothing says which is which, nor that C4 covers less of the type than C0.
+ex:as-c0 asmta:hasObjectOfAssessment ex:vt-regio-x .
+ex:as-c4 asmta:hasObjectOfAssessment ex:vt-regio-x , ex:bcu-2 .
