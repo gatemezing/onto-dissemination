@@ -6,7 +6,7 @@ with HermiT, materialises the inferred class and property assertions, then answe
 questions in SPARQL over the asserted and inferred triples (Jena ARQ, through ROBOT query) and runs
 the SHACL shapes (pyshacl). Every check has an expected answer; the run fails if one differs.
 Results go to tests/results.md. The competency questions are numbered as in the README, section 1;
-CQ6 and CQ8 have no pattern A check (pattern A has no object node to classify or identify), and
+CQ6 and CQ8 have no pattern A check (pattern A has no scope node to classify or identify), and
 CQ13 and CQ17 none at all (neither pattern has the term they need).
 
 rdflib is not used for the competency questions: rdflib 6.2 evaluates a FILTER NOT EXISTS nested in
@@ -19,6 +19,8 @@ Cases:
   current-type ERA + VPA + the example entities: is a vehicle type with no assessment a vpa:Scope?
   pattern-a    ERA + VPA + common + pattern A + the scenario
   pattern-b    ERA + VPA + common + pattern B + the scenario
+  pattern-b-vc pattern B + two of its documents issued as W3C verifiable credentials
+  rejected-vc  the same + the alignment the proposal rejects (assessmentScope under cred:credentialSubject)
   profile      OWL 2 DL profile of each pattern with its example
 
 Needs: python3 with rdflib and pyshacl; Java 17+; ROBOT (env ROBOT_JAR, default ~/robot/robot.jar).
@@ -63,6 +65,7 @@ PREFIX vpa: <https://w3id.org/vpa#>
 PREFIX owl: <http://www.w3.org/2002/07/owl#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX cred: <https://www.w3.org/2018/credentials#>
 """
 
 
@@ -227,7 +230,7 @@ def main() -> int:
         ok, files_a, s, _ = materialise("pattern-a", common + [P / "pattern-a-role.ttl"] + scenario + [E / "pattern-a.ttl"], tmp, rep)
         rep.check("consistent with the ERA ontology and VPA", True, ok, f"{s:.1f} s")
         q = Queries(files_a, tmp, "pattern-a")
-        cq3 = q.add("SELECT ?x WHERE { ?x a asmta:ObjectOfAssessment }")
+        cq3 = q.add("SELECT ?x WHERE { ?x a asmta:AssessedEntity }")
         cq1 = q.add("SELECT ?doc ?o WHERE { ?doc asmta:coversObject ?o }")
         cq2 = q.add("SELECT DISTINCT ?doc WHERE { ex:r1 asmta:coversObject ?o . ?doc asmta:coversObject ?o FILTER(?doc != ex:r1) }")
         cq2s = q.add("""SELECT DISTINCT ?doc WHERE { ex:r1 asmta:coversObject ?o . ?doc asmta:coversObject ?o FILTER(?doc != ex:r1)
@@ -239,7 +242,7 @@ def main() -> int:
   ?a asmta:hasObjectOfAssessment ex:ccs-line-a-protection OPTIONAL { ?a asmta:atStage ?stage } }""")
         cq5 = q.add("SELECT DISTINCT ?doc WHERE { ex:c2 asmta:coversObject ?w . ?doc asmta:coversObject ?p . ?p asmt:partOf ?w }")
         cq7 = q.add("SELECT ?o WHERE { ex:c4 asmta:coversObject ?o }")
-        still = q.add("SELECT ?vt WHERE { ?vt a vpa:Scope FILTER NOT EXISTS { ?vt a asmta:ObjectOfAssessment } }")
+        still = q.add("SELECT ?vt WHERE { ?vt a vpa:Scope FILTER NOT EXISTS { ?vt a asmta:AssessedEntity } }")
         sh_naive = q.add(shape_select("SameObjectANaive"))
         sh_full = q.add(shape_select("SameObjectAFull"))
         a9 = q.add("""SELECT DISTINCT ?doc WHERE { { ?doc asmta:coversObject ex:ccs-line-a }
@@ -309,96 +312,96 @@ def main() -> int:
         jena_a = {"SameObjectANaive": q[sh_naive], "SameObjectAFull": q[sh_full]}
 
         # ------------------------------------------------------------ pattern B
-        rep.section("Pattern B: the object of assessment as a reified, delimited entity")
+        rep.section("Pattern B: the assessment scope, a reified, delimited entity")
         ok, files_b, s, _ = materialise("pattern-b", common + [P / "pattern-b-reified.ttl"] + scenario + [E / "pattern-b.ttl"], tmp, rep)
         rep.check("consistent with the ERA ontology and VPA", True, ok, f"{s:.1f} s")
         q = Queries(files_b, tmp, "pattern-b")
-        scopes = q.add("SELECT ?o WHERE { ?o a asmtb:ObjectOfAssessment , vpa:Scope }")
+        scopes = q.add("SELECT ?o WHERE { ?o a asmtb:AssessmentScope , vpa:Scope }")
         docscope = q.add("SELECT ?doc ?o WHERE { ?doc vpa:documentScope ?o }")
         cq3 = q.add("SELECT ?x WHERE { ?x a asmtb:AssessedEntity }")
-        cq1 = q.add("SELECT ?doc ?o WHERE { ?doc asmtb:objectOfAssessment ?o }")
-        cq2 = q.add("SELECT ?doc WHERE { ex:r1 asmtb:objectOfAssessment ?o . ?doc asmtb:objectOfAssessment ?o FILTER(?doc != ex:r1) }")
-        cq4 = q.add("""SELECT ?doc ?stage WHERE { ?doc asmtb:objectOfAssessment ?o .
+        cq1 = q.add("SELECT ?doc ?o WHERE { ?doc asmtb:assessmentScope ?o }")
+        cq2 = q.add("SELECT ?doc WHERE { ex:r1 asmtb:assessmentScope ?o . ?doc asmtb:assessmentScope ?o FILTER(?doc != ex:r1) }")
+        cq4 = q.add("""SELECT ?doc ?stage WHERE { ?doc asmtb:assessmentScope ?o .
   ?o asmtb:includesPart ex:ccs-line-a-protection OPTIONAL { ?o asmtb:atStage ?stage } }""")
-        cq5 = q.add("SELECT DISTINCT ?doc WHERE { ex:c2 asmtb:objectOfAssessment ?top . ?doc asmtb:objectOfAssessment ?o . ?o asmtb:partOfObject ?top }")
-        cq6s = q.add("SELECT ?o WHERE { ?o a asmtb:StagedObjectOfAssessment }")
-        cq6p = q.add("SELECT ?o WHERE { ?o a asmtb:PartialObjectOfAssessment }")
-        cq7 = q.add("SELECT ?p WHERE { ex:c4 asmtb:objectOfAssessment ?o . ?o asmtb:isAbout ex:vt-regio-x ; asmtb:changedPart ?p }")
+        cq5 = q.add("SELECT DISTINCT ?doc WHERE { ex:c2 asmtb:assessmentScope ?top . ?doc asmtb:assessmentScope ?o . ?o asmtb:partOfScope ?top }")
+        cq6s = q.add("SELECT ?o WHERE { ?o a asmtb:StageLimitedScope }")
+        cq6p = q.add("SELECT ?o WHERE { ?o a asmtb:PartLimitedScope }")
+        cq7 = q.add("SELECT ?p WHERE { ex:c4 asmtb:assessmentScope ?o . ?o asmtb:isAbout ex:vt-regio-x ; asmtb:changedPart ?p }")
         sh_b = q.add(shape_select("SameObjectB"))
-        b8 = q.add("SELECT ?o ?id WHERE { ?o a asmtb:ObjectOfAssessment ; dct:identifier ?id }")
-        b9 = q.add("""SELECT DISTINCT ?doc WHERE { { ?doc asmtb:objectOfAssessment/asmtb:covers ex:ccs-line-a }
-  UNION { ?doc asmtb:objectOfAssessment/asmtb:covers ?p . ?p asmt:partOf ex:ccs-line-a } }""")
-        b10 = q.add("SELECT ?doc ?p WHERE { ?doc asmtb:objectOfAssessment/asmtb:isAbout ?p . ?p asmt:specifiedBy ex:tsi-pantograph }")
-        b11 = q.add("""SELECT ?doc ?replaced WHERE { ex:c1 asmtb:objectOfAssessment ?o . ?doc asmtb:objectOfAssessment ?o
+        b8 = q.add("SELECT ?o ?id WHERE { ?o a asmtb:AssessmentScope ; dct:identifier ?id }")
+        b9 = q.add("""SELECT DISTINCT ?doc WHERE { { ?doc asmtb:assessmentScope/asmtb:covers ex:ccs-line-a }
+  UNION { ?doc asmtb:assessmentScope/asmtb:covers ?p . ?p asmt:partOf ex:ccs-line-a } }""")
+        b10 = q.add("SELECT ?doc ?p WHERE { ?doc asmtb:assessmentScope/asmtb:isAbout ?p . ?p asmt:specifiedBy ex:tsi-pantograph }")
+        b11 = q.add("""SELECT ?doc ?replaced WHERE { ex:c1 asmtb:assessmentScope ?o . ?doc asmtb:assessmentScope ?o
   OPTIONAL { ?doc dct:replaces ?replaced } }""")
-        b12 = q.add("SELECT ?doc WHERE { ex:c1 asmtb:objectOfAssessment ?o . ?doc asmtb:objectOfAssessment ?o ; era:state state:inForce }")
+        b12 = q.add("SELECT ?doc WHERE { ex:c1 asmtb:assessmentScope ?o . ?doc asmtb:assessmentScope ?o ; era:state state:inForce }")
         b14 = q.add("SELECT ?p WHERE { ?p asmt:partOf ex:ccs-line-a FILTER NOT EXISTS { ?o asmtb:covers ?p } }")
         b15 = q.add("""SELECT ?s WHERE { ?s skos:inScheme stage:VerificationStages
   FILTER NOT EXISTS { ?o asmtb:includesPart ex:ccs-line-a-protection ; asmtb:atStage ?s } }""")
-        b16 = q.add("""SELECT ?doc ?kind WHERE { ?doc asmtb:objectOfAssessment ?o . ?o asmtb:isAbout ex:vt-regio-x
+        b16 = q.add("""SELECT ?doc ?kind WHERE { ?doc asmtb:assessmentScope ?o . ?o asmtb:isAbout ex:vt-regio-x
   BIND(IF(EXISTS { ?o asmtb:changedPart ?c }, "change", IF(EXISTS { ?o asmtb:includesPart ?p }, "part", "whole")) AS ?kind) }""")
         b18 = q.add("""SELECT DISTINCT ?doc WHERE { ?doc asmt:reliesOn ?other
-  FILTER NOT EXISTS { ?doc asmtb:objectOfAssessment ?o .
-    { ?other asmtb:objectOfAssessment ?o } UNION { ?other asmtb:objectOfAssessment/asmtb:partOfObject ?o } } }""")
-        b19 = q.add("""SELECT ?decl ?doc WHERE { ?decl a era:ECDeclaration ; asmt:reliesOn ?doc ; asmtb:objectOfAssessment ?o .
-  ?doc asmtb:objectOfAssessment ?o }""")
+  FILTER NOT EXISTS { ?doc asmtb:assessmentScope ?o .
+    { ?other asmtb:assessmentScope ?o } UNION { ?other asmtb:assessmentScope/asmtb:partOfScope ?o } } }""")
+        b19 = q.add("""SELECT ?decl ?doc WHERE { ?decl a era:ECDeclaration ; asmt:reliesOn ?doc ; asmtb:assessmentScope ?o .
+  ?doc asmtb:assessmentScope ?o }""")
         b20 = q.add("SELECT DISTINCT ?o WHERE { ?a asmt:assessmentRequirement ex:tsi-ccs ; asmtb:assesses ?o }")
-        b21 = q.add("""SELECT ?doc ?role WHERE { ex:c2 asmtb:objectOfAssessment ?o . ?doc asmtb:objectOfAssessment ?o ;
+        b21 = q.add("""SELECT ?doc ?role WHERE { ex:c2 asmtb:assessmentScope ?o . ?doc asmtb:assessmentScope ?o ;
   dct:creator/era:hasOrganisationRole ?role }""")
-        restrictions_b = """SELECT DISTINCT ?r WHERE { ex:%s asmtb:objectOfAssessment ?o .
-  { ?doc asmtb:objectOfAssessment ?o } UNION { ?doc asmtb:objectOfAssessment/asmtb:partOfObject ?o }
+        restrictions_b = """SELECT DISTINCT ?r WHERE { ex:%s asmtb:assessmentScope ?o .
+  { ?doc asmtb:assessmentScope ?o } UNION { ?doc asmtb:assessmentScope/asmtb:partOfScope ?o }
   ?doc vpa:checkedCompliance/vpa:withRestriction ?r }"""
         b22w = q.add(restrictions_b % "c2")
         b22s = q.add(restrictions_b % "i1")
         q.run()
-        rep.check("objects of assessment are vpa:Scope",
-                  {"ex:oa-c0", "ex:oa-c1", "ex:oa-c3", "ex:oa-c4", "ex:oa-ccs", "ex:oa-protection", "ex:oa-protection-design",
-                   "ex:oa-protection-production"}, q[scopes])
-        rep.check("each document's object of assessment is its vpa:documentScope",
-                  {"ex:c1 ex:oa-c1", "ex:c5 ex:oa-c1", "ex:c3 ex:oa-c3", "ex:r1 ex:oa-protection-design",
-                   "ex:i1 ex:oa-protection-design", "ex:i2 ex:oa-protection-production", "ex:i3 ex:oa-protection",
-                   "ex:c2 ex:oa-ccs", "ex:d1 ex:oa-ccs", "ex:c0 ex:oa-c0", "ex:c4 ex:oa-c4"},
+        rep.check("assessment scopes are vpa:Scope",
+                  {"ex:scope-c0", "ex:scope-c1", "ex:scope-c3", "ex:scope-c4", "ex:scope-ccs", "ex:scope-protection", "ex:scope-protection-design",
+                   "ex:scope-protection-production"}, q[scopes])
+        rep.check("each document's assessment scope is its vpa:documentScope",
+                  {"ex:c1 ex:scope-c1", "ex:c5 ex:scope-c1", "ex:c3 ex:scope-c3", "ex:r1 ex:scope-protection-design",
+                   "ex:i1 ex:scope-protection-design", "ex:i2 ex:scope-protection-production", "ex:i3 ex:scope-protection",
+                   "ex:c2 ex:scope-ccs", "ex:d1 ex:scope-ccs", "ex:c0 ex:scope-c0", "ex:c4 ex:scope-c4"},
                   q[docscope], "through rdfs:subPropertyOf, so VPA's own queries find it")
         rep.check("CQ3: entities inferred to be an assessed entity",
                   {"ex:px200", "ex:qms-plant-1", "ex:ccs-line-a", "ex:ccs-line-a-protection", "ex:vt-regio-x", "ex:bcu-2"},
                   q[cq3], "the same answer as pattern A's role: Regio-Y and part 3 are not")
-        rep.check("CQ1: each document's object of assessment, inferred through the property chain (R1's asserted)",
-                  {"ex:c1 ex:oa-c1", "ex:c5 ex:oa-c1", "ex:c3 ex:oa-c3", "ex:r1 ex:oa-protection-design",
-                   "ex:i1 ex:oa-protection-design", "ex:i2 ex:oa-protection-production", "ex:i3 ex:oa-protection",
-                   "ex:c2 ex:oa-ccs", "ex:d1 ex:oa-ccs", "ex:c0 ex:oa-c0", "ex:c4 ex:oa-c4"}, q[cq1])
+        rep.check("CQ1: each document's assessment scope, inferred through the property chain (R1's asserted)",
+                  {"ex:c1 ex:scope-c1", "ex:c5 ex:scope-c1", "ex:c3 ex:scope-c3", "ex:r1 ex:scope-protection-design",
+                   "ex:i1 ex:scope-protection-design", "ex:i2 ex:scope-protection-production", "ex:i3 ex:scope-protection",
+                   "ex:c2 ex:scope-ccs", "ex:d1 ex:scope-ccs", "ex:c0 ex:scope-c0", "ex:c4 ex:scope-c4"}, q[cq1])
         rep.check("CQ2: documents with the same object of assessment as R1", {"ex:i1"}, q[cq2], "one join on the identifier")
         rep.check("CQ4: the stages of part 1 each document covers",
                   {"ex:r1 stage:design", "ex:i1 stage:design", "ex:i2 stage:production", "ex:i3 -"}, q[cq4])
-        rep.check("CQ5: documents whose object is part of C2's, through the transitive property",
-                  {"ex:r1", "ex:i1", "ex:i2", "ex:i3"}, q[cq5], "the closure of partOfObject is inferred: no property path")
-        rep.check("CQ6: objects classified as limited to stages",
-                  {"ex:oa-protection-design", "ex:oa-protection-production"}, q[cq6s])
-        rep.check("CQ6: objects classified as limited to parts",
-                  {"ex:oa-protection", "ex:oa-protection-design", "ex:oa-protection-production", "ex:oa-c4"}, q[cq6p],
-                  "OA-C4 through asmtb:changedPart, a sub-property of asmtb:includesPart")
+        rep.check("CQ5: documents whose scope is part of C2's, through the transitive property",
+                  {"ex:r1", "ex:i1", "ex:i2", "ex:i3"}, q[cq5], "the closure of partOfScope is inferred: no property path")
+        rep.check("CQ6: scopes classified as limited to stages",
+                  {"ex:scope-protection-design", "ex:scope-protection-production"}, q[cq6s])
+        rep.check("CQ6: scopes classified as limited to parts",
+                  {"ex:scope-protection", "ex:scope-protection-design", "ex:scope-protection-production", "ex:scope-c4"}, q[cq6p],
+                  "scope-c4 through asmtb:changedPart, a sub-property of asmtb:includesPart")
         rep.check("CQ7: the part a change concerns", {"ex:bcu-2"}, q[cq7])
-        rep.check("CQ8: the identification of each object of assessment",
-                  {"ex:oa-c1 Type PX-200, version 3, drawing PX200-000-03", "ex:oa-ccs Line A, km 12.300 to km 48.750"}, q[b8],
-                  "dct:identifier on the object, next to its dct:description")
+        rep.check("CQ8: the identification of each assessment scope",
+                  {"ex:scope-c1 Type PX-200, version 3, drawing PX200-000-03", "ex:scope-ccs Line A, km 12.300 to km 48.750"}, q[b8],
+                  "dct:identifier on the scope, next to its dct:description")
         rep.check("CQ9: documents on the line A subsystem, as a whole or through a part",
                   {"ex:c2", "ex:d1", "ex:r1", "ex:i1", "ex:i2", "ex:i3"}, q[b9], "through asmtb:covers")
         rep.check("CQ10: products certified as the TSI's pantograph", {"ex:c1 ex:px200", "ex:c5 ex:px200"}, q[b10])
         rep.check("CQ11: documents on C1's object, and the document each replaces", {"ex:c1 -", "ex:c5 ex:c1"}, q[b11],
-                  "the renewal shares the object's IRI")
+                  "the renewal shares the scope's IRI")
         rep.check("CQ12: documents in force on C1's object", {"ex:c5"}, q[b12])
         rep.check("CQ14: parts of the line A subsystem not assessed on their own", {"ex:ccs-line-a-radio"}, q[b14])
         rep.check("CQ15: stages of part 1 with no document limited to them", {"stage:final-testing"}, q[b15])
         rep.check("CQ16: documents on the Regio-X type, whole or change", {"ex:c0 whole", "ex:c4 change"}, q[b16])
         rep.check("CQ18: documents relying on one whose object is neither theirs nor a part of it", {"ex:i2"}, q[b18],
-                  "I2's object (production) is not R1's (design), nor part of it")
+                  "I2's scope (production) is not R1's (design), nor part of it")
         rep.check("CQ19: EC declarations and the documents they rely on with the same object", {"ex:d1 ex:c2"}, q[b19])
         rep.check("CQ20: objects assessed against the TSI CCS",
-                  {"ex:oa-ccs", "ex:oa-protection", "ex:oa-protection-design", "ex:oa-protection-production"}, q[b20],
+                  {"ex:scope-ccs", "ex:scope-protection", "ex:scope-protection-design", "ex:scope-protection-production"}, q[b20],
                   "each with its parts and stages")
         rep.check("CQ21: who issued each document on C2's object, in which role", {"ex:c2 role:NOBO", "ex:d1 role:Applicant"},
                   q[b21], "third party and first party")
         rep.check("CQ22: conditions of use relevant to C2's object, from its documents and its parts'",
-                  {"ex:lim-r1", "ex:lim-i2"}, q[b22w], "through the transitive partOfObject")
+                  {"ex:lim-r1", "ex:lim-i2"}, q[b22w], "through the transitive partOfScope")
         rep.check("CQ22: conditions of use relevant to I1's object, the design of part 1", {"ex:lim-r1"}, q[b22s],
                   "R1's design condition only")
         shapes_b = run_shapes(files_b)
@@ -418,11 +421,52 @@ def main() -> int:
             rep.check(label, expected, got, note)
             rep.check(f"{label}, in Jena", expected, jena)
 
+        # ------------------------------------------------------------ W3C Verifiable Credentials
+        rep.section("W3C Verifiable Credentials on pattern B",
+                    "Two documents issued as verifiable credentials whose subject is the assessment scope "
+                    "(examples/pattern-b-vc.ttl), with no axiom between pattern B and the credentials vocabulary. Then the "
+                    "alignment the proposal rejects, asmtb:assessmentScope as a sub-property of cred:credentialSubject.")
+        vc_files = common + [P / "pattern-b-reified.ttl"] + scenario + [E / "pattern-b.ttl", E / "pattern-b-vc.ttl"]
+        ok, files_vc, s, _ = materialise("pattern-b-vc", vc_files, tmp, rep)
+        rep.check("consistent with the ERA ontology, VPA and pattern B", True, ok, f"{s:.1f} s")
+        q = Queries(files_vc, tmp, "pattern-b-vc")
+        vc_subject = q.add("""SELECT ?vc ?doc ?s WHERE { ?vc cred:credentialSubject ?s ; dct:isFormatOf ?doc .
+  ?doc asmtb:assessmentScope ?s }""")
+        vc_claims = q.add("""SELECT ?vc ?entity ?part ?stage WHERE { ?vc cred:credentialSubject ?s . ?s asmtb:isAbout ?entity
+  OPTIONAL { ?s asmtb:includesPart ?part } OPTIONAL { ?s asmtb:atStage ?stage } }""")
+        vc_evidence = q.add("SELECT ?e WHERE { ?e a cred:CredentialEvidence }")
+        vc_docs = "SELECT ?d WHERE { ?d a cred:VerifiableCredential , vpa:EvidenceDocument }"
+        vc_none = q.add(vc_docs)
+        q.run()
+        rep.check("each credential's subject is the assessment scope of the document it is a format of",
+                  {"ex:vc-i1 ex:i1 ex:scope-protection-design", "ex:vc-d1 ex:d1 ex:scope-ccs"}, q[vc_subject])
+        rep.check("what each credential's subject delimits: entity, part, stage",
+                  {"ex:vc-i1 ex:ccs-line-a ex:ccs-line-a-protection stage:design", "ex:vc-d1 ex:ccs-line-a - -"}, q[vc_claims],
+                  "I1's claims are about the design of part 1, not the whole subsystem")
+        rep.check("documents given as evidence, inferred to be cred:CredentialEvidence", {"ex:r1", "ex:c2"}, q[vc_evidence],
+                  "from the range of cred:evidence; harmless")
+        rep.check("ERADIS documents inferred to be verifiable credentials", set(), q[vc_none])
+        rejected = tmp / "rejected-vc-alignment.ttl"
+        rejected.write_text("@prefix asmtb: <http://data.europa.eu/dy6/def/asmt-b/> .\n"
+                            "@prefix cred: <https://www.w3.org/2018/credentials#> .\n"
+                            "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n"
+                            "asmtb:assessmentScope rdfs:subPropertyOf cred:credentialSubject .\n", encoding="utf-8")
+        ok, files_rej, s, _ = materialise("rejected-vc", vc_files + [rejected], tmp, rep)
+        rep.check("with the rejected alignment: consistent", True, ok, f"{s:.1f} s")
+        q = Queries(files_rej, tmp, "rejected-vc")
+        rej_docs = q.add(vc_docs)
+        q.run()
+        rep.check("with the rejected alignment: ERADIS documents inferred to be verifiable credentials",
+                  {"ex:c0", "ex:c1", "ex:c2", "ex:c3", "ex:c4", "ex:c5", "ex:d1", "ex:i1", "ex:i2", "ex:i3", "ex:r1"}, q[rej_docs],
+                  "all of them, through the domain of cred:credentialSubject: an overcommitment, not an inconsistency")
+
         # ------------------------------------------------------------ OWL 2 DL profile
         rep.section("OWL 2 DL profile", "Each pattern with the shared terms and its example, merged into one file, without the "
                     "ERA ontology and VPA, whose merge has 3,753 violations of its own (3,696 undeclared annotation properties).")
         for name, files in (("pattern A", [P / "common.ttl", P / "pattern-a-role.ttl"] + scenario + [E / "pattern-a.ttl"]),
-                            ("pattern B", [P / "common.ttl", P / "pattern-b-reified.ttl"] + scenario + [E / "pattern-b.ttl"])):
+                            ("pattern B", [P / "common.ttl", P / "pattern-b-reified.ttl"] + scenario + [E / "pattern-b.ttl"]),
+                            ("pattern B with the credentials", [P / "common.ttl", P / "pattern-b-reified.ttl"] + scenario
+                             + [E / "pattern-b.ttl", E / "pattern-b-vc.ttl"])):
             merged = tmp / "profile-input.ttl"
             g = rdflib.Graph()
             for f in files:

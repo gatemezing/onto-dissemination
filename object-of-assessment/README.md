@@ -9,10 +9,12 @@ A proposal, 23 December 2026. It finds what the railway legislation means by "ob
 - **The ERA ontology has no term for it.** ERADIS-KG keeps it as text: `dct:description` on each of the 43,645 current certificates, and ERA's UAT shape already calls that text the "Object of Assessment".
 - **Nor does it have a class for a constituent as a product.** Its only constituent class is the TSI's specification of one, a `vpa:Requirement`. A product typed with it can't be the material object of a case: HermiT finds the merge with VPA inconsistent (Fig. 1).
 - **Pattern A** treats the object of assessment as a role an existing entity plays; the reasoner infers it.
-- **Pattern B** makes it an entity of its own, a `vpa:Scope` that says what was examined: which entity, which parts, which stages, which change.
-- **Both are consistent** with the ERA ontology and VPA and are in OWL 2 DL. All 59 checks of `tests/run_reasoning.py` pass.
+- **Pattern B** makes it an entity of its own, an assessment scope (`asmtb:AssessmentScope`). It is a `vpa:Scope` that says what was examined: which entity, which parts, which stages, which change.
+- **Named generically, not "object".** In ISO's vocabulary the object is the entity, so pattern B's class is named after what it is, the delimitation: the assessment scope. The legal name stays as an alternative label (section 6.1). Pattern A's role class is `asmta:AssessedEntity`.
+- **W3C Verifiable Credentials: reused for exchange, not in the ontology.** If ERA issues a certificate or declaration as a verifiable credential, its subject is the assessment scope, so its claims cover what was assessed and no more. Making `asmtb:assessmentScope` a sub-property of `cred:credentialSubject` would make every ERADIS document a verifiable credential; the tests show it (section 6.2).
+- **Both are consistent** with the ERA ontology and VPA and are in OWL 2 DL. All 67 checks of `tests/run_reasoning.py` pass.
 - **22 competency questions:** pattern B answers 20, and the other two each need one more term. Pattern A answers 12 fully and 2 in part. It answers the other 8 wrongly or not at all, because a stage, a part or a change has no node to hang on.
-- **Recommendation: pattern B.** It is what the templates describe, a uniquely identified object, and it plugs into VPA through `vpa:Scope` and `vpa:documentScope`. It answers "do these documents cover the same object of assessment?" with one join, where pattern A needs four nested negations. It keeps pattern A's role as an inferred class. On eleven weighted criteria it scores 85 out of 100 against pattern A's 50 (section 7.1).
+- **Recommendation: pattern B.** It is what the templates describe, a uniquely identified delimitation of what was assessed, and it plugs into VPA through `vpa:Scope` and `vpa:documentScope`. It answers "do these documents cover the same object of assessment?" with one join, where pattern A needs four nested negations. It keeps pattern A's role as an inferred class. On eleven weighted criteria it scores 85 out of 100 against pattern A's 50 (section 7.1).
 
 ## Contents
 
@@ -20,8 +22,8 @@ A proposal, 23 December 2026. It finds what the railway legislation means by "ob
 |---|---|
 | `patterns/common.ttl` | Terms both patterns use: the assessment, its link to the document, the assessed things, the stages of verification |
 | `patterns/pattern-a-role.ttl` | Pattern A, the role |
-| `patterns/pattern-b-reified.ttl` | Pattern B, the reified object |
-| `examples/` | One illustrative scenario (entities, documents) and how each pattern records it; `current-model.ttl` is today's model |
+| `patterns/pattern-b-reified.ttl` | Pattern B, the assessment scope (reified) |
+| `examples/` | One illustrative scenario (entities, documents) and how each pattern records it; `current-model.ttl` is today's model; `pattern-b-vc.ttl` issues two of the documents as W3C verifiable credentials |
 | `tests/run_reasoning.py` | Merges each case with the ERA ontology and VPA, reasons with HermiT, answers the competency questions with Jena, runs the SHACL shapes, checks the OWL 2 DL profile |
 | `tests/shapes.ttl` | The "same object of assessment" rule of ERA 1209/186, as SHACL-SPARQL for each pattern |
 | `tests/results.md` | The last run's results, written by the script |
@@ -32,7 +34,7 @@ A proposal, 23 December 2026. It finds what the railway legislation means by "ob
 
 - **NeOn methodology:**
   - reuse of non-ontological resources: the legal templates and their footnotes;
-  - reuse of ontologies: the ERA ontology, VPA and PROV-O;
+  - reuse of ontologies: the ERA ontology, VPA and PROV-O, and for exchange the W3C credentials vocabulary;
   - reuse of ontology design patterns.
 - **eXtreme Design:** the competency questions below drive the content, and each pattern is tested against them.
 - **Content patterns from ontologydesignpatterns.org:**
@@ -52,11 +54,11 @@ CQ1 to CQ7 come from the legal texts. CQ8 to CQ22 add:
 - the fields ERADIS-KG records (issuer, state, replaced document, conditions of use);
 - ISO/IEC 17000:2020.
 
-The A and B columns say how each pattern answers, in the scenario of `examples/`. Every answer is a check in `tests/run_reasoning.py`, except where a pattern has nothing to query: CQ6 and CQ8 in pattern A, and CQ13 and CQ17 in both.
+The A and B columns say how each pattern answers, in the scenario of `examples/`. Every answer is a check in `tests/run_reasoning.py`, except where a pattern has nothing to query: CQ6 and CQ8 in pattern A, and CQ13 and CQ17 in both. The questions keep the legal term, "object of assessment"; pattern B answers them with its assessment scope.
 
 | | Question | Where it comes from | A | B |
 |---|---|---|---|---|
-| | **The object** | | | |
+| | **The object of assessment** | | | |
 | CQ1 | What object of assessment does a certificate, statement or report cover? | 2019/250, Annexes IV and V | yes | yes |
 | CQ2 | Which documents cover the same object of assessment as a given assessment body's report? | ERA 1209/186, Table 2, (4) and (e) | only with four nested negations | yes, one join |
 | CQ3 | Which entities are, or have been, an object of assessment? | ISO/IEC 17000:2020, 4.2 | yes | yes |
@@ -70,7 +72,7 @@ The A and B columns say how each pattern answers, in the scenario of `examples/`
 | | **Parts, stages and changes** | | | |
 | CQ4 | Which stages of verification does a document cover? | 2016/797, Annex IV, 2.2.3 | yes | yes |
 | CQ5 | Which documents' objects are part of a certificate's object? | 2016/797, Annex IV, 2.3.2: the notified body takes the intermediate statements into account | yes | yes |
-| CQ6 | Which objects are limited to some stages, or to some parts? | 2016/797, Annex IV, 2.2.1 | no: no object to classify | yes |
+| CQ6 | Which objects are limited to some stages, or to some parts? | 2016/797, Annex IV, 2.2.1 | no: no node to classify | yes |
 | CQ7 | For a change, which part was changed? | 2016/797, Annex IV, 2.3.3 | ambiguous | yes |
 | CQ14 | Which parts of a subsystem have not been assessed on their own? | 2016/797, Article 15(7) and Annex IV, 2.2.1 | yes | yes |
 | CQ15 | Which stages of verification of a part have no document limited to them? | 2016/797, Article 15(6) and Annex IV, 2.2.3 | yes | yes |
@@ -110,20 +112,20 @@ ISO/IEC 17000:2020 (second edition) names the two halves of the legal field sepa
 | Clause | Term and definition | In the proposal |
 |---|---|---|
 | 4.1 | **conformity assessment:** "demonstration that specified requirements (5.1) are fulfilled". Note 4: it "does not include a definition of 'conformity'", nor does it address compliance. | `asmt:Assessment` now follows it. Directive 2016/797, Art. 2(41) lists the kinds of object in its own definition, which `asmt:ConformityAssessment` keeps; ISO moves that list to 4.2. |
-| 4.2 | **object of conformity assessment, object:** "entity to which specified requirements (5.1) apply". Example: "Product, process, service, system, installation, project, data, design, material, claim, person, body or organization, or any combination thereof." | Pattern A's role `asmta:ObjectOfAssessment`; pattern B's `asmtb:isAbout` and its inferred `asmtb:AssessedEntity`. The breadth of the example is why neither puts a range on the property: a trackside project, a design or a quality management system can each be the object. |
+| 4.2 | **object of conformity assessment, object:** "entity to which specified requirements (5.1) apply". Example: "Product, process, service, system, installation, project, data, design, material, claim, person, body or organization, or any combination thereof." | Pattern A's role `asmta:AssessedEntity`; pattern B's `asmtb:isAbout` and its inferred `asmtb:AssessedEntity`. The breadth of the example is why neither puts a range on the property: a trackside project, a design or a quality management system can each be the object. |
 | 4.3, 4.5 | **first-party** activity: performed by the one "that provides or that is the object"; **third-party:** by one "independent of the provider of the object … and has no user interest in the object". | The applicant's EC declaration is first-party, the notified body's and assessment body's documents third-party (CQ21). |
 | 5.1 | **specified requirement:** "need or expectation that is stated". | `asmt:assessmentRequirement`, `vpa:Requirement`. |
 | 6.4 | **audit**, Note 2: "Examples of objects for an audit are management systems, processes, products and services." | `asmt:QualityManagementSystem` as an object (modules CD, CH1 and others). |
 | 6.6 | **verification:** "confirmation of truthfulness through the provision of objective evidence that specified requirements (5.1) have been fulfilled", applied to claims. | Not the Directive's "EC verification" of a subsystem (Art. 15), which is a whole conformity assessment procedure. The two senses are easy to confuse. |
 | 7.3 | **attestation:** "issue of a statement, based on a decision (7.2), that fulfilment of specified requirements (5.1) has been demonstrated". Note 1: the statement is "referred to in this document as a 'statement of conformity'". | Certificates and declarations, each a `vpa:EvidenceDocument`. |
-| 7.4 | **scope of attestation:** "range or characteristics of objects of conformity assessment (4.2) covered by attestation (7.3)". | Pattern B's delimitation: `asmtb:includesPart`, `asmtb:changedPart`, `asmtb:atStage`. Pattern A has no place for it. |
+| 7.4 | **scope of attestation:** "range or characteristics of objects of conformity assessment (4.2) covered by attestation (7.3)". | Pattern B's `asmtb:AssessmentScope`, the delimitation: `asmtb:includesPart`, `asmtb:changedPart`, `asmtb:atStage`. Its name follows this term (section 6.1). Pattern A has no place for it. |
 | 7.5, 7.6 | **declaration:** "first-party attestation"; **certification:** "third-party attestation … related to an object of conformity assessment". | `era:ECDeclaration`; `era:CertificationLevelDocument`. |
-| 8.2, 8.3 | **suspension:** "temporary restriction of the statement of conformity by the body that issued the statement, for all or part of the specified scope of attestation (7.4)"; **withdrawal:** "revocation of the statement of conformity by the body that issued the statement". | ERADIS records suspension and withdrawal on the whole document (`era:state`). A partial suspension needs an addressable part of the object (CQ13). |
+| 8.2, 8.3 | **suspension:** "temporary restriction of the statement of conformity by the body that issued the statement, for all or part of the specified scope of attestation (7.4)"; **withdrawal:** "revocation of the statement of conformity by the body that issued the statement". | ERADIS records suspension and withdrawal on the whole document (`era:state`). A partial suspension needs an addressable part of the scope (CQ13). |
 
 What changes in the proposal:
-- **Pattern B is ISO's object plus ISO's scope of attestation, under the legal name.** `asmtb:ObjectOfAssessment` keeps the name of the legal field, which is what ERADIS and ERA's shapes show users. Its scope note now says it is not ISO's 4.2: a mapping to ISO goes through `asmtb:isAbout`, never `owl:equivalentClass`.
+- **Pattern B is ISO's object plus ISO's scope of attestation, named after the scope.** `asmtb:AssessmentScope` is the delimitation; ISO's object (4.2) is the value of its `asmtb:isAbout`. The legal field's name, which ERADIS and ERA's shapes show users, stays as a `skos:altLabel`. A mapping to ISO goes through `asmtb:isAbout` for 4.2, never `owl:equivalentClass`.
 - **Pattern A's role is exactly ISO's 4.2.** That is to its credit, but ISO also needs 7.4 and 8.2, and pattern A has no node for either.
-- **An EC declaration documents an assessment too:** the applicant's own decision, a first-party activity (4.3, 7.5). The definition of `asmt:Assessment`, which said "a competent body examines", now follows 4.1. That lets a declaration state its object the same way a certificate does, in both patterns (CQ19, CQ21).
+- **An EC declaration documents an assessment too:** the applicant's own decision, a first-party activity (4.3, 7.5). The definition of `asmt:Assessment`, which said "a competent body examines", now follows 4.1. That lets a declaration state what it covers the same way a certificate does, in both patterns (CQ19, CQ21).
 
 ## 3. Where the ERA ontology stands
 
@@ -164,7 +166,7 @@ What changes in the proposal:
 | **MAJOR** | No term for the object of assessment. ERADIS-KG has only text, in two properties. | ERA 1209/186's check, "the same object of assessment", can't be run on the data (CQ2), nor can any of CQ1 and CQ3 to CQ7. |
 | MINOR | `era:VehicleType` (and `Vehicle`, `VehicleSeries`, `VehicleSet`) ⊑ `vpa:Scope`. Scope is a role; vehicle type is a rigid kind. | OntoClean forbids a rigid class under an anti-rigid one. Every vehicle type becomes a Scope, even one never in a case (Regio-Y in the tests). It isn't inconsistent and it is relied on, so leave it, but don't extend it to constituents or subsystems. |
 | MINOR | No SKOS scheme for the stages of verification (2016/797, Annex IV, 2.2.3). | Needed by CQ4 and CQ6. `common.ttl` proposes one, `stage:VerificationStages`. |
-| MINOR | `saref4inma:hasSerialNumber` is used but not declared, and holds more than serial numbers. | Pattern B gives the text a home: the object's `dct:identifier`. |
+| MINOR | `saref4inma:hasSerialNumber` is used but not declared, and holds more than serial numbers. | Pattern B gives the text a home: the assessment scope's `dct:identifier`. |
 | MINOR | VPA types `vpa:documentScope` as a class as well as an object property. ERA has its own unrelated `era:documentScope`, a telematics property ranging over SKOS concepts. | Punning between a class and an object property is legal in OWL 2 DL, but it looks like a slip in VPA. The two IRIs share a label, so they are easy to confuse. |
 | MINOR | Telematics properties use `xsd:duration`, which is outside the OWL 2 datatype map. | HermiT can reason over the merge, but explaining an inconsistency fails on the whole ontology. The test script explains on a module. |
 | MINOR | The merge of ERA and VPA has 3,753 OWL 2 DL profile violations, 3,696 of them undeclared annotation properties. | Outside this work. Each pattern is checked for DL on its own. |
@@ -196,16 +198,16 @@ No file uses `owl:imports`. Each file declares every external class and property
 
 ## 5. Pattern A: the object of assessment as a role
 
-An assessment names the entity it examines (`asmta:hasObjectOfAssessment`) and the stage it covers (`asmta:atStage`). Anything examined by an assessment is inferred to be an `asmta:ObjectOfAssessment`, a defined class that is never asserted. A property chain gives the object a document covers.
+An assessment names the entity it examines (`asmta:hasObjectOfAssessment`) and the stage it covers (`asmta:atStage`). Anything examined by an assessment is inferred to be an `asmta:AssessedEntity`, a defined class that is never asserted. A property chain gives the object a document covers.
 
 ```turtle
-asmta:ObjectOfAssessment owl:equivalentClass
+asmta:AssessedEntity owl:equivalentClass
     [ owl:onProperty asmta:isObjectOfAssessmentIn ; owl:someValuesFrom asmt:Assessment ] .
 asmta:coversObject owl:propertyChainAxiom ( asmt:documentsAssessment asmta:hasObjectOfAssessment ) .
 
 ex:i1 asmt:documentsAssessment ex:as-i1 .
 ex:as-i1 asmta:hasObjectOfAssessment ex:ccs-line-a-protection ; asmta:atStage stage:design .
-# inferred: ex:ccs-line-a-protection a asmta:ObjectOfAssessment . ex:i1 asmta:coversObject ex:ccs-line-a-protection .
+# inferred: ex:ccs-line-a-protection a asmta:AssessedEntity . ex:i1 asmta:coversObject ex:ccs-line-a-protection .
 ```
 
 ![Pattern A](figures/pattern-a.svg)
@@ -231,62 +233,148 @@ ex:as-i1 asmta:hasObjectOfAssessment ex:ccs-line-a-protection ; asmta:atStage st
 - ISO needs more than its 4.2. Pattern A has no node for the scope of attestation (7.4), so it can't state a suspension of part of it (8.2, CQ13), nor carry an identification (CQ8).
 - It can't reach VPA's `vpa:Scope` or `vpa:documentScope` without making every assessed entity a Scope: the OntoClean problem, and the clash of Fig. 1 for constituents.
 
-## 6. Pattern B: the object of assessment as an entity
+## 6. Pattern B: the object of assessment as an entity, the assessment scope
 
-Each "Object of Assessment" field becomes one `asmtb:ObjectOfAssessment`, a `vpa:Scope`. It says:
+Each "Object of Assessment" field becomes one `asmtb:AssessmentScope`, a `vpa:Scope`. It says:
 - which entity it is about (`asmtb:isAbout`);
 - which parts it is limited to (`asmtb:includesPart`, and `asmtb:changedPart` for a change);
 - which stages it covers (`asmtb:atStage`; none means all);
-- which larger object it is part of (`asmtb:partOfObject`, transitive).
+- which larger scope it is part of (`asmtb:partOfScope`, transitive).
 
-An assessment examines exactly one object (`asmtb:assesses`, functional). A document's object is inferred through a property chain, or asserted when a document records no assessment. It is a sub-property of `vpa:documentScope`, so VPA's own queries find it. The entity's role comes back as an inferred class, `asmtb:AssessedEntity`, and the reasoner classifies objects limited to stages or to parts.
+An assessment has exactly one scope (`asmtb:assesses`, functional). A document's scope (`asmtb:assessmentScope`) is inferred through a property chain, or asserted when a document records no assessment. It is a sub-property of `vpa:documentScope`, so VPA's own queries find it. The entity's role comes back as an inferred class, `asmtb:AssessedEntity`, and the reasoner classifies scopes limited to stages or to parts (`asmtb:StageLimitedScope`, `asmtb:PartLimitedScope`).
 
 ```turtle
-asmtb:ObjectOfAssessment rdfs:subClassOf vpa:Scope .
-asmtb:objectOfAssessment rdfs:subPropertyOf vpa:documentScope ;
+asmtb:AssessmentScope rdfs:subClassOf vpa:Scope .
+asmtb:assessmentScope rdfs:subPropertyOf vpa:documentScope ;
     owl:propertyChainAxiom ( asmt:documentsAssessment asmtb:assesses ) .
 
-ex:oa-protection-design a asmtb:ObjectOfAssessment ;
+ex:scope-protection-design a asmtb:AssessmentScope ;
     asmtb:isAbout ex:ccs-line-a ; asmtb:includesPart ex:ccs-line-a-protection ;
-    asmtb:atStage stage:design ; asmtb:partOfObject ex:oa-protection ;
+    asmtb:atStage stage:design ; asmtb:partOfScope ex:scope-protection ;
     dct:description "Line A trackside CCS subsystem, part 1: train protection; stage (a) overall design" .
-ex:as-i1 asmtb:assesses ex:oa-protection-design .
-ex:r1 asmtb:objectOfAssessment ex:oa-protection-design .   # the assessment body's report, stated directly
-# inferred: ex:i1 asmtb:objectOfAssessment ex:oa-protection-design ; vpa:documentScope ex:oa-protection-design .
+ex:as-i1 asmtb:assesses ex:scope-protection-design .
+ex:r1 asmtb:assessmentScope ex:scope-protection-design .   # the assessment body's report, stated directly
+# inferred: ex:i1 asmtb:assessmentScope ex:scope-protection-design ; vpa:documentScope ex:scope-protection-design .
 
-ex:oa-c4 a asmtb:ObjectOfAssessment ; asmtb:isAbout ex:vt-regio-x ; asmtb:changedPart ex:bcu-2 ;
+ex:scope-c4 a asmtb:AssessmentScope ; asmtb:isAbout ex:vt-regio-x ; asmtb:changedPart ex:bcu-2 ;
     dct:description "Regio-X: replacement of brake control unit BCU-1 by BCU-2, and its interfaces" .
 ```
 
 ![Pattern B](figures/pattern-b.svg)
 
-*Figure 3. Pattern B on the same documents. R1 and I1 share one object; I2 has its own; both are part of the final certificate's object.*
+*Figure 3. Pattern B on the same documents. R1 and I1 share one assessment scope; I2 has its own; both are part of the final certificate's.*
 
 **Pros:**
-- **It is what the templates describe:** one field, one uniquely identified object that can be traced. ERADIS's description and identification texts move onto it unchanged.
+- **It is what the templates describe:** one field, one uniquely identified scope that can be traced. ERADIS's description and identification texts move onto it unchanged.
 - **Connected to VPA:** it is a `vpa:Scope`, reached through `vpa:documentScope`, without touching ERA's existing axioms.
 - **Simple checks:** "the same object of assessment" is one join (CQ2), and the ERA 1209/186 shape is 4 lines.
 - **Explicit parts, stages and changes:** the reasoner classifies them (CQ6), and a change says which part changed (CQ7).
-- **The tree of statements:** the intermediate statements under a certificate follow from the transitive `partOfObject` (CQ5), with no property path.
+- **The tree of statements:** the intermediate statements under a certificate follow from the transitive `partOfScope` (CQ5), with no property path.
 - **The role is kept:** `asmtb:AssessedEntity` gives the same answer as pattern A's role (CQ3).
-- **Matches ISO/IEC 17000:2020:** `isAbout` is the object of conformity assessment (4.2), the parts, stages and change are the scope of attestation (7.4). A partial suspension (8.2) has a sub-object to point at (CQ13), once there is a term for it.
-- **Over time and across documents:** a renewal shares the object's IRI (CQ11), and an EC declaration states the same object as its certificate (CQ19). Conditions of use stay with the stage they belong to (CQ22).
+- **Matches ISO/IEC 17000:2020:** `isAbout` is the object of conformity assessment (4.2), the parts, stages and change are the scope of attestation (7.4). A partial suspension (8.2) has a sub-scope to point at (CQ13), once there is a term for it.
+- **Over time and across documents:** a renewal shares the scope's IRI (CQ11), and an EC declaration states the same scope as its certificate (CQ19). Conditions of use stay with the stage they belong to (CQ22).
+- **A precise subject for a verifiable credential:** a credential on I1 is about the design of part 1, not the whole subsystem (section 6.2).
 - **Migration is mechanical:** for the fields ERADIS-KG has, see section 9.
 
 **Cons:**
-- **More data:** one object per document, 43,645 of them, plus an assessment node if ERA wants one. The example needs 46 triples where pattern A needs 15.
-- **A name ISO uses for something else:** the class keeps the legal field's name, "object of assessment", but ISO's "object of conformity assessment" is the entity, `isAbout`'s value. The scope note says so. An alignment that maps the class to ISO's 4.2 would be wrong.
-- **Shared IRIs:** CQ2 works only if the notified body's statement and the assessment body's report point to the same object IRI. Someone has to mint it once, the applicant or ERADIS, and the others must reuse it. That is a change to the ERADIS process, not only to the data.
-- **Silent merges:** OWL has no unique name assumption. If one assessment names two object IRIs, the functional property makes them `owl:sameAs` instead of raising an error, so a SHACL `sh:maxCount 1` is needed.
-- **No functional `objectOfAssessment`:** OWL 2 DL allows a functional property only if it is simple, and a property with a chain axiom is not. One object per document is likewise a SHACL rule.
+- **More data:** one scope per document, 43,645 of them, plus an assessment node if ERA wants one. The example needs 46 triples where pattern A needs 15.
+- **A name close to others:** "assessment scope" is near the scope a body is notified, accredited or recognised for, which the NoBo technical document also calls a scope and ERADIS-KG types `era:CertificationScope`. The scope note says it is not that one (section 6.1).
+- **Shared IRIs:** CQ2 works only if the notified body's statement and the assessment body's report point to the same scope IRI. Someone has to mint it once, the applicant or ERADIS, and the others must reuse it. That is a change to the ERADIS process, not only to the data.
+- **Silent merges:** OWL has no unique name assumption. If one assessment names two scope IRIs, the functional property makes them `owl:sameAs` instead of raising an error, so a SHACL `sh:maxCount 1` is needed.
+- **No functional `assessmentScope`:** OWL 2 DL allows a functional property only if it is simple, and a property with a chain axiom is not. One scope per document is likewise a SHACL rule.
 - **Text still to read:** `isAbout`, `includesPart` and `atStage` need the entity's IRI and the stage. ERADIS has only text, so those links come from reading it, by hand or with tools.
+
+### 6.1 Why "assessment scope", not "object"
+
+The class is what one assessment covers: an entity, delimited by parts, stages and a change. The legal field calls it the "object of assessment", but ISO/IEC 17000:2020 gives "object" to the entity alone (4.2), which is the value of `asmtb:isAbout`. So the class is named after what it is, and the legal name is an alternative label, the one users search for.
+
+| Candidate | From | Verdict |
+|---|---|---|
+| **Assessment scope** | `vpa:Scope`, which the class specialises; the "scope" of ISO 7.4 | **Chosen.** Generic: an assessment body's report, an intermediate statement, a certificate and a declaration each have one. It names the delimitation, not the entity. |
+| Object of assessment | 2019/250, Annexes IV and V | ISO's object is the entity. Kept as `skos:altLabel`. |
+| Scope of attestation | ISO/IEC 17000:2020, 7.4 | Belongs to attestations. The class belongs to every assessment, whether or not its document is an attestation in ISO's sense. Cited in the scope note. |
+| Credential subject | W3C VC Data Model 2.0 | A role in a credential, not a class: the vocabulary has no such class, and `cred:credentialSubject` has the domain `cred:VerifiableCredential` (section 6.2). |
+| Subject | VC 2.0: "A thing about which claims are made" | Too broad, and ERADIS-KG already uses `dct:subject` for the kind of subsystem. |
+| Target of evaluation | ISO/IEC 15408 (Common Criteria) | Specific to IT security evaluation. |
+| System under assessment | Regulation (EU) No 402/2013 | Specific to the CSM on risk assessment. Kept as `skos:altLabel`. |
+
+The name's risk is the scope a body is notified, accredited or recognised for, which ERADIS-KG types `era:CertificationScope`. The class's scope note says it is not that scope.
+
+Pattern A's class is now `asmta:AssessedEntity`, with "object of assessment" and "object of conformity assessment" as alternative labels. Its properties (`hasObjectOfAssessment`, `isObjectOfAssessmentIn`, `coversObject`) keep "object": they point at the entity, ISO's object in the sense of 4.2.
+
+Both pattern files are now version 0.2. The names changed and the axioms didn't:
+
+| Version 0.1 | Version 0.2 |
+|---|---|
+| `asmtb:ObjectOfAssessment` | `asmtb:AssessmentScope` |
+| `asmtb:objectOfAssessment` | `asmtb:assessmentScope` |
+| `asmtb:partOfObject` | `asmtb:partOfScope` |
+| `asmtb:StagedObjectOfAssessment` | `asmtb:StageLimitedScope` |
+| `asmtb:PartialObjectOfAssessment` | `asmtb:PartLimitedScope` |
+| `asmta:ObjectOfAssessment` | `asmta:AssessedEntity` |
+
+### 6.2 Reusing the W3C Verifiable Credentials vocabulary
+
+The Verifiable Credentials Data Model 2.0 (W3C Recommendation, 15 May 2025) defines these terms:
+- **claim:** "An assertion made about a subject".
+- **subject:** "A thing about which claims are made".
+- **credential:** "A set of one or more claims made by an issuer".
+- **verifiable credential:** a credential whose authorship can be cryptographically verified.
+
+A certificate or a declaration is such a set of claims: a body states that what it assessed fulfils requirements. The question is what the claims are about.
+
+**The subject is the assessment scope.** Suppose the subject were the entity, as pattern A would have it. Then a credential on I1 would make claims about the whole line A subsystem, though I1 only covers the design of its part 1. With pattern B, the subject is the assessment scope. The claims about it are pattern B's own triples:
+- what it is about, its parts and stages;
+- its description and identifier;
+- the assessment that has it as scope, with the module and requirements.
+
+No new term is needed.
+
+The vocabulary, term by term (`https://www.w3.org/2018/credentials#`, read on 23 December 2026):
+
+| Term | Declared as | Use with pattern B |
+|---|---|---|
+| `cred:credentialSubject` | object property, domain `cred:VerifiableCredential`, no range | The credential's link to the assessment scope. Not a super-property of `asmtb:assessmentScope`: see below. |
+| `cred:issuer` | object property, domain `cred:VerifiableCredential` | The body (`era:Body`) that signs: the applicant for a declaration (first party), the notified body for a certificate (third party). Its role stays the document's `dct:creator`. |
+| `cred:evidence` | object property, domain `cred:VerifiableCredential`, range `cred:CredentialEvidence` | The documents relied on (`asmt:reliesOn`). They are inferred to be `cred:CredentialEvidence`, which nothing contradicts. |
+| `cred:credentialStatus` | object property, domain `cred:VerifiableCredential`, range `cred:CredentialStatus` | A Bitstring Status List entry, for suspension and revocation (see below). |
+| `cred:validFrom`, `cred:validUntil` | datatype properties, range `xsd:dateTime`, no domain | The credential's validity. ERADIS's `dct:valid` stays on the document. |
+| `cred:termsOfUse` | object property, domain credential or presentation | Not used. Its values are "terms of use policies" for the credential, such as a trust framework policy. The conditions of use of what was assessed are claims (`vpa:withRestriction`). |
+| a claim or credential class | none | Nothing to reuse. In RDF, a claim is a triple in the credential's graph, so there is nothing to reify. |
+
+**Not as ontology axioms.** Every property that ties a credential to its content has the domain `cred:VerifiableCredential`. Suppose `asmtb:assessmentScope` were a sub-property of `cred:credentialSubject`. Every ERADIS document would become a verifiable credential, a claim of cryptographic verifiability that a register entry doesn't meet. The tests add that axiom: HermiT finds the merge consistent and infers all 11 documents of the scenario to be verifiable credentials. It is an overcommitment, not an inconsistency, so only a test like this shows it. The credential is therefore a resource of its own, a format of the ERADIS document (`dct:isFormatOf`).
+
+**A status is the whole credential's.** Bitstring Status List v1.0 (W3C Recommendation, 15 May 2025) defines two status purposes that matter here:
+- **revocation:** "Used to cancel the validity of a verifiable credential. This status is not reversible."
+- **suspension:** "Used to temporarily prevent the acceptance of a verifiable credential. This status is reversible."
+
+Both apply to the whole credential. ISO's suspension can be "for all or part of the specified scope of attestation" (8.2). With credentials, a partial suspension takes two steps:
+1. issue a new credential whose subject is the part kept, a scope `partOfScope` the old one;
+2. suspend the old credential.
+
+That is CQ13 again, from the exchange side, and it needs pattern B's sub-scopes.
+
+**Tested** with `examples/pattern-b-vc.ttl`, which issues two documents of the scenario as credentials:
+- the statement I1: third party, the notified body; evidence R1; a suspension status entry;
+- the declaration D1: first party, the applicant; evidence C2.
+
+With ERA, VPA and pattern B:
+- the merge is consistent and in OWL 2 DL;
+- each credential's subject is the assessment scope of its document;
+- I1's credential delimits the design of part 1;
+- no document is inferred to be a credential.
+
+Not tested: JSON-LD with the VC 2.0 context, a proof, a verifier, and a credential type for each kind of document, which ERA would define.
+
+**UN/CEFACT's UNTP Digital Conformity Credential** (vocabulary v0.6.1) has conformity attestations and assessments. Its `assessedProduct` is "The list of products that are the object of this conformity assessment": pattern A's view, with the entity as the object. Its `scope` is "The scheme(s) under which this conformity assessment is issued", not a delimitation. Its vocabulary pages give no domains or ranges, its specification page answered 404, and it is published under `test.uncefact.org`. So it is not reused here.
 
 ## 7. Comparison and test results
 
 | | Pattern A: role | Pattern B: entity |
 |---|---|---|
 | Matches the legal notion | the entity, not its delimitation | the delimitation: entity, parts, stages, change |
-| ISO/IEC 17000:2020 | the object of conformity assessment (4.2) | the object (4.2) and the scope of attestation (7.4) |
+| ISO/IEC 17000:2020 | the object of conformity assessment (4.2) | the object (4.2, `isAbout`) and the scope of attestation (7.4, the class) |
+| Class name | `asmta:AssessedEntity` | `asmtb:AssessmentScope`; the legal name as an alternative label |
 | Competency questions answered (of 22) | 12, and 2 in part | 20; CQ13 and CQ17 need one term each |
 | New terms | 5 | 13 |
 | Triples for the example | 15 | 46 |
@@ -294,15 +382,16 @@ ex:oa-c4 a asmtb:ObjectOfAssessment ; asmtb:isAbout ex:vt-regio-x ; asmtb:change
 | VPA | not connected (and can't be, safely) | `vpa:Scope`, `vpa:documentScope` |
 | CQ2, the same object (ERA 1209/186) | four nested negations; the simple query is wrong | one join |
 | SHACL shape for CQ2 | 15 lines, 4 `UNION` branches | 4 lines |
-| CQ5, parts of a certificate's object | through `asmt:partOf` between entities | through transitive `partOfObject`, inferred |
+| CQ5, parts of a certificate's object | through `asmt:partOf` between entities | through transitive `partOfScope`, inferred |
 | CQ7, the changed part | ambiguous | `changedPart` |
-| CQ16, whole type or change | can't tell | whole, part or change, from the object |
+| CQ16, whole type or change | can't tell | whole, part or change, from the scope |
 | CQ18, the general "same or part" rule | misses I2 | flags I2 |
 | CQ22, conditions of use for a stage | the other stages' too | that stage's only |
-| Consistency with ERA v4.0.2 and VPA (HermiT) | yes, 4.8 s | yes, 5.6 s |
+| Subject of a W3C verifiable credential | the whole entity: claims beyond what was assessed | the assessment scope: what was assessed (tested) |
+| Consistency with ERA v4.0.2 and VPA (HermiT) | yes, 4.9 s | yes, 5.1 s |
 | OWL 2 DL | yes | yes |
 
-Results of `python3 tests/run_reasoning.py`, 23 December 2026: 59 of 59 checks pass (full list in [tests/results.md](tests/results.md)). In short:
+Results of `python3 tests/run_reasoning.py`, 23 December 2026: 67 of 67 checks pass (full list in [tests/results.md](tests/results.md)). In short:
 - The current model is inconsistent once a constituent is the material object of a case. HermiT's justification is five axioms (Fig. 1).
 - Both patterns are consistent with ERA v4.0.2 and VPA v1.2, and are in OWL 2 DL.
 - Pattern A answers CQ2 right only with the stage-aware query (I1). The simple query gives I1, I2 and I3.
@@ -316,6 +405,7 @@ Results of `python3 tests/run_reasoning.py`, 23 December 2026: 59 of 59 checks p
   - names the entities assessed against a TSI, but not which stages (CQ20);
   - lets I2's production condition reach the design of part 1 (CQ22).
 - CQ13 (partial suspension) and CQ17 (interfaces of a change) have no test: neither pattern has the term.
+- Two documents issued as W3C verifiable credentials on pattern B: consistent, in OWL 2 DL, each credential's subject its document's assessment scope. With `asmtb:assessmentScope` under `cred:credentialSubject`, all 11 documents are inferred to be credentials (section 6.2).
 
 ### 7.1 Scores
 
@@ -325,18 +415,20 @@ Each criterion is scored 0 to 5 and weighted; the weights add up to 100. The wei
 |---|---|---|---|---|
 | Matches the legal notion (2019/250 field and footnotes) | 15 | 2 | 5 | A models the entity only. B models what the field delimits: the entity, its parts, its stages and a change, uniquely identified. |
 | Competency questions answered (of 22) | 20 | 3 | 4.5 | A answers 12 fully and 2 in part; B answers 20. The score is 5 × the share answered. |
-| No silent wrong answers | 15 | 2 | 4 | A gives plausible wrong answers on CQ2 (the simple query), CQ18 and CQ22. B's risk: two object IRIs on one assessment merge as `owl:sameAs` without an error, so it needs a SHACL `sh:maxCount`. |
+| No silent wrong answers | 15 | 2 | 4 | A gives plausible wrong answers on CQ2 (the simple query), CQ18 and CQ22. B's risk: two scope IRIs on one assessment merge as `owl:sameAs` without an error, so it needs a SHACL `sh:maxCount`. |
 | Simple queries and shapes | 10 | 2 | 5 | "Same object" (CQ2) is one join in B and four nested negations in A. The ERA 1209/186 shape is 4 lines in B and 15 in A. |
 | Fits VPA and the ERA ontology | 10 | 1 | 5 | B is a `vpa:Scope`, reached through `vpa:documentScope`. A can't connect to VPA without making every assessed entity a Scope. |
-| Matches ISO/IEC 17000:2020 | 5 | 3 | 4 | A matches 4.2 exactly but has no place for 7.4 or 8.2. B covers both 4.2 and 7.4, but its class name means something else in ISO, so it needs the scope note. |
-| Conceptually sound (OntoClean) | 5 | 5 | 4 | A's role is inferred and never asserted. B keeps that role as an inferred class (`asmtb:AssessedEntity`), and the object itself is a descriptive entity. |
-| Small | 5 | 5 | 3 | A has 5 terms and needs 15 triples for the example. B has 13 terms and needs 46, plus one object for each of ERADIS's 43,645 certificates. |
-| Migration from ERADIS-KG | 5 | 2 | 3 | B moves ERADIS's description and identification texts onto the object unchanged. In both patterns, links to entities, parts and stages still have to be read from text. |
-| Operations and governance | 5 | 4 | 2 | B needs shared object IRIs: someone must mint each one, and later documents must reuse it. That is a change to the ERADIS process. |
-| Room to grow (CQ13, CQ17) | 5 | 1 | 4 | B can add each missing question with one term that points at a sub-object. A has no node to attach either to. |
+| Matches ISO/IEC 17000:2020 | 5 | 3 | 4 | A matches 4.2 exactly but has no place for 7.4 or 8.2. B covers 4.2 through `isAbout` and 7.4 with its class, named after it. A partial suspension (8.2) still needs a term (CQ13). |
+| Conceptually sound (OntoClean) | 5 | 5 | 4 | A's role is inferred and never asserted. B keeps that role as an inferred class (`asmtb:AssessedEntity`), and the scope itself is a descriptive entity. |
+| Small | 5 | 5 | 3 | A has 5 terms and needs 15 triples for the example. B has 13 terms and needs 46, plus one scope for each of ERADIS's 43,645 certificates. |
+| Migration from ERADIS-KG | 5 | 2 | 3 | B moves ERADIS's description and identification texts onto the scope unchanged. In both patterns, links to entities, parts and stages still have to be read from text. |
+| Operations and governance | 5 | 4 | 2 | B needs shared scope IRIs: someone must mint each one, and later documents must reuse it. That is a change to the ERADIS process. |
+| Room to grow (CQ13, CQ17) | 5 | 1 | 4 | B can add each missing question with one term that points at a sub-scope. A has no node to attach either to. |
 | **Total** | **100** | **50** | **85** | |
 
 With no weights at all, B still averages 3.95 out of 5 and A 2.7.
+
+Not scored: the W3C verifiable credentials check (section 6.2). There, B gives a credential a subject that matches what was assessed, and A doesn't.
 
 **What would change the result:** A wins on three criteria: small size, governance and OntoClean. It comes out ahead only if those three carry more than about 60% of the weight together. That would fit a lightweight index of which entities were assessed, and nothing more. It doesn't fit:
 - the check of ERA 1209/186 that two documents cover "the same object of assessment" (CQ2, CQ18);
@@ -350,24 +442,33 @@ With no weights at all, B still averages 3.95 out of 5 and A 2.7.
 
 ## 8. Recommendation
 
-1. **Adopt pattern B.** The minimum is `asmtb:ObjectOfAssessment`, `asmtb:objectOfAssessment`, `isAbout`, `includesPart`, `changedPart`, `atStage` and `partOfObject`. The assessment node is optional: the report R1 in the example links to its object directly. Keep the node if ERA wants a PROV activity to carry the module and requirements per assessment.
-2. **Keep `dct:description` on the certificate,** because ERA's shape requires it. Copy it to the object rather than move it, until the shapes follow.
+1. **Adopt pattern B.** The minimum is `asmtb:AssessmentScope`, `asmtb:assessmentScope`, `isAbout`, `includesPart`, `changedPart`, `atStage` and `partOfScope`. The assessment node is optional: the report R1 in the example links to its scope directly. Keep the node if ERA wants a PROV activity to carry the module and requirements per assessment.
+2. **Keep `dct:description` on the certificate,** because ERA's shape requires it. Copy it to the scope rather than move it, until the shapes follow.
 3. **Add a class for an interoperability constituent as a product,** and align the `skos:definition` of `era:InteroperabilityConstituent` with its scope note.
 4. **Publish a SKOS scheme for the stages of verification,** under ERA's `concepts/`.
-5. **Write the closed-world rules as SHACL, not OWL:** one object per document, one per assessment, and the same object on both sides of `asmt:reliesOn` when one side is an assessment body's report. They are in `tests/shapes.ttl`.
-6. **Decide who mints an object of assessment's IRI in ERADIS,** and how a later statement or report refers to it. A renewal and a declaration reuse it (CQ11, CQ19).
-7. **Align with ISO/IEC 17000:2020 term by term, not as a whole.** Keep the class under the legal name. Its `isAbout` values are ISO's objects of conformity assessment (4.2), its parts, stages and change ISO's scope of attestation (7.4). Don't declare the class equivalent to 4.2.
+5. **Write the closed-world rules as SHACL, not OWL:** one scope per document, one per assessment, and the same scope on both sides of `asmt:reliesOn` when one side is an assessment body's report. The third is in `tests/shapes.ttl`. The first two, each a `sh:maxCount 1`, are not written yet.
+6. **Decide who mints an assessment scope's IRI in ERADIS,** and how a later statement or report refers to it. A renewal and a declaration reuse it (CQ11, CQ19).
+7. **Align with ISO/IEC 17000:2020 term by term, not as a whole.** Name the class after what it is, the assessment scope, and keep the legal name as its alternative label. Its `isAbout` values are ISO's objects of conformity assessment (4.2), its parts, stages and change ISO's scope of attestation (7.4). Don't declare the class equivalent to either: 7.4 belongs to attestations only.
 8. **Design the two terms CQ13 and CQ17 need before adopting the pattern.** Neither is designed or tested here.
-   - **CQ13:** a suspension or withdrawal of part of a document's scope (ISO 8.2). It would point at a sub-object (`partOfObject` the document's). `era:state` can't carry it: its domain is a certificate, certification-level document, declaration or `prov:Activity`, so the object would be inferred to be one of those.
+   - **CQ13:** a suspension or withdrawal of part of a document's scope (ISO 8.2). It would point at a sub-scope (`partOfScope` the document's). `era:state` can't carry it: its domain is a certificate, certification-level document, declaration or `prov:Activity`, so the scope would be inferred to be one of those.
    - **CQ17:** the interfaces to the unchanged parts that a change covers (2016/797, Annex IV, 2.3.3). This could be a sub-property of `asmtb:covers`, next to `changedPart`.
+9. **If ERA issues certificates or declarations as W3C verifiable credentials, follow section 6.2:**
+   - the assessment scope is the credential subject;
+   - the body is the issuer;
+   - the documents relied on are the evidence;
+   - Bitstring Status List entries carry suspension and revocation, of whole credentials.
+
+   Keep the `cred:` terms out of the ontology's axioms: no sub-property or equivalence with pattern B. Define a credential type for each kind of document.
 
 ## 9. Migrating ERADIS-KG
 
-[migration/eradis-to-pattern-b.rq](migration/eradis-to-pattern-b.rq) is a CONSTRUCT, so it writes nothing. For each current certificate it creates an assessment and an object of assessment. The object takes the certificate's `dct:description`, its ERADIS identification (`saref4inma:hasSerialNumber`) as `dct:identifier`, and its kind of subsystem (`dct:subject` under `concepts/subsystems/`). The assessment takes the modules (`dct:conformsTo`) and the requirements checked (`vpa:checkedCompliance/vpa:checkedRequirement`).
+[migration/eradis-to-pattern-b.rq](migration/eradis-to-pattern-b.rq) is a CONSTRUCT, so it writes nothing. For each current certificate it creates an assessment and an assessment scope. The scope takes the certificate's `dct:description`, its ERADIS identification (`saref4inma:hasSerialNumber`) as `dct:identifier`, and its kind of subsystem (`dct:subject` under `concepts/subsystems/`). The assessment takes the modules (`dct:conformsTo`) and the requirements checked (`vpa:checkedCompliance/vpa:checkedRequirement`).
 
-It was run on 5 UAT certificates on 23 December 2026: 49 triples, 5 objects of assessment. HermiT finds the result consistent with ERA, VPA and pattern B, and infers each object to be a `vpa:Scope` and each certificate's `vpa:documentScope`. The minted IRIs (`…/evidence/cld/N/object-of-assessment`) are only an example.
+It was run on 5 UAT certificates on 23 December 2026: 54 triples, 5 assessment scopes. HermiT finds the result consistent with ERA, VPA and pattern B, and infers each scope to be a `vpa:Scope` and each certificate's `vpa:documentScope`.
 
-What it can't do: link the object to the entity it is about, its parts or its stages. ERADIS-KG has these only as text.
+Five of the triples declare the object properties the output uses. Without them, ROBOT reads `asmtb:assessmentScope` in the output file as an annotation, and HermiT infers no `vpa:documentScope`; an earlier version of the query had that gap. The minted IRIs (`…/evidence/cld/N/assessment-scope`) are only an example.
+
+What it can't do: link the scope to the entity it is about, its parts or its stages. ERADIS-KG has these only as text.
 
 ## 10. Open issues and what was not checked
 
@@ -378,6 +479,11 @@ What it can't do: link the object to the entity it is about, its parts or its st
 - **ERADIS-KG figures:** come from UAT. Production ERADIS-KG answers 401.
 - **Migration:** tested on 5 certificates, not the 43,645.
 - **ERA's shapes:** the patterns were not run against ERA's full UAT shape set. The certificate shapes are not `sh:closed`, so new properties don't break them.
+- **W3C Verifiable Credentials:**
+  - The credentials vocabulary's Turtle (`https://www.w3.org/2018/credentials/`) doesn't parse in rdflib: line 316 has `jwt:...`, which is not a valid local name. It was read with that line removed.
+  - The status list vocabulary's Turtle answered 404, so its terms are typed as the VC 2.0 JSON-LD context types them.
+  - The example is Turtle only: no JSON-LD, proof or verifier was tried.
+- **UNTP Digital Conformity Credential:** its specification page answered 404, so which class its credential subject is remains unconfirmed.
 - **Reuse alternatives not tested:** `dpv` or `odrl` for the role, and ELI for linking the requirements.
 - **Example data:** the names, products and lines in `examples/` are invented.
 
@@ -406,4 +512,7 @@ Where the ontologies come from:
 - [VPA ontology v1.2](https://linkedvocabs.org/onto/vpa/ontology.ttl)
 - ERA ontology v4.0.2: `graph/ontology` in `https://graph.data.era.europa.eu/repositories/ERA-Onto`; UAT shapes in `graph/shacl` of `https://graph.uat.data.test-era.europa.eu/repositories/ERA-Onto`
 - ERADIS-KG (UAT): `https://graph.uat.data.test-era.europa.eu/repositories/ERADIS-KG`
+- W3C, [Verifiable Credentials Data Model v2.0](https://www.w3.org/TR/vc-data-model-2.0/), Recommendation, 15 May 2025; the [credentials vocabulary](https://www.w3.org/2018/credentials/) and the [JSON-LD context v2](https://www.w3.org/ns/credentials/v2)
+- W3C, [Bitstring Status List v1.0](https://www.w3.org/TR/vc-bitstring-status-list/), Recommendation, 15 May 2025
+- UN/CEFACT, [UNTP Digital Conformity Credential vocabulary](https://test.uncefact.org/vocabulary/untp/dcc), v0.6.1
 - Content ontology design patterns Participation, ObjectRole, Description and Situation, and Part-of, in the [ODP portal](http://ontologydesignpatterns.org); W3C, [Defining N-ary Relations on the Semantic Web](https://www.w3.org/TR/swbp-n-aryRelations/)

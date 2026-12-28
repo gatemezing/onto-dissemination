@@ -24,7 +24,7 @@ asmtsh:SameObjectB a sh:NodeShape ;
         sh:prefixes asmtsh:prefixes ;
         sh:select """SELECT $this ?value WHERE {
   $this asmt:reliesOn ?value . ?value asmt:documentsAssessment/a asmt:SafetyAssessment .
-  FILTER NOT EXISTS { $this asmtb:objectOfAssessment ?o . ?value asmtb:objectOfAssessment ?o }
+  FILTER NOT EXISTS { $this asmtb:assessmentScope ?o . ?value asmtb:assessmentScope ?o }
 }""" ] .
 
 # --- pattern A, as people would first write it: compare the objects

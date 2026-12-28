@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="Pattern A: an assessment names the entity it examines and carries the stage; the entity is inferred to be an object of assessment. In the example, R1, I1 and I2 all meet at part 1, so telling which covers the same object needs the stages as well.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="Pattern A: an assessment names the entity it examines and carries the stage; the entity is inferred to be an assessed entity (asmta:AssessedEntity). In the example, R1, I1 and I2 all meet at part 1, so telling which covers the same object needs the stages as well.">
   <style>
     .bg{fill:#fbfbf2}.ink{fill:#13242e}.line{stroke:#13242e}.mute{fill:#5b6b75}
     .old{fill:#bfe3ee;stroke:#13242e}.new{fill:#fbfbf2;stroke:#a8551b}.ind{fill:#fbe3ef;stroke:#d6127e}
@@ -25,7 +25,7 @@
     <text class="ink" x="815" y="80" text-anchor="middle" font-weight="700">any entity</text>
     <text class="ink" x="815" y="96" text-anchor="middle" font-size="11">vehicle type, product, subsystem, QMS</text>
     <rect class="new" x="700" y="160" width="230" height="44" rx="6" stroke-width="2" stroke-dasharray="6 4"/>
-    <text class="ink" x="815" y="180" text-anchor="middle" font-weight="700">asmta:ObjectOfAssessment</text>
+    <text class="ink" x="815" y="180" text-anchor="middle" font-weight="700">asmta:AssessedEntity</text>
     <text class="ink" x="815" y="196" text-anchor="middle" font-size="11">≡ ∃ isObjectOfAssessmentIn.Assessment</text>
     <rect class="old" x="345" y="160" width="200" height="44" rx="6" stroke-width="1.5"/>
     <text class="ink" x="445" y="187" text-anchor="middle" font-weight="700">skos:Concept (stage)</text>
@@ -68,7 +68,7 @@
     <line class="line" x1="440" y1="419" x2="696" y2="419" stroke-width="1.5" marker-end="url(#f2-a)"/>
     <line class="line" x1="440" y1="493" x2="697" y2="428" stroke-width="1.5" marker-end="url(#f2-a)"/>
     <text class="ink lblb" x="590" y="364" text-anchor="middle" font-size="12">hasObjectOfAssessment</text>
-    <text class="inft" x="815" y="462" text-anchor="middle" font-size="12">inferred: asmta:ObjectOfAssessment</text>
+    <text class="inft" x="815" y="462" text-anchor="middle" font-size="12">inferred: asmta:AssessedEntity</text>
     <text class="ink" x="480" y="570" text-anchor="middle" font-weight="700">R1, I1 and I2 meet at one entity: "the same object as R1" gives I1 and I2 unless every query compares stages</text>
   </g>
 </svg>

@@ -12,17 +12,21 @@
 # use case 3 (the assessment is the reified relation). OntoClean: anti-rigid and relationally
 # dependent, so it is never asserted, only inferred. The players are of different kinds (vehicle
 # types, constituent products, subsystems, quality management systems): a role mixin, with no
-# common superclass and so no range on the property.
+# common superclass and so no range on the property. The role's class is named AssessedEntity, as
+# pattern B's inferred role is; the properties keep "object", which here means what ISO/IEC 17000:2020
+# (4.2) means by it: the entity.
 
 asmta: a owl:Ontology ;
     dct:title "Pattern A: the object of assessment as a role (proposal)"@en ;
-    owl:versionInfo "0.1" ;
+    owl:versionInfo "0.2" ;
+    rdfs:comment "0.2 renames the class ObjectOfAssessment of 0.1 to AssessedEntity. The axioms are unchanged."@en ;
     dct:created "2026-12-23"^^xsd:date .
 
 dct:title a owl:AnnotationProperty .
 dct:created a owl:AnnotationProperty .
 dct:source a owl:AnnotationProperty .
 skos:definition a owl:AnnotationProperty .
+skos:altLabel a owl:AnnotationProperty .
 skos:scopeNote a owl:AnnotationProperty .
 skos:Concept a owl:Class .
 vpa:EvidenceDocument a owl:Class .
@@ -39,8 +43,9 @@ asmta:isObjectOfAssessmentIn a owl:ObjectProperty ;
     rdfs:label "is object of assessment in"@en ;
     owl:inverseOf asmta:hasObjectOfAssessment .
 
-asmta:ObjectOfAssessment a owl:Class ;
-    rdfs:label "Object of assessment (role)"@en ;
+asmta:AssessedEntity a owl:Class ;
+    rdfs:label "Assessed entity (role)"@en ;
+    skos:altLabel "Object of assessment"@en , "Object of conformity assessment"@en ;
     owl:equivalentClass [ a owl:Restriction ;
         owl:onProperty asmta:isObjectOfAssessmentIn ;
         owl:someValuesFrom asmt:Assessment ] ;
