@@ -47,6 +47,53 @@ class Files(unittest.TestCase):
                                        inference="none", advanced=True)
         self.assertTrue(ok, text)
 
+    def test_shacl_rejects_malformed_comparisons(self):
+        """Each SHACL-SPARQL constraint fires on a comparison that breaks it."""
+        try:
+            import pyshacl
+        except ImportError:
+            self.skipTest("pyshacl not installed")
+        bad = """
+        @prefix rcc: <http://data.europa.eu/dy6/def/rcc/> .
+        @prefix rccop: <http://data.europa.eu/dy6/id/concepts/rcc-comparison-operators/> .
+        @prefix rccres: <http://data.europa.eu/dy6/id/concepts/rcc-results/> .
+        @prefix era: <http://data.europa.eu/949/> .
+        @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+        @prefix ex: <http://example.org/> .
+        ex:table-without-outcome a rcc:Comparison ; rcc:operator rccop:outcome-table .
+        ex:outcome-without-table a rcc:Comparison ; rcc:operator rccop:lookup ;
+            rcc:outcome [ rcc:routeValue era:x ; rcc:result rccres:compatible ] .
+        ex:path-not-ending-at-parameter a rcc:Comparison ; rcc:operator rccop:vehicle-le-route ;
+            rcc:routeParameter era:a ; rcc:routePath ( era:b era:c ) .
+        ex:dimension-on-numbers a rcc:Comparison ; rcc:operator rccop:vehicle-le-route ; rcc:dimension ex:d .
+        ex:d a skos:Collection .
+        """
+        data = rdflib.Graph().parse(data=bad, format="turtle")
+        _, report, _ = pyshacl.validate(data, shacl_graph=rdflib.Graph().parse(FOLDER / "shapes.ttl"),
+                                        inference="none", advanced=True)
+        SH = rdflib.Namespace("http://www.w3.org/ns/shacl#")
+        flagged = {(str(report.value(r, SH.focusNode)).rsplit("/", 1)[-1], str(report.value(r, SH.resultMessage)))
+                   for r in report.subjects(SH.resultMessage, None)}
+        for focus, words in (("table-without-outcome", "outcome-table"), ("outcome-without-table", "outcome-table"),
+                             ("path-not-ending-at-parameter", "route path"), ("dimension-on-numbers", "dimension")):
+            self.assertTrue(any(f == focus and words in m for f, m in flagged), f"{focus} is not flagged")
+
+    def test_vocabulary_declares_what_it_reuses(self):
+        """No owl:imports, and every external class or property a file uses is declared in that file. With the
+        rcc: terms of vocabulary.ttl, each file is then in OWL 2 DL."""
+        OWL = rdflib.OWL
+        builtin = (str(RDF), str(rdflib.RDFS), str(OWL), str(rdflib.XSD))
+        for name in ("vocabulary.ttl", "comparisons.ttl", "acceptance.ttl", "ontology-annotations.ttl"):
+            g = rdflib.Graph().parse(FOLDER / name)
+            self.assertFalse(list(g.objects(None, OWL.imports)), name)
+            declared = {s for t in (OWL.Class, OWL.ObjectProperty, OWL.DatatypeProperty, OWL.AnnotationProperty)
+                        for s in g.subjects(RDF.type, t)}
+            used = {p for p in g.predicates()} | set(g.objects(None, RDF.type)) | \
+                   {o for p in (rdflib.RDFS.domain, rdflib.RDFS.range) for o in g.objects(None, p)}
+            missing = {str(x) for x in used if isinstance(x, rdflib.URIRef) and not str(x).startswith(builtin)
+                       and not str(x).startswith(str(RCC)) and x not in declared}
+            self.assertEqual(set(), missing, name)
+
     def test_annotations_match_comparisons(self):
         comp = rdflib.Graph().parse(FOLDER / "comparisons.ttl")
         ann = rdflib.Graph().parse(FOLDER / "ontology-annotations.ttl")

@@ -1,0 +1,27 @@
+{
+  "id": "IG02040",
+  "title": "Procédure de vérification de la compatibilité du gabarit du véhicule avec les différents items « gabarit » de l'infrastructure",
+  "publisher": "SNCF Réseau",
+  "edition": "2019-06-14",
+  "version": "02",
+  "version_date": "2021-11-15",
+  "applicable_from": "2021-12-01",
+  "replaces": "IG02040 version 01 of 2019-06-14",
+  "applies": "TSI OPE (Regulation 2019/773) Appendix D1, item 'Gauging' (« gabarit »)",
+  "rinf_documents": [
+    {"document": "http://data.europa.eu/949/document/59dce3cb20",
+     "properties": ["http://data.europa.eu/949/gaugingTransversalDocument"],
+     "rinf_index": ["1.1.1.1.3.1.3", "1.2.1.0.3.6"],
+     "url": "https://rinf.data.era.europa.eu/api/v1/document/59dce3cb20/download/"},
+    {"document": "http://data.europa.eu/949/document/b63cdfe19f",
+     "properties": ["http://data.europa.eu/949/gaugingTransversalDocument"],
+     "rinf_index": ["1.1.1.1.3.1.3", "1.2.1.0.3.6"],
+     "url": "https://rinf.data.era.europa.eu/api/v1/document/b63cdfe19f/download/"}
+  ],
+  "sha256": "1b77824fe287d50126b0925fd8f24bf6a84aea7c0dcd382ab27179acfc41be30",
+  "bytes": 855423,
+  "copy": "the RINF file (the same bytes under both documents) is marked 'COPIE non tenue à jour du 20/05/2022' (an uncontrolled copy)",
+  "footer": "every page footer reads 'IG0204 – Version 02 du 22-10-2021'; the cover and the identification sheet give version 02 of 15 November 2021",
+  "pages": "page numbers in the 'source' columns are the document's own, from its table of contents (PDF page = document page + 4)",
+  "codified": "2026-12-28"
+}

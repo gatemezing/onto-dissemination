@@ -15,9 +15,10 @@ example in the document.
   know the RT (*Renseignements Techniques*): where the procedure reads a speed from the RT, the result says so.
 
 ```sh
-python3 -m unittest discover -s rcc-sncf-reseau/tests -v     # 21 tests
+python3 -m unittest discover -s rcc-sncf-reseau/tests -v     # 24 tests for IG02038, 8 for its screen
 python3 rcc-sncf-reseau/scripts/ig02038.py examples          # the worked examples of §11
 python3 rcc-sncf-reseau/scripts/ig02038.py check '{"vehicle": {"type": "wagon", "axle_mass_t": 22.5, "max_speed_kmh": 120, "iadm_mm": 130}, "track": {"rinf_group": "1", "rinf_line_load": "C4", "radius_m": 0}}'
+python3 -I rcc-sncf-reseau/scripts/ig02038_screen.py           # live: every French ERATV type on every track
 ```
 
 ## Files
@@ -61,13 +62,18 @@ Conventions:
 3. **Load D.** A wagon or track maintenance vehicle in load D needs a line apt to load D. The line's RINF
    category must accept D, on every line class (Table 6).
 4. **Apply the line class.**
-   - **LGV (§10):** above 220 km/h, Table 11 caps the speed by axle mass. Above every mass in the table, the cap
-     is 220 km/h.
+   - **LGV (§10):** up to 220 km/h any vehicle is admitted; without the design speed, that is all the engine
+     gives. Above 220 km/h, Table 11 caps the speed by axle mass in MND. Above every mass in the table,
+     the cap is 220 km/h, the speed any vehicle may run at on an LGV; for more, SNCF Réseau may set specific
+     conditions. A vehicle that runs in exceptional payload (`runs_in_mxd`) is also capped by its MXD mass.
    - **Demaux groups 4 haut and 5 (§9):** no restriction.
    - **Groups 1 to 4 bas (§8):** for a locomotive, the cell of Table 7, 8, 9 or 10. A "see Table 36/37" cell
      reads that table's rows from the top and takes the first whose conditions the track meets (§11.1.4,
      *déclasser*). A row whose tonnage condition can't be checked is skipped. Other vehicles have no
      restriction.
+   - **Without the profile, the rail type is unknown.** Where the Vignole table and the DC table (7 and 8, or 9
+     and 10) give the same cell, the engine uses it and says so. Where they differ, or where the cell sends to
+     Table 36 or 37, which read the rail mass, it answers `manual`.
 5. **Speed and I max.**
    - I max is the least of I_adm and the Demaux limits.
    - In a curve, the line's operating limit (RINF 1.1.1.1.4.2) also applies. The speed is then
@@ -87,6 +93,39 @@ Two choices the document leaves open:
   fits rounding and truncation alike.
 - **The speed from the cant deficiency is rounded down to 5 km/h.** The document reads that speed from the RT, and
   its four examples that give it are what the formula gives rounded down to 5 km/h: 80, 205, 210 and 205 km/h.
+
+## Run on real data (28 December 2026)
+
+[`scripts/ig02038_screen.py`](../../scripts/ig02038_screen.py) runs the engine on the 439 French types of ERATV-KG
+(UAT) and SNCF Réseau's 23,676 running tracks in force on 23 December 2026 (RINF PROD), with the queries
+[`ig02038-route-facts.rq`](../../queries/ig02038-route-facts.rq) and
+[`ig02038-vehicle-facts.rq`](../../queries/ig02038-vehicle-facts.rq). It is a screening: the track construction and
+the curve radius aren't known, a locomotive's number of axles is tried as 4 and as 6, and a type's parameter sets
+are merged, keeping the largest values. The script's docstring lists every assumption.
+
+- **The vehicles classify well where ERATV has the values.**
+  - Running category for 360 of the 439 types: I 149, II 123, III 88. 130 of them take I_adm from ERATV 4.6.1,
+    since 4.6.4 is empty.
+  - Load category for 156 of the 188 wagons and maintenance vehicles: C 74, D 82. 30 wagons have no plausible axle
+    mass.
+  - Locomotive class for 79 of the 80 locomotives with 4 axles: 34 of low aggressivity (LOC4_17 to LOC4_20), 45 of
+    high. With 6 axles, 32 are above 21 t and so outside the classes (§6.7.2).
+- **The tracks:** Demaux group `5` on 17,750, `4+` 2,206, `4-` 1,899, `3-` 234, `2` 132, `3+` 105, `1` 13. 361 run
+  above 220 km/h and are read as LGV. 1,293 classic tracks have no usable group: 742 say `voie locale` and 551 give
+  none.
+- **Of the 10.4 million type × track pairs**, 79.2 % are compatible, 0.1 % compatible with a restriction, 1.3 % not
+  compatible and 12.9 % manual. 6.5 % depend on the number of axles.
+  - Multiple units, coaches and maintenance vehicles are compatible on 91 to 95 % of the tracks. Their manual
+    verdicts are the 1,293 tracks without a group.
+  - Wagons in load D are not compatible on the 1,590 C4 tracks (Table 6). A third of the wagon pairs are manual,
+    because the axle mass is missing.
+  - Locomotives are where the procedure bites. A 20.6 t locomotive (LOC4_21, high aggressivity) is compatible on
+    the 20,000 tracks in groups 4 haut and 5 and on LGV, and not compatible on group 1. On `4-` it is compatible
+    with 4 axles and held to 60 km/h with 6. On `3-` and `3+` it needs the rail type, since Tables 9 and 10
+    differ.
+- **On LGV, every type above 220 km/h that gives its MND is within Table 11 at its design speed** (39 of 42). In
+  exceptional payload, which ERATV doesn't say a type runs in, §10 would hold 32 of them below their design speed,
+  26 of them to 220 km/h.
 
 ## The worked examples
 

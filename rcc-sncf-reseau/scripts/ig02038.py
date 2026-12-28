@@ -21,6 +21,8 @@ Two choices the document leaves open, both checked against its examples:
 - the ratio I/v/L is rounded to the nearest mm² before the Demaux tables (example 1: 134.4 -> 134);
 - the speed allowed by the cant deficiency is rounded down to 5 km/h. The document reads that speed from the RT;
   the four examples that give it (80, 205, 210, 205 km/h) equal the formula of §6.2 rounded down to 5 km/h.
+Without the rail profile, a locomotive's cell of Tables 7 to 10 is used only where the Vignole and the DC table give
+the same one; on an LGV, a vehicle without a design speed gets the 220 km/h that §10 admits any vehicle at.
 """
 import csv, json, math, pathlib, sys
 
@@ -146,6 +148,16 @@ def loco_class(axles, axle_mass_t=None, bqst_kN=None, bqst_at_mm=None):
     return None, None, f"axle mass {axle_mass_t} t above every class"
 
 
+CELL_FIELDS = ("outcome", "max_speed_kmh", "max_cant_deficiency_mm", "radius_below_m", "speed_below_radius_kmh")
+
+
+def same_cell(a, b):
+    """True if two cells of Tables 7 to 10 give the same outcome and limits. A cell that sends to Table 36 or 37
+    never counts as the same: those tables read the rail mass, which only the profile gives."""
+    return (not a["outcome"].startswith("see_table_") and not b["outcome"].startswith("see_table_")
+            and all(a[k] == b[k] for k in CELL_FIELDS))
+
+
 # --- speeds ------------------------------------------------------------------------------------------------
 
 def cant_speed(radius_m, imax_mm, prescribed_cant_mm):
@@ -248,11 +260,20 @@ def evaluate(vehicle, track):
 
     if lgv:
         # §10: up to 220 km/h nothing more; above, the axle mass of Table 11 caps the speed.
-        if vmax and vmax > p["lgv_speed_threshold"]:
+        if not vmax:
+            # Without the design speed, only the 220 km/h of §10 is certain.
+            speeds.append(p["lgv_speed_threshold"])
+            restricted = True
+            missing.append("max_speed_kmh")
+            notes.append("design speed unknown: up to 220 km/h on an LGV; above, Table 11 needs it (§10)")
+        elif vmax > p["lgv_speed_threshold"]:
             if mass is None:
                 missing.append("axle_mass_t")
                 return finish("manual")
             cap = lgv_mass_speed(mass)
+            if cap is None:
+                notes.append("axle mass in MND above every mass of Table 11: for more than 220 km/h, SNCF Réseau "
+                             "may set specific conditions (§10)")
             if vehicle.get("runs_in_mxd") and vehicle.get("axle_mass_mxd_t") is not None:
                 cap_mxd = lgv_mass_speed(vehicle["axle_mass_mxd_t"])
                 cap = min(c for c in (cap, cap_mxd) if c) if (cap and cap_mxd) else None
@@ -267,10 +288,17 @@ def evaluate(vehicle, track):
         missing.append("rinf_group or the track construction")
         return finish("manual")
     elif vtype == "locomotive":
-        if rail not in ("vignole", "dc"):
-            missing.append("rail type (from the profile)")
-            return finish("manual")
-        cell = rules().cells.get((aggr, rail, group, cls))
+        if rail in ("vignole", "dc"):
+            cell = rules().cells.get((aggr, rail, group, cls))
+        else:
+            # Without the profile, the rail type is unknown. Where the Vignole table and the DC table give the same
+            # cell, the rail type doesn't change the outcome and isn't needed.
+            both = [rules().cells.get((aggr, r, group, cls)) for r in ("vignole", "dc")]
+            if None in both or not same_cell(*both):
+                missing.append("rail type (from the profile)")
+                return finish("manual")
+            cell = {**both[0], "source": f"{both[0]['source']} and {both[1]['source']}"}
+            notes.append(f"rail type unknown: {both[0]['table']} (Vignole) and {both[1]['table']} (DC) give the same")
         if cell is None:
             notes.append(f"no cell for {cls} ({aggr} aggressivity), group {group}, rail {rail}")
             return finish("manual")

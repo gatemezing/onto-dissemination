@@ -12,6 +12,7 @@
 @prefix rcck:   <http://data.europa.eu/dy6/id/rcc-comparisons/> .
 @prefix era:    <http://data.europa.eu/949/> .
 @prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
 @prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
 @prefix ecb:    <http://data.europa.eu/949/concepts/eddy-current-braking/> .
 
@@ -196,3 +197,10 @@ rcck:vehicle-impedance a rcc:Comparison ;
     rcc:vehicleParameter era:minVehicleImpedance ;        # ERATV 4.14.2.17
     rcc:operator rccop:document ;
     skos:editorialNote "Should be vehicle ≥ route on the impedance at each frequency, once both sides publish it as numbers (see IG02037 §6.2)."@en .
+
+# ---------------------------------------------------------------- declarations of the reused terms
+# No owl:imports: the SKOS terms this file uses are declared as in vocabulary.ttl, which declares
+# the rcc: terms.
+
+skos:scopeNote a owl:AnnotationProperty .
+skos:editorialNote a owl:AnnotationProperty .

@@ -1,0 +1,25 @@
+# The ERATV inputs of IG02038 for the types with an authorisation case for France (authorising Member State or
+# area of use): one row per value, on the type or on one of its parameter sets (?set).
+# Run on https://graph.uat.data.test-era.europa.eu/repositories/ERATV-KG with infer=false.
+# vehicleSubCategory                ERATV 1.5, mapped to IG02038's vehicle types by rules/ig02038/vehicle_types.csv
+# maximumDesignSpeed                ERATV 4.1.2.1, km/h
+# staticAxleLoadNormalPayload       ERATV 4.5.3.2 (MND), mostly in kg: the axle mass of Table 5, §6.5 and §10
+# staticAxleLoadWorkingOrder        ERATV 4.5.3.1, used only for a locomotive without MND (no payload: the same mass)
+# staticAxleLoadExceptionalPayload  ERATV 4.5.3.3 (MXD): §10, on an LGV above 220 km/h in exceptional payload
+# vehicleTypeMaximumCantDeficiency  ERATV 4.6.4, mm, paired with a speed: I_adm of §6.3
+# assessedCantDeficiency            ERATV 4.6.1, mm: I_adm when 4.6.4 is not given
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX vpa: <https://w3id.org/vpa#>
+SELECT DISTINCT ?type ?set ?p ?o
+WHERE {
+  { SELECT DISTINCT ?type WHERE { GRAPH ?g0 {
+      ?case vpa:concerns ?type ; era:authorisingMemberState|era:areaOfUse <http://publications.europa.eu/resource/authority/country/FRA> } } }
+  VALUES ?p { era:vehicleSubCategory era:maximumDesignSpeed era:staticAxleLoadNormalPayload era:staticAxleLoadWorkingOrder
+              era:staticAxleLoadExceptionalPayload era:vehicleTypeMaximumCantDeficiency era:assessedCantDeficiency }
+  GRAPH ?g {
+    { ?type ?p ?o }
+    UNION { ?type era:vehicleTypeMaximumSpeedAndCantDeficiency ?d . ?d ?p ?o }
+    UNION { ?type era:configDependentParameter ?set . ?set ?p ?o }
+    UNION { ?type era:configDependentParameter ?set . ?set era:vehicleTypeMaximumSpeedAndCantDeficiency ?d . ?d ?p ?o }
+  }
+}

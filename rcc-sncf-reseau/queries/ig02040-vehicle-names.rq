@@ -1,0 +1,12 @@
+# The names of the ERATV types with an authorisation case for France (authorising Member State or area of use),
+# to match against IG02040 Annex A (rules/ig02040/annex_a.csv). One row per name: rdfs:label and
+# era:alternativeTypeName. Run on https://graph.uat.data.test-era.europa.eu/repositories/ERATV-KG with infer=false.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX vpa: <https://w3id.org/vpa#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?type ?name
+WHERE {
+  { SELECT DISTINCT ?type WHERE { GRAPH ?g0 {
+      ?case vpa:concerns ?type ; era:authorisingMemberState|era:areaOfUse <http://publications.europa.eu/resource/authority/country/FRA> } } }
+  GRAPH ?g { { ?type rdfs:label ?name } UNION { ?type era:alternativeTypeName ?name } }
+}

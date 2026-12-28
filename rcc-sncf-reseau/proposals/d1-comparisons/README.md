@@ -104,7 +104,8 @@ lc:90 rcc:accepts lc:10, lc:20, … lc:80 .   # D4 accepts the EN 15528 categori
 tds:eratv\/axle-counters skos:exactMatch tds:20 .   # ERATV's "axle counters" = ERA's "wheel detector"
 ```
 
-[`acceptance.ttl`](acceptance.ttl) has the gauges (from IG02040 §6), the temperature ranges (from the
+[`acceptance.ttl`](acceptance.ttl) has the gauges (from IG02040 §6 and §7, also codified in
+[`../../rules/ig02040/`](../../rules/ig02040/)), the temperature ranges (from the
 codes' own altLabels), the fire categories, the EN 15528 line categories (by axle load and mass per
 metre), and two mappings. Codes compared only among themselves, such as the profiles for low obstacles,
 are a `skos:Collection` named by `rcc:dimension`.
@@ -200,6 +201,19 @@ Run it with `python3 rcc-sncf-reseau/scripts/d1_compare.py example`, or on any p
 - **Placeholders pass silently.** The track's radius of 99,999 m, and its cant deficiency of 0, look like
   "not applicable" written as numbers. A comparison can't tell them from real values.
 
+## Reused terms, and OWL 2 DL
+
+No file uses `owl:imports`. Each declares the external terms it uses: `vocabulary.ttl` the SKOS and DCTERMS
+terms and `vs:term_status`; `comparisons.ttl` and `acceptance.ttl` the SKOS and DCTERMS terms they use;
+`ontology-annotations.ttl` the annotation property `rcc:hasComparison`. The `rcc:` terms are declared in
+`vocabulary.ttl`. Where the ERA ontology v4.0.2 declares a term (`skos:notation` and `dct:description` as datatype
+properties, `skos:Concept` as a class), the declaration is the same, so merging adds no clash.
+
+Checked with ROBOT (`validate-profile --profile DL`), each set loaded as one graph: `vocabulary.ttl` alone,
+`ontology-annotations.ttl` alone, the vocabulary with `comparisons.ttl` or with `acceptance.ttl`, and all four files
+are in OWL 2 DL. Merged into the ERA ontology v4.0.2 they add no violation to the ten the ontology has on its own
+(`rdf:List`, `rdf:Bag`, `rdfs:member`, `owl:versionIRI`).
+
 ## Why the rules are data and not OWL axioms
 
 A comparison is a rule a tool applies to one vehicle and one route, under the closed-world assumption:
@@ -239,5 +253,5 @@ a missing value means "check by hand", not "unknown". OWL can't say that, and ax
 | [`shapes.ttl`](shapes.ttl) | SHACL for the comparison data |
 | [`worked-example.json`](worked-example.json) | the Régiolis and Le Quesnoy values, as measured |
 | [`../../scripts/d1_compare.py`](../../scripts/d1_compare.py) | applies the comparisons (needs rdflib) |
-| [`../../tests/test_d1_comparisons.py`](../../tests/test_d1_comparisons.py) | 17 tests: SHACL, the order, each operator, the worked example |
+| [`../../tests/test_d1_comparisons.py`](../../tests/test_d1_comparisons.py) | 19 tests: SHACL on the examples and on malformed comparisons, the declarations of reused terms, the order, each operator, the worked example |
 | [`../../tests/d1_live_check.py`](../../tests/d1_live_check.py) | checks every property and code against ERA's published ontology and SKOS |

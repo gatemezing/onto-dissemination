@@ -201,3 +201,26 @@ rccres:not-applicable a skos:Concept ; skos:inScheme rccres:Results ; skos:notat
     skos:prefLabel "nothing to check"@en .
 rccres:limit a skos:Concept ; skos:inScheme rccres:Results ; skos:notation "limit" ;
     skos:prefLabel "operating limit"@en .
+
+# ---------------------------------------------------------------- declarations of the reused terms
+# No owl:imports: each external term this proposal uses is declared, here and again in the
+# file that uses it (comparisons.ttl, acceptance.ttl), as the ERA ontology v4.0.2 declares it where it does
+# (dct:description and skos:notation as datatype properties), otherwise as SKOS does, so that
+# this file, alone or loaded with the ERA ontology, stays in OWL 2 DL.
+
+skos:Concept a owl:Class .
+skos:ConceptScheme a owl:Class .
+skos:Collection a owl:Class .
+skos:inScheme a owl:ObjectProperty .
+skos:member a owl:ObjectProperty .
+skos:exactMatch a owl:ObjectProperty .
+skos:notation a owl:DatatypeProperty .            # as the ERA ontology declares it
+dct:description a owl:DatatypeProperty .          # as the ERA ontology declares it
+skos:prefLabel a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+skos:scopeNote a owl:AnnotationProperty .
+skos:editorialNote a owl:AnnotationProperty .
+skos:example a owl:AnnotationProperty .
+dct:created a owl:AnnotationProperty .
+dct:source a owl:AnnotationProperty .
+vs:term_status a owl:AnnotationProperty .
