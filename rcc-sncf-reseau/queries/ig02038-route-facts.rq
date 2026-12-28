@@ -1,0 +1,25 @@
+# The RINF inputs of IG02038 for SNCF Réseau's running tracks in force on a date: one row per track.
+# Run on https://graph.data.era.europa.eu/repositories/rinf-plus with infer=false. Replace the date to move it.
+# demaux:         1.1.1.1.2.4.1, the Demaux group as text (1, 2, 3-, 3+, 4-, 4+, 5, or "voie locale"); "|" if several
+# lineCategory:   1.1.1.1.2.4 (concept of load-capability-line-categories/: 60 = C4, 90 = D4), space-separated
+# maxSpeed:       1.1.1.1.2.5, km/h; above 220 IG02038 treats the line as an LGV (§3: designed for more than 220 km/h)
+# cantDeficiency: 1.1.1.1.4.2, mm, the line's operating limit; used only in a curve, whose radius RINF doesn't give
+# The track construction (1.1.1.1.3.5.1) is a single address, RINF_ARMEMENT.xlsx, so it isn't read.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?track (GROUP_CONCAT(DISTINCT STR(?grp); separator="|") AS ?demaux)
+       (GROUP_CONCAT(DISTINCT STR(?cat); separator=" ") AS ?lineCategory) (MAX(?speed) AS ?maxSpeed)
+       (MIN(?cd) AS ?cantDeficiency)
+WHERE {
+  GRAPH <http://data.europa.eu/949/graph/0087> {
+    ?track a era:RunningTrack .
+    FILTER NOT EXISTS { ?track era:validity/time:hasBeginning/time:inXSDDate ?b FILTER(?b > "2026-12-23"^^xsd:date) }
+    FILTER NOT EXISTS { ?track era:validity/time:hasEnd/time:inXSDDate ?e FILTER(?e < "2026-12-23"^^xsd:date) }
+    { ?track era:nationalLoadCapability ?grp }
+    UNION { ?track era:trackLoadCapability/era:loadCapabilityLineCategory ?cat }
+    UNION { ?track era:maximumPermittedSpeed ?speed }
+    UNION { ?track era:cantDeficiency ?cd }
+  }
+}
+GROUP BY ?track

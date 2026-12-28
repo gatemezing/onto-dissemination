@@ -4,6 +4,11 @@
 @prefix rcc:  <http://data.europa.eu/dy6/def/rcc/> .
 @prefix rcck: <http://data.europa.eu/dy6/id/rcc-comparisons/> .
 @prefix era:  <http://data.europa.eu/949/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# Declared here too, so that this file can be merged into the ERA ontology without the
+# vocabulary and without owl:imports.
+rcc:hasComparison a owl:AnnotationProperty .
 
 era:cantDeficiency rcc:hasComparison rcck:cant-deficiency .
 era:contactStripMaterial rcc:hasComparison rcck:contact-strip-material .

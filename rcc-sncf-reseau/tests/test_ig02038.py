@@ -151,6 +151,33 @@ class Edges(unittest.TestCase):
         r = ig.evaluate({"type": "multiple unit", "axle_mass_t": 20.5, "max_speed_kmh": 300, "iadm_mm": 165},
                         {"lgv": True, "radius_m": 0})
         self.assertEqual((r["verdict"], r["speed_kmh"]), ("compatible_with_restrictions", 220))
+        self.assertTrue(any("SNCF Réseau may set specific conditions (§10)" in n for n in r["notes"]))
+
+    def test_lgv_without_the_design_speed(self):
+        r = ig.evaluate({"type": "coach", "axle_mass_t": 16, "iadm_mm": 150}, {"lgv": True, "radius_m": 0})
+        self.assertEqual((r["verdict"], r["speed_kmh"]), ("compatible_with_restrictions", 220))
+        self.assertIn("max_speed_kmh", r["missing"])
+
+    def test_rail_type_not_needed_where_both_tables_agree(self):
+        # Group 3 bas, low aggressivity: Tables 7 and 8 both give Vmax with I max 120 mm.
+        r = ig.evaluate(self.loco, {"rinf_group": "3-", "radius_m": None})
+        self.assertEqual((r["verdict"], r["max_cant_deficiency_mm"]), ("compatible_with_restrictions", 120))
+        self.assertIn("Table 7 (p. 15) and Table 8 (p. 15)", [s["source"] for s in r["steps"]])
+        # Group 4 bas, LOC6_21 (high aggressivity): Tables 9 and 10 both give 60 km/h, I max 120 mm.
+        v = {"type": "locomotive", "axles": 6, "axle_mass_t": 20.5, "max_speed_kmh": 100, "iadm_mm": 150}
+        self.assertEqual(ig.evaluate(v, {"rinf_group": "4-", "radius_m": None})["speed_kmh"], 60)
+
+    def test_rail_type_needed_where_the_tables_differ(self):
+        # Group 2, LOC4_20: Vmax and I max 110 mm on Vignole rail (Table 7), forbidden on DC rail (Table 8).
+        v = dict(self.loco, axle_mass_t=20)
+        r = ig.evaluate(v, {"rinf_group": "2", "radius_m": None})
+        self.assertEqual((r["verdict"], r["missing"]), ("manual", ["rail type (from the profile)"]))
+        # Group 1, LOC4_17: Tables 7 and 8 both send to Table 36, but Table 36 reads the rail mass, which only the
+        # profile gives, so the cell doesn't count as the same.
+        r = ig.evaluate(dict(self.loco, axle_mass_t=17), {"rinf_group": "1", "radius_m": None})
+        self.assertEqual(r["verdict"], "manual")
+        self.assertEqual(ig.evaluate(v, {"rinf_group": "2", "rail_type": "dc", "radius_m": None})["verdict"],
+                         "not_compatible")
 
 
 if __name__ == "__main__":

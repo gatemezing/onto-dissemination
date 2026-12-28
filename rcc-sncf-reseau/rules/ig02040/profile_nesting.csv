@@ -1,0 +1,6 @@
+outer,outer_concept,inner,inner_concept,condition,source
+GC,http://data.europa.eu/949/concepts/gaugings/30,GB1,http://data.europa.eu/949/concepts/gaugings/70,"computed at the same speed and in the same conditions",§6 (p. 6)
+GB1,http://data.europa.eu/949/concepts/gaugings/70,GB,http://data.europa.eu/949/concepts/gaugings/20,"computed at the same speed and in the same conditions",§6 (p. 6)
+GB,http://data.europa.eu/949/concepts/gaugings/20,GA,http://data.europa.eu/949/concepts/gaugings/10,"computed at the same speed and in the same conditions",§6 (p. 6)
+GA,http://data.europa.eu/949/concepts/gaugings/10,G1,http://data.europa.eu/949/concepts/gaugings/40,"computed at the same speed and in the same conditions",§6 (p. 6)
+FR3.3,http://data.europa.eu/949/concepts/gaugings/120,G1,http://data.europa.eu/949/concepts/gaugings/40,for equal running parameters,§6 (p. 6)

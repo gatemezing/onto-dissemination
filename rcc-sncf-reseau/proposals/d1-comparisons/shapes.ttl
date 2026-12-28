@@ -42,14 +42,15 @@ rccsh:ComparisonShape a sh:NodeShape ;
     [   sh:path skos:scopeNote ; sh:languageIn ( "en" ) ] ,
     [   sh:path skos:editorialNote ; sh:languageIn ( "en" ) ] ;
     sh:sparql [
+        # One group, no FILTER inside a UNION branch: a branch is evaluated on its own, where ?op is unbound,
+        # so a filter on ?op there never holds and the constraint would never fire.
         sh:message "The operator outcome-table needs at least one rcc:outcome, and only it may have them."@en ;
         sh:prefixes rccsh:prefixes ;
         sh:select """
             SELECT $this WHERE {
               $this rcc:operator ?op .
-              { FILTER(?op = rccop:outcome-table) FILTER NOT EXISTS { $this rcc:outcome ?o } }
-              UNION
-              { FILTER(?op != rccop:outcome-table) FILTER EXISTS { $this rcc:outcome ?o } }
+              BIND (EXISTS { $this rcc:outcome ?o } AS ?hasOutcome)
+              FILTER ((?op = rccop:outcome-table && !?hasOutcome) || (?op != rccop:outcome-table && ?hasOutcome))
             }""" ] ,
     [
         sh:message "The last property of the route path is the route parameter."@en ;

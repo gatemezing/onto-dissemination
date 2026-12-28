@@ -71,7 +71,7 @@ def read_types():
         for values in ([v for s, v in sets.items() if s] or [{}]):
             c = {k: set(base.get(k, ())) | set(values.get(k, ())) for k in {*base, *values}}
             v = {k: sorted(x) for k, x in c.items() if k not in ("kind", "max_speed_kmh") and x}
-            v["kind"] = next(iter(c.get("kind", {None})))
+            v["kind"] = min((k for k in c.get("kind", ()) if k), default=None)     # the same on every run
             if c.get("max_speed_kmh"):
                 v["max_speed_kmh"] = max(c["max_speed_kmh"])
             if v not in configs:

@@ -5,6 +5,7 @@
 # always accepts itself; those pairs are not listed.
 
 @prefix rcc:   <http://data.europa.eu/dy6/def/rcc/> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
 @prefix rccd:  <http://data.europa.eu/dy6/id/rcc-dimensions/> .
 @prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:   <http://purl.org/dc/terms/> .
@@ -16,7 +17,8 @@
 
 # ---------------------------------------------------------------- gauging (route accepts vehicle)
 # IG02040 §6: GC ⊃ GB1 ⊃ GB ⊃ GA ⊃ G1, and FR3.3 ⊃ G1, at the same speed and in the same
-# conditions. The low-obstacle profiles (GI1, GI2, GI3) are compared among themselves.
+# conditions. The low-obstacle profiles (GI1, GI2, GI3) are compared among themselves (§7).
+# The same nesting is in rules/ig02040/profile_nesting.csv; tests/test_ig02040.py checks they agree.
 # Codes: 30 GC, 70 GB1, 20 GB, 10 GA, 40 G1, 120 FR-3.3, 340 GI1, 350 GI2, 360 GI3.
 
 g:30  rcc:accepts g:70, g:20, g:10, g:40 .
@@ -33,7 +35,7 @@ rccd:high-obstacle-profiles a skos:Collection ;
 rccd:low-obstacle-profiles a skos:Collection ;
     skos:prefLabel "Gauging profiles for low obstacles"@en ;
     skos:scopeNote "IG02040 gives two families, 'classique' (GI1, GI2) and rolling motorway (GI3), without an order between them."@en ;
-    dct:source "SNCF Réseau IG02040 v02, §6" ;
+    dct:source "SNCF Réseau IG02040 v02, §7" ;
     skos:member g:340, g:350, g:360 .
 
 # ---------------------------------------------------------------- temperature (vehicle accepts route)
@@ -76,3 +78,14 @@ lc:120 rcc:accepts lc:10, lc:20, lc:30, lc:40, lc:50, lc:60, lc:70, lc:80, lc:90
 # hidden label CCSTMS_axleCounter_0, so the two name the same system. To confirm by ERA.
 
 tds:eratv\/axle-counters skos:exactMatch tds:20 .
+
+# ---------------------------------------------------------------- declarations of the reused terms
+# No owl:imports: the SKOS and DCTERMS terms this file uses are declared as in vocabulary.ttl,
+# which declares the rcc: terms.
+
+skos:Collection a owl:Class .
+skos:member a owl:ObjectProperty .
+skos:exactMatch a owl:ObjectProperty .
+skos:prefLabel a owl:AnnotationProperty .
+skos:scopeNote a owl:AnnotationProperty .
+dct:source a owl:AnnotationProperty .

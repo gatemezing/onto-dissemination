@@ -17,16 +17,23 @@ Measured on 22 December 2026, on the resources in force that day.
 | `documents/other/` | the other documents SNCF Réseau gives in RINF (local rules, tunnels, level crossings) |
 | [scripts/fetch_documents.py](scripts/fetch_documents.py) | finds the documents and downloads them (standard library only) |
 | [rules/ig02038/](rules/ig02038/) | IG02038's tables as CSV, with the document's worked examples as test cases |
-| [scripts/ig02038.py](scripts/ig02038.py), [tests/test_ig02038.py](tests/test_ig02038.py) | applies those tables to one vehicle on one stretch of track; 21 tests (`python3 -m unittest discover -s rcc-sncf-reseau/tests`) |
+| [scripts/ig02038.py](scripts/ig02038.py), [tests/test_ig02038.py](tests/test_ig02038.py) | applies those tables to one vehicle on one stretch of track; 24 tests |
+| [scripts/ig02038_screen.py](scripts/ig02038_screen.py), [tests/test_ig02038_screen.py](tests/test_ig02038_screen.py) | runs IG02038 live on the 439 French ERATV types and SNCF Réseau's tracks in force; 8 tests, offline |
+| [queries/ig02038-route-facts.rq](queries/ig02038-route-facts.rq), [queries/ig02038-vehicle-facts.rq](queries/ig02038-vehicle-facts.rq) | the RINF and ERATV inputs of IG02038 |
 | [rules/ig02037/](rules/ig02037/) | IG02037's five train-detection checks as CSV, with the document's worked examples |
 | [scripts/ig02037.py](scripts/ig02037.py), [tests/test_ig02037.py](tests/test_ig02037.py) | applies them to one vehicle on one track; 17 tests |
+| [rules/ig02040/](rules/ig02040/) | IG02040's gauging procedure as CSV: the four items, the decision steps of its Figures 2 to 5, the nesting of the gauges and Annex A |
+| [scripts/ig02040.py](scripts/ig02040.py), [tests/test_ig02040.py](tests/test_ig02040.py), [queries/ig02040-vehicle-names.rq](queries/ig02040-vehicle-names.rq) | applies it to one vehicle on one track, item by item, and finds Annex A's series among ERATV's type names; 20 tests |
 | [rules/ig02042/](rules/ig02042/) | IG02042's railway-bridge tables as CSV, with the document's worked examples |
 | [scripts/ig02042.py](scripts/ig02042.py), [tests/test_ig02042.py](tests/test_ig02042.py) | applies them to one vehicle or train on one track; 18 tests |
 | [scripts/ig02042_screen.py](scripts/ig02042_screen.py) | runs IG02042 live on the 439 French ERATV types and SNCF Réseau's tracks in force |
 | [queries/ig02042-route-facts.rq](queries/ig02042-route-facts.rq), [queries/ig02042-vehicle-facts.rq](queries/ig02042-vehicle-facts.rq) | the RINF and ERATV inputs of IG02042 |
 | [queries/ig02037-route-facts.rq](queries/ig02037-route-facts.rq) | the RINF inputs of IG02037 for every SNCF Réseau running track in force |
 | [proposals/d1-comparisons/](proposals/d1-comparisons/) | proposal to ERA: each RCC parameter's Appendix D1 comparison as data (23 examples, the code order, SHACL), with a worked example on a Régiolis |
-| [scripts/d1_compare.py](scripts/d1_compare.py), [tests/test_d1_comparisons.py](tests/test_d1_comparisons.py), [tests/d1_live_check.py](tests/d1_live_check.py) | applies those comparisons to one vehicle type and one track, live or on the worked example; 17 tests, and a live check against ERA's ontology (needs rdflib) |
+| [scripts/d1_compare.py](scripts/d1_compare.py), [tests/test_d1_comparisons.py](tests/test_d1_comparisons.py), [tests/d1_live_check.py](tests/d1_live_check.py) | applies those comparisons to one vehicle type and one track, live or on the worked example; 19 tests (need rdflib; the SHACL ones also pyshacl), and a live check against ERA's ontology |
+
+All tests: `python3 -m unittest discover -s rcc-sncf-reseau/tests` (106). The two screens and `d1_live_check.py`
+query the live graphs.
 
 `documents/` is not in git (`.gitignore`): these are SNCF Réseau's files, and FOVEA.zip alone is 1.13 GiB.
 

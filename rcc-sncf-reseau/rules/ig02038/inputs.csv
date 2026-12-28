@@ -6,9 +6,9 @@ line load aptitude,§6.6 §8.5,RINF 1.1.1.1.2.4,era:trackLoadCapability/era:load
 radius and prescribed cant of the curve,§6.2,,,m and mm,not in RINF per curve (era:minimumHorizontalRadius is a minimum per track)
 LGV or classic line,§7 §10,RINF 1.1.1.1.2.2 or 1.1.1.1.2.5,era:lineCategory or era:maximumPermittedSpeed,,"assumption, not checked against SNCF Réseau's list of LGV"
 vehicle type,§7,ERATV 1.5,era:vehicleSubCategory,,see vehicle_types.csv
-cant deficiency of the authorisation (I_adm),§6.3,ERATV 4.6.4,era:vehicleTypeMaximumSpeedAndCantDeficiency/era:vehicleTypeMaximumCantDeficiency,mm,"speed and cant deficiency come in pairs; take the largest cant deficiency"
+cant deficiency of the authorisation (I_adm),§6.3,ERATV 4.6.4,era:vehicleTypeMaximumSpeedAndCantDeficiency/era:vehicleTypeMaximumCantDeficiency,mm,"speed and cant deficiency come in pairs; take the largest cant deficiency. When 4.6.4 is empty, the screen takes ERATV 4.6.1, era:assessedCantDeficiency (130 French types)"
 maximum speed of the authorisation,§11,ERATV 4.1.2.1,era:maximumDesignSpeed,km/h,
-axle mass (MNO for locomotives; MND otherwise),§6.5 §6.6 §10,ERATV 4.5.3.2,era:staticAxleLoadNormalPayload,kg in most types,"design value (MND); ERATV has no operational MNO; values over 100 are in kg"
+axle mass (MNO for locomotives; MND otherwise),§6.5 §6.6 §10,ERATV 4.5.3.2,era:staticAxleLoadNormalPayload,kg in most types,"design value (MND); ERATV has no operational MNO; values over 100 are in kg. For a locomotive without MND, the screen takes the axle load in working order (4.5.3.1, era:staticAxleLoadWorkingOrder): the same value in 72 of the 73 locomotive types and sets that give both"
 axle mass in exceptional payload (MXD),§10,ERATV 4.5.3.3,era:staticAxleLoadExceptionalPayload,kg in most types,used only on LGV above 220 km/h
 number of axles (locomotives),§6.7,ERATV,era:numberOfAxles,,defined in the ontology but not published in ERATV-KG
 Bqst and the cant deficiency it was measured at,§6.4,,,kN,"not in ERATV; from the test report (NF EN 14363); optional, the axle mass replaces it"
