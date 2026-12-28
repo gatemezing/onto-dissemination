@@ -1,0 +1,398 @@
+# RML mapping: OSS vehicle authorisation applications (list and details exports) -> ERA ontology v4.0.2.
+#
+# Syntax: legacy RML (rml: <http://semweb.mmlab.be/ns/rml#>) with R2RML term maps and FnO functions
+# through fnml:functionValue. RMLMapper 8.1 runs this syntax; its W3C RML-FNML implementation fails
+# (NullPointerException "functionExecutor is null" for every function).
+# Input: the files scripts/prepare_input.py writes to build/ (parent keys added, personal data removed).
+# Run from the json-oss-mapping/ folder: sources and lookup files are relative to it (scripts/run.sh).
+# Every property choice is explained in README.md, section 4, in the order of this file.
+
+@base <http://data.europa.eu/dy6/mapping/oss-va> .
+@prefix rr:       <http://www.w3.org/ns/r2rml#> .
+@prefix rml:      <http://semweb.mmlab.be/ns/rml#> .
+@prefix ql:       <http://semweb.mmlab.be/ns/ql#> .
+@prefix fnml:     <http://semweb.mmlab.be/ns/fnml#> .
+@prefix fno:      <https://w3id.org/function/ontology#> .
+@prefix grel:     <http://users.ugent.be/~bjdmeest/function/grel.ttl#> .
+@prefix idlab-fn: <https://w3id.org/imec/idlab/function#> .
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@prefix era:      <http://data.europa.eu/949/> .
+@prefix vpa:      <https://w3id.org/vpa#> .
+@prefix dct:      <http://purl.org/dc/terms/> .
+@prefix org:      <http://www.w3.org/ns/org#> .
+@prefix locn:     <http://www.w3.org/ns/locn#> .
+@prefix gr:       <http://purl.org/goodrelations/v1#> .
+@prefix oss:      <http://data.europa.eu/dy6/def/oss/> .
+
+# ================================================================================================
+# Logical sources
+# ================================================================================================
+
+<#List> rml:source "build/applications-list.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applicationListDTO[*]" .
+<#Authorisations> rml:source "build/applications-list.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applicationListDTO[*]._authorisations[*]" .
+<#Details> rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applications[*]" .
+<#Variants> rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applications[*].variantsTypesList[*]" .
+<#Vehicles> rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applications[*].variantsTypesList[*].vehiclesToAuthorise[?(@.vehicleIdentifier == 'evn')]" .
+<#MemberStates> rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applications[*].variantsTypesList[*].msMappings[*]" .
+<#Holders> rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applications[*].variantsTypesList[*].authorisationHolder" .
+<#Documents> rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applications[*].variantsTypesList[*].agencyMappings[*].values[?(@._document)]" .
+<#SlotTexts> rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applications[*].variantsTypesList[*].agencyMappings[*].values[?(@.text =~ /.+/)]" .
+<#CurveRadius> rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applications[*].variantsTypesList[*]._codedRestrictions[?(@.group == '1.1')]" .
+<#Bodies> rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applications[*]._bodies[*]" .
+<#NotifiedBodies> rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applications[*]._bodies[?(@._role == 'NOBO')]" .
+<#Applicants> rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applications[*]._bodies[?(@._role == 'Applicant')]" .
+<#Assessors> rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+    rml:iterator "$.applications[*]._bodies[?(@._role =~ /NOBO|DEBO|AB/)]" .
+
+# ================================================================================================
+# Lookup tables (mapping/lookups/*.csv) as CSV logical sources. These triples maps write no triple of
+# their own: a join (rr:parentTriplesMap) returns the IRI in the table's second column. Joins, not
+# idlab-fn:lookup: RMLMapper 8.1 caches idlab-fn:lookup results by search string alone, whatever the file
+# and column, so "revisedConformity" looked up in two tables gives the first table's answer to both.
+# ================================================================================================
+
+<#Country> a rr:TriplesMap ; rml:logicalSource [ rml:source "mapping/lookups/countries.csv" ; rml:referenceFormulation ql:CSV ] ;
+    rr:subjectMap [ rml:reference "country" ; rr:termType rr:IRI ] .
+<#Language> a rr:TriplesMap ; rml:logicalSource [ rml:source "mapping/lookups/languages.csv" ; rml:referenceFormulation ql:CSV ] ;
+    rr:subjectMap [ rml:reference "language" ; rr:termType rr:IRI ] .
+<#AuthorityBody> a rr:TriplesMap ; rml:logicalSource [ rml:source "mapping/lookups/authorities.csv" ; rml:referenceFormulation ql:CSV ] ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/body/organisation/{organisationCode}" ] .
+<#CaseType> a rr:TriplesMap ; rml:logicalSource [ rml:source "mapping/lookups/case-types.csv" ; rml:referenceFormulation ql:CSV ] ;
+    rr:subjectMap [ rml:reference "caseType" ; rr:termType rr:IRI ] .
+<#PermissionClass> a rr:TriplesMap ; rml:logicalSource [ rml:source "mapping/lookups/permission-classes.csv" ; rml:referenceFormulation ql:CSV ] ;
+    rr:subjectMap [ rml:reference "permissionClass" ; rr:termType rr:IRI ] .
+<#PermissionType> a rr:TriplesMap ; rml:logicalSource [ rml:source "mapping/lookups/permission-types.csv" ; rml:referenceFormulation ql:CSV ] ;
+    rr:subjectMap [ rml:reference "permissionType" ; rr:termType rr:IRI ] .
+<#VehicleCategory> a rr:TriplesMap ; rml:logicalSource [ rml:source "mapping/lookups/vehicle-categories.csv" ; rml:referenceFormulation ql:CSV ] ;
+    rr:subjectMap [ rml:reference "concept" ; rr:termType rr:IRI ] .
+<#VehicleSubCategory> a rr:TriplesMap ; rml:logicalSource [ rml:source "mapping/lookups/vehicle-subcategories.csv" ; rml:referenceFormulation ql:CSV ] ;
+    rr:subjectMap [ rml:reference "concept" ; rr:termType rr:IRI ] .
+<#RestrictionConcept> a rr:TriplesMap ; rml:logicalSource [ rml:source "mapping/lookups/restriction-values.csv" ; rml:referenceFormulation ql:CSV ] ;
+    rr:subjectMap [ rml:reference "concept" ; rr:termType rr:IRI ] .
+
+# ================================================================================================
+# Functions used more than once (named, so each is written once)
+# ================================================================================================
+
+# European vehicle number without its spaces and dash: "91 80 6999 001-1" -> "918069990011"
+<#evn> rr:predicateObjectMap
+    [ rr:predicate fno:executes ; rr:objectMap [ rr:constant grel:string_replace ] ] ,
+    [ rr:predicate grel:p_string_find ; rr:objectMap [ rr:constant "-" ] ] ,
+    [ rr:predicate grel:p_string_replace ; rr:objectMap [ rr:constant "" ] ] ,
+    [ rr:predicate grel:valueParameter ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
+        [ rr:predicate fno:executes ; rr:objectMap [ rr:constant grel:string_replace ] ] ,
+        [ rr:predicate grel:valueParameter ; rr:objectMap [ rml:reference "vehicleValue" ] ] ,
+        [ rr:predicate grel:p_string_find ; rr:objectMap [ rr:constant " " ] ] ,
+        [ rr:predicate grel:p_string_replace ; rr:objectMap [ rr:constant "" ] ] ] ] ] .
+
+<#vehicleIRI> rr:predicateObjectMap
+    [ rr:predicate fno:executes ; rr:objectMap [ rr:constant idlab-fn:concat ] ] ,
+    [ rr:predicate idlab-fn:str ; rr:objectMap [ rr:constant "http://data.europa.eu/949/oss/vehicle/" ] ] ,
+    [ rr:predicate idlab-fn:otherStr ; rr:objectMap [ fnml:functionValue <#evn> ] ] .
+
+# A body's legal name without the spaces OSS leaves around it
+<#legalName> rr:predicateObjectMap
+    [ rr:predicate fno:executes ; rr:objectMap [ rr:constant grel:string_trim ] ] ,
+    [ rr:predicate grel:valueParameter ; rr:objectMap [ rml:reference "legalDenomination" ] ] .
+
+# The OCR-KG organisation code of the authority that decides (ERA: EUAR). A function lookup, since it builds
+# a subject IRI; its search strings (ERA, agency) cannot collide with the other one's (VAT numbers).
+<#authorityCode> rr:predicateObjectMap
+    [ rr:predicate fno:executes ; rr:objectMap [ rr:constant idlab-fn:lookup ] ] ,
+    [ rr:predicate idlab-fn:str ; rr:objectMap [ rml:reference "issuingAuthority" ] ] ,
+    [ rr:predicate idlab-fn:inputFile ; rr:objectMap [ rr:constant "mapping/lookups/authorities.csv" ] ] ,
+    [ rr:predicate idlab-fn:fromColumn ; rr:objectMap [ rr:constant "0" ] ] ,
+    [ rr:predicate idlab-fn:toColumn ; rr:objectMap [ rr:constant "1" ] ] .
+
+<#authorityRoleIRI> rr:predicateObjectMap
+    [ rr:predicate fno:executes ; rr:objectMap [ rr:constant idlab-fn:concat ] ] ,
+    [ rr:predicate idlab-fn:str ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
+        [ rr:predicate fno:executes ; rr:objectMap [ rr:constant idlab-fn:concat ] ] ,
+        [ rr:predicate idlab-fn:str ; rr:objectMap [ rr:constant "http://data.europa.eu/949/oss/role/ocr-" ] ] ,
+        [ rr:predicate idlab-fn:otherStr ; rr:objectMap [ fnml:functionValue <#authorityCode> ] ] ] ] ] ,
+    [ rr:predicate idlab-fn:otherStr ; rr:objectMap [ rr:constant "/AuthorisingEntity" ] ] .
+
+# ================================================================================================
+# 1. The application (vpa:Request), from the list export
+# ================================================================================================
+
+<#Application> a rr:TriplesMap ;
+    rml:logicalSource <#List> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/application/{_key}" ;
+                    rr:class era:VehicleTypeAuthorisationApplication ] ;
+    rr:predicateObjectMap
+        [ rr:predicate dct:identifier ; rr:objectMap [ rml:reference "applicationId" ] ] ,
+        [ rr:predicate dct:title ; rr:objectMap [ rml:reference "projectName" ] ] ,
+        [ rr:predicate dct:type ; rr:objectMap [ rr:template "http://data.europa.eu/dy6/id/concepts/oss-application-types/{applicationType}" ] ] ,
+        [ rr:predicate vpa:status ; rr:objectMap [ rr:template "http://data.europa.eu/dy6/id/concepts/oss-application-statuses/{applicationStatus}" ] ] ,
+        [ rr:predicate dct:dateAccepted ; rr:objectMap [ rml:reference "completenessAcknowledgement" ; rr:datatype xsd:dateTime ] ] ,
+        [ rr:predicate dct:modified ; rr:objectMap [ rml:reference "modified" ; rr:datatype xsd:dateTime ] ] ,
+        [ rr:predicate era:changeActivity ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/application/{_key}/submission" ] ] ,
+        [ rr:predicate vpa:requestFor ; rr:objectMap [ rml:reference "_authorisations[*].iri" ; rr:termType rr:IRI ] ] .
+
+# The submission, as ERA's activity model has it (ActivityShape: dct:type, dct:valid, rdfs:label)
+<#Submission> a rr:TriplesMap ;
+    rml:logicalSource <#List> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/application/{_key}/submission" ; rr:class era:Activity ] ;
+    rr:predicateObjectMap
+        [ rr:predicate dct:type ; rr:object <http://data.europa.eu/949/concepts/rcs-activity-types/Submit> ] ,
+        [ rr:predicate dct:valid ; rr:objectMap [ rml:reference "submission" ; rr:datatype xsd:dateTimeStamp ] ] ,
+        [ rr:predicate rdfs:label ; rr:objectMap [ rr:template "Submission of application {applicationId}" ; rr:termType rr:Literal ; rr:language "en" ] ] .
+
+# What only the details export has
+<#ApplicationDetails> a rr:TriplesMap ;
+    rml:logicalSource <#Details> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/application/{_key}" ] ;
+    rr:predicateObjectMap
+        [ rr:predicate era:isPreEngagementApplication ; rr:objectMap [ rr:datatype xsd:boolean ; fnml:functionValue [ rr:predicateObjectMap
+            [ rr:predicate fno:executes ; rr:objectMap [ rr:constant grel:toLowerCase ] ] ,
+            [ rr:predicate grel:valueParameter ; rr:objectMap [ rml:reference "isPreEngagement" ] ] ] ] ] ,
+        [ rr:predicate dct:language ; rr:objectMap [ rr:parentTriplesMap <#Language> ; rr:joinCondition [ rr:child "docLang" ; rr:parent "code" ] ] ] .
+
+<#ApplicationCases> a rr:TriplesMap ;
+    rml:logicalSource <#Variants> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/application/{_application}" ] ;
+    rr:predicateObjectMap [ rr:predicate vpa:constitutedBy ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/case/{_key}" ] ] .
+
+<#ApplicationAssessors> a rr:TriplesMap ;
+    rml:logicalSource <#Assessors> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/application/{_application}" ] ;
+    rr:predicateObjectMap [ rr:predicate dct:contributor ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/role/{_key}/{_role}" ] ] .
+
+# ================================================================================================
+# 2. The authorisation requested and granted (vpa:Permission), one per EIN of the list export
+# ================================================================================================
+
+<#Authorisation> a rr:TriplesMap ;
+    rml:logicalSource <#Authorisations> ;
+    rr:subjectMap [ rml:reference "iri" ; rr:termType rr:IRI ] ;
+    rr:predicateObjectMap
+        [ rr:predicate rdf:type ; rr:objectMap [ rr:parentTriplesMap <#PermissionClass> ; rr:joinCondition [ rr:child "applicationType" ; rr:parent "applicationType" ] ] ] ,
+        [ rr:predicate dct:type ; rr:objectMap [ rr:parentTriplesMap <#PermissionType> ; rr:joinCondition [ rr:child "applicationType" ; rr:parent "applicationType" ] ] ] ,
+        [ rr:predicate dct:identifier ; rr:objectMap [ rml:reference "ein" ] ] ,
+        [ rr:predicate dct:issued ; rr:objectMap [ rml:reference "issued" ; rr:datatype xsd:date ] ] .
+
+# The authorising entity: ERA, in the role it holds in ERA's organisation-roles scheme
+<#AuthorisingEntity> a rr:TriplesMap ;
+    rml:logicalSource <#List> ;
+    rr:subjectMap [ rr:termType rr:IRI ; fnml:functionValue <#authorityRoleIRI> ] ;
+    rr:predicateObjectMap
+        [ rr:predicate rdf:type ; rr:object era:OrganisationRole ] ,
+        [ rr:predicate era:hasOrganisationRole ; rr:object <http://data.europa.eu/949/concepts/organisation-roles/AuthorisingEntity> ] ,
+        [ rr:predicate era:roleOf ; rr:objectMap [ rr:parentTriplesMap <#AuthorityBody> ; rr:joinCondition [ rr:child "issuingAuthority" ; rr:parent "issuingAuthority" ] ] ] ,
+        [ rr:predicate vpa:grants ; rr:objectMap [ rml:reference "_authorisations[*].iri" ; rr:termType rr:IRI ] ] .
+
+# ================================================================================================
+# 3. The case (vpa:Case), one per variant, type or version entry of the details export
+# ================================================================================================
+
+<#Case> a rr:TriplesMap ;
+    rml:logicalSource <#Variants> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_key}" ; rr:class era:VehicleTypeAuthorisationCase ] ;
+    rr:predicateObjectMap
+        [ rr:predicate vpa:permissionType ; rr:objectMap [ rr:parentTriplesMap <#CaseType> ; rr:joinCondition [ rr:child "authorisationType" ; rr:parent "applicationType" ] ] ] ,
+        [ rr:predicate vpa:concerns ; rr:objectMap [ rr:template "http://data.europa.eu/949/vehicleType/vt-{typeId}" ] ] ,
+        [ rr:predicate era:configDependentCondition ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/case/{_key}/check" ] ] ,
+        [ rr:predicate rdfs:comment ; rr:objectMap [ rr:template "Reference to existing authorisations, as declared by the applicant: {referenceToExistingStr}" ; rr:termType rr:Literal ] ] .
+
+<#CaseAreaOfUse> a rr:TriplesMap ;
+    rml:logicalSource <#MemberStates> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_variant}" ] ;
+    rr:predicateObjectMap [ rr:predicate era:areaOfUse ; rr:objectMap [ rr:parentTriplesMap <#Country> ; rr:joinCondition [ rr:child "code" ; rr:parent "code" ] ] ] .
+
+# The vehicles to authorise, as one era:VehicleSet: "a set of vehicles together forming the Scope of a registration/
+# authorisation case" (v4.0.2). vpa:concerns -> the set, rdfs:member -> each era:Vehicle. Written from the vehicles,
+# so a case without any gets no set (the ontology and VehicleSetShape require at least one member).
+<#CaseVehicles> a rr:TriplesMap ;
+    rml:logicalSource <#Vehicles> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_variant}" ] ;
+    rr:predicateObjectMap [ rr:predicate vpa:concerns ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/vehicleSet/{_variant}" ] ] .
+
+<#VehicleSet> a rr:TriplesMap ;
+    rml:logicalSource <#Vehicles> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/vehicleSet/{_variant}" ; rr:class era:VehicleSet ] ;
+    rr:predicateObjectMap [ rr:predicate rdfs:member ; rr:objectMap [ rr:termType rr:IRI ; fnml:functionValue <#vehicleIRI> ] ] .
+
+<#CaseHolder> a rr:TriplesMap ;
+    rml:logicalSource <#Holders> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_variant}" ] ;
+    rr:predicateObjectMap [ rr:predicate oss:declaredTypeAuthorisationHolder ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/role/{_key}/Holder" ] ] .
+
+<#CaseTexts> a rr:TriplesMap ;
+    rml:logicalSource <#SlotTexts> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_variant}" ] ;
+    rr:predicateObjectMap [ rr:predicate rdfs:comment ; rr:objectMap [ rml:reference "text" ] ] .
+
+# The conditions for use: one compliance check and one restriction per case, as ERATV-KG has them
+<#Check> a rr:TriplesMap ;
+    rml:logicalSource <#Variants> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_key}/check" ; rr:class era:VehicleTypeAuthorisationCheck ] ;
+    rr:predicateObjectMap [ rr:predicate vpa:withRestriction ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/case/{_key}/restriction" ] ] .
+
+<#Restriction> a rr:TriplesMap ;
+    rml:logicalSource <#Variants> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_key}/restriction" ; rr:class era:VehicleTypeAuthorisationRestriction ] ;
+    rr:predicateObjectMap
+        [ rr:predicate era:nonCodedRestrictions ; rr:objectMap [ rml:reference "nonCodedRestrictions" ] ] ,
+        [ rr:predicate rdfs:comment ; rr:objectMap [ rml:reference "codedRestrictions" ] ] .
+
+# Each coded restriction that has an ERA property (chosen here, per group of the ERA list of harmonised and
+# national restriction codes) and a concept (mapping/tables/restriction-codes.csv, joined on the code)
+<#RestrictionGauging> a rr:TriplesMap ;   # 2.1 kinematic gauge
+    rml:logicalSource [ rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+        rml:iterator "$.applications[*].variantsTypesList[*]._codedRestrictions[?(@.group == '2.1')]" ] ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_variant}/restriction" ] ;
+    rr:predicateObjectMap [ rr:predicate era:gaugingProfile ; rr:objectMap [ rr:parentTriplesMap <#RestrictionConcept> ; rr:joinCondition [ rr:child "key" ; rr:parent "key" ] ] ] .
+
+<#RestrictionWheelsetGauge> a rr:TriplesMap ;   # 2.2 wheelset gauge
+    rml:logicalSource [ rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+        rml:iterator "$.applications[*].variantsTypesList[*]._codedRestrictions[?(@.group == '2.2')]" ] ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_variant}/restriction" ] ;
+    rr:predicateObjectMap [ rr:predicate era:wheelSetGauge ; rr:objectMap [ rr:parentTriplesMap <#RestrictionConcept> ; rr:joinCondition [ rr:child "key" ; rr:parent "key" ] ] ] .
+
+<#RestrictionETCS> a rr:TriplesMap ;   # 2.4.1 ETCS on board (2.4.2 and 2.4.3, GSM-R, have no property whose domain includes era:Restriction)
+    rml:logicalSource [ rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+        rml:iterator "$.applications[*].variantsTypesList[*]._codedRestrictions[?(@.code == '2.4.1')]" ] ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_variant}/restriction" ] ;
+    rr:predicateObjectMap [ rr:predicate era:etcsEquipmentOnBoardLevel ; rr:objectMap [ rr:parentTriplesMap <#RestrictionConcept> ; rr:joinCondition [ rr:child "key" ; rr:parent "key" ] ] ] .
+
+<#RestrictionClassB> a rr:TriplesMap ;   # 2.5.1 class B signalling system
+    rml:logicalSource [ rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+        rml:iterator "$.applications[*].variantsTypesList[*]._codedRestrictions[?(@.group == '2.5.1')]" ] ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_variant}/restriction" ] ;
+    rr:predicateObjectMap [ rr:predicate era:protectionLegacySystem ; rr:objectMap [ rr:parentTriplesMap <#RestrictionConcept> ; rr:joinCondition [ rr:child "key" ; rr:parent "key" ] ] ] .
+
+<#RestrictionClimaticZone> a rr:TriplesMap ;   # 3.1 climatic zone
+    rml:logicalSource [ rml:source "build/applications-details.json" ; rml:referenceFormulation ql:JSONPath ;
+        rml:iterator "$.applications[*].variantsTypesList[*]._codedRestrictions[?(@.group == '3.1')]" ] ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_variant}/restriction" ] ;
+    rr:predicateObjectMap [ rr:predicate era:temperatureRange ; rr:objectMap [ rr:parentTriplesMap <#RestrictionConcept> ; rr:joinCondition [ rr:child "key" ; rr:parent "key" ] ] ] .
+
+<#RestrictionCurveRadius> a rr:TriplesMap ;
+    rml:logicalSource <#CurveRadius> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_variant}/restriction" ] ;
+    rr:predicateObjectMap [ rr:predicate era:minimumHorizontalRadius ; rr:objectMap [ rml:reference "value" ; rr:datatype xsd:integer ] ] .
+
+# ================================================================================================
+# 4. What the case concerns (vpa:Scope): the vehicle type and the vehicles
+# ================================================================================================
+
+<#VehicleType> a rr:TriplesMap ;
+    rml:logicalSource <#Variants> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/vehicleType/vt-{typeId}" ; rr:class era:VehicleType ] ;
+    rr:predicateObjectMap
+        [ rr:predicate dct:identifier ; rr:objectMap [ rml:reference "typeId" ] ] ,
+        [ rr:predicate rdfs:label ; rr:objectMap [ rml:reference "typeName" ] ] ,
+        [ rr:predicate era:alternativeTypeName ; rr:objectMap [ rml:reference "altTypeName" ] ] ,
+        [ rr:predicate era:vehicleCategory ; rr:objectMap [ rr:parentTriplesMap <#VehicleCategory> ; rr:joinCondition [ rr:child "vehicleMainCategory" ; rr:parent "label" ] ] ] ,
+        [ rr:predicate era:vehicleSubCategory ; rr:objectMap [ rr:parentTriplesMap <#VehicleSubCategory> ; rr:joinCondition [ rr:child "vehicleSubCategory" ; rr:parent "label" ] ] ] .
+
+<#Vehicle> a rr:TriplesMap ;
+    rml:logicalSource <#Vehicles> ;
+    rr:subjectMap [ rr:termType rr:IRI ; fnml:functionValue <#vehicleIRI> ; rr:class era:Vehicle ] ;
+    rr:predicateObjectMap
+        [ rr:predicate era:vehicleNumber ; rr:objectMap [ fnml:functionValue <#evn> ] ] ,
+        [ rr:predicate era:vehicleType ; rr:objectMap [ rr:template "http://data.europa.eu/949/vehicleType/vt-{_typeId}" ] ] .
+
+# ================================================================================================
+# 5. The evidence: the files of the application file (vpa:EvidenceDocument)
+# ================================================================================================
+
+<#EvidenceDocument> a rr:TriplesMap ;
+    rml:logicalSource <#Documents> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/document/{_document}" ; rr:class vpa:EvidenceDocument ] ;
+    rr:predicateObjectMap
+        [ rr:predicate rdfs:label ; rr:objectMap [ rml:reference "document.fileTitle" ] ] ,
+        [ rr:predicate dct:description ; rr:objectMap [ rml:reference "description" ] ] ,
+        [ rr:predicate vpa:documentCase ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/case/{_variant}" ] ] .
+
+# ================================================================================================
+# 6. The organisations (era:Body), their sites and addresses, and their roles in the application
+# ================================================================================================
+
+<#Body> a rr:TriplesMap ;
+    rml:logicalSource <#Bodies> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/body/{_key}" ; rr:class era:Body ] ;
+    rr:predicateObjectMap
+        [ rr:predicate rdfs:label ; rr:objectMap [ fnml:functionValue <#legalName> ] ] ,
+        [ rr:predicate gr:vatID ; rr:objectMap [ rml:reference "_vat" ] ] ,
+        [ rr:predicate era:organisationCode ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
+            [ rr:predicate fno:executes ; rr:objectMap [ rr:constant idlab-fn:lookup ] ] ,
+            [ rr:predicate idlab-fn:str ; rr:objectMap [ rml:reference "_vat" ] ] ,
+            [ rr:predicate idlab-fn:inputFile ; rr:objectMap [ rr:constant "mapping/lookups/organisations.csv" ] ] ,
+            [ rr:predicate idlab-fn:fromColumn ; rr:objectMap [ rr:constant "0" ] ] ,
+            [ rr:predicate idlab-fn:toColumn ; rr:objectMap [ rr:constant "1" ] ] ] ] ] ,
+        [ rr:predicate org:hasSite ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/site/{_site}" ] ] .
+
+<#Site> a rr:TriplesMap ;
+    rml:logicalSource <#Bodies> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/site/{_site}" ; rr:class org:Site ] ;
+    rr:predicateObjectMap
+        [ rr:predicate rdfs:label ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
+            [ rr:predicate fno:executes ; rr:objectMap [ rr:constant idlab-fn:concat ] ] ,
+            [ rr:predicate idlab-fn:str ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
+                [ rr:predicate fno:executes ; rr:objectMap [ rr:constant idlab-fn:concat ] ] ,
+                [ rr:predicate idlab-fn:str ; rr:objectMap [ rr:constant "Site of " ] ] ,
+                [ rr:predicate idlab-fn:otherStr ; rr:objectMap [ fnml:functionValue <#legalName> ] ] ] ] ] ,
+            [ rr:predicate idlab-fn:otherStr ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
+                [ rr:predicate fno:executes ; rr:objectMap [ rr:constant grel:string_trim ] ] ,
+                [ rr:predicate grel:valueParameter ; rr:objectMap [ rml:reference "address.city" ] ] ] ] ] ,
+            [ rr:predicate idlab-fn:delimiter ; rr:objectMap [ rr:constant ", " ] ] ] ] ] ,
+        [ rr:predicate org:siteAddress ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/address/{_site}" ] ] .
+
+<#Address> a rr:TriplesMap ;
+    rml:logicalSource <#Bodies> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/address/{_site}" ; rr:class locn:Address ] ;
+    rr:predicateObjectMap
+        [ rr:predicate locn:thoroughfare ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
+            [ rr:predicate fno:executes ; rr:objectMap [ rr:constant grel:string_trim ] ] ,
+            [ rr:predicate grel:valueParameter ; rr:objectMap [ rml:reference "address.street" ] ] ] ] ] ,
+        [ rr:predicate locn:postCode ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
+            [ rr:predicate fno:executes ; rr:objectMap [ rr:constant grel:string_trim ] ] ,
+            [ rr:predicate grel:valueParameter ; rr:objectMap [ rml:reference "address.postalCode" ] ] ] ] ] ,
+        [ rr:predicate locn:postName ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
+            [ rr:predicate fno:executes ; rr:objectMap [ rr:constant grel:string_trim ] ] ,
+            [ rr:predicate grel:valueParameter ; rr:objectMap [ rml:reference "address.city" ] ] ] ] ] ,
+        [ rr:predicate locn:adminUnitL1 ; rr:objectMap [ rr:parentTriplesMap <#Country> ; rr:joinCondition [ rr:child "address.code" ; rr:parent "code" ] ] ] .
+
+<#Role> a rr:TriplesMap ;
+    rml:logicalSource <#Bodies> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/role/{_key}/{_role}" ; rr:class era:OrganisationRole ] ;
+    rr:predicateObjectMap
+        [ rr:predicate era:roleOf ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/body/{_key}" ] ] ,
+        [ rr:predicate era:hasOrganisationRole ; rr:objectMap [ rr:template "http://data.europa.eu/949/concepts/organisation-roles/{_role}" ] ] .
+
+<#NotifiedBodyRole> a rr:TriplesMap ;
+    rml:logicalSource <#NotifiedBodies> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/role/{_key}/NOBO" ] ;
+    rr:predicateObjectMap [ rr:predicate era:nandoCode ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
+        [ rr:predicate fno:executes ; rr:objectMap [ rr:constant idlab-fn:concat ] ] ,
+        [ rr:predicate idlab-fn:str ; rr:objectMap [ rr:constant "NB" ] ] ,
+        [ rr:predicate idlab-fn:otherStr ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
+            [ rr:predicate fno:executes ; rr:objectMap [ rr:constant grel:string_trim ] ] ,
+            [ rr:predicate grel:valueParameter ; rr:objectMap [ rml:reference "bodyId" ] ] ] ] ] ,
+        [ rr:predicate idlab-fn:delimiter ; rr:objectMap [ rr:constant " " ] ] ] ] ] .
+
+# The application names its applicant as ERADIS-KG names a declaration's: dct:creator -> the Applicant role.
+# Not vpa:issues: its domain is vpa:RequestingBody (a subclass of era:Body, disjoint with era:OrganisationRole), so from
+# the role the output is inconsistent, and from the body ERA's closed BodyShape rejects it. ERATV-KG, ERADIS-KG and
+# OCR-KG don't use vpa:issues.
+<#ApplicationApplicant> a rr:TriplesMap ;
+    rml:logicalSource <#Applicants> ;
+    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/application/{_application}" ] ;
+    rr:predicateObjectMap [ rr:predicate dct:creator ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/role/{_key}/Applicant" ] ] .

@@ -1,0 +1,13 @@
+# Inputs: the OSS sample exports hold personal data (contact persons, e-mail addresses, phone numbers,
+# ERA staff names). The repository is public: keep them out. See README, section 1.
+jsonsampleformapping/
+# Generated: prepared input, RMLMapper log, probe answers
+build/
+# The output of the real exports, its reference records and its validation report: not public.
+# The public output is the fictional example in examples/fictional/ (scripts/run_example.sh).
+output/
+# Downloaded ontologies and shapes (scripts/fetch_reference.py, tests/validate.py)
+.cache/
+__pycache__/
+# Tools and notes for sources that are not public (EVR-KG): never commit
+private/

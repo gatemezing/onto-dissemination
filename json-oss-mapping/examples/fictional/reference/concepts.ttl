@@ -1,0 +1,273 @@
+# 21 concepts cited by examples/fictional/oss-va.ttl or vocabulary/oss.ttl, from ERA-Onto graph/skos (production).
+# Fetched by scripts/fetch_reference.py; do not edit.
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<http://data.europa.eu/949/concepts/etcs-equipment-on-board-level/AnyCCS> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/etcs-equipment-on-board-level/ETCSEquipmentLevels> ;
+    skos:prefLabel "Any CCS decision/set"@en .
+
+<http://data.europa.eu/949/concepts/gaugings/60> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/gaugings/GaugingProfiles> ;
+    skos:prefLabel "G2"@en .
+
+<http://data.europa.eu/949/concepts/nominal-track-gauges/30> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/nominal-track-gauges/NominalTrackGauges> ;
+    skos:notation "1435" ;
+    skos:prefLabel "1435"@en .
+
+<http://data.europa.eu/949/concepts/organisation-roles/Applicant> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/organisation-roles/OrgRoles> ;
+    skos:notation "Applicant" ;
+    skos:prefLabel "Applicant"@en .
+
+<http://data.europa.eu/949/concepts/organisation-roles/AuthorisingEntity> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/organisation-roles/OrgRoles> ;
+    skos:notation "Authorising Entity" ;
+    skos:prefLabel "Authorising Entity"@en .
+
+<http://data.europa.eu/949/concepts/organisation-roles/DEBO> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/organisation-roles/OrgRoles> ;
+    skos:notation "DeBo" ;
+    skos:prefLabel "Designated Body"@en .
+
+<http://data.europa.eu/949/concepts/organisation-roles/Holder> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/organisation-roles/OrgRoles> ;
+    skos:notation "Holder" ;
+    skos:prefLabel "Holder"@en .
+
+<http://data.europa.eu/949/concepts/organisation-roles/NOBO> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/organisation-roles/OrgRoles> ;
+    skos:notation "NoBo" ;
+    skos:prefLabel "Notified Body (NoBo)"@en .
+
+<http://data.europa.eu/949/concepts/permission-types/VAPOM> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/permission-types/PermissionTypes> ;
+    skos:prefLabel "Vehicle Authorisation for Placing on the Market"@en .
+
+<http://data.europa.eu/949/concepts/rcs-activity-types/Submit> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/rcs-activity-types/RCSActivityTypes> ;
+    skos:prefLabel "Submit RCS (Request, Case or Scope)"@en .
+
+<http://data.europa.eu/949/concepts/temperature-ranges/10> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/temperature-ranges/TemperatureRanges> ;
+    skos:notation "T1" ;
+    skos:prefLabel "T1"@en .
+
+<http://data.europa.eu/949/concepts/train-protection-legacy-systems/54> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/train-protection-legacy-systems/TrainProtectionLegacySystems> ;
+    skos:notation "54" ;
+    skos:prefLabel "LZB [LZB L72, LZB L72 CE I and LZB L72 CE II]"@en .
+
+<http://data.europa.eu/949/concepts/train-protection-legacy-systems/56> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/train-protection-legacy-systems/TrainProtectionLegacySystems> ;
+    skos:notation "56" ;
+    skos:prefLabel "PZB 90"@en .
+
+<http://data.europa.eu/949/concepts/va-authcases/C2T> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/va-authcases/VehicleAuthorisationCase> ;
+    skos:prefLabel "Authorisation in conformity to type"@en .
+
+<http://data.europa.eu/949/concepts/vehicle-types/1X> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/vehicle-types/Categories> ;
+    skos:notation "1X" ;
+    skos:prefLabel "Traction Vehicles"@en .
+
+<http://data.europa.eu/949/concepts/vehicle-types/Locomotive> a skos:Concept ;
+    skos:inScheme <http://data.europa.eu/949/concepts/vehicle-types/SubCategories> ;
+    skos:notation "11" ;
+    skos:prefLabel "Locomotive"@en .
+
+<http://publications.europa.eu/resource/authority/country/AUT> a skos:Concept ;
+    skos:inScheme <http://publications.europa.eu/resource/authority/country>,
+        <http://publications.europa.eu/resource/authority/country/0001>,
+        <http://publications.europa.eu/resource/authority/country/0005>,
+        <http://publications.europa.eu/resource/authority/country/0008>,
+        <http://publications.europa.eu/resource/authority/country/0009> ;
+    skos:notation "10"^^<http://publications.europa.eu/ontology/euvoc#EP>,
+        "AT"^^<http://publications.europa.eu/ontology/euvoc#FD_040>,
+        "A"^^<http://publications.europa.eu/ontology/euvoc#FD_050>,
+        "AT"^^<http://publications.europa.eu/ontology/euvoc#FD_110>,
+        "A"^^<http://publications.europa.eu/ontology/euvoc#FD_361>,
+        "AT"^^<http://publications.europa.eu/ontology/euvoc#FD_375>,
+        "AT"^^<http://publications.europa.eu/ontology/euvoc#FD_380>,
+        "AT"^^<http://publications.europa.eu/ontology/euvoc#FD_400>,
+        ".at"^^<http://publications.europa.eu/ontology/euvoc#IANA_DOMAIN>,
+        "AT"^^<http://publications.europa.eu/ontology/euvoc#IBAN_COU>,
+        "AT"^^<http://publications.europa.eu/ontology/euvoc#ISG_COU>,
+        "AT"^^<http://publications.europa.eu/ontology/euvoc#ISO_3166_1_ALPHA_2>,
+        "AUT"^^<http://publications.europa.eu/ontology/euvoc#ISO_3166_1_ALPHA_3>,
+        "040"^^<http://publications.europa.eu/ontology/euvoc#ISO_3166_1_NUM>,
+        "AT"^^<http://publications.europa.eu/ontology/euvoc#MNE>,
+        "AUT"^^<http://publications.europa.eu/ontology/euvoc#NAC>,
+        "43"^^<http://publications.europa.eu/ontology/euvoc#PHONE_PREFIX>,
+        "AT"^^<http://publications.europa.eu/ontology/euvoc#PUB_LOC>,
+        "{AUT}"^^<http://publications.europa.eu/ontology/euvoc#PUB_LOC>,
+        "AT"^^<http://publications.europa.eu/ontology/euvoc#TED>,
+        "AT"^^<http://publications.europa.eu/ontology/euvoc#TED_SCHEMA>,
+        "A"^^<http://publications.europa.eu/ontology/euvoc#TIR>,
+        "Western Europe"^^<http://publications.europa.eu/ontology/euvoc#UNSD_GEOSCHEME>,
+        "040"^^<http://publications.europa.eu/ontology/euvoc#UNSD_M49> ;
+    skos:prefLabel "Austria"@en .
+
+<http://publications.europa.eu/resource/authority/country/BGR> a skos:Concept ;
+    skos:inScheme <http://publications.europa.eu/resource/authority/country>,
+        <http://publications.europa.eu/resource/authority/country/0001>,
+        <http://publications.europa.eu/resource/authority/country/0005>,
+        <http://publications.europa.eu/resource/authority/country/0008>,
+        <http://publications.europa.eu/resource/authority/country/0009> ;
+    skos:notation "18"^^<http://publications.europa.eu/ontology/euvoc#EP>,
+        "BG"^^<http://publications.europa.eu/ontology/euvoc#FD_050>,
+        "BG"^^<http://publications.europa.eu/ontology/euvoc#FD_110>,
+        "BG"^^<http://publications.europa.eu/ontology/euvoc#FD_375>,
+        "BG"^^<http://publications.europa.eu/ontology/euvoc#FD_380>,
+        ".bg"^^<http://publications.europa.eu/ontology/euvoc#IANA_DOMAIN>,
+        "BG"^^<http://publications.europa.eu/ontology/euvoc#IBAN_COU>,
+        "BG"^^<http://publications.europa.eu/ontology/euvoc#ISG_COU>,
+        "BG"^^<http://publications.europa.eu/ontology/euvoc#ISO_3166_1_ALPHA_2>,
+        "BGR"^^<http://publications.europa.eu/ontology/euvoc#ISO_3166_1_ALPHA_3>,
+        "100"^^<http://publications.europa.eu/ontology/euvoc#ISO_3166_1_NUM>,
+        "BG"^^<http://publications.europa.eu/ontology/euvoc#MNE>,
+        "BGR"^^<http://publications.europa.eu/ontology/euvoc#NAC>,
+        "359"^^<http://publications.europa.eu/ontology/euvoc#PHONE_PREFIX>,
+        "{BUL}"^^<http://publications.europa.eu/ontology/euvoc#PUB_LOC>,
+        "BG"^^<http://publications.europa.eu/ontology/euvoc#TED>,
+        "BG"^^<http://publications.europa.eu/ontology/euvoc#TED_SCHEMA>,
+        "BG"^^<http://publications.europa.eu/ontology/euvoc#TIR>,
+        "Eastern Europe"^^<http://publications.europa.eu/ontology/euvoc#UNSD_GEOSCHEME>,
+        "100"^^<http://publications.europa.eu/ontology/euvoc#UNSD_M49> ;
+    skos:prefLabel "Bulgaria"@en .
+
+<http://publications.europa.eu/resource/authority/country/DEU> a skos:Concept ;
+    skos:inScheme <http://publications.europa.eu/resource/authority/country>,
+        <http://publications.europa.eu/resource/authority/country/0001>,
+        <http://publications.europa.eu/resource/authority/country/0005>,
+        <http://publications.europa.eu/resource/authority/country/0008>,
+        <http://publications.europa.eu/resource/authority/country/0009> ;
+    skos:notation "263"^^<http://publications.europa.eu/ontology/euvoc#EP>,
+        "D"^^<http://publications.europa.eu/ontology/euvoc#FD_050>,
+        "DE"^^<http://publications.europa.eu/ontology/euvoc#FD_110>,
+        "D"^^<http://publications.europa.eu/ontology/euvoc#FD_361>,
+        "DE"^^<http://publications.europa.eu/ontology/euvoc#FD_380>,
+        "D"^^<http://publications.europa.eu/ontology/euvoc#FD_400>,
+        ".de"^^<http://publications.europa.eu/ontology/euvoc#IANA_DOMAIN>,
+        "DE"^^<http://publications.europa.eu/ontology/euvoc#IBAN_COU>,
+        "DE"^^<http://publications.europa.eu/ontology/euvoc#ISG_COU>,
+        "DE"^^<http://publications.europa.eu/ontology/euvoc#ISO_3166_1_ALPHA_2>,
+        "DEU"^^<http://publications.europa.eu/ontology/euvoc#ISO_3166_1_ALPHA_3>,
+        "276"^^<http://publications.europa.eu/ontology/euvoc#ISO_3166_1_NUM>,
+        "DE"^^<http://publications.europa.eu/ontology/euvoc#MNE>,
+        "DEU"^^<http://publications.europa.eu/ontology/euvoc#NAC>,
+        "49"^^<http://publications.europa.eu/ontology/euvoc#PHONE_PREFIX>,
+        "DE"^^<http://publications.europa.eu/ontology/euvoc#PUB_LOC>,
+        "{DEU}"^^<http://publications.europa.eu/ontology/euvoc#PUB_LOC>,
+        "DE"^^<http://publications.europa.eu/ontology/euvoc#TED>,
+        "DE"^^<http://publications.europa.eu/ontology/euvoc#TED_SCHEMA>,
+        "D"^^<http://publications.europa.eu/ontology/euvoc#TIR>,
+        "Western Europe"^^<http://publications.europa.eu/ontology/euvoc#UNSD_GEOSCHEME>,
+        "276"^^<http://publications.europa.eu/ontology/euvoc#UNSD_M49> ;
+    skos:prefLabel "Germany"@en .
+
+<http://publications.europa.eu/resource/authority/country/NLD> a skos:Concept ;
+    skos:inScheme <http://publications.europa.eu/resource/authority/country>,
+        <http://publications.europa.eu/resource/authority/country/0001>,
+        <http://publications.europa.eu/resource/authority/country/0005>,
+        <http://publications.europa.eu/resource/authority/country/0008>,
+        <http://publications.europa.eu/resource/authority/country/0009> ;
+    skos:notation "131"^^<http://publications.europa.eu/ontology/euvoc#EP>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#FD_050>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#FD_110>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#FD_361>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#FD_375>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#FD_380>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#FD_400>,
+        ".nl"^^<http://publications.europa.eu/ontology/euvoc#IANA_DOMAIN>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#IBAN_COU>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#ISG_COU>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#ISO_3166_1_ALPHA_2>,
+        "NLD"^^<http://publications.europa.eu/ontology/euvoc#ISO_3166_1_ALPHA_3>,
+        "528"^^<http://publications.europa.eu/ontology/euvoc#ISO_3166_1_NUM>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#MNE>,
+        "NLD"^^<http://publications.europa.eu/ontology/euvoc#NAC>,
+        "31"^^<http://publications.europa.eu/ontology/euvoc#PHONE_PREFIX>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#PUB_LOC>,
+        "{NLD}"^^<http://publications.europa.eu/ontology/euvoc#PUB_LOC>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#TED>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#TED_SCHEMA>,
+        "NL"^^<http://publications.europa.eu/ontology/euvoc#TIR>,
+        "Western Europe"^^<http://publications.europa.eu/ontology/euvoc#UNSD_GEOSCHEME>,
+        "528"^^<http://publications.europa.eu/ontology/euvoc#UNSD_M49> ;
+    skos:prefLabel "Netherlands"@en .
+
+<http://publications.europa.eu/resource/authority/language/ENG> a skos:Concept ;
+    skos:inScheme <http://publications.europa.eu/resource/authority/language>,
+        <http://publications.europa.eu/resource/authority/language/0001>,
+        <http://publications.europa.eu/resource/authority/language/0002> ;
+    skos:notation "EN"^^<http://publications.europa.eu/ontology/euvoc#EUDOR_LNG>,
+        "EN"^^<http://publications.europa.eu/ontology/euvoc#FD_060>,
+        "en"^^<http://publications.europa.eu/ontology/euvoc#ISO_639_1>,
+        "eng"^^<http://publications.europa.eu/ontology/euvoc#ISO_639_2B>,
+        "eng"^^<http://publications.europa.eu/ontology/euvoc#ISO_639_2T>,
+        "eng"^^<http://publications.europa.eu/ontology/euvoc#ISO_639_3>,
+        "EN"^^<http://publications.europa.eu/ontology/euvoc#PLANJO>,
+        "EN"^^<http://publications.europa.eu/ontology/euvoc#PUB_LANG>,
+        "EN"^^<http://publications.europa.eu/ontology/euvoc#PUB_LNGISO>,
+        "EN"^^<http://publications.europa.eu/ontology/euvoc#TED>,
+        "EN"^^<http://publications.europa.eu/ontology/euvoc#TED_SCHEMA>,
+        "en"^^<http://publications.europa.eu/ontology/euvoc#XML_LNG> ;
+    skos:prefLabel "English"@en .
+
+<http://data.europa.eu/949/concepts/etcs-equipment-on-board-level/ETCSEquipmentLevels> a skos:ConceptScheme ;
+    skos:prefLabel "ETCS Equipment Levels"@en .
+
+<http://data.europa.eu/949/concepts/gaugings/GaugingProfiles> a skos:ConceptScheme ;
+    skos:prefLabel "Gauging Profiles"@en .
+
+<http://data.europa.eu/949/concepts/nominal-track-gauges/NominalTrackGauges> a skos:ConceptScheme ;
+    skos:prefLabel "Nominal Track Gauges"@en .
+
+<http://data.europa.eu/949/concepts/permission-types/PermissionTypes> a skos:ConceptScheme ;
+    skos:prefLabel "Permission Types"@en .
+
+<http://data.europa.eu/949/concepts/rcs-activity-types/RCSActivityTypes> a skos:ConceptScheme ;
+    skos:prefLabel "Activity Types for Requests, Cases and Scopes"@en .
+
+<http://data.europa.eu/949/concepts/temperature-ranges/TemperatureRanges> a skos:ConceptScheme ;
+    skos:prefLabel "Temperature ranges"@en .
+
+<http://data.europa.eu/949/concepts/va-authcases/VehicleAuthorisationCase> a skos:ConceptScheme ;
+    skos:prefLabel "Identification of the relevant authorisation cases (Art.14)"@en .
+
+<http://data.europa.eu/949/concepts/vehicle-types/Categories> a skos:ConceptScheme ;
+    skos:prefLabel "Vehicle Categories"@en .
+
+<http://data.europa.eu/949/concepts/vehicle-types/SubCategories> a skos:ConceptScheme ;
+    skos:prefLabel "Vehicle Sub Categories"@en .
+
+<http://publications.europa.eu/resource/authority/language> a skos:ConceptScheme ;
+    skos:prefLabel "Language"@en .
+
+<http://publications.europa.eu/resource/authority/language/0001> a skos:ConceptScheme .
+
+<http://publications.europa.eu/resource/authority/language/0002> a skos:ConceptScheme .
+
+<http://data.europa.eu/949/concepts/train-protection-legacy-systems/TrainProtectionLegacySystems> a skos:ConceptScheme ;
+    skos:prefLabel "Train Protection Legacy Systems"@en .
+
+<http://publications.europa.eu/resource/authority/country> a skos:ConceptScheme ;
+    skos:prefLabel "Countries and territories"@en .
+
+<http://publications.europa.eu/resource/authority/country/0001> a skos:ConceptScheme ;
+    skos:prefLabel "Current countries and territories issuing citizenship"@en .
+
+<http://publications.europa.eu/resource/authority/country/0005> a skos:ConceptScheme ;
+    skos:prefLabel "Current EU members"@en .
+
+<http://publications.europa.eu/resource/authority/country/0008> a skos:ConceptScheme ;
+    skos:prefLabel "Current countries and territories of birth"@en .
+
+<http://publications.europa.eu/resource/authority/country/0009> a skos:ConceptScheme ;
+    skos:prefLabel "Current UN members"@en .
+
+<http://data.europa.eu/949/concepts/organisation-roles/OrgRoles> a skos:ConceptScheme ;
+    skos:prefLabel "Organisation roles"@en .
+
