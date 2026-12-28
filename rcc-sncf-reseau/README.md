@@ -20,6 +20,10 @@ Measured on 22 December 2026, on the resources in force that day.
 | [scripts/ig02038.py](scripts/ig02038.py), [tests/test_ig02038.py](tests/test_ig02038.py) | applies those tables to one vehicle on one stretch of track; 21 tests (`python3 -m unittest discover -s rcc-sncf-reseau/tests`) |
 | [rules/ig02037/](rules/ig02037/) | IG02037's five train-detection checks as CSV, with the document's worked examples |
 | [scripts/ig02037.py](scripts/ig02037.py), [tests/test_ig02037.py](tests/test_ig02037.py) | applies them to one vehicle on one track; 17 tests |
+| [rules/ig02042/](rules/ig02042/) | IG02042's railway-bridge tables as CSV, with the document's worked examples |
+| [scripts/ig02042.py](scripts/ig02042.py), [tests/test_ig02042.py](tests/test_ig02042.py) | applies them to one vehicle or train on one track; 18 tests |
+| [scripts/ig02042_screen.py](scripts/ig02042_screen.py) | runs IG02042 live on the 439 French ERATV types and SNCF Réseau's tracks in force |
+| [queries/ig02042-route-facts.rq](queries/ig02042-route-facts.rq), [queries/ig02042-vehicle-facts.rq](queries/ig02042-vehicle-facts.rq) | the RINF and ERATV inputs of IG02042 |
 | [queries/ig02037-route-facts.rq](queries/ig02037-route-facts.rq) | the RINF inputs of IG02037 for every SNCF Réseau running track in force |
 | [proposals/d1-comparisons/](proposals/d1-comparisons/) | proposal to ERA: each RCC parameter's Appendix D1 comparison as data (23 examples, the code order, SHACL), with a worked example on a Régiolis |
 | [scripts/d1_compare.py](scripts/d1_compare.py), [tests/test_d1_comparisons.py](tests/test_d1_comparisons.py), [tests/d1_live_check.py](tests/d1_live_check.py) | applies those comparisons to one vehicle type and one track, live or on the worked example; 17 tests, and a live check against ERA's ontology (needs rdflib) |

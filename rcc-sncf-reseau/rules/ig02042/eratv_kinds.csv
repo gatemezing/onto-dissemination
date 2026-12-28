@@ -1,0 +1,22 @@
+eratv_subcategory,vehicle_kind
+http://data.europa.eu/949/concepts/vehicle-types/Locomotive,locomotive
+http://data.europa.eu/949/concepts/vehicle-types/Shunter,locomotive
+http://data.europa.eu/949/concepts/vehicle-types/PowerUnit,locomotive
+http://data.europa.eu/949/concepts/vehicle-types/PassengerTrainset,multiple unit
+http://data.europa.eu/949/concepts/vehicle-types/Railcar,multiple unit
+http://data.europa.eu/949/concepts/vehicle-types/Coach,coach
+http://data.europa.eu/949/concepts/vehicle-types/DrivingCoach,coach
+http://data.europa.eu/949/concepts/vehicle-types/FixedRakeOfCoaches,coach
+http://data.europa.eu/949/concepts/vehicle-types/OtherHauledPassenger,coach
+http://data.europa.eu/949/concepts/vehicle-types/Van,coach
+http://data.europa.eu/949/concepts/vehicle-types/CarCarrier,coach
+http://data.europa.eu/949/concepts/vehicle-types/PersonnelCarriage,coach
+http://data.europa.eu/949/concepts/vehicle-types/FreightWagon,wagon
+http://data.europa.eu/949/concepts/vehicle-types/FreightWagonsRake,wagon
+http://data.europa.eu/949/concepts/vehicle-types/SelfPropelledSpecialVehicle,special vehicle
+http://data.europa.eu/949/concepts/vehicle-types/HauledSpecialVehicle,special vehicle
+http://data.europa.eu/949/concepts/vehicle-types/OnTrackMachines,special vehicle
+http://data.europa.eu/949/concepts/vehicle-types/RoadRailVehicles,special vehicle
+http://data.europa.eu/949/concepts/vehicle-types/InfraInspectionVehicles,special vehicle
+http://data.europa.eu/949/concepts/vehicle-types/EmergencyVehicles,special vehicle
+http://data.europa.eu/949/concepts/vehicle-types/EnvrionmentVehicles,special vehicle

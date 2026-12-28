@@ -1,0 +1,26 @@
+{
+  "id": "IG02042",
+  "title": "Procédure de vérification de la compatibilité des véhicules avec les ponts rails des lignes dont SNCF RESEAU est le gestionnaire",
+  "publisher": "SNCF Réseau",
+  "version": "02",
+  "version_date": "2021-10-11",
+  "applicable_from": "2021-11-02",
+  "replaces": "IG02042 version 01 (dated 2019-06-14 under 'Textes remplacés' and 2019-09-14 in the version history)",
+  "applies": "TSI OPE (Regulation 2019/773) Appendix D1, item 'Traffic loads and load carrying capacity of infrastructure'",
+  "rinf_documents": [
+    {
+      "document": "http://data.europa.eu/949/document/8d7e7b229b",
+      "properties": [
+        "http://data.europa.eu/949/compatibilityProcedureDocument"
+      ],
+      "rinf_index": [
+        "1.1.1.1.2.4.4"
+      ],
+      "url": "https://rinf.data.era.europa.eu/api/v1/document/8d7e7b229b/download/"
+    }
+  ],
+  "sha256": "41b640ef2444c35f27c37350a5ba9e2e4aac877d9c390351279cd54a4b1b2cc5",
+  "bytes": 2422875,
+  "pages": "page numbers in the 'source' columns are the document's own (PDF page = document page + 2)",
+  "codified": "2026-12-23"
+}

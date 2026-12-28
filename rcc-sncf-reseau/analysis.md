@@ -25,7 +25,8 @@ RINF counts are of resources in force that day.
      groups, locomotive classes, bridge classes AUTOM/VOIT/LOC/WAG 1–3) must be codified once, by hand, and
      re-checked at each new version. IG02038's are now codified in [rules/ig02038/](rules/ig02038/), and the
      engine reproduces the document's 11 worked examples. IG02037's five train-detection checks are codified in
-     [rules/ig02037/](rules/ig02037/). IG02042's are not codified yet.
+     [rules/ig02037/](rules/ig02037/), and IG02042's bridge tables in [rules/ig02042/](rules/ig02042/), whose engine
+     reproduces its six worked examples.
   2. **Inputs that no graph holds:**
      - the track construction (rail profile, sleepers and their spacing), which SNCF Réseau publishes only as
        one workbook, `RINF_ARMEMENT.xlsx`, behind a bot filter;
@@ -101,6 +102,35 @@ For each vehicle and stretch of track the procedure:
    extra restrictions for the bridges in exception, and for wagons the payload of the line category.
 4. **Lists what the procedure itself sends to other documents:** the signalling diagrams at those bridges, and
    the braking "Renseignements Techniques" and EPSF rules of 1.1.1.3.11.3.
+
+#### Run on real data (23 December 2026)
+
+[scripts/ig02042_screen.py](scripts/ig02042_screen.py) runs IG02042 on the 439 French types of ERATV-KG (UAT) and
+SNCF Réseau's tracks in force (RINF PROD). It is a screening: ERATV-KG has no bogie type, so each is tried, and one
+value each for the axle distances, taken to hold all along the vehicle.
+
+| Kind | Types | A possible class | An input is missing | No level fits |
+|---|---|---|---|---|
+| Locomotives | 80 | 31 | 49 | 0 |
+| Multiple units | 158 | 59 | 81 | 18 |
+| Coaches | 13 | 8 | 4 | 1 |
+| Wagons | 88 | 16 | 71 | 1 |
+| Special vehicles | 100 | 74 | 11 | 15 |
+| **All** | **439** | **188** | **216** | **35** |
+
+- **The axle distances are what is missing**, for nearly all of the 216.
+- **A multiple unit's class is conditional.** It also needs Db, the distance between the bogies of adjacent vehicles,
+  which can't be computed from ERATV: for a TGV, the one b given appears to be the power car's.
+- **The high-speed class comes out as intended:** 14 of the 23 TGV types that have the inputs can be `AUTOM_1`. Of
+  the other 9, 4 exceed the axle load limit in exceptional payload, and 5 have a c too short for §9.3.2's Dc. That c
+  may be the power car's.
+- **"No level fits" can be a data error.** Nine types have a and c swapped, among them Régiolis hybrids with
+  a = 12.95 m and c = 2.4 m.
+- **On the route side, almost everything is decided:** 23,648 of the 23,671 tracks with an input have a line category,
+  22,058 D4 and 1,590 C4. A `LOC_1` or `LOC_2` type slower than the ceiling is compatible on 19,166 tracks, and on the
+  4,482 with bridges in exception must run there at a stricter index. A `LOC_3` type is not compatible on the
+  1,590 C4 tracks.
+- **13 tracks above 220 km/h have bridges in exception**, which IG02042 §6 says exist only on classic lines.
 
 ### IG02040: gauging (v02 of 15 November 2021)
 
@@ -302,8 +332,8 @@ These counts span all validity windows.
 | IG02038 vehicle classification | category I/II/III from I_adm (235 types); load category C/D from the axle load (393); locomotive aggressivity from the axle load when Bqst is unknown | the class limits of Annex 3 (LOC420 … LOC620) | Bqst, where known: in test reports, not in ERATV |
 | IG02038 track classification | Demaux group from 1.1.1.1.2.4.1 (23,081 tracks) | LGV or classic, by line category and speed | the I/v/L ratio and the rail type: only in `RINF_ARMEMENT.xlsx` |
 | IG02038 verdict and speed | | Table 6 and §8–10 as a decision table; the cant-deficiency speed rule | |
-| IG02042 classification | the vehicle type and axle loads | the §9 tables | the bogie type and number of axles: not in ERATV-KG |
-| IG02042 route | D4/C4 (23,649 tracks) and the 3,675 bridge positions | the class speed ceilings and the extra restrictions at bridges in exception | the signalling diagrams ("Doc Explore") |
+| IG02042 classification | the vehicle type and axle loads; the §9 tables, codified in [rules/ig02042/](rules/ig02042/) | | the bogie type and number of axles: not in ERATV-KG; the axle distances of every vehicle of a unit |
+| IG02042 route | D4/C4 (23,649 tracks) and the 3,675 bridge positions; the class speed ceilings and the extra restrictions at bridges in exception, codified | | the signalling diagrams ("Doc Explore") |
 | Wagons: payload per line category | yes, for the 84 types that publish it in the RINF scheme | | |
 | IG02040 gauging: the profile comparison | yes: the reference profile on 426 types and on the tracks | the nesting of §6 (GC ⊃ GB1 ⊃ GB ⊃ GA ⊃ G1, FR3.3 ⊃ G1) as a table | the 10 ERATV-only values (`gaugings/eratv/*`, such as "UIC 505-1" on 89 types), until mapped |
 | IG02040 gauging: vehicles that exceed their maximum construction gauge | where to look: 20,484 positions on 7,174 tracks, and the documents that describe them | Annex A as a list of ERATV types | whether a vehicle exceeds its gauge; the EN 15273 study itself; FOVEA's profiles, whose archive is incomplete |
@@ -330,7 +360,7 @@ line; a date.
 3. **Generic D1 checks:** one rule per shared parameter. It gives "compatible", "not compatible", or "not
    decidable" when a value is missing, and names the side and the parameter.
 4. **SNCF Réseau's rules:**
-   - IG02038 and IG02042 as decision tables, in CSV or RDF, each row citing the section of the document it
+   - IG02038 and IG02042 as decision tables (done, in CSV), each row citing the section of the document it
      comes from;
    - IG02037's five rules (done, [rules/ig02037/](rules/ig02037/)), and IG02040's profile nesting and Annex A, in
      the same form;
@@ -381,7 +411,10 @@ run it and show the queries behind each verdict.
 
 **ERA, ERATV:**
 - **Publish ERATV-KG on PROD.** It is only on UAT, and its model changed twice in December.
-- **Publish the number of axles and the bogie type**, which the ontology already defines.
+- **Publish the number of axles and the bogie type**. The ontology already defines `era:numberOfAxles` and
+  `era:numberOfBogies`.
+- **Give the axle distances of every vehicle of a unit**, and correct the types where a and c are swapped (nine of
+  the French ones). IG02042 can't classify a multiple unit without them.
 - **Publish the impedance at 50 Hz as numbers** (`era:MinVehicleImpedance`, as the ontology says), not as
   text in ten formats.
 - **Map the 1,227 payloads in `line-category/*`** onto the load-capability categories.
@@ -401,11 +434,13 @@ run it and show the queries behind each verdict.
 
 ## 7. Limits of this analysis
 
-- **I read IG02038 in full** and IG02042's §7.
+- **I read IG02038 and IG02042 in full.**
   - IG02038's tables are codified in [rules/ig02038/](rules/ig02038/) and tested against its worked examples.
-  - The engine has not yet been run on RINF and ERATV data, so the coverage figures say which inputs exist, not
+  - IG02038's engine has not yet been run on RINF and ERATV data, so its coverage figures say which inputs exist, not
     that a verdict was computed for real vehicles and tracks.
-  - IG02042 is not codified.
+  - IG02042's tables are codified in [rules/ig02042/](rules/ig02042/) and tested against its worked examples. Its
+    run on real data is a screening: the bogie type is guessed, and one set of axle distances stands for the whole
+    vehicle.
 - **I read IG02040, IG02037 and RFN-CG-SE 02 C-00 n°007 in full.** Of IG02354 and RC A-B 7a n°1 I read the
   scope and the parts that say what a railway undertaking must check. IG02037's checks are codified; the
   others' tables are not.

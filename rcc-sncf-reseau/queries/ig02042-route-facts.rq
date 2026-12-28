@@ -1,0 +1,22 @@
+# The RINF inputs of IG02042 for SNCF Réseau's running tracks in force on a date: one row per track.
+# Run on https://graph.data.era.europa.eu/repositories/rinf-plus with infer=false. Replace the date to move it.
+# lineCategory: 1.1.1.1.2.4 (concept of load-capability-line-categories/: 60 = C4, 90 = D4)
+# maxSpeed:     1.1.1.1.2.5, km/h; above 220 IG02042 treats the line as an LGV
+# exceptionKm:  1.1.1.1.2.4.3, the bridges in exception, space-separated
+# The load capability is one shared resource per category: it has no validity of its own.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?track (GROUP_CONCAT(DISTINCT STR(?cat); separator=" ") AS ?lineCategory) (MAX(?speed) AS ?maxSpeed)
+       (GROUP_CONCAT(DISTINCT STR(?km); separator=" ") AS ?exceptionKm)
+WHERE {
+  GRAPH <http://data.europa.eu/949/graph/0087> {
+    ?track a era:RunningTrack .
+    FILTER NOT EXISTS { ?track era:validity/time:hasBeginning/time:inXSDDate ?b FILTER(?b > "2026-12-23"^^xsd:date) }
+    FILTER NOT EXISTS { ?track era:validity/time:hasEnd/time:inXSDDate ?e FILTER(?e < "2026-12-23"^^xsd:date) }
+    { ?track era:trackLoadCapability/era:loadCapabilityLineCategory ?cat }
+    UNION { ?track era:maximumPermittedSpeed ?speed }
+    UNION { ?track era:structureCheckLocation ?km }
+  }
+}
+GROUP BY ?track

@@ -1,0 +1,200 @@
+{
+  "about": "The six worked examples of IG02042: classification (§10) and running conditions (§11). Axle loads in tonnes, distances in metres. 'exception' is the composition index on a bridge in exception.",
+  "cases": [
+    {
+      "source": "§10.1 p.36, §11.1 p.44: coach XX",
+      "vehicle": {
+        "kind": "coach",
+        "bogies": "BB",
+        "pmax_mnd_t": 15.9,
+        "pmax_mxd_t": 18.2,
+        "a": [
+          2.45,
+          2.6
+        ],
+        "b": 2.0,
+        "c": [
+          22,
+          24
+        ],
+        "max_speed_kmh": 200
+      },
+      "expected": {
+        "label": "VOIT_3",
+        "C4": {
+          "ceiling": 160,
+          "exception": "ME120"
+        },
+        "D4": {
+          "ceiling": 160,
+          "exception": "V120"
+        }
+      }
+    },
+    {
+      "source": "§10.2 p.37, §11.2 p.45: locomotive BB_XX",
+      "vehicle": {
+        "kind": "locomotive",
+        "bogies": "BB",
+        "pmax_mvd_t": 21.4,
+        "a": 2.4,
+        "b": 2.0,
+        "c": 8,
+        "max_speed_kmh": 160
+      },
+      "expected": {
+        "label": "LOC_2",
+        "C4": {
+          "ceiling": 200,
+          "exception": "ME100"
+        },
+        "D4": {
+          "ceiling": 200,
+          "exception": "ME120"
+        }
+      }
+    },
+    {
+      "source": "§10.3 p.38, §11.3 p.46: locomotive CC_XX",
+      "vehicle": {
+        "kind": "locomotive",
+        "bogies": "CC",
+        "pmax_mvd_t": 20.6,
+        "a": [
+          2.0,
+          2.2
+        ],
+        "b": 2.6,
+        "c": 10,
+        "max_speed_kmh": 140
+      },
+      "expected": {
+        "label": "LOC_2",
+        "C4": {
+          "ceiling": 200,
+          "exception": "MA80"
+        },
+        "D4": {
+          "ceiling": 200,
+          "exception": "ME100"
+        }
+      }
+    },
+    {
+      "source": "§10.4 p.39-40, §11.4 p.47: multiple unit XX",
+      "vehicle": {
+        "kind": "multiple unit",
+        "bogies": "AB",
+        "pmax_mnd_t": 19.5,
+        "pmax_mxd_t": 21.5,
+        "a": [
+          2.7,
+          2.8
+        ],
+        "b": 2,
+        "c": 9,
+        "db": 6.8,
+        "dc": [
+          17,
+          19
+        ],
+        "max_speed_kmh": 160
+      },
+      "expected": {
+        "label": "AUTOM_2",
+        "C4": {
+          "ceiling": 200,
+          "exception": "ME120"
+        },
+        "D4": {
+          "ceiling": 200,
+          "exception": "ME120"
+        }
+      }
+    },
+    {
+      "source": "§10.5 p.41, §11.5 p.48: freight wagon XX, empty",
+      "vehicle": {
+        "kind": "wagon",
+        "bogies": "SA",
+        "b": 2.0,
+        "c": 8,
+        "load_category": "empty",
+        "max_speed_kmh": 120
+      },
+      "expected": {
+        "label": "WAG_2",
+        "C4": {
+          "ceiling": 120,
+          "exception": null
+        },
+        "D4": {
+          "ceiling": 120,
+          "exception": null
+        }
+      }
+    },
+    {
+      "source": "§10.5 p.41, §11.5 p.48: freight wagon XX, load C",
+      "vehicle": {
+        "kind": "wagon",
+        "bogies": "SA",
+        "b": 2.0,
+        "c": 8,
+        "load_category": "C",
+        "max_speed_kmh": 100
+      },
+      "expected": {
+        "label": "WAG_2",
+        "C4": {
+          "ceiling": 100,
+          "exception": null
+        },
+        "D4": {
+          "ceiling": 100,
+          "exception": null
+        }
+      }
+    },
+    {
+      "source": "§10.5 p.41, §11.5 p.48: freight wagon XX, load D",
+      "vehicle": {
+        "kind": "wagon",
+        "bogies": "SA",
+        "b": 2.0,
+        "c": 8,
+        "load_category": "D",
+        "max_speed_kmh": 100
+      },
+      "expected": {
+        "label": "WAG_2",
+        "C4": "forbidden",
+        "D4": {
+          "ceiling": 100,
+          "exception": null
+        }
+      }
+    },
+    {
+      "source": "§10.6 p.42, §11.6 p.49: special vehicle",
+      "vehicle": {
+        "kind": "special vehicle",
+        "bogies": "BB",
+        "pmax_mxd_t": 21.5,
+        "a": 1.8,
+        "b": 1.5,
+        "c": 4,
+        "max_speed_kmh": 80
+      },
+      "expected": {
+        "label": "WAG_3",
+        "load_category": "D",
+        "C4": "forbidden",
+        "D4": {
+          "ceiling": 80,
+          "exception": null
+        }
+      }
+    }
+  ]
+}
