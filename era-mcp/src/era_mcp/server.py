@@ -12,15 +12,15 @@ from mcp.types import ToolAnnotations
 from era_mcp import __version__, credentials, lint as lint_rules
 from era_mcp.config import Settings
 from era_mcp.readonly import NotReadOnly
-from era_mcp.sparql import Client, EndpointError
-from era_mcp.tools import Tools, gap
+from era_mcp.sparql import Client, EndpointError, notice
+from era_mcp.tools import Tools, gap, unreachable
 
 INSTRUCTIONS = """Tools for the European Union Agency for Railways' knowledge graph: RINF, the Organisation \
 Codes Register, ERATV, ERADIS, VKM, EVR, the ERA ontology, its code lists and its SHACL shapes.
 - Use production (env=prod) unless the user asks for a test environment; answers from UAT or TST say so.
 - Answer data questions for a date: ask for one, or say you used today.
-- An answer with a "gap" field is an answer: say which gap (no_match, not_published, no_label, \
-not_reachable) instead of guessing.
+- An answer with a "gap" field is an answer: say which gap (no_match, not_published, not_reachable, \
+bad_request) instead of guessing.
 - Quote the provenance (environment, repository, query) when you report a figure.
 - Prefer the domain tools; use sparql for what they don't cover, and lint_sparql before writing your own query.
 - EVR-KG and PROD ERADIS-KG need credentials that the person running the server configures; never ask \
@@ -43,15 +43,18 @@ def build(settings: Settings | None = None, client: Client | None = None) -> MCP
     def bounded(n: int, cap: int = 1000) -> int:
         return max(1, min(int(n), cap))
 
-    async def guarded(coro) -> dict[str, Any]:
+    async def guarded(coro, env: str | None = None) -> dict[str, Any]:
         try:
-            return await coro
+            out = await coro
         except (ValueError, NotReadOnly) as e:
-            return gap("bad_request", str(e))
+            out = gap("bad_request", str(e))
         except credentials.CredentialError as e:
-            return gap("not_reachable", str(e), reason="misconfigured")
+            out = gap("not_reachable", str(e), reason="misconfigured")
         except EndpointError as e:
-            return gap("not_reachable", str(e), reason=e.kind)
+            out = unreachable(e)
+        if env in settings.hosts and env != "prod" and "notice" not in out:
+            out = {"notice": notice(env), **out}  # a test environment says so first (design rule 9)
+        return out
 
     # ------------------------------------------------------------ ontology
 
@@ -64,21 +67,22 @@ def build(settings: Settings | None = None, client: Client | None = None) -> MCP
         an ERATV index (4.1.2.1) or a TSI OPE Appendix D2 index. kind: class, property or annotation.
         Deprecated terms are left out unless include_deprecated is true; they then show what replaces them.
         """
-        return await guarded(tools.find_terms(text, kind, include_deprecated, env_of(env), bounded(limit, 200)))
+        return await guarded(tools.find_terms(text, kind, include_deprecated, env_of(env), bounded(limit, 200)),
+                             env_of(env))
 
     @server.tool(annotations=READ_ONLY)
     async def describe_term(term: str, env: str | None = None) -> dict[str, Any]:
         """One ERA ontology term: labels, definitions, domains and ranges (union members listed once),
         register indices, RCC flag, code list, unit, deprecation, and the SHACL shapes on it, with
         whether any node shape applies them. term: an IRI, era:name, or a bare name."""
-        return await guarded(tools.describe_term(term, env_of(env)))
+        return await guarded(tools.describe_term(term, env_of(env)), env_of(env))
 
     @server.tool(annotations=READ_ONLY)
     async def concepts(scheme_or_property: str, env: str | None = None, lang: str = "en",
                        limit: int = 200) -> dict[str, Any]:
         """The codes of an ERA concept scheme, or of the scheme a property uses (era:inSkosConceptScheme),
         with labels and notations. Codes with no label, or with two, are flagged."""
-        return await guarded(tools.concepts(scheme_or_property, env_of(env), lang, bounded(limit)))
+        return await guarded(tools.concepts(scheme_or_property, env_of(env), lang, bounded(limit)), env_of(env))
 
     # ------------------------------------------------------------ registers
 
@@ -87,7 +91,7 @@ def build(settings: Settings | None = None, client: Client | None = None) -> MCP
         """Organisations in the Organisation Codes Register (OCR-KG), by 4-character code or by name or
         acronym: name, acronym, second code, allocation date, address, VAT and registration numbers,
         roles, revoked codes."""
-        return await guarded(tools.organisation(code_or_name, env_of(env), bounded(limit, 100)))
+        return await guarded(tools.organisation(code_or_name, env_of(env), bounded(limit, 100)), env_of(env))
 
     @server.tool(annotations=READ_ONLY)
     async def operational_points(text_or_uopid: str, country: str | None = None, on: str | None = None,
@@ -115,20 +119,23 @@ def build(settings: Settings | None = None, client: Client | None = None) -> MCP
     # ------------------------------------------------------------ SPARQL
 
     @server.tool(annotations=READ_ONLY)
-    async def sparql(query: str, repository: str, env: str | None = None, max_rows: int = 200) -> dict[str, Any]:
+    async def sparql(query: str, repository: str, env: str | None = None,
+                     max_rows: int | None = None) -> dict[str, Any]:
         """Run a read-only SPARQL query (SELECT, ASK, CONSTRUCT, DESCRIBE) on one repository. The query is
         checked first: updates and SERVICE to other hosts are refused. A LIMIT is added to a SELECT with
-        none. Returns rows, whether they were cut, the lint warnings and the provenance. Closed registers
-        (EVR-KG, PROD ERADIS-KG) need credentials set where the server runs."""
+        none. max_rows defaults to the server's ERA_MAX_ROWS (200). Returns rows, whether they were cut,
+        the lint warnings and the provenance. Closed registers (EVR-KG, PROD ERADIS-KG) need credentials
+        set where the server runs."""
         warnings = lint_rules.lint(query, repository)
 
         async def go():
-            a = await client.query(env_of(env), repository, query, max_rows=bounded(max_rows, 5000))
+            a = await client.query(env_of(env), repository, query,
+                                   max_rows=bounded(max_rows or settings.max_rows, 5000))
             out = a.as_dict()
             out["warnings"] = warnings
             return out
 
-        return await guarded(go())
+        return await guarded(go(), env_of(env))
 
     @server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False, idempotentHint=True))
     def lint_sparql(query: str, repository: str | None = None) -> dict[str, Any]:
