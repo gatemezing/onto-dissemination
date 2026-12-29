@@ -1,5 +1,6 @@
 """The lint rules, and the server's tools on recorded answers (no network)."""
 import json
+from urllib.parse import unquote_plus
 
 import httpx
 import pytest
@@ -28,6 +29,15 @@ def test_each_rule_fires():
     assert "R5" in rules("SELECT * WHERE { ?s ?p ?o . }")
     assert "R5" not in rules("SELECT * WHERE { VALUES ?p { era:uopid } ?s ?p ?o . }")
     assert "ERADIS" in rules("SELECT * WHERE { GRAPH <http://data.europa.eu/949/graph/eradis> { ?d dct:creator ?o . ?o foaf:name ?n } }")
+
+
+def test_rules_see_past_a_hash_in_an_iri():
+    # one line, as models write them: a '#' in an IRI is not a comment
+    q = ("PREFIX owl: <http://www.w3.org/2002/07/owl#> PREFIX era: <http://data.europa.eu/949/> "
+         "SELECT ?p WHERE { ?p era:rinfIndex ?i }")
+    assert "R1" in rules(q)
+    assert "R2c" in rules("SELECT ?l WHERE { ?t <http://data.europa.eu/949/x>/<http://www.w3.org/2004/02/skos/core#prefLabel> ?l }")
+    assert "GEO" not in rules('SELECT ?x WHERE { ?x <http://example.org/p> "geo:lat" } # geo:long')
 
 
 def test_rules_documented():
@@ -102,3 +112,56 @@ async def test_test_environment_answers_say_so():
     s = mock_server(lambda r: httpx.Response(200, json=body))
     d = result(await s.call_tool("sparql", {"query": "SELECT ?x WHERE { ?x a ?c }", "repository": "VKM-KG", "env": "uat"}))
     assert list(d)[0] == "notice" and "UAT" in d["notice"]
+    for tool, args in [("find_terms", {"text": "speed"}), ("concepts", {"scheme_or_property": "concepts/x/Y"}),
+                       ("describe_term", {"term": "era:x"}), ("organisation", {"code_or_name": "0087"})]:
+        d = result(await s.call_tool(tool, {**args, "env": "tst"}))
+        assert list(d)[0] == "notice" and "TST" in d["notice"], tool
+    d = result(await s.call_tool("find_terms", {"text": "speed"}))
+    assert "notice" not in d
+
+
+async def test_malformed_query_is_a_bad_request():
+    s = mock_server(lambda r: httpx.Response(400, text="MALFORMED QUERY: QName 'x:y' uses an undefined prefix"))
+    d = result(await s.call_tool("sparql", {"query": "SELECT ?s WHERE { ?s x:y ?o }", "repository": "rinf-plus"}))
+    assert d["gap"] == "bad_request" and "undefined prefix" in d["message"]
+
+
+async def test_max_rows_defaults_to_the_setting():
+    sent = []
+
+    def handler(request):
+        sent.append(request.content.decode())
+        return httpx.Response(200, json={"head": {"vars": ["x"]}, "results": {"bindings": []}})
+
+    settings = Settings(max_rows=10)
+    s = build(settings, Client(settings, transport=httpx.MockTransport(handler), environ={}))
+    await s.call_tool("sparql", {"query": "SELECT ?x WHERE { ?x a ?c }", "repository": "rinf-plus"})
+    assert "LIMIT+11" in sent[0]
+
+
+async def test_operational_point_name_shaped_like_an_id():
+    # "PARIS" looks like an OP id; when no OP has that id it is searched as a name
+    op = "http://data.europa.eu/949/functionalInfrastructure/operationalPoints/x"
+    sent = []
+
+    def handler(request):
+        q = unquote_plus(request.content.decode())
+        sent.append(q)
+        if "?uopid = " in q:
+            return httpx.Response(200, json={"head": {"vars": ["uopid", "point"]}, "results": {"bindings": []}})
+        if 'CONTAINS(LCASE(STR(?nm)), "paris")' in q:
+            return httpx.Response(200, json={"head": {"vars": ["uopid", "point"]}, "results": {"bindings": [
+                {"uopid": {"type": "literal", "value": "FR0000002153"}, "point": {"type": "uri", "value": op}}]}})
+        if "VALUES ?op" in q:
+            return httpx.Response(200, json={"head": {"vars": ["op", "g", "field", "v"]}, "results": {"bindings": [
+                {"op": {"type": "uri", "value": op}, "g": {"type": "uri", "value": "http://data.europa.eu/949/graph/0087"},
+                 "field": {"type": "literal", "value": "name"}, "v": {"type": "literal", "value": "Paris-Nord"}}]}})
+        return httpx.Response(200, json={"head": {"vars": []}, "results": {"bindings": []}})
+
+    s = mock_server(handler)
+    d = result(await s.call_tool("operational_points", {"text_or_uopid": "PARIS"}))
+    assert d["operational_points"][0]["name"] == "Paris-Nord"
+    assert '?uopid = "PARIS"' in sent[0] and len(d["provenance"]) >= 3
+    sent.clear()
+    await s.call_tool("operational_points", {"text_or_uopid": "de000kk"})
+    assert '?uopid = "DE000KK"' in sent[0]

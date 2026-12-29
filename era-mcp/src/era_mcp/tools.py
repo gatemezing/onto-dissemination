@@ -82,6 +82,8 @@ def gap(kind: str, message: str, **extra: Any) -> dict[str, Any]:
 
 
 def unreachable(e: EndpointError) -> dict[str, Any]:
+    if e.kind == "bad_request":  # the endpoint answered: it refused the query (HTTP 400)
+        return gap("bad_request", str(e))
     return gap("not_reachable", str(e), reason=e.kind)
 
 
@@ -286,9 +288,11 @@ ORDER BY ?code LIMIT {limit + 1}"""
     async def operational_points(self, text: str, country: str | None, on: str | None, limit: int) -> dict:
         d = on_date(on)
         t = text.strip()
-        by_id = re.fullmatch(r"[A-Z]{2}[A-Z0-9]{1,10}", t) is not None
-        match = (f"FILTER(?uopid = {lit(t)})" if by_id else
-                 f"?op era:opName ?nm . FILTER(CONTAINS(LCASE(STR(?nm)), {lit(t.lower())}))")
+        # A text shaped like an OP id ("DE000KK", "de000kk") is tried as one first; when no OP has that id,
+        # it is a name ("PARIS", "Basel"), so the name search follows.
+        matches = [f"?op era:opName ?nm . FILTER(CONTAINS(LCASE(STR(?nm)), {lit(t.lower())}))"]
+        if re.fullmatch(r"[A-Za-z]{2}[A-Za-z0-9]{1,10}", t):
+            matches.insert(0, f"FILTER(?uopid = {lit(t.upper())})")
         c = ""
         if country:
             if not re.fullmatch(r"[A-Za-z]{3}", country):
@@ -298,15 +302,21 @@ ORDER BY ?code LIMIT {limit + 1}"""
   OPTIONAL {{ ?op era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }}
   FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "{d}") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "{d}"))"""
         # Phase 1: the matching points in force, one row per uopid (Rules 3 and 4).
-        phase1 = f"""SELECT ?uopid (SAMPLE(?op) AS ?point) WHERE {{ GRAPH ?g {{
+        tried = []
+        for match in matches:
+            phase1 = f"""SELECT ?uopid (SAMPLE(?op) AS ?point) WHERE {{ GRAPH ?g {{
   ?op a era:OperationalPoint ; era:uopid ?uopid . {match} {c}
   {window} }} }} GROUP BY ?uopid ORDER BY ?uopid LIMIT {limit + 1}"""
-        try:
-            a = await self.run("prod", "rinf-plus", phase1, limit)
-        except EndpointError as e:
-            return unreachable(e)
+            try:
+                a = await self.run("prod", "rinf-plus", phase1, limit)
+            except EndpointError as e:
+                return unreachable(e)
+            tried.append(a.provenance)
+            if a.rows:
+                break
         if not a.rows:
             return gap("no_match", f"no operational point in force on {d} matches {t!r}"
+                       + (" as an OP id or a name" if len(matches) > 1 else "")
                        + (f" in {country.upper()}" if country else ""), provenance=a.provenance)
         points = " ".join(ref(r["point"]) for r in a.rows)
         phase2 = f"""SELECT ?op ?g ?field ?v WHERE {{ VALUES ?op {{ {points} }} GRAPH ?g {{
@@ -350,7 +360,7 @@ ORDER BY ?code LIMIT {limit + 1}"""
             if missing:
                 o["not_published"] = missing  # a gap is an answer (design rule 4)
         return {"on": d, "operational_points": list(rows.values()), "truncated": a.truncated,
-                "provenance": [a.provenance, b.provenance, *extra]}
+                "provenance": [*tried, b.provenance, *extra]}
 
     async def _labels_and_names(self, concepts: set[str], codes: set[str]):
         provenance = []

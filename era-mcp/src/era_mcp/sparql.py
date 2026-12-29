@@ -19,19 +19,24 @@ import httpx
 
 from era_mcp import credentials
 from era_mcp.config import Register, Settings
-from era_mcp.readonly import has_top_limit, query_form
+from era_mcp.readonly import query_form, with_limit
 
 USER_AGENT = "era-mcp/0.1 (+https://github.com/gatemezing/onto-dissemination/tree/main/era-mcp)"
 WORKBENCH_MAX = 7900  # longest escaped workbench address that opened in a browser (era-graph Rule 6)
 
 
 class EndpointError(RuntimeError):
-    """The endpoint could not answer. `kind` is one of: unauthorised, timeout, refused, error."""
+    """The endpoint could not answer. `kind` is one of: unauthorised, timeout, refused, bad_request, error."""
 
     def __init__(self, kind: str, message: str, status: int | None = None):
         super().__init__(message)
         self.kind = kind
         self.status = status
+
+
+def notice(env: str) -> str:
+    """The first line of every answer from a test environment (design rule 9)."""
+    return f"Answer from the {env.upper()} test environment, not production."
 
 
 @dataclass
@@ -46,7 +51,7 @@ class Answer:
     def as_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         if self.provenance.get("environment") != "prod":
-            out["notice"] = f"Answer from the {self.provenance['environment'].upper()} test environment, not production."
+            out["notice"] = notice(self.provenance["environment"])
         out.update(columns=self.columns, rows=self.rows, row_count=len(self.rows), truncated=self.truncated)
         if self.text is not None:
             out["text"] = self.text
@@ -97,11 +102,9 @@ class Client:
         reg = self.settings.register(env, repository)
         form = query_form(query)
         max_rows = max_rows or self.settings.max_rows
-        sent = query
-        limit_added = False
-        if add_limit and form == "select" and not has_top_limit(query):
-            sent = f"{query.rstrip()}\nLIMIT {max_rows + 1}"
-            limit_added = True
+        limited = with_limit(query, max_rows + 1) if add_limit and form == "select" else None
+        sent = limited or query
+        limit_added = limited is not None
         accept = {"select": "application/sparql-results+json", "ask": "application/sparql-results+json",
                   "construct": "text/turtle", "describe": "text/turtle"}[form]
         endpoint = self.settings.endpoint(reg)
@@ -173,6 +176,8 @@ class Client:
                         hint = f"the configured user {cred.user!r} ({cred.source}) was refused"
                     raise EndpointError("unauthorised", f"{reg.key()} answered {r.status_code}: {hint}", r.status_code)
                 body = credentials.redact(r.text[:500], secret)
+                if r.status_code == 400:  # GraphDB's MALFORMED QUERY: the query is wrong, not the endpoint
+                    raise EndpointError("bad_request", f"{reg.key()} refused the query: {body}", 400)
                 last = EndpointError("error", f"{reg.key()} answered {r.status_code}: {body}", r.status_code)
                 if r.status_code < 500:
                     raise last

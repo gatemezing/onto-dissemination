@@ -3,10 +3,11 @@ import base64
 
 import httpx
 import pytest
+from rdflib.plugins.sparql.parser import parseQuery
 
 from era_mcp import credentials
 from era_mcp.config import Settings
-from era_mcp.readonly import NotReadOnly, has_top_limit, query_form
+from era_mcp.readonly import NotReadOnly, has_top_limit, query_form, with_limit
 from era_mcp.sparql import Client, EndpointError
 
 PASSWORD = "s3cret-Pa55"
@@ -81,6 +82,13 @@ def test_unknown_environment_or_repository():
     "DESCRIBE <http://data.europa.eu/949/>",
     'SELECT * WHERE { ?s ?p "DELETE WHERE { ?s ?p ?o } SERVICE <http://evil/>" }',
     "SELECT * WHERE { SERVICE <repository:OCR-KG> { ?s ?p ?o } }",
+    # a variable or a property named service is not a SERVICE clause
+    "SELECT ?service ?name WHERE { ?service <http://xmlns.com/foaf/0.1/name> ?name }",
+    "PREFIX dct: <http://purl.org/dc/terms/> SELECT ?x WHERE { ?x dct:service dct:title }",
+    # one line, with a '#' in an IRI or a string before SERVICE (rdflib 7.6 cannot parse these as they are)
+    "PREFIX owl: <http://www.w3.org/2002/07/owl#> SELECT * WHERE { ?s a owl:Class . "
+    "SERVICE <repository:OCR-KG> { ?s ?p ?o } }",
+    'SELECT * WHERE { ?s ?q "a#b" . SERVICE <repository:OCR-KG> { ?s ?p ?o } } # a comment',
 ])
 def test_read_only_accepted(q):
     query_form(q)
@@ -92,6 +100,16 @@ def test_read_only_accepted(q):
     "DROP ALL",
     "SELECT * WHERE { SERVICE <https://evil.example/sparql> { ?s ?p ?o } }",
     "SELECT * WHERE { SERVICE ?endpoint { ?s ?p ?o } }",
+    "LOAD <https://evil.example/x.ttl>",
+    "CLEAR ALL",
+    "INSERT { ?s ?p 1 } WHERE { ?s ?p ?o }",
+    "SELECT * WHERE { ?s ?p ?o } ; DROP ALL",
+    # SERVICE that a text search missed: no space, after a '#' IRI, between ''' in comments, a prefixed name
+    "SELECT * WHERE { SERVICE<https://evil.example/sparql> { ?s ?p ?o } }",
+    "SELECT * WHERE { ?s a <http://x.example/o#C> . SERVICE <https://evil.example/sparql> { ?s ?p ?o } }",
+    "# '''\nSELECT * WHERE { SERVICE <https://evil.example/sparql> { ?s ?p ?o } }\n# '''",
+    "PREFIX x: <https://evil.example/> SELECT * WHERE { SERVICE x:sparql { ?s ?p ?o } }",
+    "SELECT * WHERE { { SELECT ?s WHERE { SERVICE SILENT <https://evil.example/> { ?s ?p ?o } } } }",
 ])
 def test_read_only_refused(q):
     with pytest.raises(NotReadOnly):
@@ -102,6 +120,18 @@ def test_top_limit():
     assert has_top_limit("SELECT * WHERE { ?s ?p ?o } LIMIT 10")
     assert has_top_limit("SELECT * WHERE { ?s ?p ?o } LIMIT 10 OFFSET 20")
     assert not has_top_limit("SELECT * WHERE { { SELECT ?s WHERE { ?s ?p ?o } LIMIT 5 } ?s ?q ?v }")
+    assert has_top_limit("SELECT * WHERE { ?s ?p ?o } OFFSET 20 LIMIT 10")
+    assert has_top_limit("SELECT * WHERE { ?s ?p ?o } LIMIT 10 VALUES ?s { <http://a.example/> }")
+    assert not has_top_limit('SELECT * WHERE { ?s ?p "LIMIT 10" } # LIMIT 10')
+
+
+def test_limit_goes_before_a_trailing_values_clause():
+    q = 'SELECT ?u WHERE { ?op <http://data.europa.eu/949/uopid> ?u VALUES ?x { 1 } }\nvalues ?u { "DE000KK" }'
+    out = with_limit(q, 11)
+    assert out.index("LIMIT 11") < out.rindex("values ?u")
+    parseQuery(out)  # still a query
+    assert with_limit("SELECT * WHERE { ?s ?p ?o } # end", 5).endswith("\nLIMIT 5")
+    assert with_limit("SELECT * WHERE { ?s ?p ?o } LIMIT 3", 5) is None
 
 
 # ------------------------------------------------------------ client
@@ -175,6 +205,14 @@ async def test_limit_added_and_cut_reported():
     body = seen[0].content.decode()
     assert "LIMIT+4" in body or "LIMIT%204" in body
     assert a.truncated and len(a.rows) == 3 and a.provenance["limit_added"]
+
+
+async def test_400_is_a_bad_request():
+    seen, transport = recorder(status=400, json_body={})
+    c = Client(Settings(), transport=transport)
+    with pytest.raises(EndpointError) as e:
+        await c.query("prod", "rinf-plus", "SELECT ?s WHERE { ?s nosuchprefix:x ?o }")
+    assert e.value.kind == "bad_request" and len(seen) == 1  # not retried
 
 
 async def test_update_never_reaches_the_endpoint():
