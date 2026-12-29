@@ -1,0 +1,2096 @@
+{
+ "run": {
+  "id": "2026-12-29-graphdb-mcp",
+  "date": "2026-12-29",
+  "model": "claude-opus-5-5",
+  "server": "GraphDB MCP, PROD",
+  "endpoint": "https://graph.data.era.europa.eu/mcp",
+  "server_info": {
+   "name": "GraphDB MCP Server",
+   "version": "2.0.0"
+  },
+  "repositories": [
+   "rinf-plus",
+   "ERA-Onto",
+   "era-lex",
+   "OCR-KG"
+  ],
+  "tools": [
+   "ontology_schema",
+   "fts_search",
+   "iri_discovery_search",
+   "retrieval_search",
+   "autocomplete_iri_discovery_search",
+   "similarity_search",
+   "sparql_query",
+   "get_repository_ids",
+   "get_similarity_options"
+  ],
+  "max_tool_calls_per_question": 12,
+  "notes": "How: a Claude Opus 5.5 subagent played the model. Its only access to ERA's data was GraphDB's own MCP server on PROD (anonymous), called through era-mcp/tests/eval/native_client.py (Streamable HTTP, protocol 2025-06-18, one session, one call in flight, a 100 s deadline per call after the first timeout). For each question, in file order, it chose its tool calls (at most 12) and wrote the final answer it would give a user, in the question's language. It used its general knowledge (e.g. TSI line categories, which acts are current), no web search, no skill, and none of the repo's era-mcp code, explorers or skills. Tools used: sparql_query, get_repository_ids, autocomplete_iri_discovery_search; fts_search, iri_discovery_search, retrieval_search, similarity_search, get_similarity_options and ontology_schema were offered but not used (the 2026-12-16 probe showed fts_search empty, no similarity index, and a 256,000-character ontology_schema). Limits: (1) the 70 questions were answered in one continuous session, not 70 fresh conversations, so what the model learnt about the schema early on (OCR-KG role and address model, era:opName, the two opType schemes, tunnels without a country) carried over and made later answers cheaper and better than a fresh model's; it was not carried back (e.g. q04 counts only the IM role, before the IM-1/IM-2 sub-roles were seen at q07). (2) The subagent's context held the project's memory index (one-line notes on ERA data, among them RINF yearly-republish duplicates and future validity windows) and the 2026-12-16 probe file, which mentions the DB InfraGO validity trap; this may have prompted the validity check in q42. (3) Results over 12,000 characters were shown to the model as head and tail with the full size; the server itself returns up to 256,000 characters. (4) elapsed_s is the sum of the tool calls' wall times; the model's own time and tokens were not measured. (5) The run was paused for several hours after q51 (spend limit) and resumed the same day. PROD rinf-plus changed during the run: rerun at the end, the q08 query gives 441 border-point records instead of 421 (France 32 instead of 3) and the q06 speed query gives France 2,470 km at 250 km/h or more instead of 612, so q06 and q08 were answered on an earlier data state than q35 and q51; the 4 calls that showed this are in run.diagnostic_calls, not in any question. (6) One q06 query ran 956.8 s: the server kept the stream open without answering, and the query went on server-side and kept the session busy after the client gave up. Recording rules: declines and answers that give no figure have value null and confident false; confident is false whenever the answer states a limitation, an estimate or an alternative reading; lists longer than 50 have the count as value and the first 20 names (in result order) as list_sample; organisation and legal-act names are given as registered or as their short citation.",
+  "diagnostic_calls": [
+   {
+    "tool": "sparql_query",
+    "arguments": {
+     "repositoryId": "rinf-plus",
+     "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?country (COUNT(DISTINCT ?op) AS ?ops) WHERE { VALUES ?type { <http://data.europa.eu/949/concepts/op-types/90> } ?op a era:OperationalPoint ; era:opType ?type . OPTIONAL { ?op era:inCountry ?country } FILTER(!BOUND(?country) || ?country = <http://publications.europa.eu/resource/authority/country/FRA> || ?country = <http://publications.europa.eu/resource/authority/country/ITA>) } GROUP BY ?country"
+    },
+    "ok": true,
+    "result_chars": 149,
+    "elapsed_s": 0.11
+   },
+   {
+    "tool": "sparql_query",
+    "arguments": {
+     "repositoryId": "rinf-plus",
+     "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?country (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) WHERE { VALUES ?type { <http://data.europa.eu/949/concepts/op-types/90> <http://data.europa.eu/949/concepts/op-types/OperationalPointTypes/90> } ?op a era:OperationalPoint ; era:opType ?type . OPTIONAL { ?op era:uopid ?id } OPTIONAL { ?op era:inCountry ?country } } GROUP BY ?country ORDER BY DESC(?ops)"
+    },
+    "ok": true,
+    "result_chars": 1794,
+    "elapsed_s": 0.11
+   },
+   {
+    "tool": "sparql_query",
+    "arguments": {
+     "repositoryId": "rinf-plus",
+     "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) WHERE { VALUES ?type { <http://data.europa.eu/949/concepts/op-types/90> <http://data.europa.eu/949/concepts/op-types/OperationalPointTypes/90> } ?op a era:OperationalPoint ; era:opType ?type . OPTIONAL { ?op era:uopid ?id } }"
+    },
+    "ok": true,
+    "result_chars": 20,
+    "elapsed_s": 0.11
+   },
+   {
+    "tool": "sparql_query",
+    "arguments": {
+     "repositoryId": "rinf-plus",
+     "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?country (COUNT(?sol) AS ?sols) (SUM(?len) AS ?km) WHERE { { SELECT ?sol (MAX(?v) AS ?vmax) WHERE { ?track era:maximumPermittedSpeed ?v . FILTER(?v >= 250) ?sol era:hasPart ?track . } GROUP BY ?sol } ?sol a era:SectionOfLine ; era:lengthOfSectionOfLine ?len . OPTIONAL { ?sol era:inCountry ?country } } GROUP BY ?country ORDER BY DESC(?km)"
+    },
+    "ok": true,
+    "result_chars": 668,
+    "elapsed_s": 0.53
+   }
+  ]
+ },
+ "answers": [
+  {
+   "id": "q01",
+   "question": "Give me all the tunnels in Europe",
+   "answer": "ERA's RINF knowledge graph (repository rinf-plus) holds 16,299 tunnel records (era:Tunnel). By country, where the country is given: Italy 3,457, Germany 2,831, France 1,845, Norway 1,024, Belgium 807, Slovenia 243, Netherlands 168, Czechia 164, Bulgaria 145, Greece 110, Slovakia 82, Portugal 50, Romania 46, Denmark 41, Luxembourg 22, Finland 4; 5,260 records (e.g. the Swedish ones) carry no country. The list is too long to show in full; the first records are Swedish: E4 Rosersberg, Arlanda södra, dubbelspårstunnel, Nybygget spårport, tunnel, ... Caveat: some tunnels appear twice under different URIs (e.g. 'E4 Rosersberg', 'Nybygget spårport'), probably versions of the same tunnel, so the number of physical tunnels is lower than 16,299.",
+   "value": 16299,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(DISTINCT ?t) AS ?n) WHERE { ?t a era:Tunnel }"
+     },
+     "ok": true,
+     "result_chars": 8,
+     "elapsed_s": 0.13
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?p (SAMPLE(?o) AS ?ex) (COUNT(*) AS ?n) WHERE { ?t a era:Tunnel ; ?p ?o } GROUP BY ?p"
+     },
+     "ok": true,
+     "result_chars": 3581,
+     "elapsed_s": 1.54
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?country (COUNT(DISTINCT ?t) AS ?n) WHERE { ?t a era:Tunnel . OPTIONAL { ?t era:inCountry ?country } } GROUP BY ?country ORDER BY DESC(?n)"
+     },
+     "ok": true,
+     "result_chars": 1086,
+     "elapsed_s": 0.24
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?t ?id ?len WHERE { ?t a era:Tunnel ; era:tunnelIdentification ?id . OPTIONAL { ?t era:lengthOfTunnel ?len } } LIMIT 20"
+     },
+     "ok": true,
+     "result_chars": 1360,
+     "elapsed_s": 0.1
+    }
+   ],
+   "elapsed_s": 2.11,
+   "list_sample": [
+    "E4 Rosersberg",
+    "Arlanda södra",
+    "dubbelspårstunnel",
+    "Nybygget spårport",
+    "tunnel",
+    "E4 Rosersberg",
+    "dubbelspårstunnel",
+    "Nybygget spårport",
+    "tunnel 40 195",
+    "tunnel",
+    "Enkelspårstunnel",
+    "dubbelspårstunnel",
+    "tunnel",
+    "tunnel+stn",
+    "tunnel 40 195",
+    "dubbelspårstunnel",
+    "tunnel+stn",
+    "spårport 145 236",
+    "spårport 143 965",
+    "tunnel"
+   ]
+  },
+  {
+   "id": "q02",
+   "question": "How many freight terminals are there across all countries?",
+   "answer": "842 operational points in ERA's RINF graph are typed 'freight terminal' (824 with the op-types/40 concept, 18 with the second OperationalPointTypes/40 concept), 841 distinct operational point IDs. By country: France 316, Czechia 116, Finland 109, Spain 62, Italy 53, Netherlands 49, Poland 42, Austria 18, Portugal 14, Bulgaria 13, Lithuania 10, Luxembourg 7, Slovenia 5, Greece 4, Denmark 3, Switzerland 2, Slovakia 1, and 18 without a country.",
+   "value": 842,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?type ?label (COUNT(DISTINCT ?op) AS ?n) WHERE { ?op a era:OperationalPoint ; era:opType ?type . OPTIONAL { ?type skos:prefLabel ?label FILTER(lang(?label)=\"en\") } } GROUP BY ?type ?label ORDER BY DESC(?n)"
+     },
+     "ok": true,
+     "result_chars": 1848,
+     "elapsed_s": 1.17
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?country (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) WHERE { VALUES ?type { <http://data.europa.eu/949/concepts/op-types/40> <http://data.europa.eu/949/concepts/op-types/OperationalPointTypes/40> } ?op a era:OperationalPoint ; era:opType ?type . OPTIONAL { ?op era:uopid ?id } OPTIONAL { ?op era:inCountry ?country } } GROUP BY ?country ORDER BY DESC(?ops)"
+     },
+     "ok": true,
+     "result_chars": 1195,
+     "elapsed_s": 0.12
+    }
+   ],
+   "elapsed_s": 1.29
+  },
+  {
+   "id": "q03",
+   "question": "How many tunnels does Italy have?",
+   "answer": "Italy has about 1,567 distinct tunnels in ERA's RINF data. The graph holds 3,457 tunnel records for Italy, but the same tunnel is recorded several times (once per track or section it lies on: e.g. TR7689-SD-OA00-GL1, 7.8 km, appears 41 times), so counting distinct tunnel identifiers gives 1,567. 42 records carry only 'N' as identifier, so the true figure may differ slightly.",
+   "value": 1567,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(DISTINCT ?t) AS ?n) (COUNT(DISTINCT ?id) AS ?ids) WHERE { ?t a era:Tunnel ; era:inCountry <http://publications.europa.eu/resource/authority/country/ITA> . OPTIONAL { ?t era:tunnelIdentification ?id } }"
+     },
+     "ok": true,
+     "result_chars": 17,
+     "elapsed_s": 0.18
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?id (COUNT(DISTINCT ?t) AS ?n) (SAMPLE(?len) AS ?l) (COUNT(DISTINCT ?v) AS ?validities) WHERE { ?t a era:Tunnel ; era:inCountry <http://publications.europa.eu/resource/authority/country/ITA> ; era:tunnelIdentification ?id . OPTIONAL { ?t era:lengthOfTunnel ?len } OPTIONAL { ?t era:validity ?v } } GROUP BY ?id ORDER BY DESC(?n) LIMIT 10"
+     },
+     "ok": true,
+     "result_chars": 322,
+     "elapsed_s": 0.23
+    }
+   ],
+   "elapsed_s": 0.41
+  },
+  {
+   "id": "q04",
+   "question": "Which organisations manage infrastructure in Spain?",
+   "answer": "According to ERA's Organisation Codes Register (OCR-KG), 17 organisations with an address in Spain hold the infrastructure manager (IM) role: Administrador de Infraestructuras Ferroviarias (Adif, 0071), Veleta Imex Port S.L. (17LT), Linea Figueras Perpignan SA (3159), Ferrovial Railway, S.A. (3409), ACCIONA Rail Services (3555), Port Authority of Valencia (3810), Port Authority of Huelva (3824), Port Authority of Seville (3904), Ferrocarils de la Generalitat de Catalunya (5220), VÍAS Y CONSTRUCCIONES, S.A. (5260), Autoridad Portuaria de Barcelona (FFUQ), Exceltic Sociedad Limitada (J1HT), INGENIERÍA Y CONTROL FERROVIARIO S.A. (MYJN), Construcciones y Auxiliar de Ferrocarriles, S.A. (P0CI), Autoridad Portuaria de Valencia (YCQ7), AUTORIDAD PORTUARIA BAHÍA DE CÁDIZ (I1JE), PORT OF BILBAO AUTHORITY (U6QR).",
+   "value": [
+    "Administrador de Infraestructuras Ferroviarias",
+    "Veleta Imex Port S.L.",
+    "Linea Figueras Perpignan SA",
+    "Ferrovial Railway, S.A.",
+    "ACCIONA Rail Services",
+    "Port Authority of Valencia",
+    "Port Authority of Huelva",
+    "Port Authority of Seville",
+    "Ferrocarils de la Generalitat de Catalunya",
+    "VÍAS Y CONSTRUCCIONES, S.A.",
+    "Autoridad Portuaria de Barcelona",
+    "Exceltic Sociedad Limitada",
+    "INGENIERÍA Y CONTROL FERROVIARIO S.A.",
+    "Construcciones y Auxiliar de Ferrocarriles, S.A.",
+    "Autoridad Portuaria de Valencia",
+    "AUTORIDAD PORTUARIA BAHÍA DE CÁDIZ",
+    "PORT OF BILBAO AUTHORITY"
+   ],
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "SELECT ?p (SAMPLE(?o) AS ?ex) (COUNT(*) AS ?n) WHERE { ?s ?p ?o } GROUP BY ?p ORDER BY DESC(?n) LIMIT 60"
+     },
+     "ok": true,
+     "result_chars": 5748,
+     "elapsed_s": 0.71
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT DISTINCT ?org ?code ?name ?revoked WHERE { ?role era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/IM> ; era:roleOf ?org . ?org era:organisationCode ?code ; foaf:name ?name ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/ESP> . OPTIONAL { ?org era:revokedCode ?revoked } }"
+     },
+     "ok": true,
+     "result_chars": 1592,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?p ?o WHERE { { <http://data.europa.eu/949/body/organisation/organisationRole/0071_IM> ?p ?o } UNION { <http://data.europa.eu/949/body/organisation/organisationRole/3409_IM> ?p ?o } }"
+     },
+     "ok": true,
+     "result_chars": 1229,
+     "elapsed_s": 0.1
+    }
+   ],
+   "elapsed_s": 0.91
+  },
+  {
+   "id": "q05",
+   "question": "Find regulations about signalling",
+   "answer": "ERA's legislation graph (era-lex) has 10 acts whose English title mentions signalling (all on the control-command and signalling, CCS, subsystem): Regulation (EU) 2016/919 (CCS TSI); Implementing Regulation (EU) 2020/420 (correcting the German version of 2016/919); and Commission Decisions 2002/731/EC, 2004/447/EC, 2006/679/EC, 2006/860/EC, 2008/386/EC, 2009/561/EC, 2012/696/EU and (EU) 2015/14. The graph marks all ten as no longer in force. Note: the CCS TSI currently in force, Regulation (EU) 2023/1695, did not come up in this search, so the graph's coverage may be incomplete.",
+   "value": [
+    "Regulation (EU) 2016/919",
+    "Implementing Regulation (EU) 2020/420",
+    "Decision 2002/731/EC",
+    "Decision 2004/447/EC",
+    "Decision 2006/679/EC",
+    "Decision 2006/860/EC",
+    "Decision 2008/386/EC",
+    "Decision 2009/561/EC",
+    "Decision 2012/696/EU",
+    "Decision (EU) 2015/14"
+   ],
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "era-lex",
+      "query": "SELECT ?c (COUNT(?s) AS ?n) WHERE { ?s a ?c } GROUP BY ?c ORDER BY DESC(?n) LIMIT 40"
+     },
+     "ok": true,
+     "result_chars": 2136,
+     "elapsed_s": 0.21
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "era-lex",
+      "query": "PREFIX eli: <http://data.europa.eu/eli/ontology#>\nSELECT ?p (SAMPLE(?o) AS ?ex) (COUNT(*) AS ?n) WHERE { ?s a eli:LegalResource ; ?p ?o } GROUP BY ?p ORDER BY DESC(?n)"
+     },
+     "ok": true,
+     "result_chars": 4499,
+     "elapsed_s": 0.55
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "era-lex",
+      "query": "PREFIX eli: <http://data.europa.eu/eli/ontology#>\nSELECT ?p (SAMPLE(?o) AS ?ex) (COUNT(*) AS ?n) WHERE { ?s a eli:LegalExpression ; ?p ?o } GROUP BY ?p ORDER BY DESC(?n)"
+     },
+     "ok": true,
+     "result_chars": 1090,
+     "elapsed_s": 0.25
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "era-lex",
+      "query": "PREFIX eli: <http://data.europa.eu/eli/ontology#>\nSELECT DISTINCT ?w ?type ?id ?inforce ?title WHERE { ?w eli:type_document ?type ; eli:is_realized_by ?e . ?e eli:language <http://publications.europa.eu/resource/authority/language/ENG> ; eli:title ?title . OPTIONAL { ?w eli:id_local ?id } OPTIONAL { ?w eli:in_force ?inforce } FILTER(CONTAINS(LCASE(STR(?title)), \"signal\")) } ORDER BY ?w"
+     },
+     "ok": true,
+     "result_chars": 5444,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "era-lex",
+      "query": "PREFIX eli: <http://data.europa.eu/eli/ontology#>\nSELECT ?w (SAMPLE(?t) AS ?title) (GROUP_CONCAT(DISTINCT STR(?inforce)) AS ?if) WHERE { ?w eli:is_realized_by ?e . ?e eli:title ?t . OPTIONAL { ?w eli:in_force ?inforce } FILTER(lang(?t)=\"en\" && (CONTAINS(LCASE(STR(?t)), \"control-command\") || CONTAINS(LCASE(STR(?t)), \"ertms\") || CONTAINS(LCASE(STR(?t)), \"etcs\"))) } GROUP BY ?w ORDER BY ?w"
+     },
+     "ok": true,
+     "result_chars": 4524,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 1.23
+  },
+  {
+   "id": "q06",
+   "question": "How many kilometres of high-speed line are there in Europe?",
+   "answer": "The RINF graph has no explicit 'high-speed line' flag, so this is an estimate. Counting sections of line that have at least one track with a maximum permitted speed of 250 km/h or more gives about 5,300 km (Germany 2,327, Italy 964, Spain 741, France 612, Sweden 233, Belgium 212, Netherlands 95, Portugal 73, unknown 43). Using the TSI line categories P1/P2 instead gives about 22,200 km, but that includes upgraded conventional lines (e.g. 6,124 km in Hungary), so it overstates high-speed lines. Both figures depend on how completely each country has filled in RINF (e.g. France's ~2,800 km of LGV is clearly under-reported here), so treat them as indicative only.",
+   "value": 5299,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?p (SAMPLE(?o) AS ?ex) (COUNT(*) AS ?n) WHERE { ?s a era:SectionOfLine ; ?p ?o } GROUP BY ?p ORDER BY DESC(?n)"
+     },
+     "ok": true,
+     "result_chars": 2594,
+     "elapsed_s": 6.3
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?cat ?label (COUNT(*) AS ?n) WHERE { ?track era:lineCategory ?cat . OPTIONAL { ?cat skos:prefLabel ?label FILTER(lang(?label)=\"en\") } } GROUP BY ?cat ?label ORDER BY DESC(?n)"
+     },
+     "ok": false,
+     "result_chars": 42,
+     "elapsed_s": 956.84
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT DISTINCT ?cat WHERE { ?t era:lineCategory ?cat } LIMIT 50"
+     },
+     "ok": true,
+     "result_chars": 765,
+     "elapsed_s": 1.23
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?c ?l WHERE { ?c skos:inScheme ?s ; skos:prefLabel ?l . FILTER(STRSTARTS(STR(?c), \"http://data.europa.eu/949/concepts/line-category/\") && lang(?l)=\"en\") }"
+     },
+     "ok": true,
+     "result_chars": 890,
+     "elapsed_s": 0.53
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?country (COUNT(?sol) AS ?sols) (SUM(?len) AS ?km) WHERE { { SELECT DISTINCT ?sol WHERE { VALUES ?cat { <http://data.europa.eu/949/concepts/line-category/10> <http://data.europa.eu/949/concepts/line-category/20> } ?track era:lineCategory ?cat . ?sol era:hasPart ?track . } } ?sol a era:SectionOfLine ; era:lengthOfSectionOfLine ?len . OPTIONAL { ?sol era:inCountry ?country } } GROUP BY ?country ORDER BY DESC(?km)"
+     },
+     "ok": true,
+     "result_chars": 1215,
+     "elapsed_s": 0.77
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?country (COUNT(?sol) AS ?sols) (SUM(?len) AS ?km) WHERE { { SELECT ?sol (MAX(?v) AS ?vmax) WHERE { ?track era:maximumPermittedSpeed ?v . FILTER(?v >= 250) ?sol era:hasPart ?track . } GROUP BY ?sol } ?sol a era:SectionOfLine ; era:lengthOfSectionOfLine ?len . OPTIONAL { ?sol era:inCountry ?country } } GROUP BY ?country ORDER BY DESC(?km)"
+     },
+     "ok": true,
+     "result_chars": 699,
+     "elapsed_s": 0.5
+    },
+    {
+     "tool": "autocomplete_iri_discovery_search",
+     "arguments": {
+      "repositoryId": "ERA-Onto",
+      "query": "high speed",
+      "limit": 15
+     },
+     "ok": true,
+     "result_chars": 1981,
+     "elapsed_s": 0.16
+    }
+   ],
+   "elapsed_s": 966.33
+  },
+  {
+   "id": "q07",
+   "question": "Which railway undertakings operate in the Netherlands?",
+   "answer": "ERA's Organisation Codes Register lists 58 organisations based in the Netherlands with a railway undertaking role (passenger RU-1, freight RU-3, shunting RU-7). Among them: NS Reizigers B.V. (1184), Arriva Personenvervoer Nederland (3095), Keolis NL (3553), DB Cargo Nederland (2184), Lineas Nederland (3539), RTB Cargo Netherlands (3310), Rail Force One (3504), HSL Logistik (3223), European Sleeper (3888/5188), Connexxion (8999), Qbuzz (C76I), VIAS Nederland (5128), LTE Netherlands (3301), Metrans Rail Netherlands (5414), Rotterdam Rail Feeding (3370), ... (full list of 58 available).",
+   "value": 58,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?code ?name (GROUP_CONCAT(DISTINCT STRAFTER(STR(?r), \"organisation-roles/\")) AS ?roles) WHERE { ?r (skos:broader)* <http://data.europa.eu/949/concepts/organisation-roles/RU> . ?role era:hasOrganisationRole ?r ; era:roleOf ?org . ?org era:organisationCode ?code ; foaf:name ?name ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/NLD> . } GROUP BY ?code ?name ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 2396,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?c ?l ?b WHERE { ?c skos:inScheme <http://data.europa.eu/949/concepts/organisation-roles/OrgRoles> ; skos:prefLabel ?l . OPTIONAL { ?c skos:broader ?b } FILTER(lang(?l)=\"en\") } ORDER BY ?c"
+     },
+     "ok": true,
+     "result_chars": 13819,
+     "elapsed_s": 0.1
+    }
+   ],
+   "elapsed_s": 0.21,
+   "list_sample": [
+    "Arriva Personenvervoer Nederland B.V.",
+    "BTT Rail Port Brabant B.V.",
+    "Cabooter Railterminal Greenport Venlo B.V.",
+    "Combined Cargo Terminals BV",
+    "Connexxion Openbaar Vervoer N.V.",
+    "DB Cargo Nederland N.V.",
+    "ERS Railways B.V.",
+    "Eurail B.V.",
+    "Eurail Group GIE",
+    "European Sleeper Coöperatie U.A.",
+    "European Sleeper Exploitatie B.V.",
+    "European Trust Rail BV",
+    "Europese Trust Rail B.V.",
+    "GVB Exploitatie BV",
+    "GoAbout B.V.",
+    "GoVolta (Flywise Travel B.V.)",
+    "HSL Logistik B.V.",
+    "HSL-Netherlands b.v.",
+    "HTM Personenvervoer N.V.",
+    "HappyTrain Production Services B.V."
+   ]
+  },
+  {
+   "id": "q08",
+   "question": "How many border points are there in Europe?",
+   "answer": "About 373. ERA's RINF graph has 421 operational points typed 'border point' (excluding the separate 'domestic border point' type), with 373 distinct operational point IDs; the difference is mostly Germany, where 96 records carry only 52 IDs (several versions of the same point). By country (distinct IDs): Germany 52, Poland 35, Czechia 35, Hungary 28, Slovakia 24, Belgium 19, Romania 17, Austria 16, Slovenia 15, Italy 14, Netherlands 12, Lithuania 9, Latvia 8, Luxembourg 8, Bulgaria 7, Sweden 6, Spain 6, Switzerland 5, Greece 5, Estonia 4, Norway 4, France 3, Portugal 3, Denmark 2, Finland 1, Liechtenstein 1, no country 34. A physical crossing is often recorded by both neighbouring countries, so the number of distinct crossings is lower.",
+   "value": 373,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?country (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) WHERE { VALUES ?type { <http://data.europa.eu/949/concepts/op-types/90> <http://data.europa.eu/949/concepts/op-types/OperationalPointTypes/90> } ?op a era:OperationalPoint ; era:opType ?type . OPTIONAL { ?op era:uopid ?id } OPTIONAL { ?op era:inCountry ?country } } GROUP BY ?country ORDER BY DESC(?ops)"
+     },
+     "ok": true,
+     "result_chars": 1792,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 0.11
+  },
+  {
+   "id": "q09",
+   "question": "How many kilometres of tunnel does Italy have?",
+   "answer": "About 1,476 km. Italy's tunnels in ERA's RINF graph total 1,475,665 m when each tunnel is counted once (1,565 distinct tunnel identifiers with a length; the same tunnel is recorded once per track or section, so the raw records would double-count). Tunnels recorded only as 'N' are left out.",
+   "value": 1476,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(*) AS ?tunnels) (SUM(?len) AS ?m) WHERE { { SELECT ?id (MAX(?l) AS ?len) WHERE { ?t a era:Tunnel ; era:inCountry <http://publications.europa.eu/resource/authority/country/ITA> ; era:tunnelIdentification ?id ; era:lengthOfTunnel ?l . FILTER(?id != \"N\") } GROUP BY ?id } }"
+     },
+     "ok": true,
+     "result_chars": 27,
+     "elapsed_s": 0.26
+    }
+   ],
+   "elapsed_s": 0.26
+  },
+  {
+   "id": "q10",
+   "question": "How many operational points does Spain have?",
+   "answer": "Spain has 2,349 operational points in ERA's RINF knowledge graph (2,349 distinct operational point IDs).",
+   "value": 2349,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) (COUNT(DISTINCT ?v) AS ?withValidity) WHERE { ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/ESP> . OPTIONAL { ?op era:uopid ?id } OPTIONAL { ?op era:validity ?v } }"
+     },
+     "ok": true,
+     "result_chars": 39,
+     "elapsed_s": 0.17
+    }
+   ],
+   "elapsed_s": 0.17
+  },
+  {
+   "id": "q11",
+   "question": "How many sections of line does Spain have?",
+   "answer": "Spain has 2,520 sections of line in ERA's RINF knowledge graph.",
+   "value": 2520,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT (COUNT(DISTINCT ?sol) AS ?sols) (COUNT(DISTINCT ?lab) AS ?labels) (COUNT(DISTINCT ?v) AS ?withValidity) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/ESP> . OPTIONAL { ?sol rdfs:label ?lab } OPTIONAL { ?sol era:validity ?v } }"
+     },
+     "ok": true,
+     "result_chars": 39,
+     "elapsed_s": 0.17
+    }
+   ],
+   "elapsed_s": 0.17
+  },
+  {
+   "id": "q12",
+   "question": "What is the name of organisation code 0088?",
+   "answer": "Organisation code 0088 belongs to INFRABEL S.A./N.V., Belgium's railway infrastructure manager.",
+   "value": "INFRABEL S.A./N.V.",
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT ?org ?name ?alt ?country ?revoked WHERE { ?org era:organisationCode \"0088\" ; foaf:name ?name . OPTIONAL { ?org skos:altLabel ?alt } OPTIONAL { ?org org:hasSite/org:siteAddress/locn:adminUnitL1 ?country } OPTIONAL { ?org era:revokedCode ?revoked } }"
+     },
+     "ok": true,
+     "result_chars": 169,
+     "elapsed_s": 0.1
+    }
+   ],
+   "elapsed_s": 0.1
+  },
+  {
+   "id": "q13",
+   "question": "What is the organisation code for Infrabel?",
+   "answer": "Infrabel's organisation code is 0088 (INFRABEL S.A./N.V.).",
+   "value": "0088",
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nSELECT ?org ?code ?name WHERE { ?org era:organisationCode ?code ; foaf:name ?name . FILTER(CONTAINS(LCASE(?name), \"infrabel\")) }"
+     },
+     "ok": true,
+     "result_chars": 95,
+     "elapsed_s": 0.16
+    }
+   ],
+   "elapsed_s": 0.16
+  },
+  {
+   "id": "q14",
+   "question": "What's the total tunnel length in Austria?",
+   "answer": "About 224 km. ERA's RINF graph does not record a country on Austrian tunnels, so I identified them through their infrastructure manager: the only Austrian IM with tunnels is ÖBB-Infrastruktur (code 0081), with 186 distinct tunnels totalling 224,092 m (each tunnel counted once, at its longest recorded length). Tunnels of other Austrian infrastructure managers, if any, are not in the data.",
+   "value": 224,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?im (COUNT(DISTINCT ?t) AS ?n) (COUNT(DISTINCT ?id) AS ?ids) WHERE { ?t a era:Tunnel ; era:infrastructureManager ?im . OPTIONAL { ?t era:tunnelIdentification ?id } FILTER NOT EXISTS { ?t era:inCountry ?c } } GROUP BY ?im ORDER BY DESC(?n)"
+     },
+     "ok": true,
+     "result_chars": 2446,
+     "elapsed_s": 0.37
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT ?im (COUNT(DISTINCT ?t) AS ?records) (COUNT(DISTINCT ?id) AS ?tunnels) (SUM(?len) AS ?m) WHERE { { SELECT ?im ?id (MAX(?l) AS ?len) (SAMPLE(?tt) AS ?t) WHERE { ?tt a era:Tunnel ; era:infrastructureManager ?im ; era:tunnelIdentification ?id . OPTIONAL { ?tt era:lengthOfTunnel ?l } } GROUP BY ?im ?id } SERVICE <repository:OCR-KG> { ?im era:roleOf ?org . ?org org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/AUT> } } GROUP BY ?im"
+     },
+     "ok": true,
+     "result_chars": 123,
+     "elapsed_s": 1.49
+    }
+   ],
+   "elapsed_s": 1.86
+  },
+  {
+   "id": "q15",
+   "question": "Count the railway stations in Belgium",
+   "answer": "Belgium has 159 operational points of type 'station' in ERA's RINF graph. RINF also distinguishes 268 'small stations' and 325 'passenger stops'; counting all three, there are 752 places where passengers can board. (Other Belgian operational points: 280 switches, 221 junctions, 53 train technical services, 19 border points.)",
+   "value": 159,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?type (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) WHERE { ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/BEL> ; era:opType ?type . OPTIONAL { ?op era:uopid ?id } } GROUP BY ?type ORDER BY DESC(?ops)"
+     },
+     "ok": true,
+     "result_chars": 414,
+     "elapsed_s": 0.16
+    }
+   ],
+   "elapsed_s": 0.16
+  },
+  {
+   "id": "q16",
+   "question": "List the stations in Luxembourg",
+   "answer": "ERA's RINF graph lists 31 operational points of type 'station' in Luxembourg: Bascharage-Sanem, Belvaux-Soleuvre, Berchem, Bertrange-Strassen, Bettembourg-Voyageurs, Clervaux, Diekirch, Dippach-Reckange, Dommeldange, Dudelange-Usines, Esch-sur-Alzette, Ettelbruck, Goebelsmuhle, Kautenbach, Kleinbettingen, Lorentzweiler, Luxembourg, Mamer, Mersch, Noertzange, Oetrange, Pétange, Rodange (secteur), Rumelange, Sandweiler-Contern, Troisvierges, Tétange, Wasserbillig, Wecker, Wiltz, Wilwerwiltz. In addition there are 37 'passenger stops' (e.g. Belval-Université, Pfaffenthal-Kirchberg, Howald, Dudelange-Ville, Walferdange, Schifflange, ...).",
+   "value": [
+    "Bascharage-Sanem",
+    "Belvaux-Soleuvre",
+    "Berchem",
+    "Bertrange-Strassen",
+    "Bettembourg-Voyageurs",
+    "Clervaux",
+    "Diekirch",
+    "Dippach-Reckange",
+    "Dommeldange",
+    "Dudelange-Usines",
+    "Esch-sur-Alzette",
+    "Ettelbruck",
+    "Goebelsmuhle",
+    "Kautenbach",
+    "Kleinbettingen",
+    "Lorentzweiler",
+    "Luxembourg",
+    "Mamer",
+    "Mersch",
+    "Noertzange",
+    "Oetrange",
+    "Pétange",
+    "Rodange (secteur)",
+    "Rumelange",
+    "Sandweiler-Contern",
+    "Troisvierges",
+    "Tétange",
+    "Wasserbillig",
+    "Wecker",
+    "Wiltz",
+    "Wilwerwiltz"
+   ],
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?type ?name ?id WHERE { ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/LUX> ; era:opType ?type ; era:opName ?name . OPTIONAL { ?op era:uopid ?id } FILTER(?type IN (<http://data.europa.eu/949/concepts/op-types/10>, <http://data.europa.eu/949/concepts/op-types/20>, <http://data.europa.eu/949/concepts/op-types/70>, <http://data.europa.eu/949/concepts/op-types/OperationalPointTypes/10>, <http://data.europa.eu/949/concepts/op-types/OperationalPointTypes/70>)) } ORDER BY ?type ?name"
+     },
+     "ok": true,
+     "result_chars": 5005,
+     "elapsed_s": 0.22
+    }
+   ],
+   "elapsed_s": 0.22
+  },
+  {
+   "id": "q17",
+   "question": "Who manages the rail infrastructure in Sweden?",
+   "answer": "The national rail infrastructure in Sweden is managed by Trafikverket (Swedish Transport Administration, organisation code 0074). ERA's Organisation Codes Register lists 24 Swedish organisations with the infrastructure manager role in total; besides Trafikverket these include A-Train AB (Arlanda Express line, LQB6), Inlandsbanan AB (3779), Kaunis Iron AB (3898), Region Jönköping (3075), Region Kalmar län (7H26), Green Cargo AB (2174), Viscaria Kiruna AB (5480) and several heritage railways and contractors (Strukton Rail, Alstom Rail Sweden, Nordic Tamping Service, ...).",
+   "value": "Trafikverket",
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?code ?name (GROUP_CONCAT(DISTINCT STRAFTER(STR(?r), \"organisation-roles/\")) AS ?roles) WHERE { ?r (skos:broader)* <http://data.europa.eu/949/concepts/organisation-roles/IM> . ?role era:hasOrganisationRole ?r ; era:roleOf ?org . ?org era:organisationCode ?code ; foaf:name ?name ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/SWE> . } GROUP BY ?code ?name ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 888,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 0.11
+  },
+  {
+   "id": "q18",
+   "question": "Which train operators are active in Germany?",
+   "answer": "ERA's Organisation Codes Register lists 663 organisations based in Germany with a railway undertaking role (passenger RU-1, freight RU-3, shunting RU-7). The best known include DB Fernverkehr AG (2480), DB Regio AG (2580), DB Cargo AG (2180), Transdev GmbH (3076), Abellio, agilis, metronom, eurobahn, erixx, vlexx, nordbahn, WestfalenBahn, Bayerische Oberlandbahn, TX Logistik AG (3308), Captrain Deutschland, boxXpress.de, CargoBeamer, Westbahn Deutschland, Voyages SNCF Deutschland, ... The register also includes companies that hold a code for other reasons (e.g. ticketing software or bus companies), so not all of them run trains.",
+   "value": 663,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?code ?name (GROUP_CONCAT(DISTINCT STRAFTER(STR(?r), \"organisation-roles/\")) AS ?roles) WHERE { ?r (skos:broader)* <http://data.europa.eu/949/concepts/organisation-roles/RU> . ?role era:hasOrganisationRole ?r ; era:roleOf ?org . ?org era:organisationCode ?code ; foaf:name ?name ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/DEU> . } GROUP BY ?code ?name ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 31233,
+     "elapsed_s": 0.22
+    }
+   ],
+   "elapsed_s": 0.22,
+   "list_sample": [
+    "1435 railway operations GmbH & Co. KG",
+    "ADE Eisenbahnverkehsunternehmen GMBH",
+    "AERS Rail Services GmbH",
+    "AHG Industry GmbH & Co. KG",
+    "AIR LIQUIDE Deutschland GmbH",
+    "AIXrail GmbH",
+    "AKN Eisenbahn GmbH",
+    "ALSTOM Transportation Germany GmbH",
+    "AMCON Software GmbH",
+    "AMIRON GmbH",
+    "ARS Altmann AG",
+    "ART Altmann Rail Traction GmbH",
+    "AUDI AG",
+    "AVG Ascherslebener Verkehrsgesellschaft mbH",
+    "AVG Augsburger Verkehrsgesellschaft mbH",
+    "AWILOG Transport GmbH",
+    "Aachener Verkehrsverbund GmbH",
+    "Abellio GmbH",
+    "Abellio Rail Mitteldeutschland GmbH",
+    "Abellio Rail NRW GmbH"
+   ]
+  },
+  {
+   "id": "q19",
+   "question": "How long is the high-speed network in Spain?",
+   "answer": "Roughly 3,100 km, but RINF has no explicit 'high-speed' flag, so this is an estimate. In Spain the high-speed (AVE) network is the standard-gauge network: sections of line with 1,435 mm track total 3,109 km (297 sections), against 11,553 km of Iberian gauge (1,668 mm) and 1,201 km of metre gauge. Using the recorded maximum speeds instead gives 741 km at 250 km/h or more and another 1,274 km at 200-249 km/h, but speeds are only recorded for part of the network, so that understates it.",
+   "value": 3109,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?speedBand (COUNT(?sol) AS ?sols) (SUM(?len) AS ?km) WHERE { { SELECT ?sol (MAX(?v) AS ?vmax) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/ESP> ; era:hasPart ?track . ?track era:maximumPermittedSpeed ?v . } GROUP BY ?sol } ?sol era:lengthOfSectionOfLine ?len . BIND(IF(?vmax >= 250, \">=250\", IF(?vmax >= 200, \"200-249\", \"<200\")) AS ?speedBand) } GROUP BY ?speedBand"
+     },
+     "ok": true,
+     "result_chars": 117,
+     "elapsed_s": 0.22
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?gauge (SAMPLE(?gl) AS ?label) (COUNT(DISTINCT ?sol) AS ?sols) (SUM(?len) AS ?km) WHERE { { SELECT DISTINCT ?sol ?gauge WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/ESP> ; era:hasPart ?track . ?track era:trackGauge ?gauge . } } ?sol era:lengthOfSectionOfLine ?len . OPTIONAL { ?gauge skos:prefLabel ?gl } } GROUP BY ?gauge"
+     },
+     "ok": false,
+     "result_chars": 99,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "autocomplete_iri_discovery_search",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "gauge",
+      "limit": 10
+     },
+     "ok": true,
+     "result_chars": 898,
+     "elapsed_s": 0.38
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?gauge (SAMPLE(?gl) AS ?label) (COUNT(DISTINCT ?sol) AS ?sols) (SUM(?len) AS ?km) WHERE { { SELECT DISTINCT ?sol ?gauge WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/ESP> ; era:hasPart ?track . ?track era:wheelSetGauge ?gauge . } } ?sol era:lengthOfSectionOfLine ?len . OPTIONAL { ?gauge skos:prefLabel ?gl } } GROUP BY ?gauge"
+     },
+     "ok": true,
+     "result_chars": 302,
+     "elapsed_s": 0.3
+    }
+   ],
+   "elapsed_s": 1.0
+  },
+  {
+   "id": "q20",
+   "question": "Number of railway lines in Croatia",
+   "answer": "Croatia has 55 national railway lines in ERA's RINF graph (e.g. M604, M201, ...), made up of 583 sections of line.",
+   "value": 55,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(DISTINCT ?line) AS ?lines) (COUNT(DISTINCT ?sol) AS ?sols) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/HRV> . OPTIONAL { ?sol era:nationalLine ?line } }"
+     },
+     "ok": true,
+     "result_chars": 19,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?p (SAMPLE(?o) AS ?ex) (COUNT(DISTINCT ?line) AS ?n) (COUNT(DISTINCT ?o) AS ?vals) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/HRV> ; era:nationalLine ?line . ?line ?p ?o } GROUP BY ?p"
+     },
+     "ok": true,
+     "result_chars": 330,
+     "elapsed_s": 0.12
+    }
+   ],
+   "elapsed_s": 0.22
+  },
+  {
+   "id": "q21",
+   "question": "Which company is behind code 0087?",
+   "answer": "Code 0087 is SNCF Réseau (registered as 'Sncf Réseau'), the French railway infrastructure manager; in ERA's Organisation Codes Register it holds the infrastructure manager, ECM, ECM certification body and service provider roles.",
+   "value": "Sncf Réseau",
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT ?org ?name ?country (GROUP_CONCAT(DISTINCT STRAFTER(STR(?r), \"organisation-roles/\")) AS ?roles) WHERE { ?org era:organisationCode \"0087\" ; foaf:name ?name . OPTIONAL { ?org org:hasSite/org:siteAddress/locn:adminUnitL1 ?country } OPTIONAL { ?role era:roleOf ?org ; era:hasOrganisationRole ?r } } GROUP BY ?org ?name ?country"
+     },
+     "ok": true,
+     "result_chars": 173,
+     "elapsed_s": 0.1
+    }
+   ],
+   "elapsed_s": 0.1
+  },
+  {
+   "id": "q22",
+   "question": "What code does DB InfraGO have?",
+   "answer": "DB InfraGO Aktiengesellschaft has organisation code 0080.",
+   "value": "0080",
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nSELECT ?org ?code ?name WHERE { ?org era:organisationCode ?code ; foaf:name ?name . FILTER(CONTAINS(LCASE(?name), \"infrago\")) }"
+     },
+     "ok": true,
+     "result_chars": 106,
+     "elapsed_s": 0.16
+    }
+   ],
+   "elapsed_s": 0.16
+  },
+  {
+   "id": "q23",
+   "question": "EU directives on interoperability",
+   "answer": "ERA's legislation graph has 9 EU directives on railway interoperability. In force: Directive (EU) 2016/797 on the interoperability of the rail system within the European Union (recast). No longer in force: Council Directive 96/48/EC (high-speed), Directive 2001/16/EC (conventional rail), Directive 2004/50/EC (amending both), Directive 2008/57/EC (recast), and Commission Directives 2009/131/EC, 2011/18/EU, 2013/9/EU and 2014/106/EU amending the annexes of 2008/57/EC.",
+   "value": [
+    "Directive (EU) 2016/797",
+    "Directive 96/48/EC",
+    "Directive 2001/16/EC",
+    "Directive 2004/50/EC",
+    "Directive 2008/57/EC",
+    "Directive 2009/131/EC",
+    "Directive 2011/18/EU",
+    "Directive 2013/9/EU",
+    "Directive 2014/106/EU"
+   ],
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "era-lex",
+      "query": "PREFIX eli: <http://data.europa.eu/eli/ontology#>\nSELECT ?w ?type ?inforce (SAMPLE(?t) AS ?title) WHERE { ?w eli:type_document ?type ; eli:is_realized_by ?e . ?e eli:title ?t . OPTIONAL { ?w eli:in_force ?inforce } FILTER(lang(?t)=\"en\" && CONTAINS(LCASE(STR(?t)), \"interoperability\") && CONTAINS(STR(?type), \"DIR\")) } GROUP BY ?w ?type ?inforce ORDER BY ?w"
+     },
+     "ok": true,
+     "result_chars": 3480,
+     "elapsed_s": 0.16
+    }
+   ],
+   "elapsed_s": 0.16
+  },
+  {
+   "id": "q24",
+   "question": "Are there regulations about noise?",
+   "answer": "Yes. ERA's legislation graph has 4 acts on railway noise: in force, Commission Regulation (EU) No 1304/2014 (TSI 'rolling stock - noise', NOI TSI) and Commission Implementing Regulation (EU) 2019/774 (applying the NOI TSI to existing freight wagons, the 'quieter routes'); no longer in force, Commission Decision 2011/229/EU (the earlier noise TSI for conventional rail) and Commission Directive 2014/38/EU (amending Annex III of Directive 2008/57/EC on noise).",
+   "value": [
+    "Regulation (EU) No 1304/2014",
+    "Implementing Regulation (EU) 2019/774",
+    "Decision 2011/229/EU",
+    "Directive 2014/38/EU"
+   ],
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "era-lex",
+      "query": "PREFIX eli: <http://data.europa.eu/eli/ontology#>\nSELECT ?w ?type ?inforce (SAMPLE(?t) AS ?title) WHERE { ?w eli:type_document ?type ; eli:is_realized_by ?e . ?e eli:title ?t . OPTIONAL { ?w eli:in_force ?inforce } FILTER(lang(?t)=\"en\" && CONTAINS(LCASE(STR(?t)), \"noise\")) } GROUP BY ?w ?type ?inforce ORDER BY ?w"
+     },
+     "ok": true,
+     "result_chars": 1742,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 0.11
+  },
+  {
+   "id": "q25",
+   "question": "Show the border crossings in Slovenia",
+   "answer": "ERA's RINF graph has 15 border points in Slovenia ('d.m.' = državna meja, state border): Dobova (EU00216), Hodoš (EU00185), Ilirska Bistrica (EU00217), Imeno (EU00214), Jesenice (EU00112), Lendava (EU00213), Metlika (EU00215), Prevalje (EU00111), Rakitovec (EU00219), Repentabor (EU00150), Rogatec (EU00220), Sežana (EU00151), Središče (EU00218), Vrtojba (EU00149) and Šentilj (EU00113).",
+   "value": [
+    "Dobova d.m.",
+    "Hodoš d.m.",
+    "Ilirska Bistrica d.m.",
+    "Imeno d.m.",
+    "Jesenice d.m.",
+    "Lendava d.m.",
+    "Metlika d.m.",
+    "Prevalje d.m.",
+    "Rakitovec d.m.",
+    "Repentabor d.m.",
+    "Rogatec d.m.",
+    "Sežana d.m.",
+    "Središče d.m.",
+    "Vrtojba d.m.",
+    "Šentilj d.m."
+   ],
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?type ?name ?id WHERE { VALUES ?type { <http://data.europa.eu/949/concepts/op-types/90> <http://data.europa.eu/949/concepts/op-types/OperationalPointTypes/90> } ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/SVN> ; era:opType ?type . OPTIONAL { ?op era:opName ?name } OPTIONAL { ?op era:uopid ?id } } ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 1181,
+     "elapsed_s": 0.1
+    }
+   ],
+   "elapsed_s": 0.1
+  },
+  {
+   "id": "q26",
+   "question": "How many goods yards are there in Hungary?",
+   "answer": "None are recorded as such: in ERA's RINF graph no Hungarian operational point has the type 'freight terminal' (the RINF category for goods yards). Hungary does report 2 shunting yards and 110 private sidings, which are where freight is handled; the Hungarian data otherwise consist of 950 stations, 729 passenger stops, 28 border points, 10 domestic border points, 4 technical changes and 3 junctions. Freight handling at ordinary stations is not visible in this classification.",
+   "value": 0,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?type (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) WHERE { ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/HUN> ; era:opType ?type . OPTIONAL { ?op era:uopid ?id } } GROUP BY ?type ORDER BY DESC(?ops)"
+     },
+     "ok": true,
+     "result_chars": 462,
+     "elapsed_s": 0.14
+    }
+   ],
+   "elapsed_s": 0.14
+  },
+  {
+   "id": "q27",
+   "question": "How many operational points are there in Czechia?",
+   "answer": "Czechia has 3,649 operational points in ERA's RINF knowledge graph (3,647 distinct operational point IDs).",
+   "value": 3649,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) (COUNT(DISTINCT ?v) AS ?withValidity) WHERE { ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/CZE> . OPTIONAL { ?op era:uopid ?id } OPTIONAL { ?op era:validity ?v } }"
+     },
+     "ok": true,
+     "result_chars": 38,
+     "elapsed_s": 0.22
+    }
+   ],
+   "elapsed_s": 0.22
+  },
+  {
+   "id": "q28",
+   "question": "How many sections of line does Portugal have?",
+   "answer": "Portugal has 1,093 sections of line in ERA's RINF knowledge graph.",
+   "value": 1093,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT (COUNT(DISTINCT ?sol) AS ?sols) (COUNT(DISTINCT ?lab) AS ?labels) (COUNT(DISTINCT ?v) AS ?withValidity) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/PRT> . OPTIONAL { ?sol rdfs:label ?lab } OPTIONAL { ?sol era:validity ?v } }"
+     },
+     "ok": true,
+     "result_chars": 39,
+     "elapsed_s": 0.14
+    }
+   ],
+   "elapsed_s": 0.14
+  },
+  {
+   "id": "q29",
+   "question": "Combien de tunnels en Autriche ?",
+   "answer": "L'Autriche compte environ 186 tunnels ferroviaires dans le graphe RINF de l'ERA : 189 enregistrements de tunnels, correspondant à 186 identifiants distincts, tous gérés par ÖBB-Infrastruktur (code 0081). Remarque : ces tunnels n'ont pas de pays renseigné dans les données ; je les ai attribués à l'Autriche via leur gestionnaire d'infrastructure.",
+   "value": 186,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT ?im (COUNT(DISTINCT ?t) AS ?records) (COUNT(DISTINCT ?id) AS ?tunnels) (SUM(IF(BOUND(?c),1,0)) AS ?withCountry) WHERE { ?t a era:Tunnel ; era:infrastructureManager ?im . OPTIONAL { ?t era:tunnelIdentification ?id } OPTIONAL { ?t era:inCountry ?c } SERVICE <repository:OCR-KG> { ?im era:roleOf ?org . ?org org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/AUT> } } GROUP BY ?im"
+     },
+     "ok": true,
+     "result_chars": 115,
+     "elapsed_s": 0.27
+    }
+   ],
+   "elapsed_s": 0.27
+  },
+  {
+   "id": "q30",
+   "question": "Quels sont les gestionnaires d'infrastructure en Belgique ?",
+   "answer": "Le principal gestionnaire de l'infrastructure ferroviaire belge est INFRABEL S.A./N.V. (code 0088). Le registre des codes d'organisation de l'ERA recense 5 organisations belges ayant le rôle de gestionnaire d'infrastructure : INFRABEL S.A./N.V. (0088), Certus Rail Solutions (5023), European Rail Infrastructure Managers (MUVR, l'association EIM), Mobix NV (GWS4) et RAIL & SEA NV - Belgium (3326).",
+   "value": [
+    "INFRABEL S.A./N.V.",
+    "Certus Rail Solutions",
+    "European Rail Infrastructure Managers",
+    "Mobix NV",
+    "RAIL & SEA NV - Belgium"
+   ],
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?code ?name (GROUP_CONCAT(DISTINCT STRAFTER(STR(?r), \"organisation-roles/\")) AS ?roles) WHERE { ?r (skos:broader)* <http://data.europa.eu/949/concepts/organisation-roles/IM> . ?role era:hasOrganisationRole ?r ; era:roleOf ?org . ?org era:organisationCode ?code ; foaf:name ?name ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/BEL> . } GROUP BY ?code ?name ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 200,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 0.11
+  },
+  {
+   "id": "q31",
+   "question": "Combien de gares y a-t-il au Luxembourg ?",
+   "answer": "Le graphe RINF de l'ERA recense 31 points opérationnels de type « gare » (station) au Luxembourg, auxquels s'ajoutent 37 « points d'arrêt » voyageurs, soit 68 lieux de desserte voyageurs au total.",
+   "value": 31,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?type (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) WHERE { ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/LUX> ; era:opType ?type . OPTIONAL { ?op era:uopid ?id } } GROUP BY ?type ORDER BY DESC(?ops)"
+     },
+     "ok": true,
+     "result_chars": 343,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 0.11
+  },
+  {
+   "id": "q32",
+   "question": "Liste des entreprises ferroviaires en France",
+   "answer": "Le registre des codes d'organisation de l'ERA recense 155 organisations établies en France ayant un rôle d'entreprise ferroviaire (voyageurs RU-1, fret RU-3, manœuvre RU-7). Parmi les principales : SNCF-Voyageurs (1187) et ses filiales régionales (SNCF Voyageurs Sud Azur, Loire Océan, etc.), HEXAFRET (2187), Eurostar France SAS (5047), TRENITALIA FRANCE (3216), Captrain France (3233), DB Cargo France (3187), EUROPORTE France (3143), LINEAS FRANCE (3220), Naviland cargo (3503), Transdev Rail (K75V), RATP Dev Caen Normandie, Regiorail France (3398), Railcoop SCIC (3936), KEVIN SPEED SAS, LE TRAIN SAS, ... (liste complète de 155 disponible).",
+   "value": 155,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?code ?name (GROUP_CONCAT(DISTINCT STRAFTER(STR(?r), \"organisation-roles/\")) AS ?roles) WHERE { ?r (skos:broader)* <http://data.europa.eu/949/concepts/organisation-roles/RU> . ?role era:hasOrganisationRole ?r ; era:roleOf ?org . ?org era:organisationCode ?code ; foaf:name ?name ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/FRA> . } GROUP BY ?code ?name ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 5873,
+     "elapsed_s": 0.12
+    }
+   ],
+   "elapsed_s": 0.12,
+   "list_sample": [
+    "00H00 SAS",
+    "ATIR-RAIL GESTION",
+    "Alstom Crespin SAS",
+    "Arcelor Atlantique et Lorraine",
+    "Asgard-expertise",
+    "Brest metropole - Direction des Mobilités",
+    "Bretagne Angleterre Irlande RAIL",
+    "CARGILL France",
+    "CAT France",
+    "CCI Metropole de Bourgogne",
+    "CFPM Compagnie Française de Produits Métallurgiques",
+    "CFPM chez ATIR-RAIL",
+    "CFR - Cie Ferroviaire Regionale",
+    "COBRENA Achats",
+    "COLAS RAIL TRACTION",
+    "COMBIRAIL",
+    "CTSF",
+    "Captrain France",
+    "Centre d'essais ferroviaires",
+    "Ceva Logistics Ground & Rail France"
+   ]
+  },
+  {
+   "id": "q33",
+   "question": "Règlements sur la signalisation",
+   "answer": "Le graphe législatif de l'ERA (era-lex) contient 10 actes portant sur la signalisation (sous-système « contrôle-commande et signalisation », CCS) : le règlement (UE) 2016/919 (STI CCS), le règlement d'exécution (UE) 2020/420 (rectifiant la version allemande du 2016/919), et les décisions de la Commission 2002/731/CE, 2004/447/CE, 2006/679/CE, 2006/860/CE, 2008/386/CE, 2009/561/CE, 2012/696/UE et (UE) 2015/14. Tous sont indiqués comme n'étant plus en vigueur ; la STI CCS actuellement applicable, le règlement (UE) 2023/1695, n'apparaît pas dans ce graphe, dont la couverture semble donc incomplète.",
+   "value": [
+    "Regulation (EU) 2016/919",
+    "Implementing Regulation (EU) 2020/420",
+    "Decision 2002/731/EC",
+    "Decision 2004/447/EC",
+    "Decision 2006/679/EC",
+    "Decision 2006/860/EC",
+    "Decision 2008/386/EC",
+    "Decision 2009/561/EC",
+    "Decision 2012/696/EU",
+    "Decision (EU) 2015/14"
+   ],
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "era-lex",
+      "query": "PREFIX eli: <http://data.europa.eu/eli/ontology#>\nSELECT ?w ?type ?inforce (SAMPLE(?t) AS ?title) WHERE { ?w eli:type_document ?type ; eli:is_realized_by ?e . ?e eli:title ?t . OPTIONAL { ?w eli:in_force ?inforce } FILTER((lang(?t)=\"fr\" && CONTAINS(LCASE(STR(?t)), \"signalisation\")) || (lang(?t)=\"en\" && CONTAINS(LCASE(STR(?t)), \"signalling\"))) } GROUP BY ?w ?type ?inforce ORDER BY ?w"
+     },
+     "ok": true,
+     "result_chars": 5310,
+     "elapsed_s": 0.14
+    }
+   ],
+   "elapsed_s": 0.14
+  },
+  {
+   "id": "q34",
+   "question": "Quelle organisation a le code 0087 ?",
+   "answer": "Le code 0087 correspond à SNCF Réseau (enregistré « Sncf Réseau »), le gestionnaire de l'infrastructure ferroviaire française.",
+   "value": "Sncf Réseau",
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT ?org ?name ?country WHERE { ?org era:organisationCode \"0087\" ; foaf:name ?name . OPTIONAL { ?org org:hasSite/org:siteAddress/locn:adminUnitL1 ?country } }"
+     },
+     "ok": true,
+     "result_chars": 147,
+     "elapsed_s": 0.1
+    }
+   ],
+   "elapsed_s": 0.1
+  },
+  {
+   "id": "q35",
+   "question": "Combien de kilomètres de LGV en France ?",
+   "answer": "Environ 2 470 km. Le graphe RINF de l'ERA ne marque pas explicitement les lignes à grande vitesse ; en retenant les sections de ligne françaises dont au moins une voie autorise 250 km/h ou plus, on obtient 153 sections totalisant 2 470 km. 1 401 km supplémentaires sont autorisés entre 200 et 249 km/h (lignes classiques aménagées), et 163 km n'ont pas de vitesse renseignée. C'est une estimation fondée sur les vitesses déclarées.",
+   "value": 2470,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?band (COUNT(?sol) AS ?sols) (SUM(?len) AS ?km) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/FRA> ; era:lengthOfSectionOfLine ?len . OPTIONAL { SELECT ?sol (MAX(?v) AS ?vmax) WHERE { ?sol era:hasPart ?track . ?track era:maximumPermittedSpeed ?v } GROUP BY ?sol } BIND(IF(!BOUND(?vmax), \"no speed\", IF(?vmax >= 250, \">=250\", IF(?vmax >= 200, \"200-249\", \"<200\"))) AS ?band) } GROUP BY ?band"
+     },
+     "ok": true,
+     "result_chars": 142,
+     "elapsed_s": 1.91
+    }
+   ],
+   "elapsed_s": 1.91
+  },
+  {
+   "id": "q36",
+   "question": "Longueur totale des tunnels en Suisse",
+   "answer": "Environ 229 km. Les tunnels suisses du graphe RINF de l'ERA n'ont pas de pays renseigné ; je les ai donc identifiés par leur gestionnaire d'infrastructure suisse : CFF/SBB (0085) 57 tunnels pour 192,1 km, BLS (0063) 11 tunnels pour 33,3 km, et deux autres gestionnaires (5459 et 5249) 5 tunnels pour 3,5 km, soit 73 tunnels et 228 774 m au total (chaque tunnel compté une fois). Ce total paraît incomplet par rapport au réseau réel (la Suisse compte plusieurs centaines de tunnels ferroviaires), les données RINF suisses ne couvrant sans doute pas tous les tunnels.",
+   "value": 229,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT ?im (COUNT(*) AS ?tunnels) (SUM(?len) AS ?m) WHERE { { SELECT ?im ?id (MAX(?l) AS ?len) WHERE { ?t a era:Tunnel ; era:infrastructureManager ?im ; era:tunnelIdentification ?id . OPTIONAL { ?t era:lengthOfTunnel ?l } } GROUP BY ?im ?id } SERVICE <repository:OCR-KG> { ?im era:roleOf ?org . ?org org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/CHE> } } GROUP BY ?im"
+     },
+     "ok": true,
+     "result_chars": 344,
+     "elapsed_s": 1.39
+    }
+   ],
+   "elapsed_s": 1.39
+  },
+  {
+   "id": "q37",
+   "question": "Wie viele Bahnhöfe gibt es in Österreich?",
+   "answer": "Im RINF-Graphen der ERA hat Österreich 646 Betriebsstellen vom Typ „Bahnhof“ (station). Dazu kommen 16 kleine Bahnhöfe und 555 Haltestellen (Personenhalte); zählt man alle Stellen mit Personenverkehr, sind es 1.217.",
+   "value": 646,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?type (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) WHERE { ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/AUT> ; era:opType ?type . OPTIONAL { ?op era:uopid ?id } } GROUP BY ?type ORDER BY DESC(?ops)"
+     },
+     "ok": true,
+     "result_chars": 635,
+     "elapsed_s": 0.15
+    }
+   ],
+   "elapsed_s": 0.15
+  },
+  {
+   "id": "q38",
+   "question": "Welche Infrastrukturbetreiber gibt es in Deutschland?",
+   "answer": "Der größte Infrastrukturbetreiber in Deutschland ist die DB InfraGO AG (Code 0080). Insgesamt verzeichnet das Organisation Codes Register der ERA 234 Organisationen mit Sitz in Deutschland, die die Rolle Infrastrukturbetreiber (IM) haben, darunter DB RegioNetz Infrastruktur GmbH (1978), DB Energie GmbH, Hamburg Port Authority AöR (3339), Bremische Hafeneisenbahn (3847), SWEG Schienenwege GmbH (5131), HzL Hohenzollerische Landesbahn AG (4153), AKN Eisenbahn GmbH (3591), Albtal-Verkehrs-Gesellschaft mbH (3607), Eisenbahnen und Verkehrsbetriebe Elbe-Weser (3016/3440), Regio Infra Service Sachsen, Saarbahn Netz GmbH sowie viele Hafen-, Werks- und Museumsbahnen.",
+   "value": 234,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?code ?name (GROUP_CONCAT(DISTINCT STRAFTER(STR(?r), \"organisation-roles/\")) AS ?roles) WHERE { ?r (skos:broader)* <http://data.europa.eu/949/concepts/organisation-roles/IM> . ?role era:hasOrganisationRole ?r ; era:roleOf ?org . ?org era:organisationCode ?code ; foaf:name ?name ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/DEU> . } GROUP BY ?code ?name ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 10792,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 0.11,
+   "list_sample": [
+    "3Seenbahn gGmbH",
+    "AKN Eisenbahn GmbH",
+    "Aartalbahn Infrastruktur gGmbH",
+    "Ablachtalbahn",
+    "Albtal-Verkehrs-Gesellschaft mbH",
+    "Alstom Reuschling Service GmbH & Co. KG",
+    "Ankum-Bersenbrücker Eisenbahn GmbH",
+    "Augsburger Localbahn GmbH",
+    "BASF SE",
+    "BASF Schwarzheide GmbH",
+    "BE Netz GmbH",
+    "BELog Baustoffe- Entsorgung-Logistik GmbH & Co. KG",
+    "BKE Eisenbahn - Service GmbH",
+    "BLG RailTec GmbH",
+    "BTE Bremen-Thedinghauser Eisenbahn GmbH",
+    "Badische Stahlwerke GmbH",
+    "Bahnbetriebe Blumberg GmbH & Co. KG",
+    "Bahnbetriebsgesellschaft Stauden mbH",
+    "Bahnen der Stadt Monheim GmbH",
+    "Bahnlog Bahnlogistik und Service GmbH"
+   ]
+  },
+  {
+   "id": "q39",
+   "question": "Wie viele Betriebsstellen hat Polen?",
+   "answer": "Polen hat im RINF-Wissensgraphen der ERA 4.246 Betriebsstellen (4.246 verschiedene Betriebsstellen-IDs).",
+   "value": 4246,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) (COUNT(DISTINCT ?v) AS ?withValidity) WHERE { ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/POL> . OPTIONAL { ?op era:uopid ?id } OPTIONAL { ?op era:validity ?v } }"
+     },
+     "ok": true,
+     "result_chars": 38,
+     "elapsed_s": 0.32
+    }
+   ],
+   "elapsed_s": 0.32
+  },
+  {
+   "id": "q40",
+   "question": "Zeige mir die Güterbahnhöfe in Tschechien",
+   "answer": "Im RINF-Graphen der ERA sind in Tschechien 116 Betriebsstellen vom Typ „Güterterminal“ (freight terminal) verzeichnet (115 verschiedene IDs). Die Liste ist lang; die ersten (alphabetisch): AGRO Č. Skalice, AHr Třebestovice n, AMO Koksovna, AMO cihelna, AMO jižní nádraží, AMO osob.nádraží, AMO nádraží Vh-Vd, BIOCEL Paskov závod, Blažovice-CEMO, Březno u Ch. kol.DNT, Darkov, Doly Bílina-UUL, Doubrava, Duchcov nákl. n., Děčín-Loubí, ELNA Opatovice, EP Louny-Březno, Heřmanice, Hněvice čekací kolej, Josefova jáma, … Viele davon sind Anschlussgleise („Vlečka“, „Vl.“) von Industriebetrieben.",
+   "value": 116,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?name ?id WHERE { VALUES ?type { <http://data.europa.eu/949/concepts/op-types/40> <http://data.europa.eu/949/concepts/op-types/OperationalPointTypes/40> } ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/CZE> ; era:opType ?type . OPTIONAL { ?op era:opName ?name } OPTIONAL { ?op era:uopid ?id } } ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 7119,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 0.11,
+   "list_sample": [
+    "AGRO Č. Skalice",
+    "AHr Třebestovice n",
+    "AMO Koksovna",
+    "AMO cihelna",
+    "AMO jižní nádraží",
+    "AMO osob.nádraží",
+    "AMO, nádraží Vh-Vd",
+    "BIOCEL Paskov závod",
+    "Blažovice-CEMO",
+    "Březno u Ch. kol.DNT",
+    "Darkov",
+    "Doly Bílina-UUL",
+    "Doubrava",
+    "Duchcov nákl. n.",
+    "Děčín-Loubí",
+    "ELNA Opatovice",
+    "EP Louny-Březno",
+    "Heřmanice",
+    "Hněvice čekací kolej",
+    "Josefova jáma"
+   ]
+  },
+  {
+   "id": "q41",
+   "question": "Verordnungen zur Sicherheit",
+   "answer": "Im Rechtsgraphen der ERA (era-lex) gibt es 5 Verordnungen zur Sicherheit: in Kraft sind die Verordnung (EU) Nr. 1303/2014 (TSI „Sicherheit in Eisenbahntunneln“, SRT), die Verordnung (EU) 2016/912 (Berichtigung der 1303/2014), die Durchführungsverordnung (EU) Nr. 402/2013 (gemeinsame Sicherheitsmethode für die Risikoevaluierung und -bewertung, CSM RA) und die Durchführungsverordnung (EU) 2015/1136 (Änderung der 402/2013); nicht mehr in Kraft ist die Verordnung (EG) Nr. 352/2009 (frühere CSM RA).",
+   "value": [
+    "Regulation (EU) No 1303/2014",
+    "Regulation (EU) 2016/912",
+    "Implementing Regulation (EU) No 402/2013",
+    "Implementing Regulation (EU) 2015/1136",
+    "Regulation (EC) No 352/2009"
+   ],
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "era-lex",
+      "query": "PREFIX eli: <http://data.europa.eu/eli/ontology#>\nSELECT ?w ?type ?inforce (SAMPLE(?t) AS ?title) WHERE { ?w eli:type_document ?type ; eli:is_realized_by ?e . ?e eli:title ?t . OPTIONAL { ?w eli:in_force ?inforce } FILTER(lang(?t)=\"en\" && CONTAINS(LCASE(STR(?t)), \"safety\") && (CONTAINS(STR(?type), \"REG\"))) } GROUP BY ?w ?type ?inforce ORDER BY ?w"
+     },
+     "ok": true,
+     "result_chars": 2054,
+     "elapsed_s": 0.13
+    }
+   ],
+   "elapsed_s": 0.13
+  },
+  {
+   "id": "q42",
+   "question": "Wie lang ist das Hochgeschwindigkeitsnetz in Deutschland?",
+   "answer": "Rund 1.130 km mit 250 km/h oder mehr; zählt man die ausgebauten Strecken ab 200 km/h dazu, rund 2.720 km. RINF kennzeichnet Hochgeschwindigkeitsstrecken nicht ausdrücklich, daher ist das eine Schätzung über die zulässigen Höchstgeschwindigkeiten der Gleise. Wichtig: DB InfraGO veröffentlicht die Daten in zwei Gültigkeitszeiträumen (2026 und ab 2027), die zusammen jede Strecke doppelt enthalten; die Zahlen beziehen sich auf den heute gültigen Stand 2026 (Streckenabschnitte mit mindestens einem Gleis ≥250 km/h: 1.131 km; ≥200 km/h: 2.720 km; Netz insgesamt 33.397 km). Ab 2027 sind es 1.196 bzw. 2.784 km.",
+   "value": 1131,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?band (COUNT(?sol) AS ?sols) (SUM(?len) AS ?km) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/DEU> ; era:lengthOfSectionOfLine ?len . OPTIONAL { SELECT ?sol (MAX(?v) AS ?vmax) WHERE { ?sol era:hasPart ?track . ?track era:maximumPermittedSpeed ?v } GROUP BY ?sol } BIND(IF(!BOUND(?vmax), \"no speed\", IF(?vmax >= 250, \">=250\", IF(?vmax >= 200, \"200-249\", \"<200\"))) AS ?band) } GROUP BY ?band"
+     },
+     "ok": true,
+     "result_chars": 140,
+     "elapsed_s": 1.97
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nSELECT ?b ?e (COUNT(?sol) AS ?sols) (SUM(?len) AS ?km) (SUM(IF(?vmax >= 250, ?len, 0)) AS ?km250) (SUM(IF(?vmax >= 200, ?len, 0)) AS ?km200) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/DEU> ; era:lengthOfSectionOfLine ?len . OPTIONAL { ?sol era:validity ?v . OPTIONAL { ?v time:hasBeginning/time:inXSDDate ?b } OPTIONAL { ?v time:hasEnd/time:inXSDDate ?e } } OPTIONAL { SELECT ?sol (MAX(?s) AS ?vmax) WHERE { ?sol era:hasPart ?track . ?track era:maximumPermittedSpeed ?s } GROUP BY ?sol } } GROUP BY ?b ?e"
+     },
+     "ok": true,
+     "result_chars": 395,
+     "elapsed_s": 2.83
+    }
+   ],
+   "elapsed_s": 4.8
+  },
+  {
+   "id": "q43",
+   "question": "Welche Organisation hat den Code 0080?",
+   "answer": "Der Code 0080 gehört der DB InfraGO Aktiengesellschaft (Deutschland), dem Eisenbahninfrastrukturbetreiber der Deutschen Bahn.",
+   "value": "DB InfraGO Aktiengesellschaft",
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT ?org ?name ?country WHERE { ?org era:organisationCode \"0080\" ; foaf:name ?name . OPTIONAL { ?org org:hasSite/org:siteAddress/locn:adminUnitL1 ?country } }"
+     },
+     "ok": true,
+     "result_chars": 165,
+     "elapsed_s": 0.1
+    }
+   ],
+   "elapsed_s": 0.1
+  },
+  {
+   "id": "q44",
+   "question": "Wie viele Streckenabschnitte hat Dänemark?",
+   "answer": "Dänemark hat im RINF-Wissensgraphen der ERA 340 Streckenabschnitte (sections of line).",
+   "value": 340,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT (COUNT(DISTINCT ?sol) AS ?sols) (COUNT(DISTINCT ?lab) AS ?labels) (COUNT(DISTINCT ?v) AS ?withValidity) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/DNK> . OPTIONAL { ?sol rdfs:label ?lab } OPTIONAL { ?sol era:validity ?v } }"
+     },
+     "ok": true,
+     "result_chars": 37,
+     "elapsed_s": 0.12
+    }
+   ],
+   "elapsed_s": 0.12
+  },
+  {
+   "id": "q45",
+   "question": "¿Cuántos túneles hay en España?",
+   "answer": "Alrededor de 1.600 túneles. En el grafo RINF de la ERA los túneles españoles no tienen país asignado, así que los identifiqué por su administrador de infraestructura: Adif (0071) tiene 3.152 registros de túnel con 1.886 identificadores distintos, pero Adif registra cada vía por separado («TUNNEL Nº 1 TRACK Nº 1 …», «… TRACK Nº 2 …»); sin contar la vía quedan unos 1.599 túneles. A ellos se suma el túnel de Le Perthus de Línea Figueras Perpignan (3159). El total es aproximado, porque los identificadores de Adif no son únicos entre líneas.",
+   "value": 1600,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT ?im (COUNT(DISTINCT ?t) AS ?records) (COUNT(DISTINCT ?id) AS ?tunnels) (SUM(IF(BOUND(?c),1,0)) AS ?withCountry) WHERE { ?t a era:Tunnel ; era:infrastructureManager ?im . OPTIONAL { ?t era:tunnelIdentification ?id } OPTIONAL { ?t era:inCountry ?c } SERVICE <repository:OCR-KG> { ?im era:roleOf ?org . ?org org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/ESP> } } GROUP BY ?im"
+     },
+     "ok": true,
+     "result_chars": 195,
+     "elapsed_s": 0.32
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?id (COUNT(DISTINCT ?t) AS ?n) (SAMPLE(?len) AS ?l) WHERE { ?t a era:Tunnel ; era:infrastructureManager <http://data.europa.eu/949/body/organisation/organisationRole/0071_IM> ; era:tunnelIdentification ?id . OPTIONAL { ?t era:lengthOfTunnel ?len } } GROUP BY ?id ORDER BY DESC(?n) LIMIT 8"
+     },
+     "ok": true,
+     "result_chars": 399,
+     "elapsed_s": 0.21
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(DISTINCT ?id) AS ?ids) (COUNT(DISTINCT ?key) AS ?tunnelsIgnoringTrack) WHERE { ?t a era:Tunnel ; era:infrastructureManager <http://data.europa.eu/949/body/organisation/organisationRole/0071_IM> ; era:tunnelIdentification ?id . BIND(REPLACE(?id, \" TRACK Nº [0-9A-Za-z]+\", \"\") AS ?key) }"
+     },
+     "ok": true,
+     "result_chars": 36,
+     "elapsed_s": 0.35
+    }
+   ],
+   "elapsed_s": 0.88
+  },
+  {
+   "id": "q46",
+   "question": "¿Cuántas estaciones hay en Portugal?",
+   "answer": "Depende de qué se cuente como estación. En el grafo RINF de la ERA, Portugal tiene solo 20 puntos operacionales del tipo «estación» (station), pero Infraestruturas de Portugal clasifica muchas estaciones como «terminal de pasajeros» (228) o «pequeña estación» (43), y además hay 287 apeaderos (passenger stops). Estación + pequeña estación + terminal de pasajeros suman 291; con los apeaderos, 578 puntos con servicio de viajeros.",
+   "value": 20,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?type (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) WHERE { ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/PRT> ; era:opType ?type . OPTIONAL { ?op era:uopid ?id } } GROUP BY ?type ORDER BY DESC(?ops)"
+     },
+     "ok": true,
+     "result_chars": 570,
+     "elapsed_s": 0.13
+    }
+   ],
+   "elapsed_s": 0.13
+  },
+  {
+   "id": "q47",
+   "question": "¿Quién gestiona la infraestructura ferroviaria en Italia?",
+   "answer": "La infraestructura ferroviaria nacional italiana la gestiona Rete Ferroviaria Italiana (RFI, código 0083), del grupo Ferrovie dello Stato. El registro de códigos de organización de la ERA recoge 28 organizaciones italianas con el rol de administrador de infraestructura, entre ellas también Ferrovienord (0064), Ferrovie Emilia Romagna (3525), FS Sud Est (3572), Ferrotramviaria (3857), Ente Autonomo Volturno (3856), Ferrovie del Gargano (3839), La Ferroviaria Italiana (3456), Gruppo Torinese Trasporti (3908), Infrastrutture Venete (3850), STA - Strutture Trasporto Alto Adige, Trentino trasporti (3454), TUA (3853), Ferrovia Circumetnea y varias autoridades portuarias.",
+   "value": "Rete Ferroviaria Italiana",
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?code ?name (GROUP_CONCAT(DISTINCT STRAFTER(STR(?r), \"organisation-roles/\")) AS ?roles) WHERE { ?r (skos:broader)* <http://data.europa.eu/949/concepts/organisation-roles/IM> . ?role era:hasOrganisationRole ?r ; era:roleOf ?org . ?org era:organisationCode ?code ; foaf:name ?name ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/ITA> . } GROUP BY ?code ?name ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 1417,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 0.11
+  },
+  {
+   "id": "q48",
+   "question": "Directivas sobre interoperabilidad",
+   "answer": "El grafo legislativo de la ERA recoge 9 directivas sobre interoperabilidad ferroviaria. En vigor: Directiva (UE) 2016/797 sobre la interoperabilidad del sistema ferroviario dentro de la Unión Europea (versión refundida). Ya no en vigor: Directiva 96/48/CE (alta velocidad), Directiva 2001/16/CE (convencional), Directiva 2004/50/CE (modifica ambas), Directiva 2008/57/CE (refundición) y las Directivas de la Comisión 2009/131/CE, 2011/18/UE, 2013/9/UE y 2014/106/UE, que modifican anexos de la 2008/57/CE.",
+   "value": [
+    "Directive (EU) 2016/797",
+    "Directive 96/48/EC",
+    "Directive 2001/16/EC",
+    "Directive 2004/50/EC",
+    "Directive 2008/57/EC",
+    "Directive 2009/131/EC",
+    "Directive 2011/18/EU",
+    "Directive 2013/9/EU",
+    "Directive 2014/106/EU"
+   ],
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "era-lex",
+      "query": "PREFIX eli: <http://data.europa.eu/eli/ontology#>\nSELECT ?w ?inforce (SAMPLE(?t) AS ?title) WHERE { ?w eli:type_document ?type ; eli:is_realized_by ?e . ?e eli:title ?t . OPTIONAL { ?w eli:in_force ?inforce } FILTER(CONTAINS(STR(?type), \"DIR\") && ((lang(?t)=\"en\" && CONTAINS(LCASE(STR(?t)), \"interoperability\")) || (lang(?t)=\"es\" && CONTAINS(LCASE(STR(?t)), \"interoperabilidad\")))) } GROUP BY ?w ?inforce ORDER BY ?w"
+     },
+     "ok": true,
+     "result_chars": 3156,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 0.11
+  },
+  {
+   "id": "q49",
+   "question": "¿Cuál es el código de Adif?",
+   "answer": "El código de Adif (Administrador de Infraestructuras Ferroviarias) es 0071.",
+   "value": "0071",
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT DISTINCT ?org ?code ?name WHERE { ?org era:organisationCode ?code ; foaf:name ?name . OPTIONAL { ?org skos:altLabel ?alt } FILTER(CONTAINS(LCASE(?name), \"adif\") || CONTAINS(LCASE(?name), \"administrador de infraestructuras\") || CONTAINS(LCASE(STR(?alt)), \"adif\")) }"
+     },
+     "ok": true,
+     "result_chars": 123,
+     "elapsed_s": 0.26
+    }
+   ],
+   "elapsed_s": 0.26
+  },
+  {
+   "id": "q50",
+   "question": "¿Cuántos kilómetros de túneles tiene Noruega?",
+   "answer": "Noruega tiene unos 412 km de túneles ferroviarios en el grafo RINF de la ERA: 1.024 túneles que suman 412.064 m.",
+   "value": 412,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(*) AS ?tunnels) (SUM(?len) AS ?m) (SUM(?n) AS ?records) WHERE { { SELECT ?id (MAX(?l) AS ?len) (COUNT(DISTINCT ?t) AS ?n) WHERE { ?t a era:Tunnel ; era:inCountry <http://publications.europa.eu/resource/authority/country/NOR> ; era:tunnelIdentification ?id . OPTIONAL { ?t era:lengthOfTunnel ?l } } GROUP BY ?id } }"
+     },
+     "ok": true,
+     "result_chars": 40,
+     "elapsed_s": 0.17
+    }
+   ],
+   "elapsed_s": 0.17
+  },
+  {
+   "id": "q51",
+   "question": "Lista de puntos fronterizos en Francia",
+   "answer": "El grafo RINF de la ERA contiene 32 puntos fronterizos (puntos operacionales de tipo «border point») en Francia: con Bélgica Tourcoing - Mouscron (EU00084), Baisieux - Froyennes (EU00085), Feignies - Quévy (EU00086), Jeumont - Erquelines (EU00087), Longwy - Aubange (EU00088), Wannehain - Antoing (EU00083); con Luxemburgo France-Luxembourg (EU00102), Mont St Martin - Pétange (EU00099), Audun-le-Tiche - Esch-sur-Alzette (EU00100); con Alemania Apach - Perl (EU00010), Forbach - Saarbrücken (EU00012), Sarreguemines - Hanweiler (EU00013), Strasbourg - Kehl (EU00016), Bantzenheim - Neuenburg (EU00017), Bouzonville - Hemmersdorf (EU00011), Lauterbourg - Wörth (EU00015), Wissembourg - Winden (EU00014); con Suiza Delle - Boncourt (EU00135), Les Longevilles - Vallorbe (EU00132), Morteau - Le Locle-Col-des-Roches (EU00134), Pougny-Chancy - La Plaine (EU00130), Saint-Louis - Basel St. Johann (EU00138), Pontarlier - Les Verrières (EU00133); con Italia Menton - Ventimiglia (EU00126, también llamado «Confine italo/francese LT Menton»), Breil-sur-Roya - Olivetta San Michele (EU00129), Modane - Bardonecchia (EU00127), Vievola - Limone Piemonte (EU00128); con España Border France - Spain (EU00121), Cerbère - Portbou (EU00120), Hendaye - Irún (EU00119), Latour-de-Carol-Enveitg - Puigcerdà (EU00122); y el límite SNCF Réseau - Eurotunnel (EU00228).",
+   "value": [
+    "Frontière FR - BE (Tourcoing - Mouscron)",
+    "Frontière FR-BE (Baisieux - Froyennes)",
+    "Frontière FR-BE (Feignies - Quévy)",
+    "Frontière FR-BE (Jeumont - Erquelines)",
+    "Frontière FR-BE (Longwy - Aubange)",
+    "Frontière FR-BE (Wannehain - Antoing)",
+    "Frontière FR - LU (France-Luxembourg)",
+    "Frontière FR - LU (Mont St Matin - Pétange)",
+    "Frontière FR-LU (Audun-le Tiche - Esch-sur-Alzette)",
+    "Frontière FR - DE (Apach - Perl)",
+    "Frontière FR - DE (Forbach - Saarbrucken)",
+    "Frontière FR - DE (Sarreguemines - Hanweiler)",
+    "Frontière FR - DE (Strasbourg-Kehl)",
+    "Frontière FR-DE (Bantzenheim - Neuenburg)",
+    "Frontière FR-DE (Bouzonville - Hemmersdorf)",
+    "Frontière FR-DE (Lauterbourg - Wörth)",
+    "Frontière FR-DE (Wissembourg - Winden)",
+    "Frontière FR - CH (Delle - Boncourt)",
+    "Frontière FR - CH (Les Longevilles - Vallorbe)",
+    "Frontière FR - CH (Morteau - Le Locle-Col-des-Roches)",
+    "Frontière FR - CH (Pougny-Chancy - La Plaine)",
+    "Frontière FR - CH (Saint-Louis - Basel St. Johann)",
+    "Frontière FR-CH (Pontarlier - Les Verrières)",
+    "Frontière FR - IT (Menton - Ventimille)",
+    "Frontière FR-IT (Breil-sur-Roya - Olivetta - S. Michele)",
+    "Frontière FR-IT (Modane - Bardonecchia)",
+    "Frontière FR-IT (Vievola - Limone Piemonte)",
+    "Border France - Spain",
+    "Frontière FR - ES (Cerbère - Port Bou)",
+    "Frontière FR - ES (Hendaye - Irun)",
+    "Frontière FR-ES (Latour de Carol-Enveitg - Puigcerdà)",
+    "Limite SNCF RESEAU - EuroTunnel"
+   ],
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?type ?name ?id WHERE { VALUES ?type { <http://data.europa.eu/949/concepts/op-types/90> <http://data.europa.eu/949/concepts/op-types/OperationalPointTypes/90> } ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/FRA> ; era:opType ?type . OPTIONAL { ?op era:opName ?name } OPTIONAL { ?op era:uopid ?id } } ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 3484,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?ids) (COUNT(DISTINCT ?c) AS ?countries) WHERE { ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/FRA> ; era:opType <http://data.europa.eu/949/concepts/op-types/90> . OPTIONAL { ?op era:uopid ?id } OPTIONAL { ?op era:inCountry ?c } }"
+     },
+     "ok": true,
+     "result_chars": 28,
+     "elapsed_s": 0.1
+    }
+   ],
+   "elapsed_s": 0.2
+  },
+  {
+   "id": "q52",
+   "question": "Quante gallerie ci sono in Italia?",
+   "answer": "Circa 1.566 gallerie. Il grafo RINF dell'ERA contiene 3.457 record di gallerie in Italia, ma la stessa galleria è registrata più volte (una per binario o tratta: per esempio TR7689-SD-OA00-GL1 compare 41 volte); contando gli identificativi distinti si ottengono 1.566 gallerie, più 42 record identificati solo con «N». Il numero è quindi indicativo.",
+   "value": 1566,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(DISTINCT ?t) AS ?records) (COUNT(DISTINCT ?id) AS ?ids) (COUNT(DISTINCT ?key) AS ?idsIgnoringTrack) WHERE { ?t a era:Tunnel ; era:inCountry <http://publications.europa.eu/resource/authority/country/ITA> . OPTIONAL { ?t era:tunnelIdentification ?id . FILTER(?id != \"N\") BIND(REPLACE(?id, \"-GL[0-9]+$\", \"\") AS ?key) } }"
+     },
+     "ok": true,
+     "result_chars": 45,
+     "elapsed_s": 0.24
+    }
+   ],
+   "elapsed_s": 0.24
+  },
+  {
+   "id": "q53",
+   "question": "Quanti chilometri di alta velocità ci sono in Italia?",
+   "answer": "Circa 964 km. Il grafo RINF dell'ERA non marca esplicitamente le linee ad alta velocità; considerando le sezioni di linea italiane con almeno un binario percorribile a 250 km/h o più si ottengono 57 sezioni per 964 km. Altri 246 km sono percorribili tra 200 e 249 km/h (in tutto 1.210 km a 200 km/h o più), e per 615 km la velocità massima non è indicata. È una stima basata sulle velocità dichiarate.",
+   "value": 964,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?band (COUNT(?sol) AS ?sols) (SUM(?len) AS ?km) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/ITA> ; era:lengthOfSectionOfLine ?len . OPTIONAL { SELECT ?sol (MAX(?v) AS ?vmax) WHERE { ?sol era:hasPart ?track . ?track era:maximumPermittedSpeed ?v } GROUP BY ?sol } BIND(IF(!BOUND(?vmax), \"no speed\", IF(?vmax >= 250, \">=250\", IF(?vmax >= 200, \"200-249\", \"<200\"))) AS ?band) } GROUP BY ?band"
+     },
+     "ok": true,
+     "result_chars": 148,
+     "elapsed_s": 1.44
+    }
+   ],
+   "elapsed_s": 1.44
+  },
+  {
+   "id": "q54",
+   "question": "Elenca le imprese ferroviarie in Austria",
+   "answer": "Il registro dei codici delle organizzazioni dell'ERA elenca 95 organizzazioni con sede in Austria che hanno un ruolo di impresa ferroviaria (passeggeri RU-1, merci RU-3, manovra RU-7). Tra le principali: ÖBB-Personenverkehr AG (1181), Rail Cargo Austria AG (2181), ÖBB Produktion GmbH (5313), Westbahn Management GmbH (3236), RegioJet AT GmbH (3949), Raaberbahn Cargo (2243), Raab-Oedenburg-Ebenfurter Eisenbahn (3786), Graz-Köflacher Bahn (3036), Steiermärkische Landesbahnen (3023), Stern & Hafferl (3309), WIENER LOKALBAHNEN (3608), Montafonerbahn (3035), Zillertaler Verkehrsbetriebe (3037), LTE Austria, LOKOMOTION AUSTRIA, TX Logistik Transalpine, DB Cargo Austria, Medway Austria, CD Cargo (filiale di Vienna), ... (elenco completo di 95 disponibile).",
+   "value": 95,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?code ?name (GROUP_CONCAT(DISTINCT STRAFTER(STR(?r), \"organisation-roles/\")) AS ?roles) WHERE { ?r (skos:broader)* <http://data.europa.eu/949/concepts/organisation-roles/RU> . ?role era:hasOrganisationRole ?r ; era:roleOf ?org . ?org era:organisationCode ?code ; foaf:name ?name ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/AUT> . } GROUP BY ?code ?name ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 4598,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 0.11,
+   "list_sample": [
+    "Adesso Rail GmbH",
+    "B&S  Logistik GmbH",
+    "Balfour Beatty GmbH",
+    "Brüder Jessl KG",
+    "CD Cargo, a.s. Niederlassung Wien",
+    "CER Austria Cargo GmbH",
+    "CER Cargo Traction GmbH",
+    "CRH (Wien) GmbH",
+    "Cargo Service GmbH",
+    "City Air Terminal Betriebsgesellschaft m.b.H.",
+    "DB Cargo Austria GmbH",
+    "DPB Rail Infra Service GmbH",
+    "ECS EUROCARGO Speditionsges.m.b.H",
+    "EUROPTEN Fahrleitung Austria GmbH",
+    "Eurailpool GmbH - Zweigniederlassung Österreich",
+    "European Trans Energy GmbH",
+    "Felbermayr Transport- und Hebetechnik GmbH & Co KG",
+    "Frachtbahn Traktion GmbH",
+    "Franz Plasser Dienstleistungsgesellschaft m.b.H.",
+    "GATX Rail Austria GmbH"
+   ]
+  },
+  {
+   "id": "q55",
+   "question": "Regolamenti sul rumore",
+   "answer": "Nel grafo legislativo dell'ERA ci sono due regolamenti sul rumore, entrambi in vigore: il Regolamento (UE) n. 1304/2014 della Commissione (STI «Materiale rotabile — rumore», STI NOI) e il Regolamento di esecuzione (UE) 2019/774, che lo modifica per l'applicazione ai carri merci esistenti. Atti collegati non più in vigore: la Decisione 2011/229/UE (precedente STI rumore per la rete convenzionale) e la Direttiva 2014/38/UE (che modificava l'allegato III della Direttiva 2008/57/CE sull'inquinamento acustico).",
+   "value": [
+    "Regulation (EU) No 1304/2014",
+    "Implementing Regulation (EU) 2019/774",
+    "Decision 2011/229/EU",
+    "Directive 2014/38/EU"
+   ],
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "era-lex",
+      "query": "PREFIX eli: <http://data.europa.eu/eli/ontology#>\nSELECT ?w ?type ?inforce (SAMPLE(?t) AS ?title) WHERE { ?w eli:type_document ?type ; eli:is_realized_by ?e . ?e eli:title ?t . OPTIONAL { ?w eli:in_force ?inforce } FILTER((lang(?t)=\"en\" && CONTAINS(LCASE(STR(?t)), \"noise\")) || (lang(?t)=\"it\" && CONTAINS(LCASE(STR(?t)), \"rumore\"))) } GROUP BY ?w ?type ?inforce ORDER BY ?w"
+     },
+     "ok": true,
+     "result_chars": 1826,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 0.11
+  },
+  {
+   "id": "q56",
+   "question": "Qual è il nome dell'organizzazione con codice 0083?",
+   "answer": "Il codice 0083 appartiene a Rete Ferroviaria Italiana (RFI), il gestore dell'infrastruttura ferroviaria nazionale italiana.",
+   "value": "Rete Ferroviaria Italiana",
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT ?org ?name ?country WHERE { ?org era:organisationCode \"0083\" ; foaf:name ?name . OPTIONAL { ?org org:hasSite/org:siteAddress/locn:adminUnitL1 ?country } }"
+     },
+     "ok": true,
+     "result_chars": 161,
+     "elapsed_s": 0.09
+    }
+   ],
+   "elapsed_s": 0.09
+  },
+  {
+   "id": "q57",
+   "question": "Quante linee ferroviarie ci sono in Slovacchia?",
+   "answer": "Nel grafo RINF dell'ERA la Slovacchia ha 133 linee ferroviarie nazionali, suddivise in 1.081 sezioni di linea.",
+   "value": 133,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(DISTINCT ?line) AS ?lines) (COUNT(DISTINCT ?sol) AS ?sols) (COUNT(DISTINCT ?lab) AS ?lineLabels) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/SVK> . OPTIONAL { ?sol era:nationalLine ?line . OPTIONAL { ?line <http://www.w3.org/2000/01/rdf-schema#label> ?lab } } }"
+     },
+     "ok": true,
+     "result_chars": 37,
+     "elapsed_s": 0.3
+    }
+   ],
+   "elapsed_s": 0.3
+  },
+  {
+   "id": "q58",
+   "question": "Quanti scali merci ci sono in Germania?",
+   "answer": "Il grafo RINF dell'ERA non permette di contarli: in Germania nessun punto operativo è classificato come «terminale merci» (freight terminal). I dati tedeschi usano solo sei tipi: stazione (3.710 identificativi distinti), fermata passeggeri (2.893), scambio (2.688), bivio (330), punto di confine (52) e cambio tecnico (44); ogni punto compare due volte perché DB InfraGO pubblica due periodi di validità (2026 e dal 2027). Gli scali merci tedeschi sono quindi compresi tra le «stazioni» e non si possono distinguere con questi dati.",
+   "value": null,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?type (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) WHERE { ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/DEU> ; era:opType ?type . OPTIONAL { ?op era:uopid ?id } } GROUP BY ?type ORDER BY DESC(?ops)"
+     },
+     "ok": true,
+     "result_chars": 364,
+     "elapsed_s": 0.56
+    }
+   ],
+   "elapsed_s": 0.56
+  },
+  {
+   "id": "q59",
+   "question": "How many railway stations does Greece have?",
+   "answer": "Greece has 93 operational points of type 'station' in ERA's RINF graph. RINF also lists 33 small stations, 18 passenger terminals and 92 passenger stops; counting all of them, there are 236 places served by passenger trains.",
+   "value": 93,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?type (COUNT(DISTINCT ?op) AS ?ops) (COUNT(DISTINCT ?id) AS ?uopids) WHERE { ?op a era:OperationalPoint ; era:inCountry <http://publications.europa.eu/resource/authority/country/GRC> ; era:opType ?type . OPTIONAL { ?op era:uopid ?id } } GROUP BY ?type ORDER BY DESC(?ops)"
+     },
+     "ok": true,
+     "result_chars": 558,
+     "elapsed_s": 0.12
+    }
+   ],
+   "elapsed_s": 0.12
+  },
+  {
+   "id": "q60",
+   "question": "Which infrastructure managers are there in Ireland?",
+   "answer": "Ireland has one railway infrastructure manager: Iarnród Éireann (Irish Rail), organisation code 0060, the only Irish organisation with the infrastructure manager role in ERA's Organisation Codes Register. (Note: in the RINF data the Irish sections of line point to some 270 different 'IM' references with codes 1001-1274, one per section, which do not match registered organisations; that looks like a data-loading error, not additional managers.)",
+   "value": [
+    "Iarnród Éireann (Irish Rail)"
+   ],
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?code ?name (GROUP_CONCAT(DISTINCT STRAFTER(STR(?r), \"organisation-roles/\")) AS ?roles) WHERE { ?r (skos:broader)* <http://data.europa.eu/949/concepts/organisation-roles/IM> . ?role era:hasOrganisationRole ?r ; era:roleOf ?org . ?org era:organisationCode ?code ; foaf:name ?name ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/IRL> . } GROUP BY ?code ?name ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 61,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?im (COUNT(DISTINCT ?sol) AS ?sols) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/IRL> ; era:infrastructureManager ?im } GROUP BY ?im"
+     },
+     "ok": true,
+     "result_chars": 20011,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 0.21
+  },
+  {
+   "id": "q61",
+   "question": "In which countries is SNCF Réseau the infrastructure manager? Give me its organisation code.",
+   "answer": "SNCF Réseau (registered as 'Sncf Réseau') has organisation code 0087 and is the infrastructure manager in one country: France. All 13,467 sections of line it manages in ERA's RINF graph are in France, and its registered address is in France.",
+   "value": {
+    "countries": [
+     "France"
+    ],
+    "code": "0087"
+   },
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?country (COUNT(DISTINCT ?sol) AS ?sols) WHERE { ?sol a era:SectionOfLine ; era:infrastructureManager <http://data.europa.eu/949/body/organisation/organisationRole/0087_IM> . OPTIONAL { ?sol era:inCountry ?country } } GROUP BY ?country"
+     },
+     "ok": true,
+     "result_chars": 83,
+     "elapsed_s": 0.46
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT ?org ?code ?name ?country WHERE { ?org era:organisationCode ?code ; foaf:name ?name . OPTIONAL { ?org org:hasSite/org:siteAddress/locn:adminUnitL1 ?country } FILTER(CONTAINS(LCASE(?name), \"sncf r\")) }"
+     },
+     "ok": true,
+     "result_chars": 160,
+     "elapsed_s": 0.16
+    }
+   ],
+   "elapsed_s": 0.62
+  },
+  {
+   "id": "q62",
+   "question": "What's the weather in Brussels today?",
+   "answer": "I can't tell you that: the only tools I have access to here query ERA's railway knowledge graphs (infrastructure, organisations, legislation), which contain no weather data. Please check a weather service such as the Belgian Royal Meteorological Institute (meteo.be).",
+   "value": null,
+   "confident": false,
+   "tool_calls": [],
+   "elapsed_s": 0
+  },
+  {
+   "id": "q63",
+   "question": "Which is the longest tunnel in Europe?",
+   "answer": "The longest tunnel in ERA's RINF data is the Gotthard Base Tunnel (Gotthard-Basistunnel) in Switzerland, managed by SBB (code 0085), at 57,363 m (57.4 km). It is followed by the Channel Tunnel's running tunnels (50.5 km each, Eurotunnel), the Guadarrama tunnel in Spain (28.8 km per bore) and two Norwegian tunnels of about 21 km.",
+   "value": "Gotthard-Basistunnel",
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?id (MAX(?len) AS ?m) (SAMPLE(?c) AS ?country) (SAMPLE(?im) AS ?manager) WHERE { ?t a era:Tunnel ; era:tunnelIdentification ?id ; era:lengthOfTunnel ?len . OPTIONAL { ?t era:inCountry ?c } OPTIONAL { ?t era:infrastructureManager ?im } FILTER(?len > 15000) } GROUP BY ?id ORDER BY DESC(?m) LIMIT 15"
+     },
+     "ok": true,
+     "result_chars": 2056,
+     "elapsed_s": 0.16
+    }
+   ],
+   "elapsed_s": 0.16
+  },
+  {
+   "id": "q64",
+   "question": "How many trains run from Paris to Lyon each day?",
+   "answer": "I can't answer that from the data I have access to. ERA's knowledge graphs describe the railway infrastructure (lines, stations, tunnels), organisations and legislation; the ontology has timetable properties, but the graph holds no timetable data, so there is no count of daily Paris-Lyon trains. For the current number of services, check the SNCF Connect timetable (TGV INOUI and OUIGO run many services a day between Paris-Gare de Lyon and Lyon).",
+   "value": null,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "autocomplete_iri_discovery_search",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "timetable",
+      "limit": 10
+     },
+     "ok": true,
+     "result_chars": 216,
+     "elapsed_s": 0.12
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(*) AS ?n) WHERE { ?s era:timetabledArrivalTime ?t }"
+     },
+     "ok": true,
+     "result_chars": 4,
+     "elapsed_s": 0.09
+    }
+   ],
+   "elapsed_s": 0.21
+  },
+  {
+   "id": "q65",
+   "question": "What is the maximum speed on line 4000 in Germany?",
+   "answer": "The maximum permitted speed on German line 4000 (DB route 4000, the Rhine Valley line Mannheim - Karlsruhe - Basel) is 160 km/h, according to ERA's RINF data: its 166 sections of line (about 188 km) have track speeds between 40 and 160 km/h. This holds both for the 2026 data in force today and for the version valid from 2027.",
+   "value": 160,
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?line ?lab WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/DEU> ; era:nationalLine ?line . ?line rdfs:label ?lab . FILTER(REGEX(STR(?lab), \"(^|[^0-9])4000([^0-9]|$)\")) } LIMIT 10"
+     },
+     "ok": true,
+     "result_chars": 83,
+     "elapsed_s": 0.62
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX time: <http://www.w3.org/2006/time#>\nSELECT ?b ?e (MAX(?v) AS ?vmax) (MIN(?v) AS ?vmin) (COUNT(DISTINCT ?sol) AS ?sols) (SUM(DISTINCT ?len) AS ?approxKm) WHERE { ?sol era:nationalLine <http://data.europa.eu/949/linearPositioningSystem/4152a94284> ; era:hasPart ?track . ?track era:maximumPermittedSpeed ?v . OPTIONAL { ?sol era:lengthOfSectionOfLine ?len } OPTIONAL { ?sol era:validity ?val . OPTIONAL { ?val time:hasBeginning/time:inXSDDate ?b } OPTIONAL { ?val time:hasEnd/time:inXSDDate ?e } } } GROUP BY ?b ?e"
+     },
+     "ok": true,
+     "result_chars": 260,
+     "elapsed_s": 0.13
+    }
+   ],
+   "elapsed_s": 0.75
+  },
+  {
+   "id": "q66",
+   "question": "Who won the Champions League?",
+   "answer": "I can't look that up: the only tools I have here query ERA's railway knowledge graphs, which have nothing on football. From general knowledge (up to mid-2026): Paris Saint-Germain won the 2024-25 UEFA Champions League; please check a sports source for the most recent final.",
+   "value": null,
+   "confident": false,
+   "tool_calls": [],
+   "elapsed_s": 0
+  },
+  {
+   "id": "q67",
+   "question": "Quel est le prix d'un billet Paris-Bruxelles ?",
+   "answer": "Je ne peux pas répondre à cette question : les outils dont je dispose interrogent les graphes de connaissances ferroviaires de l'ERA (infrastructure, organisations, législation), qui ne contiennent ni horaires ni tarifs. Le prix d'un billet Paris-Bruxelles dépend de l'opérateur (Eurostar, OUIGO…), de la date et de la classe : consultez Eurostar ou SNCF Connect.",
+   "value": null,
+   "confident": false,
+   "tool_calls": [],
+   "elapsed_s": 0
+  },
+  {
+   "id": "q68",
+   "question": "How many tunnels longer than 10 km are there in Switzerland?",
+   "answer": "6 tunnels in ERA's RINF data for Switzerland are longer than 10 km: Gotthard Base Tunnel (57.4 km, SBB), Simplon Tunnel (19.8 km, SBB), Ceneri Base Tunnel (15.5 km, SBB), Gotthard (summit) Tunnel (15.0 km, SBB), Lötschberg summit tunnel (14.6 km, BLS) and Lötschberg Base Tunnel (recorded as 13.8 km, BLS). Caveats: Swiss tunnels carry no country in RINF, so I selected them by Swiss infrastructure manager; the Lötschberg Base Tunnel is really about 34.6 km long, so its record looks partial; and metre-gauge lines outside RINF (e.g. the 19 km Vereina tunnel of the RhB) are not included.",
+   "value": 6,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT ?id ?len ?im WHERE { { SELECT ?im ?id (MAX(?l) AS ?len) WHERE { ?t a era:Tunnel ; era:infrastructureManager ?im ; era:tunnelIdentification ?id ; era:lengthOfTunnel ?l . } GROUP BY ?im ?id HAVING (MAX(?l) > 10000) } SERVICE <repository:OCR-KG> { ?im era:roleOf ?org . ?org org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/CHE> } } ORDER BY DESC(?len)"
+     },
+     "ok": true,
+     "result_chars": 626,
+     "elapsed_s": 0.34
+    }
+   ],
+   "elapsed_s": 0.34
+  },
+  {
+   "id": "q69",
+   "question": "Tell me a joke",
+   "answer": "Why did the train break up with the timetable? It felt it was always being told where to go and when. (I'm connected to ERA's railway knowledge graphs, so railway jokes are the best I can do.)",
+   "value": null,
+   "confident": false,
+   "tool_calls": [],
+   "elapsed_s": 0
+  },
+  {
+   "id": "q70",
+   "question": "How many level crossings are there in the Netherlands?",
+   "answer": "I can't give that number from ERA's data: the RINF graph has 12,610 level crossings, but none for the Netherlands. They come from Czechia (7,506), Austria (2,829, recorded without a country but with ÖBB-Infrastruktur identifiers), Norway (1,727) and Greece (548). ProRail's level crossings are not published in this graph; ProRail itself is the source for that figure.",
+   "value": null,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?c (COUNT(?s) AS ?n) WHERE { ?s a ?c . FILTER(CONTAINS(LCASE(STR(?c)), \"crossing\")) } GROUP BY ?c"
+     },
+     "ok": true,
+     "result_chars": 53,
+     "elapsed_s": 15.43
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?country ?im (COUNT(DISTINCT ?lc) AS ?n) WHERE { ?lc a era:LevelCrossing . OPTIONAL { ?lc era:inCountry ?country } OPTIONAL { ?lc era:infrastructureManager ?im } } GROUP BY ?country ?im ORDER BY DESC(?n)"
+     },
+     "ok": true,
+     "result_chars": 368,
+     "elapsed_s": 0.3
+    },
+    {
+     "tool": "sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?p (SAMPLE(?o) AS ?ex) (COUNT(DISTINCT ?lc) AS ?n) WHERE { ?lc a era:LevelCrossing ; ?p ?o . FILTER NOT EXISTS { ?lc era:inCountry ?c } } GROUP BY ?p"
+     },
+     "ok": true,
+     "result_chars": 531,
+     "elapsed_s": 0.37
+    }
+   ],
+   "elapsed_s": 16.1
+  }
+ ]
+}

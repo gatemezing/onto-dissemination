@@ -1,0 +1,10 @@
+# q22: What code does DB InfraGO have?
+# PROD OCR-KG (https://graph.data.era.europa.eu/repositories/OCR-KG), send infer=false. Measured 2026-12-29.
+# Organisations whose foaf:name or foaf:nick contains "db infrago" (case ignored): their era:organisationCode.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+SELECT ?code ?name ?nick WHERE {
+  ?org era:organisationCode ?code ; foaf:name ?name .
+  OPTIONAL { ?org foaf:nick ?nick }
+  FILTER(CONTAINS(LCASE(STR(?name)), "db infrago") || (BOUND(?nick) && CONTAINS(LCASE(STR(?nick)), "db infrago")))
+} ORDER BY ?code

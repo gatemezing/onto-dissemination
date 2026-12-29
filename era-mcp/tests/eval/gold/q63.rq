@@ -1,0 +1,39 @@
+# q63: Which is the longest tunnel in Europe?
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# Tunnels in every country: era:Tunnel with era:inCountry, or, where tunnels carry no country, the country of their dataset graph's
+# operational points (graph/0051, graph/0055, graph/0060, graph/0071, graph/0074, graph/0081, graph/0085, graph/1224, graph/3159, graph/3779, graph/3856, graph/3915, graph/LQB6). In force on 2026-12-29 (validity window holding the date, or no validity published).
+# One tunnel per era:tunnelIdentification (else rdfs:label, else IRI): publishers repeat a tunnel per track and per window;
+# its length is the longest era:lengthOfTunnel (metres) published for it.
+# The five longest.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?cc ?key ?length ?resources WHERE {
+  { SELECT ?cc ?key (MAX(?len) AS ?length) (COUNT(DISTINCT ?t) AS ?resources) WHERE {
+    { GRAPH ?g { ?t a era:Tunnel ; era:inCountry ?c } BIND(STRAFTER(STR(?c), "country/") AS ?cc) }
+    UNION
+    { VALUES (?g ?cc) {
+        (<http://data.europa.eu/949/graph/0051> "POL")
+        (<http://data.europa.eu/949/graph/0055> "HUN")
+        (<http://data.europa.eu/949/graph/0060> "IRL")
+        (<http://data.europa.eu/949/graph/0071> "ESP")
+        (<http://data.europa.eu/949/graph/0074> "SWE")
+        (<http://data.europa.eu/949/graph/0081> "AUT")
+        (<http://data.europa.eu/949/graph/0085> "CHE")
+        (<http://data.europa.eu/949/graph/1224> "LTU")
+        (<http://data.europa.eu/949/graph/3159> "FRA")
+        (<http://data.europa.eu/949/graph/3779> "SWE")
+        (<http://data.europa.eu/949/graph/3856> "ITA")
+        (<http://data.europa.eu/949/graph/3915> "CHE")
+        (<http://data.europa.eu/949/graph/LQB6> "SWE") }
+      GRAPH ?g { ?t a era:Tunnel FILTER NOT EXISTS { ?t era:inCountry ?any } } }
+    GRAPH ?g {
+      OPTIONAL { ?t era:tunnelIdentification ?id }
+      OPTIONAL { ?t rdfs:label ?lbl }
+      OPTIONAL { ?t era:lengthOfTunnel ?len }
+      OPTIONAL { ?t era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }
+      OPTIONAL { ?t era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }
+      FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2026-12-29") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2026-12-29")) }
+    BIND(COALESCE(STR(?id), STR(?lbl), STR(?t)) AS ?key)
+  } GROUP BY ?cc ?key }
+} ORDER BY DESC(?length) ?cc ?key LIMIT 5

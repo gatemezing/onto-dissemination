@@ -41,7 +41,7 @@ def test_rules_see_past_a_hash_in_an_iri():
 
 
 def test_rules_documented():
-    assert {r.id for r in RULES} == {"R1", "R2c", "R3", "GEO", "VPA", "LOCN", "R5", "ERADIS"}
+    assert {r.id for r in RULES} == {"R1", "R2", "R2b", "R2c", "R3", "R4", "GEO", "VPA", "LOCN", "R5", "ERADIS"}
     assert all(r.why and r.verified for r in RULES)
 
 
@@ -72,8 +72,9 @@ def result(res):
 async def test_tools_listed():
     s = build(Settings())
     names = {t.name for t in await s.list_tools()}
-    assert names == {"find_terms", "describe_term", "concepts", "organisation", "operational_points",
-                     "vehicle_types", "registers", "sparql", "lint_sparql"}
+    assert names == {"find_terms", "describe_term", "class_profile", "shapes", "concepts", "organisation",
+                     "operational_points", "vehicle_types", "registers", "sparql", "lint_sparql", "find_places",
+                     "describe_place"}
 
 
 async def test_closed_register_is_a_gap_not_an_error():

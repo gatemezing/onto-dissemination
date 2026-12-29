@@ -1,0 +1,12 @@
+# q55: Regolamenti sul rumore
+# PROD era-lex (https://graph.data.era.europa.eu/repositories/era-lex), send infer=false. Measured 2026-12-29.
+# Legal acts in era-lex (eli:LegalResource) whose English title (eli:is_realized_by, language ENG, eli:title) contains "noise".
+# One row per act; in force or not (the question does not ask).
+PREFIX eli: <http://data.europa.eu/eli/ontology#>
+SELECT ?act ?celex ?type (STR(?t) AS ?title) WHERE {
+  ?act a eli:LegalResource ; eli:is_realized_by ?e .
+  ?e eli:language <http://publications.europa.eu/resource/authority/language/ENG> ; eli:title ?t .
+  OPTIONAL { ?act eli:id_local ?celex }
+  OPTIONAL { ?act eli:type_document ?type }
+  FILTER(CONTAINS(LCASE(STR(?t)), "noise"))
+} ORDER BY ?act

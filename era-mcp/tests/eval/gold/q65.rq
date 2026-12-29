@@ -1,0 +1,15 @@
+# q65: What is the maximum speed on line 4000 in Germany?
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# DB InfraGO line 4000 (era:lineId "4000", sections in Germany in force on 2026-12-29 (validity window holding the date, or no validity published)): the highest era:maximumPermittedSpeed of its tracks.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT (MAX(?v) AS ?maxSpeed) (COUNT(DISTINCT ?sol) AS ?sections) (COUNT(DISTINCT ?trk) AS ?tracks) (COUNT(DISTINCT ?trkNoSpeed) AS ?tracksWithoutSpeed) WHERE {
+  ?lps era:lineId "4000" .
+  ?sol a era:SectionOfLine ; era:nationalLine ?lps ; era:inCountry <http://publications.europa.eu/resource/authority/country/DEU> .
+  OPTIONAL { ?sol era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }
+  OPTIONAL { ?sol era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }
+  FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2026-12-29") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2026-12-29"))
+  ?trk era:isPartOf|^era:hasPart ?sol .
+  OPTIONAL { ?trk era:maximumPermittedSpeed ?v }
+  BIND(IF(BOUND(?v), ?none, ?trk) AS ?trkNoSpeed)
+}

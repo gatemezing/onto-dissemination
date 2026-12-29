@@ -1,0 +1,25 @@
+# q45: ¿Cuántos túneles hay en España?
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# Tunnels in Spain: era:Tunnel with era:inCountry, or, where tunnels carry no country, the country of their dataset graph's
+# operational points (graph/0071). In force on 2026-12-29 (validity window holding the date, or no validity published).
+# One tunnel per era:tunnelIdentification (else rdfs:label, else IRI): publishers repeat a tunnel per track and per window;
+# its length is the longest era:lengthOfTunnel (metres) published for it.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT (COUNT(*) AS ?tunnels) (SUM(COALESCE(?length, 0)) / 1000 AS ?km) (SUM(IF(BOUND(?length), 0, 1)) AS ?withoutLength) (SUM(?resources) AS ?resourcesInForce) WHERE {
+  { SELECT ?cc ?key (MAX(?len) AS ?length) (COUNT(DISTINCT ?t) AS ?resources) WHERE {
+    { GRAPH ?g { ?t a era:Tunnel ; era:inCountry <http://publications.europa.eu/resource/authority/country/ESP> } BIND("ESP" AS ?cc) }
+    UNION
+    { VALUES (?g ?cc) { (<http://data.europa.eu/949/graph/0071> "ESP") }
+      GRAPH ?g { ?t a era:Tunnel FILTER NOT EXISTS { ?t era:inCountry ?any } } }
+    GRAPH ?g {
+      OPTIONAL { ?t era:tunnelIdentification ?id }
+      OPTIONAL { ?t rdfs:label ?lbl }
+      OPTIONAL { ?t era:lengthOfTunnel ?len }
+      OPTIONAL { ?t era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }
+      OPTIONAL { ?t era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }
+      FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2026-12-29") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2026-12-29")) }
+    BIND(COALESCE(STR(?id), STR(?lbl), STR(?t)) AS ?key)
+  } GROUP BY ?cc ?key }
+}

@@ -1,0 +1,22 @@
+# q32: Liste des entreprises ferroviaires en France
+# PROD OCR-KG (https://graph.data.era.europa.eu/repositories/OCR-KG), send infer=false. Measured 2026-12-29.
+# Organisations in OCR-KG holding the railway undertaking role (railway undertaking (passenger, freight or shunting): RU-1, RU-3, RU-7; railway undertaking (passenger or freight): RU-1, RU-3) whose registered address (org:hasSite/org:siteAddress/locn:adminUnitL1) is in France,
+# one row per era:organisationCode (name and acronym picked with MIN, so the answer is stable); organisations whose own code is revoked are left out.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX org: <http://www.w3.org/ns/org#>
+PREFIX locn: <http://www.w3.org/ns/locn#>
+SELECT ?reading ?code (MIN(STR(?nm)) AS ?name) (MIN(STR(?nk)) AS ?nick) WHERE {
+  VALUES (?reading ?role) {
+    ("railway undertaking (passenger, freight or shunting)" <http://data.europa.eu/949/concepts/organisation-roles/RU-1>)
+    ("railway undertaking (passenger, freight or shunting)" <http://data.europa.eu/949/concepts/organisation-roles/RU-3>)
+    ("railway undertaking (passenger, freight or shunting)" <http://data.europa.eu/949/concepts/organisation-roles/RU-7>)
+    ("railway undertaking (passenger or freight)" <http://data.europa.eu/949/concepts/organisation-roles/RU-1>)
+    ("railway undertaking (passenger or freight)" <http://data.europa.eu/949/concepts/organisation-roles/RU-3>)
+  }
+  ?r era:roleOf ?org ; era:hasOrganisationRole ?role .
+  ?org era:organisationCode ?code ; foaf:name ?nm ;
+       org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/FRA> .
+  OPTIONAL { ?org foaf:nick ?nk }
+  FILTER NOT EXISTS { ?org era:changeActivity/era:revokedCode ?code }  # 4 organisations whose own code is revoked
+} GROUP BY ?reading ?code ORDER BY ?reading ?code

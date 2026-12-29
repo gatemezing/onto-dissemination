@@ -1,0 +1,20 @@
+# q30 rinf: Quels sont les gestionnaires d'infrastructure en Belgique ?
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# Accepted reading: the infrastructure managers that publish RINF data for Belgium, i.e. the dataset graphs (graph/<organisation code>)
+# holding sections of line or operational points in Belgium in force on 2026-12-29 (validity window holding the date, or no validity published); names from OCR-KG through SERVICE <repository:OCR-KG>.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+SELECT ?code (MIN(STR(?nm)) AS ?name) (MIN(STR(?nk)) AS ?nick) WHERE {
+  { SELECT DISTINCT ?g WHERE {
+    VALUES ?cls { era:SectionOfLine era:OperationalPoint }
+    GRAPH ?g { ?x a ?cls ; era:inCountry <http://publications.europa.eu/resource/authority/country/BEL> } } }
+  FILTER EXISTS {
+    VALUES ?cls { era:SectionOfLine era:OperationalPoint }
+    GRAPH ?g { ?x a ?cls ; era:inCountry <http://publications.europa.eu/resource/authority/country/BEL> .
+      OPTIONAL { ?x era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }
+      OPTIONAL { ?x era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }
+      FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2026-12-29") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2026-12-29")) } }
+  BIND(STRAFTER(STR(?g), "/graph/") AS ?code)
+  OPTIONAL { SERVICE <repository:OCR-KG> { ?org era:organisationCode ?code ; foaf:name ?nm . OPTIONAL { ?org foaf:nick ?nk } } }
+} GROUP BY ?code ORDER BY ?code

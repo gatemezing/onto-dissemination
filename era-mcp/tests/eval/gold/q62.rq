@@ -1,0 +1,11 @@
+# q62: What's the weather in Brussels today?
+# PROD ERA-Onto (https://graph.data.era.europa.eu/repositories/ERA-Onto), send infer=false. Measured 2026-12-29.
+# Out of scope: no ERA ontology term is about weather.
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+SELECT ?word ?term ?label WHERE {
+  VALUES ?word { "weather" "meteorolog" }
+  GRAPH <http://data.europa.eu/949/graph/ontology> {
+    ?term rdfs:label ?label . FILTER(CONTAINS(LCASE(STR(?label)), ?word))
+    FILTER NOT EXISTS { ?term owl:deprecated true } }
+} ORDER BY ?word ?term

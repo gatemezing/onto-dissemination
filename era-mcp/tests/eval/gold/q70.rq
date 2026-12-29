@@ -1,0 +1,11 @@
+# q70: How many level crossings are there in the Netherlands?
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# Level crossings in the Netherlands: era:LevelCrossing resources (none from ProRail) and the era:hasLevelCrossings flag.
+PREFIX era: <http://data.europa.eu/949/>
+SELECT ?what (COUNT(DISTINCT ?x) AS ?n) WHERE {
+  { GRAPH <http://data.europa.eu/949/graph/0084> { ?x a era:LevelCrossing } BIND("era:LevelCrossing in ProRail's graph/0084" AS ?what) }
+  UNION
+  { ?x a era:LevelCrossing ; era:inCountry <http://publications.europa.eu/resource/authority/country/NLD> BIND("era:LevelCrossing with era:inCountry NLD" AS ?what) }
+  UNION
+  { ?x era:hasLevelCrossings ?flag ; era:inCountry <http://publications.europa.eu/resource/authority/country/NLD> BIND(CONCAT("Dutch resources with era:hasLevelCrossings ", STR(?flag)) AS ?what) }
+} GROUP BY ?what ORDER BY ?what
