@@ -1,0 +1,28 @@
+label,concept
+Car Carrier,http://data.europa.eu/949/concepts/vehicle-types/CarCarrier
+Coach,http://data.europa.eu/949/concepts/vehicle-types/Coach
+Driving Coach,http://data.europa.eu/949/concepts/vehicle-types/DrivingCoach
+Driving Van,http://data.europa.eu/949/concepts/vehicle-types/DrivingVan
+Emergency vehicles,http://data.europa.eu/949/concepts/vehicle-types/EmergencyVehicles
+Environment vehicles,http://data.europa.eu/949/concepts/vehicle-types/EnvrionmentVehicles
+Fixed rake of coaches,http://data.europa.eu/949/concepts/vehicle-types/FixedRakeOfCoaches
+Fixed rake of freight wagons,http://data.europa.eu/949/concepts/vehicle-types/FreightWagonsRake
+Freight wagon,http://data.europa.eu/949/concepts/vehicle-types/FreightWagon
+Hauled special vehicle,http://data.europa.eu/949/concepts/vehicle-types/HauledSpecialVehicle
+Infrastructure inspection vehicles,http://data.europa.eu/949/concepts/vehicle-types/InfraInspectionVehicles
+Locomotive,http://data.europa.eu/949/concepts/vehicle-types/Locomotive
+On track Machines,http://data.europa.eu/949/concepts/vehicle-types/OnTrackMachines
+"Other (tramways, light rail vehicles, etc)",http://data.europa.eu/949/concepts/vehicle-types/OtherTractionVehicles
+Other hauled vehicles,http://data.europa.eu/949/concepts/vehicle-types/OtherHauledPassenger
+Personnel carriage,http://data.europa.eu/949/concepts/vehicle-types/PersonnelCarriage
+Power Unit (or power car),http://data.europa.eu/949/concepts/vehicle-types/PowerUnit
+Railcar,http://data.europa.eu/949/concepts/vehicle-types/Railcar
+Road-Rail vehicles,http://data.europa.eu/949/concepts/vehicle-types/RoadRailVehicles
+Self-propelled freight trainset (incl. railbuses),http://data.europa.eu/949/concepts/vehicle-types/FreightTrainset
+Self-propelled passenger trainset,http://data.europa.eu/949/concepts/vehicle-types/PassengerTrainset
+Self-propelled special vehicle,http://data.europa.eu/949/concepts/vehicle-types/SelfPropelledSpecialVehicle
+Separate rail bogies connected to compatible road vehicle(s),http://data.europa.eu/949/concepts/vehicle-types/SeparateRailBogies
+Shunter,http://data.europa.eu/949/concepts/vehicle-types/Shunter
+Tram-Train,http://data.europa.eu/949/concepts/vehicle-types/TramTrain
+Van,http://data.europa.eu/949/concepts/vehicle-types/Van
+Vehicle for services (e.g. kitchen),http://data.europa.eu/949/concepts/vehicle-types/ServiceVehicle

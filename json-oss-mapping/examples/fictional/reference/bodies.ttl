@@ -1,0 +1,9 @@
+# OCR-KG (production) records of the organisations the output cites by register IRI.
+# Fetched by scripts/fetch_reference.py; do not edit.
+@prefix era: <http://data.europa.eu/949/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://data.europa.eu/949/body/organisation/EUAR> a era:Body ;
+    rdfs:label "European Union Agency for Railways" ;
+    era:organisationCode "EUAR" .
+

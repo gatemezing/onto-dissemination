@@ -1,0 +1,2 @@
+applicationType,caseType,permissionClass,permissionType,note
+revisedConformity,http://data.europa.eu/949/concepts/va-authcases/C2T,http://data.europa.eu/949/VehicleAuthorisation,http://data.europa.eu/949/concepts/permission-types/VAPOM,"Assumption, to confirm with ERA: OSS's revisedConformity is an authorisation in conformity to type (2018/545 Art. 14) against a revised type version. The EIN issued (EU81…) does not match the type-authorisation pattern ^[A-Z]{2}80…, which supports a placing-on-the-market authorisation."
