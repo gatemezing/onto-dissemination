@@ -200,24 +200,6 @@ class Party(TypedDict, total=False):
     name: Text
 
 
-@with_config(OPEN)
-class OperationalPoint(TypedDict, total=False):
-    uopid: str
-    iri: str
-    dataset: Text
-    name: Text
-    type: list[str]
-    country: list[str]
-    position: Text  # WKT, longitude first
-    infrastructure_manager: list[Party]
-
-
-@with_config(OPEN)
-class OperationalPointsOutput(Common, total=False):
-    on: str  # the date the points are in force on
-    operational_points: list[OperationalPoint]
-
-
 # "from" is a Python keyword: the functional form.
 Validity = with_config(OPEN)(TypedDict("Validity", {"from": Text, "until": Text}, total=False))
 
@@ -322,7 +304,9 @@ class Register(TypedDict, total=False):
     repository: str
     title: Text
     endpoint: str
+    official: bool  # production only: UAT, TST and dev hold test data
     access: str  # anonymous, or credentials
+    env_required: bool  # a call must name this environment (EVR-KG): it never falls back to the default
     credentials: str
 
 

@@ -29,14 +29,15 @@ from era_mcp.tools import Tools, gap, unreachable
 
 INSTRUCTIONS = """Tools for the European Union Agency for Railways' knowledge graph: RINF, the Organisation \
 Codes Register, ERATV, ERADIS, VKM, EVR, the ERA ontology, its code lists and its SHACL shapes.
-- Use production (env=prod) unless the user asks for a test environment; answers from UAT, TST or dev say so.
+- Use production (env=prod) unless the user asks for a test environment. Answers from UAT, TST or dev are not
+  official data, and say so first: tell the user.
 - Answer data questions for a date: ask for one, or say you used today.
 - An answer with a "gap" field is an answer: say which gap (no_match, not_published, not_reachable, \
 bad_request) instead of guessing.
 - Quote the provenance (environment, repository, query) when you report a figure.
 - Prefer the domain tools; use sparql for what they don't cover, and lint_sparql before writing your own query.
 - EVR-KG and PROD ERADIS-KG need credentials that the person running the server configures; never ask \
-for a password."""
+for a password. A call to EVR-KG names its environment (env): ask the user which one if they didn't say."""
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True, openWorldHint=True, idempotentHint=True)
 
@@ -155,16 +156,6 @@ def build(settings: Settings | None = None, client: Client | None = None) -> MCP
         roles, revoked codes."""
         return await guarded(tools.organisation(code_or_name, env_of(env), bounded(limit, 100)), env_of(env))
 
-    @server.tool(annotations=READ_ONLY)
-    @checked
-    async def operational_points(text_or_uopid: str, country: str | None = None, on: str | None = None,
-                                 limit: int = 20) -> o.OperationalPointsOutput:
-        """RINF operational points in force on a date (default today), by unique OP id (e.g. DE000KK, Köln Hbf)
-        or by name, optionally in one country (ISO alpha-3). One row per OP id, with type, country,
-        infrastructure manager (code and OCR name), position (WKT, a POINT preferred) and dataset graph.
-        Production only."""
-        return await guarded(tools.operational_points(text_or_uopid, country, on, bounded(limit, 100)), "prod")
-
     # ------------------------------------------------------------ RINF places: find_places, describe_place
 
     places = Places(tools)
@@ -177,7 +168,8 @@ def build(settings: Settings | None = None, client: Client | None = None) -> MCP
         points (era:uopid), sections of line (line, start uopid, end uopid), tunnels (country,
         era:tunnelIdentification), primary locations (code) and lines (country, era:lineId or, where none is
         published, the @en label). text: a name (accents ignored: "KOLN" finds Köln, "Zuerich" Zürich) or an
-        identifier: uopid, line identifier (sections of that line), primary location code, tunnel name.
+        identifier: uopid (e.g. DE000KK, Köln Hbf; a name shaped like one, such as "PARIS", is searched as a name
+        when no point has that id), line identifier (sections of that line), primary location code, tunnel name.
         type: operational_point, section, tunnel, primary_location or line; all five when omitted. country:
         ISO alpha-3; with no text, lists that country's places of the type. limit: rows per type (up to 1000).
         Each row: key, IRI, name, validity window, position (a POINT preferred), country (and where it was
@@ -203,9 +195,10 @@ def build(settings: Settings | None = None, client: Client | None = None) -> MCP
     @server.tool(annotations=READ_ONLY)
     @checked
     async def vehicle_types(text: str, member_state: str | None = None, limit: int = 20) -> o.VehicleTypesOutput:
-        """Authorised vehicle types in ERATV-KG (UAT test environment: production ERATV-KG is closed), by
-        name, alternative name or type number, optionally with an authorisation case for one Member
-        State (ISO alpha-3). Gives names, Member States, area of use and the number of parameter sets."""
+        """Vehicle types in UAT ERATV-KG, which is used for testing: its answers are not official (production
+        ERATV-KG is closed). By name, alternative name or type number, optionally with an authorisation case
+        for one Member State (ISO alpha-3). Gives names, Member States, area of use and the number of
+        parameter sets."""
         return await guarded(tools.vehicle_types(text, member_state, bounded(limit, 100)), "uat")
 
     @server.tool(annotations=READ_ONLY)
@@ -228,8 +221,14 @@ def build(settings: Settings | None = None, client: Client | None = None) -> MCP
         the lint warnings and the provenance. A SELECT with no LIMIT or OFFSET of its own pages: when
         rows were cut, send the same query again with cursor=next_cursor for the next page (null on the
         last). Give such a query an ORDER BY, or pages may overlap. Closed registers (EVR-KG, PROD
-        ERADIS-KG) need credentials set where the server runs."""
+        ERADIS-KG) need credentials set where the server runs. EVR-KG also needs env: a call to it
+        without env is refused, never sent to the default environment."""
         warnings = lint_rules.lint(query, repository)
+
+        if not env and settings.needs_env(repository):  # refused before anything is sent, to any host
+            return gap("bad_request", f"{repository} needs credentials and an explicit environment: give env "
+                       f"({', '.join(settings.hosts)}). A call to it never falls back to {settings.default_env}.",
+                       provenance={"repository": repository, "ontology_version": None})
 
         async def go():
             e = env_of(env)

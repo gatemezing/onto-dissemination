@@ -1,6 +1,5 @@
 """The lint rules, and the server's tools on recorded answers (no network)."""
 import json
-from urllib.parse import unquote_plus
 
 import httpx
 import pytest
@@ -73,14 +72,36 @@ async def test_tools_listed():
     s = build(Settings())
     names = {t.name for t in await s.list_tools()}
     assert names == {"find_terms", "describe_term", "class_profile", "shapes", "concepts", "organisation",
-                     "operational_points", "vehicle_types", "registers", "sparql", "lint_sparql", "find_places",
-                     "describe_place"}
+                     "vehicle_types", "registers", "sparql", "lint_sparql", "find_places", "describe_place"}
 
 
 async def test_closed_register_is_a_gap_not_an_error():
     s = mock_server(lambda r: httpx.Response(401))
     d = result(await s.call_tool("sparql", {"query": "ASK { ?s ?p ?o }", "repository": "EVR-KG", "env": "uat"}))
     assert d["gap"] == "not_reachable" and d["reason"] == "unauthorised"
+
+
+async def test_evr_kg_without_env_is_refused_before_anything_is_sent():
+    s = mock_server(lambda r: pytest.fail("the endpoint must not be called"))
+    for args in ({}, {"env": ""}):
+        d = result(await s.call_tool("sparql", {"query": "ASK { ?s ?p ?o }", "repository": " evr-kg ", **args}))
+        assert d["gap"] == "bad_request" and "explicit environment" in d["message"]
+        assert "environment" not in d["provenance"] and "notice" not in d  # no environment is claimed
+
+
+async def test_evr_kg_with_env_is_sent_and_other_registers_keep_the_default():
+    s = mock_server(lambda r: httpx.Response(401))
+    d = result(await s.call_tool("sparql", {"query": "ASK { ?s ?p ?o }", "repository": "EVR-KG", "env": "dev"}))
+    assert d["gap"] == "not_reachable" and d["reason"] == "unauthorised"  # sent, and refused by the host
+    settings = Settings()
+    assert settings.needs_env("EVR-KG") and not settings.needs_env("ERADIS-KG") and not settings.needs_env("rinf-plus")
+
+
+async def test_registers_say_which_need_an_explicit_environment():
+    s = mock_server(lambda r: httpx.Response(400, text="no"))  # only the ontology version is asked
+    d = result(await s.call_tool("registers", {}))
+    flagged = {(r["environment"], r["repository"]) for r in d["registers"] if r["env_required"]}
+    assert flagged == {(e, "EVR-KG") for e in ("prod", "uat", "tst", "dev")}
 
 
 async def test_update_is_refused_as_a_bad_request():
@@ -138,31 +159,3 @@ async def test_max_rows_defaults_to_the_setting():
     s = build(settings, Client(settings, transport=httpx.MockTransport(handler), environ={}))
     await s.call_tool("sparql", {"query": "SELECT ?x WHERE { ?x a ?c }", "repository": "rinf-plus"})
     assert "LIMIT+11" in sent[0]
-
-
-async def test_operational_point_name_shaped_like_an_id():
-    # "PARIS" looks like an OP id; when no OP has that id it is searched as a name
-    op = "http://data.europa.eu/949/functionalInfrastructure/operationalPoints/x"
-    sent = []
-
-    def handler(request):
-        q = unquote_plus(request.content.decode())
-        sent.append(q)
-        if "?uopid = " in q:
-            return httpx.Response(200, json={"head": {"vars": ["uopid", "point"]}, "results": {"bindings": []}})
-        if 'CONTAINS(LCASE(STR(?nm)), "paris")' in q:
-            return httpx.Response(200, json={"head": {"vars": ["uopid", "point"]}, "results": {"bindings": [
-                {"uopid": {"type": "literal", "value": "FR0000002153"}, "point": {"type": "uri", "value": op}}]}})
-        if "VALUES ?op" in q:
-            return httpx.Response(200, json={"head": {"vars": ["op", "g", "field", "v"]}, "results": {"bindings": [
-                {"op": {"type": "uri", "value": op}, "g": {"type": "uri", "value": "http://data.europa.eu/949/graph/0087"},
-                 "field": {"type": "literal", "value": "name"}, "v": {"type": "literal", "value": "Paris-Nord"}}]}})
-        return httpx.Response(200, json={"head": {"vars": []}, "results": {"bindings": []}})
-
-    s = mock_server(handler)
-    d = result(await s.call_tool("operational_points", {"text_or_uopid": "PARIS"}))
-    assert d["operational_points"][0]["name"] == "Paris-Nord"
-    assert '?uopid = "PARIS"' in sent[0] and len(d["provenance"]) >= 3
-    sent.clear()
-    await s.call_tool("operational_points", {"text_or_uopid": "de000kk"})
-    assert '?uopid = "DE000KK"' in sent[0]

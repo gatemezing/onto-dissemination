@@ -21,6 +21,7 @@ class Register:
     repository: str
     title: str
     closed: bool = False  # needs credentials
+    explicit_env: bool = False  # a call must name its environment: no fall-back to the default
 
     def key(self) -> str:
         return f"{self.env}/{self.repository}"
@@ -35,7 +36,7 @@ REGISTERS = [
     Register("prod", "ERA-Onto", "ERA ontology, SKOS code lists, SHACL shapes"),
     Register("prod", "era-lex", "Legal acts (ELI)"),
     Register("prod", "ERADIS-KG", "ERADIS: EC declarations and certificates", closed=True),
-    Register("prod", "EVR-KG", "European Vehicle Register", closed=True),
+    Register("prod", "EVR-KG", "European Vehicle Register", closed=True, explicit_env=True),
     Register("uat", "rinf-plus", "RINF, acceptance copy"),
     Register("uat", "OCR-KG", "Organisation Codes Register, acceptance copy"),
     Register("uat", "ERA-Onto", "ERA ontology, SKOS and shapes, release candidate"),
@@ -44,15 +45,15 @@ REGISTERS = [
     Register("uat", "ERADIS-KG", "ERADIS: EC declarations and certificates"),
     Register("uat", "VKM-KG", "Vehicle Keeper Markings"),
     Register("uat", "iss-onto", "ISS ontology"),
-    Register("uat", "EVR-KG", "European Vehicle Register", closed=True),
-    Register("tst", "rinf-plus", "RINF, test copy"),
-    Register("tst", "OCR-KG", "Organisation Codes Register, test copy"),
-    Register("tst", "ERA-Onto", "ERA ontology, test copy"),
-    Register("tst", "era-lex", "Legal acts, test copy"),
-    Register("tst", "ERATV-KG", "ERATV+ (test)"),
-    Register("tst", "ERADIS-KG", "ERADIS, test copy"),
-    Register("tst", "VKM-KG", "Vehicle Keeper Markings, test copy"),
-    Register("tst", "EVR-KG", "European Vehicle Register (test)", closed=True),
+    Register("uat", "EVR-KG", "European Vehicle Register", closed=True, explicit_env=True),
+    Register("tst", "rinf-plus", "RINF, test data (not official)"),
+    Register("tst", "OCR-KG", "Organisation Codes Register, test data (not official)"),
+    Register("tst", "ERA-Onto", "ERA ontology, test data (not official)"),
+    Register("tst", "era-lex", "Legal acts, test data (not official)"),
+    Register("tst", "ERATV-KG", "ERATV+, test data (not official)"),
+    Register("tst", "ERADIS-KG", "ERADIS, test data (not official)"),
+    Register("tst", "VKM-KG", "Vehicle Keeper Markings, test data (not official)"),
+    Register("tst", "EVR-KG", "European Vehicle Register, test data (not official)", closed=True, explicit_env=True),
     Register("dev", "rinf-plus", "RINF, development copy"),
     Register("dev", "OCR-KG", "Organisation Codes Register, development copy"),
     Register("dev", "ERA-Onto", "ERA ontology, development copy"),
@@ -60,7 +61,7 @@ REGISTERS = [
     Register("dev", "ERADIS-KG", "ERADIS, development copy"),
     Register("dev", "VKM-KG", "Vehicle Keeper Markings, development copy"),
     Register("dev", "ERATV-KG", "ERATV, development copy", closed=True),
-    Register("dev", "EVR-KG", "European Vehicle Register (development)", closed=True),
+    Register("dev", "EVR-KG", "European Vehicle Register (development)", closed=True, explicit_env=True),
 ]
 
 
@@ -125,6 +126,10 @@ class Settings:
                 return r
         known = ", ".join(r.repository for r in self.registers if r.env == env)
         raise ValueError(f"no repository {repository!r} on {env}: {known}")
+
+    def needs_env(self, repository: str) -> bool:
+        """True for a register a call must name the environment of (EVR-KG: decision of 29 December 2026)."""
+        return any(r.explicit_env and r.repository.lower() == repository.strip().lower() for r in self.registers)
 
     def endpoint(self, reg: Register) -> str:
         return f"{self.hosts[reg.env]}/repositories/{reg.repository}"

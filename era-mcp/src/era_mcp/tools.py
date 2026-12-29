@@ -11,7 +11,7 @@ from datetime import date
 from typing import Any
 
 from era_mcp import auth, credentials
-from era_mcp.sparql import Answer, Client, EndpointError
+from era_mcp.sparql import Answer, Client, EndpointError, notice
 
 ERA = "http://data.europa.eu/949/"
 ONTOLOGY = f"{ERA}graph/ontology"
@@ -285,83 +285,6 @@ ORDER BY ?code LIMIT {limit + 1}"""
 
     # ------------------------------------------------------------ RINF
 
-    async def operational_points(self, text: str, country: str | None, on: str | None, limit: int) -> dict:
-        d = on_date(on)
-        t = text.strip()
-        # A text shaped like an OP id ("DE000KK", "de000kk") is tried as one first; when no OP has that id,
-        # it is a name ("PARIS", "Basel"), so the name search follows.
-        matches = [f"?op era:opName ?nm . FILTER(CONTAINS(LCASE(STR(?nm)), {lit(t.lower())}))"]
-        if re.fullmatch(r"[A-Za-z]{2}[A-Za-z0-9]{1,10}", t):
-            matches.insert(0, f"FILTER(?uopid = {lit(t.upper())})")
-        c = ""
-        if country:
-            if not re.fullmatch(r"[A-Za-z]{3}", country):
-                return gap("bad_request", "country is an ISO 3166 alpha-3 code, e.g. FRA")
-            c = f"?op era:inCountry <{COUNTRY}{country.upper()}> ."
-        window = f"""OPTIONAL {{ ?op era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }}
-  OPTIONAL {{ ?op era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }}
-  FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "{d}") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "{d}"))"""
-        # Phase 1: the matching points in force, one row per uopid (Rules 3 and 4).
-        tried = []
-        for match in matches:
-            phase1 = f"""SELECT ?uopid (SAMPLE(?op) AS ?point) WHERE {{ GRAPH ?g {{
-  ?op a era:OperationalPoint ; era:uopid ?uopid . {match} {c}
-  {window} }} }} GROUP BY ?uopid ORDER BY ?uopid LIMIT {limit + 1}"""
-            try:
-                a = await self.run("prod", "rinf-plus", phase1, limit)
-            except EndpointError as e:
-                return unreachable(e)
-            tried.append(a.provenance)
-            if a.rows:
-                break
-        if not a.rows:
-            return gap("no_match", f"no operational point in force on {d} matches {t!r}"
-                       + (" as an OP id or a name" if len(matches) > 1 else "")
-                       + (f" in {country.upper()}" if country else ""), provenance=a.provenance)
-        points = " ".join(ref(r["point"]) for r in a.rows)
-        phase2 = f"""SELECT ?op ?g ?field ?v WHERE {{ VALUES ?op {{ {points} }} GRAPH ?g {{
-  {{ ?op era:opName ?v BIND("name" AS ?field) }}
-  UNION {{ ?op era:opType ?v BIND("type" AS ?field) }}
-  UNION {{ ?op era:inCountry ?v BIND("country" AS ?field) }}
-  UNION {{ ?op (era:infrastructureManager|era:primaryLocation/era:infrastructureManager)/(era:organisationCode|era:roleOf/era:organisationCode) ?v BIND("im_code" AS ?field) }}
-  UNION {{ ?op era:netReference/geo:hasGeometry/geo:asWKT ?v BIND("wkt" AS ?field) }} }} }}"""
-        try:
-            b = await self.run("prod", "rinf-plus", phase2, 5000)
-        except EndpointError as e:
-            return unreachable(e)
-        rows: dict[str, dict[str, Any]] = {r["point"]: {"uopid": r["uopid"], "iri": r["point"]} for r in a.rows}
-        types, codes = set(), set()
-        for r in b.rows:
-            o, f, v = rows[r["op"]], r["field"], _value(r["v"])
-            o.setdefault("dataset", [])
-            if r.get("g") and r["g"] not in o["dataset"]:
-                o["dataset"].append(r["g"])
-            if f == "name":
-                v = re.sub(r"\s{2,}", " ", str(v)).strip()  # some opNames are padded with runs of spaces
-            o.setdefault(f, [])
-            if v not in o[f]:
-                o[f].append(v)
-            if f == "type":
-                types.add(v)
-            if f == "im_code":
-                codes.add(v)
-        for o in rows.values():
-            wkts = sorted(o.pop("wkt", []), key=lambda w: (not str(w).startswith("POINT"), str(w)))
-            o["position"] = wkts[0] if wkts else None  # a POINT preferred; None reported, never dropped
-            o["country"] = [str(x).rsplit("/", 1)[-1] for x in o.get("country", [])]
-        labels, names, extra = await self._labels_and_names(types, codes)
-        for o in rows.values():
-            o["type"] = [labels.get(x, x) for x in o.get("type", [])]
-            o["infrastructure_manager"] = [{"code": c, "name": names.get(c)} for c in o.pop("im_code", [])]
-            for k in ("name", "dataset"):
-                if len(o.get(k, [])) == 1:
-                    o[k] = o[k][0]
-            missing = [k for k in ("name", "type", "position", "infrastructure_manager") if not o.get(k)]
-            if missing:
-                o["not_published"] = missing  # a gap is an answer (design rule 4)
-        return {"on": d, "operational_points": list(rows.values()), "truncated": a.truncated,
-                "provenance": [*tried, b.provenance, *extra]}
-
     async def _labels_and_names(self, concepts: set[str], codes: set[str]):
         provenance = []
         labels, names = {}, {}
@@ -410,7 +333,7 @@ ORDER BY ?code LIMIT {limit + 1}"""
         if not a.rows:
             return gap("no_match", f"no vehicle type name or number matches {t!r}"
                        + (f" with an authorisation case in {member_state.upper()}" if member_state else ""),
-                       notice="Answer from the UAT test environment, not production.", provenance=a.provenance)
+                       notice=notice("uat"), provenance=a.provenance)
         vts = " ".join(ref(r["vt"]) for r in a.rows)
         phase2 = f"""SELECT ?vt ?field ?v WHERE {{ VALUES ?vt {{ {vts} }}
   {{ GRAPH ?g {{ ?vt rdfs:label ?v }} BIND("name" AS ?field) }}
@@ -436,7 +359,7 @@ ORDER BY ?code LIMIT {limit + 1}"""
                 o["name"] = o["name"][0]
             for k in ("authorising_member_state", "area_of_use"):
                 o[k] = sorted(o.get(k, []))
-        return {"notice": "Answer from the UAT test environment, not production.",
+        return {"notice": notice("uat"),
                 "vehicle_types": list(rows.values()), "truncated": a.truncated,
                 "provenance": [a.provenance, b.provenance]}
 
@@ -448,6 +371,7 @@ ORDER BY ?code LIMIT {limit + 1}"""
         out = []
         for r in regs:
             item: dict[str, Any] = {"environment": r.env, "repository": r.repository, "title": r.title,
+                                    "official": r.env == "prod", "env_required": r.explicit_env,
                                     "endpoint": s.endpoint(r), "access": "credentials" if r.closed else "anonymous"}
             if r.closed:
                 try:

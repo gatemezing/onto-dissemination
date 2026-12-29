@@ -57,9 +57,9 @@ async def test_acronym_only_organisation(server):
 
 
 async def test_koln_hbf_is_one_point_in_force(server):
-    d = result(await server.call_tool("operational_points", {"text_or_uopid": "DE000KK"}))
-    ops = d["operational_points"]
-    assert len(ops) == 1 and ops[0]["name"] == "Köln Hbf"
+    d = result(await server.call_tool("find_places", {"text": "DE000KK", "type": "operational_point"}))
+    ops = d["places"]
+    assert len(ops) == 1 and ops[0]["name"] == "Köln Hbf" and d["searched"][0]["matched_by"] == "uopid"
     assert ops[0]["infrastructure_manager"][0]["code"] == "0080"
 
 

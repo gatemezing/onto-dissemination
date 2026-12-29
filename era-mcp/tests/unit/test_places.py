@@ -161,6 +161,23 @@ async def test_one_row_per_uopid_with_the_copy_not_yet_valid_left_out():
     assert all(p["environment"] == "prod" for p in d["provenance"])
 
 
+async def test_a_name_shaped_like_an_id_is_searched_as_a_name():
+    # "PARIS" looks like an OP id; when no point has that id it is searched as a name (this was
+    # operational_points' behaviour, which find_places took over). An id is matched in upper case.
+    op = ERA + "functionalInfrastructure/operationalPoints/x"
+    rows = table({"uopid": "FR0000002153", "res": op, "nIn": 1, "nEnded": 0, "nFuture": 0,
+                  "graphs": G + "0087", "name": "Paris-Nord"})
+    s, ep = server([('?uopid = "PARIS"', EMPTY), ("SELECT ?uopid", rows),
+                    ('BIND("primary_location" AS ?field)', table(*fields(op, ("name", "Paris-Nord"))))])
+    d = result(await s.call_tool("find_places", {"text": "PARIS", "type": "operational_point"}))
+    assert [p["name"] for p in d["places"]] == ["Paris-Nord"] and d["searched"][0]["matched_by"] == "name"
+    by_id, by_name = ep.queries("SELECT ?uopid")
+    assert '?uopid = "PARIS"' in by_id and "REGEX(STR(?nm)" in by_name
+    ep.sent.clear()
+    await s.call_tool("find_places", {"text": "de000kk", "type": "operational_point"})
+    assert '?uopid = "DE000KK"' in ep.queries("SELECT ?uopid")[0]
+
+
 async def test_croatian_points_have_no_country_so_the_uopid_prefix_says_it():
     rows = table({"uopid": "HR72301", "res": ERA + "functionalInfrastructure/operationalPoints/HR72301",
                   "nIn": 1, "nEnded": 0, "nFuture": 0, "graphs": G + "0078", "name": "Zagreb Resnik"})

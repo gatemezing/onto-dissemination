@@ -7,7 +7,7 @@ from era_mcp.config import Settings
 from era_mcp.server import build, checked
 
 TYPED = {"find_terms": "terms", "describe_term": "shapes", "concepts": "concepts", "class_profile": "properties",
-         "shapes": "property_shapes", "organisation": "organisations", "operational_points": "operational_points",
+         "shapes": "property_shapes", "organisation": "organisations",
          "vehicle_types": "vehicle_types", "registers": "registers", "sparql": "next_cursor",
          "lint_sparql": "read_only", "find_places": "places", "describe_place": "parameters"}
 
@@ -36,12 +36,11 @@ def test_values_may_be_one_or_several():
 
 
 def test_a_mismatching_field_is_renamed_not_lost(caplog):
-    out = {"operational_points": [{"uopid": "X", "type": "not a list"}], "truncated": False,
-           "notes": ["kept"]}
-    fixed = outputs.conform(dict(out), outputs.OperationalPointsOutput)
-    assert "operational_points" not in fixed
-    assert fixed["operational_points_unchecked"] == out["operational_points"]
-    assert fixed["notes"][0] == "kept" and "operational_points_unchecked" in fixed["notes"][1]
+    out = {"places": [{"iri": "X", "country": "not a list"}], "truncated": False, "notes": ["kept"]}
+    fixed = outputs.conform(dict(out), outputs.FindPlacesOutput)
+    assert "places" not in fixed
+    assert fixed["places_unchecked"] == out["places"]
+    assert fixed["notes"][0] == "kept" and "places_unchecked" in fixed["notes"][1]
     assert "does not match" in caplog.text
 
 
@@ -58,13 +57,13 @@ async def test_a_tool_answer_that_breaks_its_schema_still_arrives():
 
     @server.tool()
     @checked
-    async def points() -> outputs.OperationalPointsOutput:
-        return {"operational_points": [{"uopid": "X", "infrastructure_manager": 7}], "truncated": False}
+    async def points() -> outputs.FindPlacesOutput:
+        return {"places": [{"iri": "X", "infrastructure_manager": 7}], "truncated": False}
 
     res = await server.call_tool("points", {})
     assert not getattr(res, "is_error", False)
-    assert res.structured_content["operational_points_unchecked"][0]["uopid"] == "X"
-    assert "operational_points_unchecked" in res.structured_content["notes"][0]
+    assert res.structured_content["places_unchecked"][0]["iri"] == "X"
+    assert "places_unchecked" in res.structured_content["notes"][0]
 
 
 @pytest.mark.parametrize("bad", [{"truncated": "maybe"}, {"row_count": "many"}])
