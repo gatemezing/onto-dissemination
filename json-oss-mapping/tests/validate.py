@@ -12,8 +12,10 @@ Checks, in order:
                     and sits in the scheme the property names with era:inSkosConceptScheme
   4. restrictions   each coded restriction in the output agrees with mapping/tables/restriction-codes.csv,
                     and class B codes 2.5.1NN with concept notation NN
-  5. identifiers    every European vehicle number has 12 digits and a valid check digit (UIC leaflet 920-1), and
-                    every authorisation IRI ends with a well-formed EIN, its dct:identifier
+  5. identifiers    every European vehicle number has 12 digits and a valid check digit (UIC leaflet 920-1),
+                    every authorisation IRI ends with a well-formed EIN, its dct:identifier, and organisations,
+                    roles, sites and addresses follow OCR-KG's IRI pattern (README, section 4.7): a body in OCR-KG's
+                    form is in OCR-KG (RUN/reference/bodies.ttl), the others sit under body/organisation/oss/
   6. personal data  no value of the fields prepare_input.py removes, no e-mail address, no phone number
   7. ERATV          the application's copy of each vehicle type equals ERATV-KG's record (RUN/reference/eratv-types.ttl);
                     with --fictional: the invented type is not in ERATV-KG, and no invented body is in OCR-KG
@@ -325,6 +327,42 @@ def main() -> int:
             bad_iri.append(f"{short(a)} (EIN {ein})")
     rep.check("authorisation IRIs end with a well-formed EIN", bool(auths) and not bad_iri,
               "; ".join(bad_iri) or ", ".join(short(a) for a in auths))
+    # organisations, roles, sites and addresses in OCR-KG's pattern (README, section 4.7)
+    org, oss_org = ERA + "body/organisation/", ERA + "body/organisation/oss/"
+    known = graph(REF / "bodies.ttl")
+    bad, registered, minted = [], [], []
+    for b in sorted(set(out.subjects(RDF.type, URIRef(ERA + "Body"))) | set(out.objects(None, URIRef(ERA + "roleOf")))):
+        sb = str(b)
+        if sb.startswith(oss_org) and re.fullmatch(r"(nb|vat|guid)-[A-Za-z0-9-]+", sb[len(oss_org):]):
+            minted.append(b)
+        elif re.fullmatch(r"[A-Za-z0-9]{4}", sb[len(org):]) and sb.startswith(org):
+            registered.append(b)
+            if (b, RDF.type, URIRef(ERA + "Body")) not in known:
+                bad.append(f"{short(b)} is not in OCR-KG")
+            code = out.value(b, URIRef(ERA + "organisationCode"))
+            if code is not None and str(code) != sb[len(org):]:
+                bad.append(f"{short(b)} has era:organisationCode {code}")
+        else:
+            bad.append(f"{short(b)}: not an OCR-KG or oss/ body IRI")
+    for r in sorted(out.subjects(URIRef(ERA + "roleOf"), None)):
+        b, c = str(out.value(r, URIRef(ERA + "roleOf"))), out.value(r, URIRef(ERA + "hasOrganisationRole"))
+        base, code = (oss_org, b[len(oss_org):]) if b.startswith(oss_org) else (org, b[len(org):])
+        if c is None or str(r) != f"{base}organisationRole/{code}/{str(c).rsplit('/', 1)[-1]}":
+            bad.append(f"role {short(r)} does not match its body {short(URIRef(b))} and role concept")
+    guid = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    site_owner: dict[str, str] = {}
+    for b in sorted(set(registered) | set(minted)):
+        code = str(b).rsplit("/", 1)[-1]
+        for site in out.objects(b, URIRef("http://www.w3.org/ns/org#hasSite")):
+            # oss/site/{OSS address id}, or the fallback oss/site/{code}[-n]; the address has the same key
+            m = re.fullmatch(re.escape(f"{oss_org}site/") + rf"({guid}|{re.escape(code)}(?:-\d+)?)", str(site))
+            addr = out.value(site, URIRef("http://www.w3.org/ns/org#siteAddress"))
+            if not m or str(addr) != f"{oss_org}address/{m.group(1)}":
+                bad.append(f"site {short(site)} or its address {short(addr) if addr else '-'} does not match {short(b)}")
+            if site_owner.setdefault(str(site), str(b)) != str(b):
+                bad.append(f"site {short(site)} belongs to two bodies")
+    rep.check("organisations, roles, sites and addresses follow OCR-KG's IRI pattern", not bad and bool(registered or minted),
+              "; ".join(bad) or f"{len(registered)} body(ies) in OCR-KG, {len(minted)} under oss/")
 
     # 6 ---------------------------------------------------------------------------------------------
     rep.section("6. Personal data")
@@ -341,8 +379,8 @@ def main() -> int:
         rep.section("7. The invented data against ERA's registers")
         for t in types:
             rep.check(f"{short(t)} is not a vehicle type in ERATV-KG (UAT)", not list(eratv.predicate_objects(t)))
-        real = sorted({short(o) for o in out.objects() if isinstance(o, URIRef)
-                       and str(o).startswith(ERA + "body/organisation/") and not str(o).endswith("/EUAR")})
+        real = sorted({short(o) for o in out.objects(None, URIRef(ERA + "roleOf"))
+                       if not str(o).startswith(ERA + "body/organisation/oss/") and not str(o).endswith("/EUAR")})
         rep.check("no invented body is an OCR-KG organisation (only ERA, the authorising entity, is)", not real, ", ".join(real))
     else:
         rep.section("7. The vehicle type against ERATV-KG")

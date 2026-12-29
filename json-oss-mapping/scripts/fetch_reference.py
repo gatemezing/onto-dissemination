@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import pathlib
+import re
 import urllib.parse
 import urllib.request
 
@@ -105,7 +106,9 @@ WHERE {{ GRAPH <http://data.europa.eu/949/graph/skos> {{ VALUES ?c {{ {values(ci
     save(concepts, ref / "concepts.ttl", f"{len(cited)} concepts cited by {args.run}/oss-va.ttl or vocabulary/oss.ttl, from ERA-Onto graph/skos (production)."
          + (f" Not found there: {', '.join(missing)}" if missing else ""))
 
-    bodies = {o for o in data.objects() if isinstance(o, rdflib.URIRef) and str(o).startswith("http://data.europa.eu/949/body/organisation/")}
+    # OCR-KG's bodies, in its own IRI form (body/organisation/{4-character code}); not the body/organisation/oss/ ones
+    org = re.compile(r"http://data\.europa\.eu/949/body/organisation/[A-Za-z0-9]{4}")
+    bodies = {t for t in set(data.subjects()) | set(data.objects()) if isinstance(t, rdflib.URIRef) and org.fullmatch(str(t))}
     q = f"""PREFIX era: <http://data.europa.eu/949/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 CONSTRUCT {{ ?b a era:Body ; rdfs:label ?l ; era:organisationCode ?c }}
 WHERE {{ VALUES ?b {{ {values(bodies)} }} ?b a era:Body ; era:organisationCode ?c . OPTIONAL {{ ?b rdfs:label ?l }} }}"""

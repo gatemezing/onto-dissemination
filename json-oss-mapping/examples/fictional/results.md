@@ -1,6 +1,6 @@
 # Validation of examples/fictional/oss-va.ttl (fictional data)
 
-Run 2026-12-28 21:16 CET by tests/validate.py. ERA ontology: v4.0.2.
+Run 2026-12-29 13:37 CET by tests/validate.py. ERA ontology: v4.0.2.
 
 ## 1. Parse
 
@@ -44,6 +44,7 @@ Run 2026-12-28 21:16 CET by tests/validate.py. ERA ontology: v4.0.2.
 
 - PASS 12 digits and a valid check digit: 918069990011, 918069990029, 918069990037
 - PASS authorisation IRIs end with a well-formed EIN: era:oss/authorisation/EU8120269999
+- PASS organisations, roles, sites and addresses follow OCR-KG's IRI pattern: 1 body(ies) in OCR-KG, 5 under oss/
 
 ## 6. Personal data
 
@@ -62,7 +63,7 @@ Data graph: output + vocabulary + the run's reference/*.ttl + ERA ontology + VPA
 
 ### ERA production shapes (ERA-Onto graph/shacl)
 
-70203 shape triples, 8 s. Workarounds: 33 (dropped unparseable constraint n035901d0ab3d45e2a7928cf9c17e07bfb400: federated SERVICE query; dropped unparseable constraint n035901d0ab3d45e2a7928cf9c17e07bfb992: federated SERVICE query; dropped unparseable constraint n035901d0ab3d45e2a7928cf9c17e07bfb998: federated SERVICE query…).
+70203 shape triples, 8 s. Workarounds: 33 (dropped unparseable constraint n8028d9493d224d1da9e5795b997f6fd3b400: federated SERVICE query; dropped unparseable constraint n8028d9493d224d1da9e5795b997f6fd3b992: federated SERVICE query; dropped unparseable constraint n8028d9493d224d1da9e5795b997f6fd3b998: federated SERVICE query…).
 - KNOWN era:shapes/ActivityTypeSKOS rejects rcs-activity-types/Submit (ERA production shapes (ERA-Onto graph/shacl): 1 result(s)): the rule accepts only concepts of concepts/activities/Activities, whose one concept is OCR's RevocationCodeActivity; ERA's scheme for requests, cases and scopes (rcs-activity-types: Submit, Approve, Reject, …) is rejected whole. The mapping keeps Submit.
 - KNOWN era:shapes/VPAPermissionTypeSPARQL flags every application with a case type (ERA production shapes (ERA-Onto graph/shacl): 1 result(s)): its FILTER (!isLiteral(?t) || ?t != C2T || ?t != NEW) holds for every value, so any application whose case has a vpa:permissionType is a violation (marked "incomplete" in the shape). Same text in PROD and the ERATV application guide.
 - PASS no other violation on output nodes (ERA production shapes (ERA-Onto graph/shacl))
@@ -74,7 +75,7 @@ Data graph: output + vocabulary + the run's reference/*.ttl + ERA ontology + VPA
 
 ### ERATV application guide (UAT)
 
-2510 shape triples, 3 s.
+2510 shape triples, 2 s.
 - KNOWN era:shapes/VPAPermissionTypeSPARQL flags every application with a case type (ERATV application guide (UAT): 1 result(s)): its FILTER (!isLiteral(?t) || ?t != C2T || ?t != NEW) holds for every value, so any application whose case has a vpa:permissionType is a violation (marked "incomplete" in the shape). Same text in PROD and the ERATV application guide.
 - PASS no other violation on output nodes (ERATV application guide (UAT))
 

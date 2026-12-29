@@ -123,7 +123,7 @@
     [ rr:predicate fno:executes ; rr:objectMap [ rr:constant idlab-fn:concat ] ] ,
     [ rr:predicate idlab-fn:str ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
         [ rr:predicate fno:executes ; rr:objectMap [ rr:constant idlab-fn:concat ] ] ,
-        [ rr:predicate idlab-fn:str ; rr:objectMap [ rr:constant "http://data.europa.eu/949/oss/role/ocr-" ] ] ,
+        [ rr:predicate idlab-fn:str ; rr:objectMap [ rr:constant "http://data.europa.eu/949/body/organisation/organisationRole/" ] ] ,
         [ rr:predicate idlab-fn:otherStr ; rr:objectMap [ fnml:functionValue <#authorityCode> ] ] ] ] ] ,
     [ rr:predicate idlab-fn:otherStr ; rr:objectMap [ rr:constant "/AuthorisingEntity" ] ] .
 
@@ -172,7 +172,7 @@
 <#ApplicationAssessors> a rr:TriplesMap ;
     rml:logicalSource <#Assessors> ;
     rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/application/{_application}" ] ;
-    rr:predicateObjectMap [ rr:predicate dct:contributor ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/role/{_key}/{_role}" ] ] .
+    rr:predicateObjectMap [ rr:predicate dct:contributor ; rr:objectMap [ rml:reference "_roleIRI" ; rr:termType rr:IRI ] ] .
 
 # ================================================================================================
 # 2. The authorisation requested and granted (vpa:Permission), one per EIN of the list export
@@ -231,7 +231,7 @@
 <#CaseHolder> a rr:TriplesMap ;
     rml:logicalSource <#Holders> ;
     rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/case/{_variant}" ] ;
-    rr:predicateObjectMap [ rr:predicate oss:declaredTypeAuthorisationHolder ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/role/{_key}/Holder" ] ] .
+    rr:predicateObjectMap [ rr:predicate oss:declaredTypeAuthorisationHolder ; rr:objectMap [ rml:reference "_holderRole" ; rr:termType rr:IRI ] ] .
 
 <#CaseTexts> a rr:TriplesMap ;
     rml:logicalSource <#SlotTexts> ;
@@ -327,21 +327,16 @@
 
 <#Body> a rr:TriplesMap ;
     rml:logicalSource <#Bodies> ;
-    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/body/{_key}" ; rr:class era:Body ] ;
+    rr:subjectMap [ rml:reference "_body" ; rr:termType rr:IRI ; rr:class era:Body ] ;
     rr:predicateObjectMap
         [ rr:predicate rdfs:label ; rr:objectMap [ fnml:functionValue <#legalName> ] ] ,
         [ rr:predicate gr:vatID ; rr:objectMap [ rml:reference "_vat" ] ] ,
-        [ rr:predicate era:organisationCode ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
-            [ rr:predicate fno:executes ; rr:objectMap [ rr:constant idlab-fn:lookup ] ] ,
-            [ rr:predicate idlab-fn:str ; rr:objectMap [ rml:reference "_vat" ] ] ,
-            [ rr:predicate idlab-fn:inputFile ; rr:objectMap [ rr:constant "mapping/lookups/organisations.csv" ] ] ,
-            [ rr:predicate idlab-fn:fromColumn ; rr:objectMap [ rr:constant "0" ] ] ,
-            [ rr:predicate idlab-fn:toColumn ; rr:objectMap [ rr:constant "1" ] ] ] ] ] ,
-        [ rr:predicate org:hasSite ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/site/{_site}" ] ] .
+        [ rr:predicate era:organisationCode ; rr:objectMap [ rml:reference "_ocrCode" ] ] ,
+        [ rr:predicate org:hasSite ; rr:objectMap [ rml:reference "_siteIRI" ; rr:termType rr:IRI ] ] .
 
 <#Site> a rr:TriplesMap ;
     rml:logicalSource <#Bodies> ;
-    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/site/{_site}" ; rr:class org:Site ] ;
+    rr:subjectMap [ rml:reference "_siteIRI" ; rr:termType rr:IRI ; rr:class org:Site ] ;
     rr:predicateObjectMap
         [ rr:predicate rdfs:label ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
             [ rr:predicate fno:executes ; rr:objectMap [ rr:constant idlab-fn:concat ] ] ,
@@ -353,11 +348,11 @@
                 [ rr:predicate fno:executes ; rr:objectMap [ rr:constant grel:string_trim ] ] ,
                 [ rr:predicate grel:valueParameter ; rr:objectMap [ rml:reference "address.city" ] ] ] ] ] ,
             [ rr:predicate idlab-fn:delimiter ; rr:objectMap [ rr:constant ", " ] ] ] ] ] ,
-        [ rr:predicate org:siteAddress ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/address/{_site}" ] ] .
+        [ rr:predicate org:siteAddress ; rr:objectMap [ rml:reference "_addressIRI" ; rr:termType rr:IRI ] ] .
 
 <#Address> a rr:TriplesMap ;
     rml:logicalSource <#Bodies> ;
-    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/address/{_site}" ; rr:class locn:Address ] ;
+    rr:subjectMap [ rml:reference "_addressIRI" ; rr:termType rr:IRI ; rr:class locn:Address ] ;
     rr:predicateObjectMap
         [ rr:predicate locn:thoroughfare ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
             [ rr:predicate fno:executes ; rr:objectMap [ rr:constant grel:string_trim ] ] ,
@@ -372,14 +367,14 @@
 
 <#Role> a rr:TriplesMap ;
     rml:logicalSource <#Bodies> ;
-    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/role/{_key}/{_role}" ; rr:class era:OrganisationRole ] ;
+    rr:subjectMap [ rml:reference "_roleIRI" ; rr:termType rr:IRI ; rr:class era:OrganisationRole ] ;
     rr:predicateObjectMap
-        [ rr:predicate era:roleOf ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/body/{_key}" ] ] ,
+        [ rr:predicate era:roleOf ; rr:objectMap [ rml:reference "_body" ; rr:termType rr:IRI ] ] ,
         [ rr:predicate era:hasOrganisationRole ; rr:objectMap [ rr:template "http://data.europa.eu/949/concepts/organisation-roles/{_role}" ] ] .
 
 <#NotifiedBodyRole> a rr:TriplesMap ;
     rml:logicalSource <#NotifiedBodies> ;
-    rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/role/{_key}/NOBO" ] ;
+    rr:subjectMap [ rml:reference "_roleIRI" ; rr:termType rr:IRI ] ;
     rr:predicateObjectMap [ rr:predicate era:nandoCode ; rr:objectMap [ fnml:functionValue [ rr:predicateObjectMap
         [ rr:predicate fno:executes ; rr:objectMap [ rr:constant idlab-fn:concat ] ] ,
         [ rr:predicate idlab-fn:str ; rr:objectMap [ rr:constant "NB" ] ] ,
@@ -395,4 +390,4 @@
 <#ApplicationApplicant> a rr:TriplesMap ;
     rml:logicalSource <#Applicants> ;
     rr:subjectMap [ rr:template "http://data.europa.eu/949/oss/application/{_application}" ] ;
-    rr:predicateObjectMap [ rr:predicate dct:creator ; rr:objectMap [ rr:template "http://data.europa.eu/949/oss/role/{_key}/Applicant" ] ] .
+    rr:predicateObjectMap [ rr:predicate dct:creator ; rr:objectMap [ rml:reference "_roleIRI" ; rr:termType rr:IRI ] ] .
