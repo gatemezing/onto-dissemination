@@ -8,12 +8,22 @@ parent's key into its nested items, and the mapping reads the parent from there.
 whose name starts with "_", and changes no source value:
 
   _key           an item's own IRI key: its OSS GUID without braces, in lower case
-                 (for a body: see body_key)
+                 (for a body, its code: see body_code)
   _application   the key of the application the item belongs to
   _variant       the key of the variant, type or version entry (variantsTypesList) it belongs to
   _typeId        that entry's ERATV type ID
-  _site          the key of a body's address, used for its org:Site and locn:Address
   _vat           a body's VAT number without spaces, in upper case; absent when OSS has a placeholder
+  _ocrCode       a body's OCR-KG organisation code, found by its VAT number in mapping/lookups/organisations.csv
+  _body          a body's IRI, in OCR-KG's pattern: body/organisation/{code} for a body OCR-KG has, else
+                 body/organisation/oss/{code} (see body_code)
+  _roleIRI       the IRI of the body's role in the application, in OCR-KG's pattern:
+                 {body base}organisationRole/{code}/{role}; _holderRole: the same for an authorisation holder
+  _siteIRI, _addressIRI
+                 its site and address, always under oss/ (the application's statement, never OCR-KG's own
+                 site/{code}): body/organisation/oss/site/{address id} and oss/address/{address id}, the id of
+                 the OSS address record without braces, in lower case. Without an id, or when an id names two
+                 different addresses in the run (a warning on stderr), {code} instead, with -2, -3 for the
+                 body's second and third different address in the run
   _document      the key of the file attached to an evidence slot, when there is one
   _codedRestrictions
                  the codedRestrictions summary split into one item per code (see split_coded)
@@ -36,6 +46,7 @@ A details file may hold one application (an object) or several (an array); list 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import pathlib
 import re
@@ -52,6 +63,9 @@ BODY_LISTS = {"notifiedBodies": "NOBO", "designatedBodies": "DEBO", "assessmentB
 VAT_PLACEHOLDERS = {"", "N/A", "NA", "-", "NONE", "TOBEPROVIDED", "NOTAVAILABLE"}
 
 AUTHORISATION = "http://data.europa.eu/949/oss/authorisation/"
+ORGANISATION = "http://data.europa.eu/949/body/organisation/"       # OCR-KG's bodies
+OSS_ORGANISATION = ORGANISATION + "oss/"                            # bodies OCR-KG does not have, and every site
+OCR_LOOKUP = HERE / "mapping" / "lookups" / "organisations.csv"   # VAT number -> OCR-KG code (refresh_lookups.py)
 EIN = re.compile(r"^[A-Z]{2}\d{10}$")   # country, document type, year, number
 
 CODE = r"\d+(?:\.\d+)+"
@@ -69,15 +83,34 @@ def vat(value):
     return None if v in VAT_PLACEHOLDERS else v
 
 
-def body_key(body: dict) -> str:
-    """One IRI per organisation, whatever role it plays: a notified body by its NANDO number, else by VAT
-    number (so the applicant and the type holder are one body when they are one company), else by the
-    GUID of its OSS record."""
+def ocr_codes() -> dict:
+    """VAT number -> OCR-KG organisation code, as refresh_lookups.py writes it (one code per VAT number)."""
+    with OCR_LOOKUP.open(encoding="utf-8") as f:
+        return {r["vat"]: r["organisationCode"] for r in csv.DictReader(f)}
+
+
+OCR = ocr_codes()
+
+
+def body_code(body: dict) -> tuple[str, bool]:
+    """One IRI per organisation, whatever role it plays, and whether OCR-KG has it. A body whose VAT number
+    OCR-KG holds gets its OCR-KG organisation code. Otherwise: a notified body by its NANDO number (nb-…),
+    else by VAT number (vat-…), so that the applicant and the type holder are one body when they are one
+    company, else by the GUID of its OSS record (guid-…)."""
+    if body.get("_vat") in OCR:
+        return OCR[body["_vat"]], True
     if (body.get("bodyId") or "").strip():
-        return "nb-" + body["bodyId"].strip()
+        return "nb-" + body["bodyId"].strip(), False
     if body.get("_vat"):
-        return "vat-" + re.sub(r"[^A-Z0-9]", "", body["_vat"])
-    return "oss-" + (key(body.get("id")) or "unknown")
+        return "vat-" + re.sub(r"[^A-Z0-9]", "", body["_vat"]), False
+    return "guid-" + (key(body.get("id")) or "unknown"), False
+
+
+def role_iri(body: dict, role: str) -> str:
+    """{base}organisationRole/{code}/{role local name}, under the body's own base. OCR-KG's own roles are
+    {code}_{role}; the slash keeps the roles this mapping mints apart from them."""
+    base = ORGANISATION if body.get("_ocrCode") else OSS_ORGANISATION
+    return f"{base}organisationRole/{body['_key']}/{role}"
 
 
 def prepare_body(body, parent: dict) -> None:
@@ -89,9 +122,46 @@ def prepare_body(body, parent: dict) -> None:
     v = vat(body.get("vatNumber"))
     if v:
         body["_vat"] = v
-    body["_key"] = body_key(body)
-    if isinstance(body.get("address"), dict) and key(body["address"].get("id")):
-        body["_site"] = key(body["address"]["id"])
+    code, in_ocr = body_code(body)
+    body["_key"] = code
+    if in_ocr:
+        body["_ocrCode"] = code
+    body["_body"] = (ORGANISATION if in_ocr else OSS_ORGANISATION) + code
+
+
+ADDRESS_IDS: dict[str, tuple] = {}   # OSS address id -> the address it names, to check it names one in the run
+SITES: dict[str, list] = {}          # body code -> its addresses without a usable id, in the order met (fallback)
+
+
+def site_key(body: dict) -> str | None:
+    """The key of a body's site and address: the OSS address record's id when it names one address in the run,
+    else the body's code, with -2, -3 for its second and third different address. None without an address."""
+    a = body.get("address")
+    if not isinstance(a, dict):
+        return None
+    norm = tuple(" ".join(str(a.get(k) or "").split()).lower() for k in ("street", "postalCode", "city", "code"))
+    if not any(norm):
+        return None
+    k = key(a.get("id"))
+    if k and ADDRESS_IDS.setdefault(k, norm) == norm:
+        return k
+    if k:
+        print(f"warning: address id {k} names two different addresses; numbered by body instead", file=sys.stderr)
+    seen = SITES.setdefault(body["_key"], [])
+    if norm not in seen:
+        seen.append(norm)
+    n = seen.index(norm) + 1
+    return body["_key"] + ("" if n == 1 else f"-{n}")
+
+
+def with_role(body: dict, role: str) -> dict:
+    """The copy of a body in _bodies: its role, the role's IRI, and its site and address IRIs."""
+    out = dict(body, _role=role, _roleIRI=role_iri(body, role))
+    site = site_key(body)
+    if site is not None:
+        out["_siteIRI"] = f"{OSS_ORGANISATION}site/{site}"
+        out["_addressIRI"] = f"{OSS_ORGANISATION}address/{site}"
+    return out
 
 
 def split_coded(text, variant) -> list:
@@ -122,11 +192,11 @@ def prepare_application(app: dict) -> dict:
     bodies = []
     if isinstance(app.get("applicantBody"), dict):
         prepare_body(app["applicantBody"], {"_application": app_key})
-        bodies.append(dict(app["applicantBody"], _role="Applicant"))
+        bodies.append(with_role(app["applicantBody"], "Applicant"))
     for name, role in BODY_LISTS.items():
         for body in app.get(name) or []:
             prepare_body(body, {"_application": app_key})
-            bodies.append(dict(body, _role=role))
+            bodies.append(with_role(body, role))
     for variant in app.get("variantsTypesList") or []:
         v_key = key(variant.get("id"))
         variant["_key"] = v_key
@@ -134,7 +204,8 @@ def prepare_application(app: dict) -> dict:
         parent = {"_application": app_key, "_variant": v_key, "_typeId": variant.get("typeId")}
         if isinstance(variant.get("authorisationHolder"), dict):
             prepare_body(variant["authorisationHolder"], parent)
-            bodies.append(dict(variant["authorisationHolder"], _role="Holder"))
+            variant["authorisationHolder"]["_holderRole"] = role_iri(variant["authorisationHolder"], "Holder")
+            bodies.append(with_role(variant["authorisationHolder"], "Holder"))
         for item in variant.get("vehiclesToAuthorise") or []:
             item.update(parent)
         for item in variant.get("msMappings") or []:

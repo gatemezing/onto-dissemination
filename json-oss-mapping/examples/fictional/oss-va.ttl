@@ -11,14 +11,19 @@
 @prefix vpa: <https://w3id.org/vpa#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+<http://data.europa.eu/949/body/organisation/organisationRole/EUAR/AuthorisingEntity> a era:OrganisationRole ;
+    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/AuthorisingEntity> ;
+    era:roleOf <http://data.europa.eu/949/body/organisation/EUAR> ;
+    vpa:grants <http://data.europa.eu/949/oss/authorisation/EU8120269999> .
+
 <http://data.europa.eu/949/oss/application/00000000-0000-4000-8000-000000000001> a era:VehicleTypeAuthorisationApplication ;
     era:changeActivity <http://data.europa.eu/949/oss/application/00000000-0000-4000-8000-000000000001/submission> ;
     era:isPreEngagementApplication false ;
-    dct:contributor <http://data.europa.eu/949/oss/role/nb-9901/NOBO>,
-        <http://data.europa.eu/949/oss/role/nb-9902/NOBO>,
-        <http://data.europa.eu/949/oss/role/vat-999000055/DEBO>,
-        <http://data.europa.eu/949/oss/role/vat-NL999000044B01/DEBO> ;
-    dct:creator <http://data.europa.eu/949/oss/role/vat-DE999000011/Applicant> ;
+    dct:contributor <http://data.europa.eu/949/body/organisation/oss/organisationRole/nb-9901/NOBO>,
+        <http://data.europa.eu/949/body/organisation/oss/organisationRole/nb-9902/NOBO>,
+        <http://data.europa.eu/949/body/organisation/oss/organisationRole/vat-999000055/DEBO>,
+        <http://data.europa.eu/949/body/organisation/oss/organisationRole/vat-NL999000044B01/DEBO> ;
+    dct:creator <http://data.europa.eu/949/body/organisation/oss/organisationRole/vat-DE999000011/Applicant> ;
     dct:dateAccepted "2026-01-20T09:00:00+00:00"^^xsd:dateTime ;
     dct:identifier "V-20260105-901" ;
     dct:language <http://publications.europa.eu/resource/authority/language/ENG> ;
@@ -65,70 +70,115 @@
     dct:description "Risk assessment report (CSM RA)" ;
     vpa:documentCase <http://data.europa.eu/949/oss/case/00000000-0000-4000-8000-000000000032> .
 
-<http://data.europa.eu/949/oss/role/ocr-EUAR/AuthorisingEntity> a era:OrganisationRole ;
-    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/AuthorisingEntity> ;
-    era:roleOf <http://data.europa.eu/949/body/organisation/EUAR> ;
-    vpa:grants <http://data.europa.eu/949/oss/authorisation/EU8120269999> .
-
-<http://data.europa.eu/949/oss/address/00000000-0000-4000-8000-000000000030> a locn:Address ;
+<http://data.europa.eu/949/body/organisation/oss/address/00000000-0000-4000-8000-000000000030> a locn:Address ;
     locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/DEU> ;
     locn:postCode "80000" ;
     locn:postName "Musterstadt" ;
     locn:thoroughfare "Musterstraße 1" .
 
-<http://data.europa.eu/949/oss/address/00000000-0000-4000-8000-000000000037> a locn:Address ;
+<http://data.europa.eu/949/body/organisation/oss/address/00000000-0000-4000-8000-000000000037> a locn:Address ;
     locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/DEU> ;
     locn:postCode "90000" ;
     locn:postName "Beispielstadt" ;
     locn:thoroughfare "Werkstraße 2" .
 
-<http://data.europa.eu/949/oss/address/00000000-0000-4000-8000-000000000081> a locn:Address ;
+<http://data.europa.eu/949/body/organisation/oss/address/00000000-0000-4000-8000-000000000081> a locn:Address ;
     locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/DEU> ;
     locn:postCode "50000" ;
     locn:postName "Prüfstadt" ;
     locn:thoroughfare "Prüfweg 3" .
 
-<http://data.europa.eu/949/oss/address/00000000-0000-4000-8000-000000000084> a locn:Address ;
+<http://data.europa.eu/949/body/organisation/oss/address/00000000-0000-4000-8000-000000000084> a locn:Address ;
     locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/NLD> ;
     locn:postCode "3500 AA" ;
     locn:postName "Voorbeeldstad" ;
     locn:thoroughfare "Voorbeeldlaan 4" .
 
-<http://data.europa.eu/949/oss/address/00000000-0000-4000-8000-000000000087> a locn:Address ;
+<http://data.europa.eu/949/body/organisation/oss/address/00000000-0000-4000-8000-000000000087> a locn:Address ;
     locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/BGR> ;
     locn:postCode "1000" ;
     locn:postName "Primerovo" ;
     locn:thoroughfare "ul. Primerna 6" .
 
-<http://data.europa.eu/949/oss/address/00000000-0000-4000-8000-000000000090> a locn:Address ;
+<http://data.europa.eu/949/body/organisation/oss/address/00000000-0000-4000-8000-000000000090> a locn:Address ;
     locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/NLD> ;
     locn:postCode "3500 BB" ;
     locn:postName "Voorbeeldstad" ;
     locn:thoroughfare "Voorbeeldstraat 5" .
 
+<http://data.europa.eu/949/body/organisation/oss/nb-9901> a era:Body ;
+    rdfs:label "Example Rail Certification GmbH" ;
+    org:hasSite <http://data.europa.eu/949/body/organisation/oss/site/00000000-0000-4000-8000-000000000081> .
+
+<http://data.europa.eu/949/body/organisation/oss/nb-9902> a era:Body ;
+    rdfs:label "Fictional Conformity B.V." ;
+    gr:vatID "NL999000033B01" ;
+    org:hasSite <http://data.europa.eu/949/body/organisation/oss/site/00000000-0000-4000-8000-000000000084> .
+
+<http://data.europa.eu/949/body/organisation/oss/organisationRole/nb-9901/NOBO> a era:OrganisationRole ;
+    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/NOBO> ;
+    era:nandoCode "NB 9901" ;
+    era:roleOf <http://data.europa.eu/949/body/organisation/oss/nb-9901> .
+
+<http://data.europa.eu/949/body/organisation/oss/organisationRole/nb-9902/NOBO> a era:OrganisationRole ;
+    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/NOBO> ;
+    era:nandoCode "NB 9902" ;
+    era:roleOf <http://data.europa.eu/949/body/organisation/oss/nb-9902> .
+
+<http://data.europa.eu/949/body/organisation/oss/organisationRole/vat-999000055/DEBO> a era:OrganisationRole ;
+    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/DEBO> ;
+    era:roleOf <http://data.europa.eu/949/body/organisation/oss/vat-999000055> .
+
+<http://data.europa.eu/949/body/organisation/oss/organisationRole/vat-DE999000011/Applicant> a era:OrganisationRole ;
+    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/Applicant> ;
+    era:roleOf <http://data.europa.eu/949/body/organisation/oss/vat-DE999000011> .
+
+<http://data.europa.eu/949/body/organisation/oss/organisationRole/vat-DE999000011/Holder> a era:OrganisationRole ;
+    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/Holder> ;
+    era:roleOf <http://data.europa.eu/949/body/organisation/oss/vat-DE999000011> .
+
+<http://data.europa.eu/949/body/organisation/oss/organisationRole/vat-NL999000044B01/DEBO> a era:OrganisationRole ;
+    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/DEBO> ;
+    era:roleOf <http://data.europa.eu/949/body/organisation/oss/vat-NL999000044B01> .
+
+<http://data.europa.eu/949/body/organisation/oss/site/00000000-0000-4000-8000-000000000030> a org:Site ;
+    rdfs:label "Site of Example Locomotives GmbH, Musterstadt" ;
+    org:siteAddress <http://data.europa.eu/949/body/organisation/oss/address/00000000-0000-4000-8000-000000000030> .
+
+<http://data.europa.eu/949/body/organisation/oss/site/00000000-0000-4000-8000-000000000037> a org:Site ;
+    rdfs:label "Site of Example Locomotives GmbH, Beispielstadt" ;
+    org:siteAddress <http://data.europa.eu/949/body/organisation/oss/address/00000000-0000-4000-8000-000000000037> .
+
+<http://data.europa.eu/949/body/organisation/oss/site/00000000-0000-4000-8000-000000000081> a org:Site ;
+    rdfs:label "Site of Example Rail Certification GmbH, Prüfstadt" ;
+    org:siteAddress <http://data.europa.eu/949/body/organisation/oss/address/00000000-0000-4000-8000-000000000081> .
+
+<http://data.europa.eu/949/body/organisation/oss/site/00000000-0000-4000-8000-000000000084> a org:Site ;
+    rdfs:label "Site of Fictional Conformity B.V., Voorbeeldstad" ;
+    org:siteAddress <http://data.europa.eu/949/body/organisation/oss/address/00000000-0000-4000-8000-000000000084> .
+
+<http://data.europa.eu/949/body/organisation/oss/site/00000000-0000-4000-8000-000000000087> a org:Site ;
+    rdfs:label "Site of Primer Rail EOOD, Primerovo" ;
+    org:siteAddress <http://data.europa.eu/949/body/organisation/oss/address/00000000-0000-4000-8000-000000000087> .
+
+<http://data.europa.eu/949/body/organisation/oss/site/00000000-0000-4000-8000-000000000090> a org:Site ;
+    rdfs:label "Site of Voorbeeld Rail Assessment B.V., Voorbeeldstad" ;
+    org:siteAddress <http://data.europa.eu/949/body/organisation/oss/address/00000000-0000-4000-8000-000000000090> .
+
+<http://data.europa.eu/949/body/organisation/oss/vat-999000055> a era:Body ;
+    rdfs:label "Primer Rail EOOD" ;
+    gr:vatID "999000055" ;
+    org:hasSite <http://data.europa.eu/949/body/organisation/oss/site/00000000-0000-4000-8000-000000000087> .
+
+<http://data.europa.eu/949/body/organisation/oss/vat-NL999000044B01> a era:Body ;
+    rdfs:label "Voorbeeld Rail Assessment B.V." ;
+    gr:vatID "NL999000044B01" ;
+    org:hasSite <http://data.europa.eu/949/body/organisation/oss/site/00000000-0000-4000-8000-000000000090> .
+
 <http://data.europa.eu/949/oss/application/00000000-0000-4000-8000-000000000001/submission> a era:Activity ;
     rdfs:label "Submission of application V-20260105-901"@en ;
     dct:type <http://data.europa.eu/949/concepts/rcs-activity-types/Submit> ;
     dct:valid "2026-01-05T09:00:00.000Z"^^xsd:dateTimeStamp .
-
-<http://data.europa.eu/949/oss/body/nb-9901> a era:Body ;
-    rdfs:label "Example Rail Certification GmbH" ;
-    org:hasSite <http://data.europa.eu/949/oss/site/00000000-0000-4000-8000-000000000081> .
-
-<http://data.europa.eu/949/oss/body/nb-9902> a era:Body ;
-    rdfs:label "Fictional Conformity B.V." ;
-    gr:vatID "NL999000033B01" ;
-    org:hasSite <http://data.europa.eu/949/oss/site/00000000-0000-4000-8000-000000000084> .
-
-<http://data.europa.eu/949/oss/body/vat-999000055> a era:Body ;
-    rdfs:label "Primer Rail EOOD" ;
-    gr:vatID "999000055" ;
-    org:hasSite <http://data.europa.eu/949/oss/site/00000000-0000-4000-8000-000000000087> .
-
-<http://data.europa.eu/949/oss/body/vat-NL999000044B01> a era:Body ;
-    rdfs:label "Voorbeeld Rail Assessment B.V." ;
-    gr:vatID "NL999000044B01" ;
-    org:hasSite <http://data.europa.eu/949/oss/site/00000000-0000-4000-8000-000000000090> .
 
 <http://data.europa.eu/949/oss/case/00000000-0000-4000-8000-000000000032/check> a era:VehicleTypeAuthorisationCheck ;
     vpa:withRestriction <http://data.europa.eu/949/oss/case/00000000-0000-4000-8000-000000000032/restriction> .
@@ -157,56 +207,6 @@
   3.1 Climatic zone:  3.1.1 T1
 """ .
 
-<http://data.europa.eu/949/oss/role/nb-9901/NOBO> a era:OrganisationRole ;
-    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/NOBO> ;
-    era:nandoCode "NB 9901" ;
-    era:roleOf <http://data.europa.eu/949/oss/body/nb-9901> .
-
-<http://data.europa.eu/949/oss/role/nb-9902/NOBO> a era:OrganisationRole ;
-    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/NOBO> ;
-    era:nandoCode "NB 9902" ;
-    era:roleOf <http://data.europa.eu/949/oss/body/nb-9902> .
-
-<http://data.europa.eu/949/oss/role/vat-999000055/DEBO> a era:OrganisationRole ;
-    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/DEBO> ;
-    era:roleOf <http://data.europa.eu/949/oss/body/vat-999000055> .
-
-<http://data.europa.eu/949/oss/role/vat-DE999000011/Applicant> a era:OrganisationRole ;
-    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/Applicant> ;
-    era:roleOf <http://data.europa.eu/949/oss/body/vat-DE999000011> .
-
-<http://data.europa.eu/949/oss/role/vat-DE999000011/Holder> a era:OrganisationRole ;
-    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/Holder> ;
-    era:roleOf <http://data.europa.eu/949/oss/body/vat-DE999000011> .
-
-<http://data.europa.eu/949/oss/role/vat-NL999000044B01/DEBO> a era:OrganisationRole ;
-    era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/DEBO> ;
-    era:roleOf <http://data.europa.eu/949/oss/body/vat-NL999000044B01> .
-
-<http://data.europa.eu/949/oss/site/00000000-0000-4000-8000-000000000030> a org:Site ;
-    rdfs:label "Site of Example Locomotives GmbH, Musterstadt" ;
-    org:siteAddress <http://data.europa.eu/949/oss/address/00000000-0000-4000-8000-000000000030> .
-
-<http://data.europa.eu/949/oss/site/00000000-0000-4000-8000-000000000037> a org:Site ;
-    rdfs:label "Site of Example Locomotives GmbH, Beispielstadt" ;
-    org:siteAddress <http://data.europa.eu/949/oss/address/00000000-0000-4000-8000-000000000037> .
-
-<http://data.europa.eu/949/oss/site/00000000-0000-4000-8000-000000000081> a org:Site ;
-    rdfs:label "Site of Example Rail Certification GmbH, Prüfstadt" ;
-    org:siteAddress <http://data.europa.eu/949/oss/address/00000000-0000-4000-8000-000000000081> .
-
-<http://data.europa.eu/949/oss/site/00000000-0000-4000-8000-000000000084> a org:Site ;
-    rdfs:label "Site of Fictional Conformity B.V., Voorbeeldstad" ;
-    org:siteAddress <http://data.europa.eu/949/oss/address/00000000-0000-4000-8000-000000000084> .
-
-<http://data.europa.eu/949/oss/site/00000000-0000-4000-8000-000000000087> a org:Site ;
-    rdfs:label "Site of Primer Rail EOOD, Primerovo" ;
-    org:siteAddress <http://data.europa.eu/949/oss/address/00000000-0000-4000-8000-000000000087> .
-
-<http://data.europa.eu/949/oss/site/00000000-0000-4000-8000-000000000090> a org:Site ;
-    rdfs:label "Site of Voorbeeld Rail Assessment B.V., Voorbeeldstad" ;
-    org:siteAddress <http://data.europa.eu/949/oss/address/00000000-0000-4000-8000-000000000090> .
-
 <http://data.europa.eu/949/oss/vehicle/918069990011> a era:Vehicle ;
     era:vehicleNumber "918069990011" ;
     era:vehicleType <http://data.europa.eu/949/vehicleType/vt-11-999-0001-8-001-001> .
@@ -224,16 +224,16 @@
         <http://data.europa.eu/949/oss/vehicle/918069990029>,
         <http://data.europa.eu/949/oss/vehicle/918069990037> .
 
+<http://data.europa.eu/949/body/organisation/oss/vat-DE999000011> a era:Body ;
+    rdfs:label "Example Locomotives GmbH" ;
+    gr:vatID "DE999000011" ;
+    org:hasSite <http://data.europa.eu/949/body/organisation/oss/site/00000000-0000-4000-8000-000000000030>,
+        <http://data.europa.eu/949/body/organisation/oss/site/00000000-0000-4000-8000-000000000037> .
+
 <http://data.europa.eu/949/oss/authorisation/EU8120269999> a era:VehicleAuthorisation ;
     dct:identifier "EU8120269999" ;
     dct:issued "2026-03-02"^^xsd:date ;
     dct:type <http://data.europa.eu/949/concepts/permission-types/VAPOM> .
-
-<http://data.europa.eu/949/oss/body/vat-DE999000011> a era:Body ;
-    rdfs:label "Example Locomotives GmbH" ;
-    gr:vatID "DE999000011" ;
-    org:hasSite <http://data.europa.eu/949/oss/site/00000000-0000-4000-8000-000000000030>,
-        <http://data.europa.eu/949/oss/site/00000000-0000-4000-8000-000000000037> .
 
 <http://data.europa.eu/949/vehicleType/vt-11-999-0001-8-001-001> a era:VehicleType ;
     rdfs:label "EXL-E4 electric locomotive DE-AT-NL (Rel. 1.0)" ;
@@ -247,7 +247,7 @@
         <http://publications.europa.eu/resource/authority/country/DEU>,
         <http://publications.europa.eu/resource/authority/country/NLD> ;
     era:configDependentCondition <http://data.europa.eu/949/oss/case/00000000-0000-4000-8000-000000000032/check> ;
-    oss:declaredTypeAuthorisationHolder <http://data.europa.eu/949/oss/role/vat-DE999000011/Holder> ;
+    oss:declaredTypeAuthorisationHolder <http://data.europa.eu/949/body/organisation/oss/organisationRole/vat-DE999000011/Holder> ;
     rdfs:comment "Reference of all type authorisations: DE9920259901; AT9920259902; NL9920259903",
         "Reference to existing authorisations, as declared by the applicant: EU8020259901; EU8020259902, DE,AT,NL",
         "See the overview document",

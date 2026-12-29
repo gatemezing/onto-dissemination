@@ -81,6 +81,7 @@ organisation resolves to an OCR-KG body. Only ERA, the authorising entity, is re
 | Classes and properties | ERA ontology v4.0.2 and VPA, as loaded in ERA-Onto on 2026-12-28 | the target model |
 | Coded values | ERA's SKOS (ERA-Onto `graph/skos`), the EU country and language tables | `era:inSkosConceptScheme` names the scheme of each coded property |
 | Vehicle type IRIs | ERATV-KG (UAT): `era:vehicleType/vt-{type ID}` | the type the case concerns is ERATV's record. The application's copy of it equals ERATV-KG's (check 7). |
+| Organisation IRIs | OCR-KG: a body OCR-KG has, found by VAT number, is `era:body/organisation/{code}`; its roles are `organisationRole/{code}/{role}`, next to OCR-KG's `organisationRole/{code}_{role}` | the register's own IRI, and its pattern for the rest (section 4.7) |
 | Organisation codes | OCR-KG, joined on the VAT number | `era:organisationCode` is how RINF and ERADIS-KG find a body |
 | ERA as a body | OCR-KG: `era:body/organisation/EUAR` | ERA is in the register |
 | The shape of a case's conditions for use | ERATV-KG: case → `era:configDependentCondition` → check → `vpa:withRestriction` → restriction | as ERATV-KG publishes 5,137 cases |
@@ -139,7 +140,7 @@ oss-data:authorisation/EU8120269999 a era:VehicleAuthorisation ;
     dct:issued "2026-03-02"^^xsd:date ;
     dct:type <http://data.europa.eu/949/concepts/permission-types/VAPOM> .
 
-oss-data:role/ocr-EUAR/AuthorisingEntity vpa:grants oss-data:authorisation/EU8120269999 .
+era:body/organisation/organisationRole/EUAR/AuthorisingEntity vpa:grants oss-data:authorisation/EU8120269999 .
 ```
 
 ## 4. Property decisions
@@ -184,7 +185,7 @@ An IRI from ERA's register of authorisations would replace it (section 6).
 | list `applicationType` | `rdf:type`, and `dct:type` → `permission-types/VAPOM` | Joined on the table. `permission-types` is ERA's scheme of permission types: VAPOM is "Vehicle Authorisation for Placing on the Market". |
 | list `ein[]` | `dct:identifier` | The European identification number. v4.0.2 declares `dct:identifier` a datatype property. |
 | list `decisionDate` | `dct:issued` (`xsd:date`): the day, in UTC as OSS writes it | The decision is the authorisation's issue. |
-| list `issuingAuthority` ("ERA") | `oss-data:role/ocr-EUAR/AuthorisingEntity`, a role with `era:roleOf era:body/organisation/EUAR` and `era:hasOrganisationRole organisation-roles/AuthorisingEntity`, that `vpa:grants` the authorisation | VPA: `vpa:grants` goes from an `era:OrganisationRole` to a Permission. The role resolves to OCR-KG's record of ERA. ERA's shape for type authorisations names the authorising entity differently, as `dct:creator` with a string (EVR index 11.1), and no shape targets `era:VehicleAuthorisation`. |
+| list `issuingAuthority` ("ERA") | `era:body/organisation/organisationRole/EUAR/AuthorisingEntity`, a role with `era:roleOf era:body/organisation/EUAR` and `era:hasOrganisationRole organisation-roles/AuthorisingEntity`, that `vpa:grants` the authorisation | VPA: `vpa:grants` goes from an `era:OrganisationRole` to a Permission. The role resolves to OCR-KG's record of ERA. ERA's shape for type authorisations names the authorising entity differently, as `dct:creator` with a string (EVR index 11.1), and no shape targets `era:VehicleAuthorisation`. |
 
 No validity is written: OSS has no validity data.
 
@@ -250,17 +251,45 @@ The copy of the type the application holds matches ERATV-KG's record exactly (6 
 
 ### 4.7 The organisations
 
-An organisation is one `era:Body` however many roles it has: the applicant is also the holder. IRI
-`oss-data:body/{key}`, where the key is the NANDO number for a notified body (`nb-9901`), else the VAT number
-(`vat-DE999000011`), else the OSS GUID.
+An organisation is one `era:Body` however many roles it has: the applicant is also the holder. Its IRIs follow
+OCR-KG's pattern, which for `body/organisation/0016` is:
+
+| Resource | OCR-KG's pattern |
+|---|---|
+| body | `era:body/organisation/0016` |
+| role | `era:body/organisation/organisationRole/0016_{role}`, the role concept's local name (`0080_IM`, `EUAR_EUBody`) |
+| site | `era:body/organisation/site/0016` |
+| address | `era:body/organisation/address/0016` |
+
+`prepare_input.py` gives each body a code and a base:
+- **A body OCR-KG has**, found by its VAT number (`mapping/lookups/organisations.csv`): its OCR-KG organisation code,
+  under `era:body/organisation/`. The body is OCR-KG's resource. Its role is `organisationRole/{code}/{role}`:
+  OCR-KG's own roles are `{code}_{role}`, and the slash keeps the roles this mapping mints apart from them. ERA's
+  role here is `organisationRole/EUAR/AuthorisingEntity`.
+- **Any other body**: a key under `era:body/organisation/oss/`. The key is the NANDO number for a notified body
+  (`nb-9901`), else the VAT number (`vat-DE999000011`), else the OSS record's GUID (`guid-…`). OCR-KG's codes have 4
+  characters, so `oss` can't be one. Its role is `oss/organisationRole/{key}/{role}`
+  (`oss/organisationRole/nb-9901/NOBO`).
+- **Sites and addresses are always under `oss/`**, keyed by the id of the OSS address record (lower case, no
+  braces): `era:body/organisation/oss/site/{address id}` and `oss/address/{address id}`. They hold the address the
+  application gives, which needn't be the register's: in the real sample, the company OCR-KG holds has another
+  address there, and two different addresses in OSS (applicant and type holder). Written onto OCR-KG's
+  `site/{code}`, they would give its one address three streets in a merged graph. In both samples every address
+  record has its own id, and no id names two addresses. Without an id, or for an id that names two different
+  addresses in one run (`prepare_input.py` warns), the key is the body's code instead, with `-2`, `-3` for its
+  second and third different address.
+
+The IRIs are built by `prepare_input.py` (fields `_body`, `_roleIRI`, `_siteIRI`, `_addressIRI`) because an RML template
+would percent-encode the `/` and `:` of a base. Check 5 tests that every body, role, site and address follows this,
+and that every body in OCR-KG's form is in OCR-KG.
 
 | OSS field | Written as | Why |
 |---|---|---|
 | `legalDenomination` | `rdfs:label`, trimmed | ERA's closed BodyShape allows `rdfs:label` and `foaf:name`. One of them is enough. |
 | `vatNumber` | `gr:vatID`, without spaces, in upper case; placeholders dropped | as OCR-KG |
-| (from the VAT number) | `era:organisationCode` from OCR-KG (`P0EL` for the applicant) | `era:organisationCode` is how RINF and ERADIS-KG join on a body. VAT numbers that OCR-KG holds for more than one code are left out of the lookup. Four of the five bodies aren't found (section 7.6). |
-| `address` | `org:hasSite` → `org:Site` (`rdfs:label` "Site of {name}, {city}") → `org:siteAddress` → `locn:Address` (`locn:thoroughfare`, `locn:postCode`, `locn:postName`, `locn:adminUnitL1` → country IRI) | OCR-KG's model. SiteShape requires one string label and one address. OCR-KG labels sites "Site of {name}"; the city is added because a body can have two sites. `adminUnitL1` is a known conflict (section 7.1). |
-| (the role) | `era:OrganisationRole` `oss-data:role/{body key}/{role}`, with `era:roleOf` → the body and `era:hasOrganisationRole` → `organisation-roles/{Applicant, Holder, NOBO, DEBO, AB}` | ERA's role model, as in OCR-KG and ERADIS-KG. |
+| (from the VAT number) | `era:organisationCode` from OCR-KG, on a body OCR-KG has; it is also the last part of the body's IRI | `era:organisationCode` is how RINF and ERADIS-KG join on a body. VAT numbers that OCR-KG holds for more than one code are left out of the lookup. In the real sample, four of the five bodies aren't found (section 7.6). |
+| `address` | `org:hasSite` → `org:Site` `oss/site/{address id}` (`rdfs:label` "Site of {name}, {city}") → `org:siteAddress` → `locn:Address` `oss/address/{address id}` (`locn:thoroughfare`, `locn:postCode`, `locn:postName`, `locn:adminUnitL1` → country IRI) | OCR-KG's model. SiteShape requires one string label and one address. OCR-KG labels sites "Site of {name}"; the city is added because a body can have two sites. `adminUnitL1` is a known conflict (section 7.1). |
+| (the role) | `era:OrganisationRole` `{base}organisationRole/{code}/{role}`, with `era:roleOf` → the body and `era:hasOrganisationRole` → `organisation-roles/{Applicant, Holder, NOBO, DEBO, AB}` | ERA's role model, as in OCR-KG and ERADIS-KG. |
 | notified body `bodyId` | `era:nandoCode` "NB 9901" on its NOBO role | `era:nandoCode` has the domain `era:OrganisationRole`, and it is on ERA's OrganisationRoleShape. |
 
 ## 5. What is not mapped
@@ -304,8 +333,11 @@ To confirm with ERA:
    version, giving an `era:VehicleAuthorisation` of type VAPOM. The EIN's document type `81` supports it; OSS doesn't
    say so.
 2. **IRIs under `http://data.europa.eu/949/oss/`** for what has no public IRI in an ERA graph: applications, cases,
-   checks, restrictions, authorisations, documents, vehicles, vehicle sets, bodies, sites, addresses, roles. ERA would have to allot
-   this namespace or say where these go.
+   checks, restrictions, authorisations, documents, vehicles, vehicle sets. Organisations follow OCR-KG's pattern
+   instead (section 4.7): bodies OCR-KG doesn't have, all sites and addresses, and their roles go under
+   `http://data.europa.eu/949/body/organisation/oss/`, and roles of OCR-KG's bodies are minted in OCR-KG's own form
+   (`organisationRole/{code}/Applicant`), which OCR-KG doesn't publish. ERA would have to allot these namespaces or
+   say where these go.
 3. **Authorisation and vehicle IRIs are minted.** The registers' own IRIs for them would replace these.
 4. **One check and one restriction per case**, as ERATV-KG has them.
 5. **Notified, designated and assessment bodies are `dct:contributor`s** of the application, as on ERADIS-KG's
@@ -316,6 +348,10 @@ To confirm with ERA:
 8. **`isWholeEu` is not handled.** It is false in the sample.
 9. **The authorising entity is ERA**, from `issuingAuthority` "ERA" or "agency" (`mapping/lookups/authorities.csv`).
    A national authority would need its OCR code in that table.
+10. **An OSS address id identifies one address.** Sites and addresses take it as their key. Whether OSS keeps the
+    same id for a company's address from one application to the next is not known: the sample has one application.
+    The fallback numbering (no id, or an id reused for another address) follows the order a run meets a body's
+    addresses, so it holds only within one run.
 
 ## 7. Findings
 
@@ -396,10 +432,10 @@ so that the mapping is revisited when ERA fixes it.
 
 ## 8. Validation
 
-`tests/validate.py` writes `results.md` into the run folder. Last runs, 2026-12-28, no check failing in either:
-- **The fictional example** ([examples/fictional/results.md](examples/fictional/results.md)): 20 checks pass, 5 KNOWN
+`tests/validate.py` writes `results.md` into the run folder. Last runs, 2026-12-29, no check failing in either:
+- **The fictional example** ([examples/fictional/results.md](examples/fictional/results.md)): 21 checks pass, 5 KNOWN
   (K1 twice, K2 once, K3 twice).
-- **The real exports** (`output/results.md`, not published): 19 checks pass, with the same 5 KNOWN.
+- **The real exports** (`output/results.md`, not published): 20 checks pass, with the same 5 KNOWN.
 
 | # | Check | Real exports | Fictional example |
 |---|---|---|---|
@@ -407,7 +443,7 @@ so that the mapping is revisited when ERA fixes it.
 | 2 | Every class and property is declared in v4.0.2, VPA or the extension, and gets IRIs or literals as declared | 49 properties, 14 classes; K1 | the same |
 | 3 | Every cited concept is described, in the scheme its property names | 29 concepts | 23 concepts |
 | 4 | Each coded restriction agrees with the table | pass | pass |
-| 5 | Vehicle numbers have a valid check digit; authorisation IRIs end with a well-formed EIN | pass | pass |
+| 5 | Vehicle numbers have a valid check digit; authorisation IRIs end with a well-formed EIN; organisations, roles, sites and addresses follow OCR-KG's pattern, and bodies in OCR-KG's form are in OCR-KG | pass: 2 bodies in OCR-KG (ERA and the applicant), 4 under `oss/` | pass: 1 in OCR-KG (ERA), 5 under `oss/` |
 | 6 | No personal data | pass | pass |
 | 7 | Real exports: the vehicle type equals ERATV-KG's record. Fictional: ERATV-KG has no such type, and no invented organisation is in OCR-KG | 6 statements | pass |
 | 8 | SHACL: ERA's production shapes, and the EVR and ERATV application guides (public UAT files) | no other violation; K2, K3 | the same |
