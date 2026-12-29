@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .DS_Store
 .claude/
+
+# json-oss-mapping/ moved to a separate, private repository. A local checkout of it may sit here: never commit it.
+json-oss-mapping/
