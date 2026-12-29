@@ -1,0 +1,16 @@
+# q40: Zeige mir die Güterbahnhöfe in Tschechien
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# Operational points in Czechia whose era:opType is freight terminal, in force on 2026-12-29 (validity window holding the date, or no validity published), one row per era:uopid with its era:opName.
+# Readings (freight terminal: op-types 40); the first is the gold, the others are accepted.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT ?reading ?uopid (MIN(STR(?nm)) AS ?name) WHERE {
+  VALUES (?reading ?type) {
+    ("freight terminal" <http://data.europa.eu/949/concepts/op-types/40>)
+  }
+  ?op a era:OperationalPoint ; era:opType ?type ; era:uopid ?uopid ; era:inCountry <http://publications.europa.eu/resource/authority/country/CZE> .
+  OPTIONAL { ?op era:opName ?nm }
+  OPTIONAL { ?op era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }
+  OPTIONAL { ?op era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }
+  FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2026-12-29") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2026-12-29"))
+} GROUP BY ?reading ?uopid ORDER BY ?reading ?uopid

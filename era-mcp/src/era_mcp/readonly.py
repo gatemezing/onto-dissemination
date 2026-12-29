@@ -107,15 +107,28 @@ def has_top_limit(query: str) -> bool:
     return lo is not None and dict.get(lo, "limit") is not None
 
 
-def with_limit(query: str, n: int) -> str | None:
-    """The query with LIMIT n added at its top level, or None when it has one already.
+def has_top_offset(query: str) -> bool:
+    """Whether the outer query has an OFFSET (one in a subquery does not count)."""
+    lo = dict.get(_parse(query)[1], "limitoffset")
+    return lo is not None and dict.get(lo, "offset") is not None
 
-    A trailing VALUES clause comes after the solution modifiers, so the LIMIT goes before it.
+
+def has_top_order(query: str) -> bool:
+    """Whether the outer query has an ORDER BY, which pages need to be disjoint."""
+    return dict.get(_parse(query)[1], "orderby") is not None
+
+
+def with_limit(query: str, n: int, offset: int = 0) -> str | None:
+    """The query with LIMIT n (and OFFSET offset, when above 0) added at its top level, or None when it has
+    a LIMIT already, or an OFFSET when one is asked for.
+
+    A trailing VALUES clause comes after the solution modifiers, so the clause goes before it.
     """
-    if has_top_limit(query):
+    if has_top_limit(query) or (offset and has_top_offset(query)):
         return None
+    clause = f"LIMIT {n}" + (f" OFFSET {offset}" if offset else "")
     if dict.get(_parse(query)[1], "valuesClause") is None:
-        return f"{query.rstrip()}\nLIMIT {n}"
+        return f"{query.rstrip()}\n{clause}"
     depth = 0
     for start, end in _code(query):
         for k in _TRAILING_VALUES.finditer(query, start, end):
@@ -124,7 +137,7 @@ def with_limit(query: str, n: int) -> str | None:
             elif k.group(0) == "}":
                 depth -= 1
             elif depth == 0:
-                return f"{query[:k.start()].rstrip()}\nLIMIT {n}\n{query[k.start():]}"
+                return f"{query[:k.start()].rstrip()}\n{clause}\n{query[k.start():]}"
     return None  # not found: send the query as it is rather than break it
 
 

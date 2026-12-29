@@ -1,0 +1,383 @@
+{
+ "measured_at": "2026-12-29T13:33:15+00:00",
+ "host": "graph.data.era.europa.eu",
+ "repositories": {
+  "rinf-plus": {
+   "autocomplete_status": [
+    "\"READY\""
+   ],
+   "lucene_connectors": 0,
+   "elasticsearch_connectors": 0,
+   "opensearch_connectors": 0,
+   "solr_connectors": 0,
+   "chatgpt-retrieval_connectors": 0
+  },
+  "ERA-Onto": {
+   "autocomplete_status": [
+    "\"READY\""
+   ],
+   "lucene_connectors": 0,
+   "elasticsearch_connectors": 0,
+   "opensearch_connectors": 0,
+   "solr_connectors": 0,
+   "chatgpt-retrieval_connectors": 0
+  },
+  "OCR-KG": {
+   "autocomplete_status": [
+    "\"READY\""
+   ],
+   "lucene_connectors": 0,
+   "elasticsearch_connectors": 0,
+   "opensearch_connectors": 0,
+   "solr_connectors": 0,
+   "chatgpt-retrieval_connectors": 0
+  },
+  "era-lex": {
+   "autocomplete_status": [
+    "\"READY\""
+   ],
+   "lucene_connectors": 0,
+   "elasticsearch_connectors": 0,
+   "opensearch_connectors": 0,
+   "solr_connectors": 0,
+   "chatgpt-retrieval_connectors": 0
+  }
+ },
+ "autocomplete_sparql": [
+  {
+   "repository": "rinf-plus",
+   "text": "Köln Hbf",
+   "seconds": 0.2,
+   "rows": 5,
+   "mailto_rows": 0,
+   "first": [
+    "<http://data.europa.eu/949/operationalPoint/2ca1bd0b91>",
+    "<http://data.europa.eu/949/primaryLocation/DE15705>",
+    "<http://data.europa.eu/949/operationalPoint/6988c6bc3a>",
+    "<http://data.europa.eu/949/operationalPoint/8acdb20fea>"
+   ]
+  },
+  {
+   "repository": "rinf-plus",
+   "text": "Koln Hbf",
+   "seconds": 0.1,
+   "rows": 0,
+   "mailto_rows": 0,
+   "first": []
+  },
+  {
+   "repository": "rinf-plus",
+   "text": "koeln",
+   "seconds": 0.12,
+   "rows": 5,
+   "mailto_rows": 0,
+   "first": [
+    "<http://data.europa.eu/949/primaryLocation/DE15705>",
+    "<http://data.europa.eu/949/primaryLocation/DE15680>",
+    "<http://data.europa.eu/949/primaryLocation/DE15736>",
+    "<http://data.europa.eu/949/primaryLocation/DE15719>"
+   ]
+  },
+  {
+   "repository": "rinf-plus",
+   "text": "830000",
+   "seconds": 0.11,
+   "rows": 5,
+   "mailto_rows": 0,
+   "first": [
+    "<http://data.europa.eu/949/linearPositioningSystem/24f66cc1fb>",
+    "<http://data.europa.eu/949/track/830000c973>",
+    "<http://data.europa.eu/949/linearPositioningSystemCoordinate/fd47ac46b4>",
+    "<http://data.europa.eu/949/linearPositioningSystemCoordinate/27aa69b039>"
+   ]
+  },
+  {
+   "repository": "ERA-Onto",
+   "text": "maximum permitted speed",
+   "seconds": 0.11,
+   "rows": 3,
+   "mailto_rows": 0,
+   "first": [
+    "<http://data.europa.eu/949/maximumPermittedSpeed>",
+    "<http://data.europa.eu/949/shapes/MaximumPermittedSpeed>",
+    "<http://data.europa.eu/949/shapes/MaximumPermittedSpeedRequiredForSoL>"
+   ]
+  },
+  {
+   "repository": "ERA-Onto",
+   "text": "1.1.1.1.2.5",
+   "seconds": 0.13,
+   "rows": 5,
+   "mailto_rows": 0,
+   "first": [
+    "<http://data.europa.eu/949/concepts/national-rule-classifications/eratv/5.2.1>",
+    "<http://data.europa.eu/949/concepts/danger-label/5.2+1>",
+    "<http://data.europa.eu/949/concepts/national-rule-classifications/eratv/5.1.2>",
+    "<http://data.europa.eu/949/concepts/national-rule-classifications/eratv/2.1.5>"
+   ]
+  },
+  {
+   "repository": "OCR-KG",
+   "text": "Adif",
+   "seconds": 0.1,
+   "rows": 2,
+   "mailto_rows": 1,
+   "first": [
+    "<http://data.europa.eu/949/body/organisation/0071>",
+    "<mailto:(redacted)>"
+   ]
+  },
+  {
+   "repository": "OCR-KG",
+   "text": "Sncf Réseau",
+   "seconds": 0.1,
+   "rows": 2,
+   "mailto_rows": 0,
+   "first": [
+    "<http://data.europa.eu/949/body/organisation/0087>",
+    "<http://data.europa.eu/949/body/organisation/site/0087>"
+   ]
+  },
+  {
+   "repository": "OCR-KG",
+   "text": "sncf reseau",
+   "seconds": 0.09,
+   "rows": 1,
+   "mailto_rows": 1,
+   "first": [
+    "<mailto:(redacted)>"
+   ]
+  },
+  {
+   "repository": "OCR-KG",
+   "text": "ProRail",
+   "seconds": 0.1,
+   "rows": 5,
+   "mailto_rows": 1,
+   "first": [
+    "<http://data.europa.eu/949/body/organisation/0084>",
+    "<http://data.europa.eu/949/body/organisation/RL6U>",
+    "<http://data.europa.eu/949/body/organisation/1Y7M>",
+    "<http://data.europa.eu/949/body/organisation/site/0084>"
+   ]
+  }
+ ],
+ "autocomplete_rest": [
+  {
+   "repository": "rinf-plus",
+   "text": "Köln Hbf",
+   "status": 200,
+   "suggestions": 90
+  },
+  {
+   "repository": "ERA-Onto",
+   "text": "maximum permitted speed",
+   "status": 200,
+   "suggestions": 3
+  },
+  {
+   "repository": "OCR-KG",
+   "text": "Adif",
+   "status": 200,
+   "suggestions": 2
+  }
+ ],
+ "fts_sparql": [
+  {
+   "repository": "rinf-plus",
+   "fts": "\"tunnel\"",
+   "seconds": 0.11,
+   "rows": 3,
+   "mailto_rows": 0,
+   "first": [
+    "<http://data.europa.eu/949/tunnel/7a4d651593>",
+    "<http://data.europa.eu/949/tunnel/859af235fe>"
+   ]
+  },
+  {
+   "repository": "rinf-plus",
+   "fts": "\"Hbf\"",
+   "seconds": 0.1,
+   "rows": 3,
+   "mailto_rows": 0,
+   "first": [
+    "<http://data.europa.eu/949/tunnel/5761b44e22>",
+    "<http://data.europa.eu/949/tunnel/1107ac3bb3>"
+   ]
+  },
+  {
+   "repository": "rinf-plus",
+   "fts": "(\"Hbf\" \"en\")",
+   "seconds": 0.1,
+   "rows": 0,
+   "mailto_rows": 0,
+   "first": []
+  },
+  {
+   "repository": "rinf-plus",
+   "fts": "\"Köln\"",
+   "seconds": 0.1,
+   "rows": 3,
+   "mailto_rows": 0,
+   "first": [
+    "<http://data.europa.eu/nuts/code/DEA2>",
+    "<http://data.europa.eu/nuts/label/label_4d61dc4a>"
+   ]
+  },
+  {
+   "repository": "ERA-Onto",
+   "fts": "\"tunnel\"",
+   "seconds": 0.09,
+   "rows": 0,
+   "mailto_rows": 0,
+   "first": []
+  },
+  {
+   "repository": "ERA-Onto",
+   "fts": "(\"speed\" \"en\")",
+   "seconds": 0.09,
+   "rows": 0,
+   "mailto_rows": 0,
+   "first": []
+  },
+  {
+   "repository": "OCR-KG",
+   "fts": "\"ProRail\"",
+   "seconds": 0.09,
+   "rows": 0,
+   "mailto_rows": 0,
+   "first": []
+  },
+  {
+   "repository": "OCR-KG",
+   "fts": "\"Réseau\"",
+   "seconds": 0.09,
+   "rows": 0,
+   "mailto_rows": 0,
+   "first": []
+  },
+  {
+   "repository": "era-lex",
+   "fts": "(\"signalling\" \"en\")",
+   "seconds": 0.09,
+   "rows": 0,
+   "mailto_rows": 0,
+   "first": []
+  }
+ ],
+ "ocr_kg_contact_iris_in_data": {
+  "as_object": 0,
+  "as_subject": 0
+ },
+ "mcp": {
+  "tools": [
+   "autocomplete_iri_discovery_search",
+   "fts_search",
+   "get_repository_ids",
+   "get_similarity_options",
+   "iri_discovery_search",
+   "ontology_schema",
+   "retrieval_search",
+   "similarity_search",
+   "sparql_query"
+  ],
+  "calls": {
+   "autocomplete rinf-plus Köln Hbf": {
+    "seconds": 0.15,
+    "is_error": false,
+    "chars": 372,
+    "lines": 5,
+    "head": "?iri\t?label\n<http://data.europa.eu/949/operationalPoint/2ca1bd0b91>\t\"Köln Hbf\"@en\n<http://data.europa.eu/949/operationalPoint/2ca1bd0b91>\t\"Köln Hbf (from 2027-01-01)\"@en\n<http://data.europa.eu/949/primaryLocation/DE15705>\t\"Köln Hbf\"@de\n<htt",
+    "tail": "/DE15705>\t\"Köln Hbf\"@de\n<http://data.europa.eu/949/primaryLocation/DE15705>\t\"Koeln Hbf\"@en\n<http://data.europa.eu/949/op"
+   },
+   "autocomplete ERA-Onto maximum permitted speed": {
+    "seconds": 0.1,
+    "is_error": false,
+    "chars": 411,
+    "lines": 5,
+    "head": "?iri\t?label\n<http://data.europa.eu/949/maximumPermittedSpeed>\t\"3.1.4\"\n<http://data.europa.eu/949/maximumPermittedSpeed>\t\"1.1.1.1.2.5\"\n<http://data.europa.eu/949/maximumPermittedSpeed>\t\"Y/N\"\n<http://data.europa.eu/949/maximumPermittedSpeed>\t",
+    "tail": "rmitted speed\"@en\n<http://data.europa.eu/949/maximumPermittedSpeed>\t\"In accordance with Implementing Decision 2014/880/E"
+   },
+   "autocomplete OCR-KG Adif": {
+    "seconds": 0.11,
+    "is_error": false,
+    "chars": 347,
+    "lines": 5,
+    "head": "?iri\t?label\n<http://data.europa.eu/949/body/organisation/0071>\t\"Administrador de Infraestructuras Ferroviarias\"\n<http://data.europa.eu/949/body/organisation/0071>\t\"Administrador de Infraestructuras Ferroviarias\"\n<http://data.europa.eu/949/b",
+    "tail": "structuras Ferroviarias\"\n<http://data.europa.eu/949/body/organisation/0071>\t\"ADIF\"\n<http://data.europa.eu/949/body/organ"
+   },
+   "fts rinf-plus Köln": {
+    "seconds": 0.12,
+    "is_error": false,
+    "chars": 298,
+    "lines": 3,
+    "head": "\n<http://data.europa.eu/nuts/code/DEA2> a <http://www.w3.org/2004/02/skos/core#Concept>;\n  <http://www.w3.org/2004/02/skos/core#inScheme> <http://data.europa.eu/nuts/scheme/2006>,\n    <http://data.europa.eu/nuts/scheme/2010>, <http://data.e",
+    "tail": "<http://data.europa.eu/nuts/scheme/2006>,\n    <http://data.europa.eu/nuts/scheme/2010>, <http://data.europa.eu/nuts>, <h"
+   },
+   "fts ERA-Onto tunnel": {
+    "seconds": 0.1,
+    "is_error": false,
+    "chars": 0,
+    "lines": 0,
+    "head": "",
+    "tail": ""
+   },
+   "fts OCR-KG ProRail": {
+    "seconds": 0.09,
+    "is_error": false,
+    "chars": 0,
+    "lines": 0,
+    "head": "",
+    "tail": ""
+   },
+   "fts era-lex signalling": {
+    "seconds": 0.1,
+    "is_error": false,
+    "chars": 0,
+    "lines": 0,
+    "head": "",
+    "tail": ""
+   },
+   "similarity options rinf-plus": {
+    "seconds": 0.1,
+    "is_error": false,
+    "chars": 2,
+    "lines": 0,
+    "head": "{}",
+    "tail": "{}"
+   },
+   "similarity options ERA-Onto": {
+    "seconds": 0.1,
+    "is_error": false,
+    "chars": 2,
+    "lines": 0,
+    "head": "{}",
+    "tail": "{}"
+   },
+   "similarity options OCR-KG": {
+    "seconds": 0.1,
+    "is_error": false,
+    "chars": 2,
+    "lines": 0,
+    "head": "{}",
+    "tail": "{}"
+   },
+   "similarity options era-lex": {
+    "seconds": 0.1,
+    "is_error": false,
+    "chars": 2,
+    "lines": 0,
+    "head": "{}",
+    "tail": "{}"
+   },
+   "select 30000 rows": {
+    "seconds": 0.3,
+    "is_error": false,
+    "chars": 256000,
+    "lines": 3936,
+    "head": "?op\t?id\n<http://data.europa.eu/949/operationalPoint/f77033cc06>\t\"SEArne\"\n<http://data.europa.eu/949/operationalPoint/b2fdcc6606>\t\"SEArnn\"\n<http://data.europa.eu/949/operationalPoint/d8fa27042a>\t\"SE00111\"\n<http://data.europa.eu/949/operation",
+    "tail": "07c807c79>\t\"ES22301\"\n<http://data.europa.eu/949/operationalPoint/633f2a1fd8>\t\"ES72208\"\n<http://data.europa.eu/949/operat"
+   }
+  }
+ }
+}

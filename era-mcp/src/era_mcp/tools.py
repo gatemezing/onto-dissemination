@@ -10,7 +10,7 @@ import re
 from datetime import date
 from typing import Any
 
-from era_mcp import credentials
+from era_mcp import auth, credentials
 from era_mcp.sparql import Answer, Client, EndpointError
 
 ERA = "http://data.europa.eu/949/"
@@ -452,13 +452,15 @@ ORDER BY ?code LIMIT {limit + 1}"""
             if r.closed:
                 try:
                     cred = s.credential(r)
+                except auth.NotAuthorised:  # over HTTP, without a token that allows it: say nothing more
+                    item["credentials"] = f"needs a bearer token with the scope {s.auth_scope!r}"
                 except credentials.CredentialError as e:
                     item["credentials"] = f"misconfigured: {e}"
                 else:
                     if cred:
                         item["credentials"] = f"configured ({cred.describe()['source']})"
                     elif s.transport != "stdio" and not s.allow_shared_credentials:
-                        item["credentials"] = "disabled over HTTP (ERA_ALLOW_SHARED_CREDENTIALS is not 1)"
+                        item["credentials"] = "off over HTTP (set ERA_AUTH_ISSUER, or ERA_ALLOW_SHARED_CREDENTIALS=1)"
                     else:
                         item["credentials"] = "not configured"
             out.append(item)

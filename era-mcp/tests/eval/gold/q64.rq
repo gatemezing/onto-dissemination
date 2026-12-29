@@ -1,0 +1,8 @@
+# q64: How many trains run from Paris to Lyon each day?
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# Out of scope: the ontology's telematics terms for timetables and train runs are not used by any data in rinf-plus.
+PREFIX era: <http://data.europa.eu/949/>
+SELECT ?property (COUNT(*) AS ?statements) WHERE {
+  VALUES ?property { era:timetableYear era:trainRunningInterruptionStatus }
+  ?s ?property ?o .
+} GROUP BY ?property

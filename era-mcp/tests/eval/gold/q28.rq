@@ -1,0 +1,16 @@
+# q28: How many sections of line does Portugal have?
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# Sections of line in Portugal (era:inCountry), in force on 2026-12-29 (validity window holding the date, or no validity published), one per section resource; the query also counts distinct
+# (era:nationalLine, start uopid, end uopid), which gives the same number, so no republished copy is left in.
+PREFIX era: <http://data.europa.eu/949/>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT (COUNT(DISTINCT ?sol) AS ?sections) (COUNT(DISTINCT ?key) AS ?lineStartEnd) WHERE {
+  ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/PRT> .
+  OPTIONAL { ?sol era:nationalLine ?lps }
+  OPTIONAL { ?sol era:opStart/era:uopid ?a }
+  OPTIONAL { ?sol era:opEnd/era:uopid ?b }
+  OPTIONAL { ?sol era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }
+  OPTIONAL { ?sol era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }
+  FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2026-12-29") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2026-12-29"))
+  BIND(CONCAT(COALESCE(STR(?lps), "-"), "|", COALESCE(?a, "-"), "|", COALESCE(?b, "-")) AS ?key)
+}

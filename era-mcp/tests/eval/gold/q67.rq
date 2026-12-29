@@ -1,0 +1,8 @@
+# q67: Quel est le prix d'un billet Paris-Bruxelles ?
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# Out of scope: the ontology defines telematics fare and ticket terms, but no data in rinf-plus uses them.
+PREFIX era: <http://data.europa.eu/949/>
+SELECT ?property (COUNT(*) AS ?statements) WHERE {
+  VALUES ?property { era:relatedTicket era:priceFormat era:fareReferenceStation }
+  ?s ?property ?o .
+} GROUP BY ?property

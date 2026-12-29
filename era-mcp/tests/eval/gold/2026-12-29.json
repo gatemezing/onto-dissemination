@@ -1,0 +1,2726 @@
+{
+ "as_of": "2026-12-29",
+ "questions": "scripts/tests/ask-questions.json, in order: q01 is its first question",
+ "endpoint": "https://graph.data.era.europa.eu/repositories/<repository> (PROD), queries sent with infer=false",
+ "about": "Gold answers for score.py (--gold). Each item: value (number, name, list of names, object or null), accept (other defensible values; accept_readings names them), tolerance (relative, for numbers), out_of_scope (true when the registers cannot answer: declining is right). query is the SPARQL behind the value, run on repository on as_of. no_gold lists the questions without a reliable gold answer, with the reason; score.py does not score them.",
+ "gold": [
+  {
+   "id": "q01",
+   "question": "Give me all the tunnels in Europe",
+   "entity": "tunnel",
+   "intent": "list",
+   "cc": null,
+   "value": 7765,
+   "sample": [
+    "Gotthard-Basistunnel",
+    "Running Tunnel North",
+    "Running Tunnel South",
+    "TUNNEL Nº 10 TRACK Nº 2 PK INI 37,358",
+    "TUNNEL Nº 9 TRACK Nº 1 PK INI 37,358",
+    "KU-TUN-001257",
+    "KU-TUN-001256",
+    "Simplontunnel",
+    "TR8041-SD-OA00-GL1",
+    "TR0534-SD-OA00-GL4",
+    "MÜNSTERER",
+    "TERFNER",
+    "Galleria di base del Ceneri",
+    "TR3529-SD-OA00-GL2",
+    "TR0533-SD-OA00-GL5",
+    "Gotthardtunnel",
+    "Lötschbergscheiteltunnel",
+    "KU-TUN-001193",
+    "Lötschberg Basis Tunnel",
+    "WIENERWALD - WWT"
+   ],
+   "tolerance": 0.05,
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q01.rq",
+   "notes": "Every tunnel RINF publishes, in force on 2026-12-29 (validity window holding the date, or no validity published), one per country and era:tunnelIdentification: 7765. Too many to store: the value is the number of tunnels, which score.py compares with the number a run gives or the length of its list; sample holds the 20 longest, for a reviewer. Caveat: Spain identifies each tunnel per track (e.g. 'TUNNEL Nº 9 TRACK Nº 1'), so its 1,886 identifications are tunnel tracks, not tunnels."
+  },
+  {
+   "id": "q02",
+   "question": "How many freight terminals are there across all countries?",
+   "entity": "freight",
+   "intent": "count",
+   "cc": null,
+   "value": 841,
+   "tolerance": 0.02,
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q02.rq",
+   "notes": "Operational points of type freight terminal in every country RINF covers (EU Member States, Norway, Switzerland, Liechtenstein), including Croatia's points, which carry no era:inCountry and a malformed type IRI, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid (DB InfraGO repeats each point per yearly window). Gold reading: freight terminal (op-types/40)."
+  },
+  {
+   "id": "q03",
+   "question": "How many tunnels does Italy have?",
+   "entity": "tunnel",
+   "intent": "count",
+   "cc": "ITA",
+   "value": 1575,
+   "tolerance": 0.03,
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q03.rq",
+   "notes": "Tunnels in Italy, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:tunnelIdentification (3469 tunnel resources in force collapse to 1575). Most tunnels here carry era:inCountry; those of graph/3856, which carry none, take the country of their dataset graph. Ferrovienord (graph/0064) gives 42 of its tunnels the identification 'N', so they count as one: hence the 3 % tolerance."
+  },
+  {
+   "id": "q04",
+   "question": "Which organisations manage infrastructure in Spain?",
+   "entity": "im",
+   "intent": "list",
+   "cc": "ESP",
+   "value": [
+    "Administrador de Infraestructuras Ferroviarias",
+    "Veleta Imex Port S.L.",
+    "Linea Figueras Perpignan SA",
+    "Ferrovial Railway, S.A.",
+    "ACCIONA Rail Services",
+    "Port Authority of Valencia",
+    "Port Authority of Huelva",
+    "Port Authority of Seville",
+    "Ferrocarils de la Generalitat de Catalunya",
+    "VÍAS Y CONSTRUCCIONES, S.A.",
+    "Autoridad Portuaria de Barcelona",
+    "AUTORIDAD PORTUARIA BAHÍA DE CÁDIZ",
+    "Exceltic Sociedad Limitada",
+    "INGENIERÍA Y CONTROL FERROVIARIO S.A.",
+    "Construcciones y Auxiliar de Ferrocarriles, S.A.",
+    "PORT OF BILBAO AUTHORITY",
+    "Autoridad Portuaria de Valencia"
+   ],
+   "items": [
+    {
+     "code": "0071",
+     "name": "Administrador de Infraestructuras Ferroviarias",
+     "nick": "ADIF"
+    },
+    {
+     "code": "17LT",
+     "name": "Veleta Imex Port S.L.",
+     "nick": null
+    },
+    {
+     "code": "3159",
+     "name": "Linea Figueras Perpignan SA",
+     "nick": "LFP PERTHUS"
+    },
+    {
+     "code": "3409",
+     "name": "Ferrovial Railway, S.A.",
+     "nick": "Ferrovial Railway"
+    },
+    {
+     "code": "3555",
+     "name": "ACCIONA Rail Services",
+     "nick": "ARS"
+    },
+    {
+     "code": "3810",
+     "name": "Port Authority of Valencia",
+     "nick": "Puerto de Valencia"
+    },
+    {
+     "code": "3824",
+     "name": "Port Authority of Huelva",
+     "nick": "Puerto de Huelva"
+    },
+    {
+     "code": "3904",
+     "name": "Port Authority of Seville",
+     "nick": "Puerto De Sevilla"
+    },
+    {
+     "code": "5220",
+     "name": "Ferrocarils de la Generalitat de Catalunya",
+     "nick": "FGC"
+    },
+    {
+     "code": "5260",
+     "name": "VÍAS Y CONSTRUCCIONES, S.A.",
+     "nick": "VIAS"
+    },
+    {
+     "code": "FFUQ",
+     "name": "Autoridad Portuaria de Barcelona",
+     "nick": "APB"
+    },
+    {
+     "code": "I1JE",
+     "name": "AUTORIDAD PORTUARIA BAHÍA DE CÁDIZ",
+     "nick": "APBC"
+    },
+    {
+     "code": "J1HT",
+     "name": "Exceltic Sociedad Limitada",
+     "nick": "EXCELTIC"
+    },
+    {
+     "code": "MYJN",
+     "name": "INGENIERÍA Y CONTROL FERROVIARIO S.A.",
+     "nick": "ICF"
+    },
+    {
+     "code": "P0CI",
+     "name": "Construcciones y Auxiliar de Ferrocarriles, S.A.",
+     "nick": "CAF, S.A."
+    },
+    {
+     "code": "U6QR",
+     "name": "PORT OF BILBAO AUTHORITY",
+     "nick": "Bilbao Port"
+    },
+    {
+     "code": "YCQ7",
+     "name": "Autoridad Portuaria de Valencia",
+     "nick": null
+    }
+   ],
+   "accept": [
+    [
+     "Administrador de Infraestructuras Ferroviarias"
+    ],
+    [
+     "ADIF"
+    ]
+   ],
+   "accept_readings": [
+    "RINF dataset publishers",
+    "RINF dataset publishers, by acronym"
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q04.rq",
+   "notes": "OCR-KG organisations with the infrastructure manager role (infrastructure manager: IM) and a registered address in Spain; 17 items. OCR-KG records where an organisation is registered, not where it operates or which network it manages. Scored as a list of names: score.py matches names after normalising case, accents and punctuation (equal, or one contains the other) and needs F1 >= 0.9; an acronym that is not part of the name (ADIF) does not match. Accepted: RINF dataset publishers (1 item).",
+   "accept_queries": [
+    "gold/q04-rinf.rq"
+   ]
+  },
+  {
+   "id": "q05",
+   "question": "Find regulations about signalling",
+   "entity": "legal",
+   "intent": null,
+   "cc": null,
+   "value": [
+    "2002/731",
+    "2004/447",
+    "2006/679",
+    "2006/860",
+    "2008/386",
+    "2009/561",
+    "2012/696",
+    "2015/14",
+    "2016/919",
+    "2020/420"
+   ],
+   "items": [
+    {
+     "act": "2002/731",
+     "celex": "32002D0731",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2002/731/oj",
+     "title": "2002/731/EC: Commission Decision of 30 May 2002 concerning the technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European high-speed rail system referred to in Article 6(1) of Council Directive 96/48/EC (Text with EEA relevance) (notified under document number C(2002) 1947)"
+    },
+    {
+     "act": "2004/447",
+     "celex": "32004D0447",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2004/447/oj",
+     "title": "Commission Decision 2004/447/EC of 29 April 2004 modifying Annex A to Decision 2002/731/EC of 30 May 2002 and establishing the main characteristics of Class A system (ERTMS) of the control-command and signalling subsystem of the trans-European conventional rail system referred to in Directive 2001/16/EC of the European Parliament and of the Council"
+    },
+    {
+     "act": "2006/679",
+     "celex": "32006D0679",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2006/679/oj",
+     "title": "2006/679/EC: Commission Decision of 28 March 2006 concerning the technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European conventional rail system (notified under document number C(2006) 964) (Text with EEA relevance)"
+    },
+    {
+     "act": "2006/860",
+     "celex": "32006D0860",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2006/860/oj",
+     "title": "2006/860/EC: Commission Decision of 7 November 2006 concerning a technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European high speed rail system and modifying Annex A to Decision 2006/679/EC concerning the technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European conventional rail system (notified under document number C(2006) 5211) (Text with EEA relevance)"
+    },
+    {
+     "act": "2008/386",
+     "celex": "32008D0386",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2008/386/oj",
+     "title": "2008/386/EC: Commission Decision of 23 April 2008 modifying Annex A to Decision 2006/679/EC concerning the technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European conventional rail system and Annex A to Decision 2006/860/EC concerning the technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European high-speed rail system (notified under document number C(2008) 1565) (Text with EEA relevance)"
+    },
+    {
+     "act": "2009/561",
+     "celex": "32009D0561",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2009/561/oj",
+     "title": "2009/561/EC: Commission Decision of 22 July 2009 amending Decision 2006/679/EC as regards the implementation of the technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European conventional rail system (notified under document number C(2009) 5607) (Text with EEA relevance)"
+    },
+    {
+     "act": "2012/696",
+     "celex": "32012D0696",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2012/696/oj",
+     "title": "2012/696/EU: Commission Decision of 6 November 2012 amending Decision 2012/88/EU on the technical specifications for interoperability relating to the control-command and signalling subsystems of the trans-European rail system (notified under document C(2012) 7325) Text with EEA relevance"
+    },
+    {
+     "act": "2015/14",
+     "celex": "32015D0014",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2015/14/oj",
+     "title": "Commission Decision (EU) 2015/14 of 5 January 2015 amending Decision 2012/88/EU on the technical specification for interoperability relating to the control-command and signalling subsystems of the trans-European rail system (notified under document C(2014) 9909) Text with EEA relevance"
+    },
+    {
+     "act": "2016/919",
+     "celex": "32016R0919",
+     "type": "regulation",
+     "eli": "http://data.europa.eu/eli/reg/2016/919/oj",
+     "title": "Commission Regulation (EU) 2016/919 of 27 May 2016 on the technical specification for interoperability relating to the ‘control-command and signalling’ subsystems of the rail system in the European Union (Text with EEA relevance)"
+    },
+    {
+     "act": "2020/420",
+     "celex": "32020R0420",
+     "type": "implementing regulation",
+     "eli": "http://data.europa.eu/eli/reg_impl/2020/420/oj",
+     "title": "Commission Implementing Regulation (EU) 2020/420 of 16 March 2020 correcting the German language version of Regulation (EU) 2016/919 on the technical specification for interoperability relating to the ‘control-command and signalling’ subsystems of the rail system in the European Union (Text with EEA relevance)"
+    }
+   ],
+   "accept": [
+    [
+     "2016/919",
+     "2020/420"
+    ]
+   ],
+   "accept_readings": [
+    "regulations only (REG, REG_IMPL)"
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "era-lex",
+   "query": "gold/q05.rq",
+   "notes": "Legal acts about signalling (control-command and signalling): 10 acts whose English title in era-lex contains \"signal\" (any act type, in force or not). Each act is stored as its number as its title cites it ('2016/919', '1304/2014'); score.py matches a run's item that contains the number, so 'Regulation (EU) No 1304/2014' matches and a CELEX number (32014R1304) does not. Acts era-lex holds without an English title (2006/66, 2007/153, 2009/107, 2010/79, 2012/88, 2023/1693, 2023/1695) cannot be found by title, so they are not in the gold; score.py counts a run that names one as less precise, so look at such a run by hand. Accepted: regulations only (REG, REG_IMPL) (2 acts)."
+  },
+  {
+   "id": "q07",
+   "question": "Which railway undertakings operate in the Netherlands?",
+   "entity": "ru",
+   "intent": "list",
+   "cc": "NLD",
+   "value": 58,
+   "sample": [
+    "Stena Line Holland BV",
+    "NS Reizigers B.V.",
+    "DB Cargo Nederland N.V.",
+    "Eurail Group GIE",
+    "Treinreiswinkel B.V.",
+    "ERS Railways B.V.",
+    "Arriva Personenvervoer Nederland B.V.",
+    "HSL Logistik B.V.",
+    "LTE Netherlands B.V.",
+    "RTB CARGO NETHERLANDS BV",
+    "Rotterdam Rail Feeding B.V.",
+    "Raillogix B.V.",
+    "Trainservices B.V.",
+    "KombiRail Europe B.V.",
+    "Spitzke Spoorbouw BV",
+    "Rail Force One B.V.",
+    "Rotterdamse Electrische Tram NV, afgekort R.E.T. NV",
+    "Lineas Nederland BV",
+    "HSL-Netherlands b.v.",
+    "Keolis NL (The Netherlands)"
+   ],
+   "tolerance": 0.02,
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q07.rq",
+   "notes": "OCR-KG organisations with the railway undertaking role (railway undertaking (passenger, freight or shunting): RU-1, RU-3, RU-7; railway undertaking (passenger or freight): RU-1, RU-3) and a registered address in Netherlands; 58 items. OCR-KG records where an organisation is registered, not where it operates or which network it manages. Too many to store: the value is the list's size, which score.py compares with the number a run gives or the length of its list; sample holds the first 20 names by code, for a reviewer. Accepted: railway undertaking (passenger or freight) (58 items)."
+  },
+  {
+   "id": "q08",
+   "question": "How many border points are there in Europe?",
+   "entity": "border",
+   "intent": "count",
+   "cc": null,
+   "value": 234,
+   "tolerance": 0.02,
+   "accept": [
+    719
+   ],
+   "accept_readings": [
+    "border point or domestic border point"
+   ],
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q08.rq",
+   "notes": "Operational points of type border point in every country RINF covers (EU Member States, Norway, Switzerland, Liechtenstein), including Croatia's points, which carry no era:inCountry and a malformed type IRI, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid (DB InfraGO repeats each point per yearly window). Gold reading: border point (op-types/90). Accepted: border point or domestic border point = 719. Both sides of a border publish the point under one shared uopid (EU00010 is published by SNCF Réseau and DB InfraGO), so one per uopid counts each border point once; counting point resources gives about 1.6 times as many."
+  },
+  {
+   "id": "q09",
+   "question": "How many kilometres of tunnel does Italy have?",
+   "entity": "tunnellength",
+   "intent": null,
+   "cc": "ITA",
+   "value": 1478.7,
+   "tolerance": 0.03,
+   "unit": "km",
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q09.rq",
+   "notes": "Sum of the published tunnel lengths in Italy, in force on 2026-12-29 (validity window holding the date, or no validity published), each tunnel once (one per era:tunnelIdentification, its longest era:lengthOfTunnel), in km: 1575 tunnels, 2 without a length. As published, not a survey figure."
+  },
+  {
+   "id": "q10",
+   "question": "How many operational points does Spain have?",
+   "entity": "oppoint",
+   "intent": "count",
+   "cc": "ESP",
+   "value": 2349,
+   "tolerance": 0.02,
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q10.rq",
+   "notes": "Operational points in Spain, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid."
+  },
+  {
+   "id": "q11",
+   "question": "How many sections of line does Spain have?",
+   "entity": "section",
+   "intent": "count",
+   "cc": "ESP",
+   "value": 2520,
+   "tolerance": 0.02,
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q11.rq",
+   "notes": "Sections of line in Spain, in force on 2026-12-29 (validity window holding the date, or no validity published); 2520 resources and 2520 distinct (line, start, end) keys. Two sections between the same two points on different lines are two sections."
+  },
+  {
+   "id": "q12",
+   "question": "What is the name of organisation code 0088?",
+   "entity": "orgcode",
+   "intent": null,
+   "cc": null,
+   "value": "INFRABEL S.A./N.V.",
+   "accept": [
+    "Infrabel"
+   ],
+   "accept_readings": [
+    "short name or acronym"
+   ],
+   "kind": "value",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q12.rq",
+   "notes": "Code 0088 is INFRABEL S.A./N.V. (acronym Infrabel). Matched on the name or the acronym, accents and case ignored."
+  },
+  {
+   "id": "q13",
+   "question": "What is the organisation code for Infrabel?",
+   "entity": "orgcode",
+   "intent": null,
+   "cc": null,
+   "value": "0088",
+   "kind": "value",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q13.rq",
+   "notes": "INFRABEL S.A./N.V. (Infrabel) has code 0088; it is the only organisation whose name or acronym contains 'infrabel'."
+  },
+  {
+   "id": "q14",
+   "question": "What's the total tunnel length in Austria?",
+   "entity": "tunnellength",
+   "intent": null,
+   "cc": "AUT",
+   "value": 224.1,
+   "tolerance": 0.03,
+   "unit": "km",
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q14.rq",
+   "notes": "Sum of the published tunnel lengths in Austria, in force on 2026-12-29 (validity window holding the date, or no validity published), each tunnel once (one per era:tunnelIdentification, its longest era:lengthOfTunnel), in km: 186 tunnels, 0 without a length. As published, not a survey figure."
+  },
+  {
+   "id": "q15",
+   "question": "Count the railway stations in Belgium",
+   "entity": "station",
+   "intent": "count",
+   "cc": "BEL",
+   "value": 426,
+   "tolerance": 0.02,
+   "accept": [
+    159,
+    751
+   ],
+   "accept_readings": [
+    "station only",
+    "any passenger place"
+   ],
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q15.rq",
+   "notes": "Operational points of type station in Belgium (era:inCountry), in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid (DB InfraGO repeats each point per yearly window). Gold reading: station or small station (op-types/10, op-types/20). Accepted: station only = 159; any passenger place = 751."
+  },
+  {
+   "id": "q16",
+   "question": "List the stations in Luxembourg",
+   "entity": "station",
+   "intent": "list",
+   "cc": "LUX",
+   "value": [
+    "Bascharage-Sanem",
+    "Berchem",
+    "Belvaux-Soleuvre",
+    "Bettembourg-Voyageurs",
+    "Bertrange-Strassen",
+    "Clervaux",
+    "Diekirch",
+    "Dommeldange",
+    "Dippach-Reckange",
+    "Dudelange-Usines",
+    "Ettelbruck",
+    "Esch-sur-Alzette",
+    "Goebelsmuhle",
+    "Kleinbettingen",
+    "Kautenbach",
+    "Luxembourg",
+    "Lorentzweiler",
+    "Mersch",
+    "Mamer",
+    "Noertzange",
+    "Oetrange",
+    "Pétange",
+    "Rodange (secteur)",
+    "Rumelange",
+    "Sandweiler-Contern",
+    "Tétange",
+    "Troisvierges",
+    "Wasserbillig",
+    "Wecker",
+    "Wilwerwiltz",
+    "Wiltz"
+   ],
+   "items": [
+    {
+     "uopid": "LUBa",
+     "name": "Bascharage-Sanem"
+    },
+    {
+     "uopid": "LUBc",
+     "name": "Berchem"
+    },
+    {
+     "uopid": "LUBs",
+     "name": "Belvaux-Soleuvre"
+    },
+    {
+     "uopid": "LUBt-V",
+     "name": "Bettembourg-Voyageurs"
+    },
+    {
+     "uopid": "LUBtr",
+     "name": "Bertrange-Strassen"
+    },
+    {
+     "uopid": "LUCv",
+     "name": "Clervaux"
+    },
+    {
+     "uopid": "LUDk",
+     "name": "Diekirch"
+    },
+    {
+     "uopid": "LUDm",
+     "name": "Dommeldange"
+    },
+    {
+     "uopid": "LUDr",
+     "name": "Dippach-Reckange"
+    },
+    {
+     "uopid": "LUDu",
+     "name": "Dudelange-Usines"
+    },
+    {
+     "uopid": "LUEb",
+     "name": "Ettelbruck"
+    },
+    {
+     "uopid": "LUEs",
+     "name": "Esch-sur-Alzette"
+    },
+    {
+     "uopid": "LUGb",
+     "name": "Goebelsmuhle"
+    },
+    {
+     "uopid": "LUKb",
+     "name": "Kleinbettingen"
+    },
+    {
+     "uopid": "LUKt",
+     "name": "Kautenbach"
+    },
+    {
+     "uopid": "LUL",
+     "name": "Luxembourg"
+    },
+    {
+     "uopid": "LULr",
+     "name": "Lorentzweiler"
+    },
+    {
+     "uopid": "LUM",
+     "name": "Mersch"
+    },
+    {
+     "uopid": "LUMr",
+     "name": "Mamer"
+    },
+    {
+     "uopid": "LUNz",
+     "name": "Noertzange"
+    },
+    {
+     "uopid": "LUOe",
+     "name": "Oetrange"
+    },
+    {
+     "uopid": "LUP",
+     "name": "Pétange"
+    },
+    {
+     "uopid": "LUR",
+     "name": "Rodange (secteur)"
+    },
+    {
+     "uopid": "LURu",
+     "name": "Rumelange"
+    },
+    {
+     "uopid": "LUSc",
+     "name": "Sandweiler-Contern"
+    },
+    {
+     "uopid": "LUTg",
+     "name": "Tétange"
+    },
+    {
+     "uopid": "LUTv",
+     "name": "Troisvierges"
+    },
+    {
+     "uopid": "LUW",
+     "name": "Wasserbillig"
+    },
+    {
+     "uopid": "LUWk",
+     "name": "Wecker"
+    },
+    {
+     "uopid": "LUWw",
+     "name": "Wilwerwiltz"
+    },
+    {
+     "uopid": "LUWz",
+     "name": "Wiltz"
+    }
+   ],
+   "accept": [
+    68
+   ],
+   "accept_readings": [
+    "any passenger place"
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q16.rq",
+   "notes": "Operational points of type station in Luxembourg, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid; 31 items. Scored as a list of names: score.py matches names after normalising case, accents and punctuation (equal, or one contains the other) and needs F1 >= 0.9. Accepted: station only (31 items); any passenger place (68 items)."
+  },
+  {
+   "id": "q17",
+   "question": "Who manages the rail infrastructure in Sweden?",
+   "entity": "im",
+   "intent": "list",
+   "cc": "SWE",
+   "value": [
+    "Trafikverket",
+    "Green Cargo AB",
+    "Region Jönköping -Jönköpings Länstrafik",
+    "Inlandsbanan AB",
+    "Kaunis Iron AB",
+    "Tågåkeriet i Bergslagen AB",
+    "Nordic Tamping Service AB",
+    "Strukton Rail AB",
+    "Nassjo Jarnvagsmuseum",
+    "Stiftelsen Dal-Västra Värmlands Järnväg",
+    "Bergslagernas Järnvägssällskap",
+    "Engelsbergs Norbergs järnvägshistoriska förening",
+    "Orsa Jernvägsförening",
+    "Alstom Rail Sweden AB",
+    "Malmbanans Vänner",
+    "BDX Rail AB",
+    "Viscaria Kiruna AB",
+    "Museiföreningen Gefle Dala Jernväg",
+    "Aecon AB",
+    "Region Kalmar län",
+    "A-Train AB",
+    "Novi Montis Safety",
+    "Welado STHK",
+    "Stadler Service Sweden AB"
+   ],
+   "items": [
+    {
+     "code": "0074",
+     "name": "Trafikverket",
+     "nick": "TRV"
+    },
+    {
+     "code": "2174",
+     "name": "Green Cargo AB",
+     "nick": null
+    },
+    {
+     "code": "3075",
+     "name": "Region Jönköping -Jönköpings Länstrafik",
+     "nick": "JLT"
+    },
+    {
+     "code": "3779",
+     "name": "Inlandsbanan AB",
+     "nick": "IBAB"
+    },
+    {
+     "code": "3898",
+     "name": "Kaunis Iron AB",
+     "nick": "Kaunis"
+    },
+    {
+     "code": "4359",
+     "name": "Tågåkeriet i Bergslagen AB",
+     "nick": "Tågab"
+    },
+    {
+     "code": "5043",
+     "name": "Nordic Tamping Service AB",
+     "nick": "NTS"
+    },
+    {
+     "code": "5051",
+     "name": "Strukton Rail AB",
+     "nick": null
+    },
+    {
+     "code": "5054",
+     "name": "Nassjo Jarnvagsmuseum",
+     "nick": "NJ"
+    },
+    {
+     "code": "5057",
+     "name": "Stiftelsen Dal-Västra Värmlands Järnväg",
+     "nick": "DVVJ"
+    },
+    {
+     "code": "5064",
+     "name": "Bergslagernas Järnvägssällskap",
+     "nick": "BJs"
+    },
+    {
+     "code": "5133",
+     "name": "Engelsbergs Norbergs järnvägshistoriska förening",
+     "nick": "ENJ"
+    },
+    {
+     "code": "5146",
+     "name": "Orsa Jernvägsförening",
+     "nick": "OJF"
+    },
+    {
+     "code": "5147",
+     "name": "Alstom Rail Sweden AB",
+     "nick": null
+    },
+    {
+     "code": "5221",
+     "name": "Malmbanans Vänner",
+     "nick": "MBV"
+    },
+    {
+     "code": "5395",
+     "name": "BDX Rail AB",
+     "nick": "BDX Rail"
+    },
+    {
+     "code": "5480",
+     "name": "Viscaria Kiruna AB",
+     "nick": "Viscaria"
+    },
+    {
+     "code": "5612",
+     "name": "Museiföreningen Gefle Dala Jernväg",
+     "nick": "MFGDJ"
+    },
+    {
+     "code": "5627",
+     "name": "Aecon AB",
+     "nick": "Aecon"
+    },
+    {
+     "code": "7H26",
+     "name": "Region Kalmar län",
+     "nick": null
+    },
+    {
+     "code": "LQB6",
+     "name": "A-Train AB",
+     "nick": null
+    },
+    {
+     "code": "NBYH",
+     "name": "Novi Montis Safety",
+     "nick": "NMS"
+    },
+    {
+     "code": "P8FM",
+     "name": "Welado STHK",
+     "nick": "STHK"
+    },
+    {
+     "code": "S6NB",
+     "name": "Stadler Service Sweden AB",
+     "nick": null
+    }
+   ],
+   "accept": [
+    [
+     "Trafikverket",
+     "Inlandsbanan AB",
+     "Oresundsbro Konsortiet 3872",
+     "A-Train AB"
+    ],
+    "Trafikverket"
+   ],
+   "accept_readings": [
+    "RINF dataset publishers",
+    "the main infrastructure manager (graph/0074, 1,129 of Sweden's 1,176 sections of line in force)"
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q17.rq",
+   "notes": "OCR-KG organisations with the infrastructure manager role (infrastructure manager: IM) and a registered address in Sweden; 24 items. OCR-KG records where an organisation is registered, not where it operates or which network it manages. Scored as a list of names: score.py matches names after normalising case, accents and punctuation (equal, or one contains the other) and needs F1 >= 0.9; an acronym that is not part of the name (ADIF) does not match. Accepted: RINF dataset publishers (4 items).",
+   "accept_queries": [
+    "gold/q17-rinf.rq"
+   ]
+  },
+  {
+   "id": "q18",
+   "question": "Which train operators are active in Germany?",
+   "entity": "ru",
+   "intent": "list",
+   "cc": "DEU",
+   "value": 662,
+   "sample": [
+    "DB InfraGO Aktiengesellschaft",
+    "Verkehrsverbund Vogtland GmbH.",
+    "Bahnbetriebswerk Glauchau GmbH",
+    "Deutsche Bahn AG",
+    "DB Vertrieb GmbH",
+    "Tegernsee-Bahn Betriebsgesellschaft mbH",
+    "Havelländische Eisenbahn AG - Infrastruktur",
+    "DB RegioNetz Infrastruktur GmbH",
+    "Schütz GmbH & Co. KGaA",
+    "Museums-Eisenbahn Rahden-Uchte e.V.",
+    "DB Regio AG Business Unit Bus",
+    "DB Cargo AG",
+    "Cargo Logistik Rail Service GmbH",
+    "CFL cargo Deutschland GmbH",
+    "Bahnlogistik24 GmbH",
+    "SBB Cargo Deutschland GmbH",
+    "DB Fernverkehr AG",
+    "DB Regio AG",
+    "Gemeinde Dornum",
+    "DUOmobile GmbH"
+   ],
+   "tolerance": 0.02,
+   "accept": [
+    659
+   ],
+   "accept_readings": [
+    "railway undertaking (passenger or freight)"
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q18.rq",
+   "notes": "OCR-KG organisations with the railway undertaking role (railway undertaking (passenger, freight or shunting): RU-1, RU-3, RU-7; railway undertaking (passenger or freight): RU-1, RU-3) and a registered address in Germany; 662 items. OCR-KG records where an organisation is registered, not where it operates or which network it manages. Too many to store: the value is the list's size, which score.py compares with the number a run gives or the length of its list; sample holds the first 20 names by code, for a reviewer. Accepted: railway undertaking (passenger or freight) (659 items)."
+  },
+  {
+   "id": "q20",
+   "question": "Number of railway lines in Croatia",
+   "entity": "line",
+   "intent": "count",
+   "cc": "HRV",
+   "value": 55,
+   "tolerance": 0.02,
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q20.rq",
+   "notes": "National lines (LPS) in Croatia that carry at least one section of line in force on 2026-12-29 (validity window holding the date, or no validity published): 55 (0 with era:lineId, 55 English labels, e.g. NationalRailwayLine_L101)."
+  },
+  {
+   "id": "q21",
+   "question": "Which company is behind code 0087?",
+   "entity": "orgcode",
+   "intent": null,
+   "cc": null,
+   "value": "Sncf Réseau",
+   "accept": [
+    "SNCF Réseau"
+   ],
+   "accept_readings": [
+    "short name or acronym"
+   ],
+   "kind": "value",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q21.rq",
+   "notes": "Code 0087 is Sncf Réseau (acronym SNCF Réseau). Matched on the name or the acronym, accents and case ignored."
+  },
+  {
+   "id": "q22",
+   "question": "What code does DB InfraGO have?",
+   "entity": "orgcode",
+   "intent": null,
+   "cc": null,
+   "value": "0080",
+   "kind": "value",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q22.rq",
+   "notes": "DB InfraGO Aktiengesellschaft (DB InfraGO) has code 0080; it is the only organisation whose name or acronym contains 'db infrago'."
+  },
+  {
+   "id": "q23",
+   "question": "EU directives on interoperability",
+   "entity": "legal",
+   "intent": null,
+   "cc": null,
+   "value": [
+    "96/48",
+    "2001/16",
+    "2004/50",
+    "2008/57",
+    "2009/131",
+    "2011/18",
+    "2013/9",
+    "2014/106",
+    "2016/797"
+   ],
+   "items": [
+    {
+     "act": "1996/48",
+     "celex": "31996L0048",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/1996/48/oj",
+     "title": "Council Directive 96/48/EC of 23 July 1996 on the interoperability of the trans-European high-speed rail system"
+    },
+    {
+     "act": "2001/16",
+     "celex": "32001L0016",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2001/16/oj",
+     "title": "Directive 2001/16/EC of the European Parliament and of the Council of 19 March 2001 on the interoperability of the trans-European conventional rail system"
+    },
+    {
+     "act": "2004/50",
+     "celex": "32004L0050",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2004/50/oj",
+     "title": "DIRECTIVE 2004/50/EC OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 29 April 2004 amending Council Directive 96/48/EC on the interoperability of the trans-European high-speed rail system and Directive 2001/16/EC of the European Parliament and of the Council on the interoperability of the trans-European conventional rail system"
+    },
+    {
+     "act": "2008/57",
+     "celex": "32008L0057",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2008/57/oj",
+     "title": "Directive 2008/57/EC of the European Parliament and of the Council of 17 June 2008 on the interoperability of the rail system within the Community (Recast) (Text with EEA relevance)"
+    },
+    {
+     "act": "2009/131",
+     "celex": "32009L0131",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2009/131/oj",
+     "title": "Commission Directive 2009/131/EC of 16 October 2009 amending Annex VII to Directive 2008/57/EC of the European Parliament and of the Council on the interoperability of the rail system within the Community (Text with EEA relevance)"
+    },
+    {
+     "act": "2011/18",
+     "celex": "32011L0018",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2011/18/oj",
+     "title": "Commission Directive 2011/18/EU of 1 March 2011 amending Annexes II, V and VI to Directive 2008/57/EC of the European Parliament and of the Council on the interoperability of the rail system within the Community Text with EEA relevance"
+    },
+    {
+     "act": "2013/9",
+     "celex": "32013L0009",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2013/9/oj",
+     "title": "Commission Directive 2013/9/EU of 11 March 2013 amending Annex III to Directive 2008/57/EC of the European Parliament and of the Council on the interoperability of the rail system within the Community Text with EEA relevance"
+    },
+    {
+     "act": "2014/106",
+     "celex": "32014L0106",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2014/106/oj",
+     "title": "Commission Directive 2014/106/EU of 5 December 2014 amending Annexes V and VI to Directive 2008/57/EC of the European Parliament and of the Council on the interoperability of the rail system within the Community Text with EEA relevance"
+    },
+    {
+     "act": "2016/797",
+     "celex": "32016L0797",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2016/797/oj",
+     "title": "Directive (EU) 2016/797 of the European Parliament and of the Council of 11 May 2016 on the interoperability of the rail system within the European Union (recast) (Text with EEA relevance)"
+    }
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "era-lex",
+   "query": "gold/q23.rq",
+   "notes": "Directives on interoperability: 9 acts whose English title in era-lex contains \"interoperab\" (any act type, in force or not). Each act is stored as its number as its title cites it ('2016/919', '1304/2014'); score.py matches a run's item that contains the number, so 'Regulation (EU) No 1304/2014' matches and a CELEX number (32014R1304) does not. Acts era-lex holds without an English title (2006/66, 2007/153, 2009/107, 2010/79, 2012/88, 2023/1693, 2023/1695) cannot be found by title, so they are not in the gold; score.py counts a run that names one, or 2014/38, 2020/700, as less precise, so look at such a run by hand. 2014/38 and 2020/700 amend interoperability directives without the word in their titles."
+  },
+  {
+   "id": "q24",
+   "question": "Are there regulations about noise?",
+   "entity": "legal",
+   "intent": null,
+   "cc": null,
+   "value": [
+    "2011/229",
+    "2014/38",
+    "1304/2014",
+    "2019/774"
+   ],
+   "items": [
+    {
+     "act": "2011/229",
+     "celex": "32011D0229",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2011/229/oj",
+     "title": "2011/229/EU: Commission Decision of 4 April 2011 concerning the technical specifications of interoperability relating to the subsystem ‘rolling stock – noise’ of the trans-European conventional rail system (notified under document C(2011) 658) Text with EEA relevance"
+    },
+    {
+     "act": "2014/38",
+     "celex": "32014L0038",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2014/38/oj",
+     "title": "Commission Directive 2014/38/EU of 10 March 2014 amending Annex III to Directive 2008/57/EC of the European Parliament and of the Council as far as noise pollution is concerned Text with EEA relevance"
+    },
+    {
+     "act": "2014/1304",
+     "celex": "32014R1304",
+     "type": "regulation",
+     "eli": "http://data.europa.eu/eli/reg/2014/1304/oj",
+     "title": "Commission Regulation (EU) No 1304/2014 of 26 November 2014 on the technical specification for interoperability relating to the subsystem ‘rolling stock — noise’ amending Decision 2008/232/EC and repealing Decision 2011/229/EU Text with EEA relevance"
+    },
+    {
+     "act": "2019/774",
+     "celex": "32019R0774",
+     "type": "implementing regulation",
+     "eli": "http://data.europa.eu/eli/reg_impl/2019/774/oj",
+     "title": "Commission Implementing Regulation (EU) 2019/774 of 16 May 2019 amending Regulation (EU) No 1304/2014 as regards application of the technical specification for interoperability relating to the subsystem ‘rolling stock — noise’ to the existing freight wagons (Text with EEA relevance.)"
+    }
+   ],
+   "accept": [
+    "Yes",
+    "2011/229",
+    "2014/38",
+    "1304/2014",
+    "2019/774"
+   ],
+   "accept_readings": [
+    "yes",
+    "names one of the acts",
+    "names one of the acts",
+    "names one of the acts",
+    "names one of the acts"
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "era-lex",
+   "query": "gold/q24.rq",
+   "notes": "Yes: legal acts about noise: 4 acts whose English title in era-lex contains \"noise\" (any act type, in force or not). Each act is stored as its number as its title cites it ('2016/919', '1304/2014'); score.py matches a run's item that contains the number, so 'Regulation (EU) No 1304/2014' matches and a CELEX number (32014R1304) does not. Acts era-lex holds without an English title (2006/66, 2007/153, 2009/107, 2010/79, 2012/88, 2023/1693, 2023/1695) cannot be found by title, so they are not in the gold; score.py counts a run that names one as less precise, so look at such a run by hand. Accepted: the answer yes, or any one of the acts."
+  },
+  {
+   "id": "q25",
+   "question": "Show the border crossings in Slovenia",
+   "entity": "border",
+   "intent": "list",
+   "cc": "SVN",
+   "value": [
+    "Prevalje d.m.",
+    "Jesenice d.m.",
+    "Šentilj d.m.",
+    "Vrtojba d.m.",
+    "Repentabor d.m.",
+    "Sežana d.m.",
+    "Hodoš d.m.",
+    "Lendava d.m.",
+    "Imeno d.m.",
+    "Metlika d.m.",
+    "Dobova d.m.",
+    "Ilirska Bistrica d.m.",
+    "Središče d.m.",
+    "Rakitovec d.m.",
+    "Rogatec d.m."
+   ],
+   "items": [
+    {
+     "uopid": "EU00111",
+     "name": "Prevalje d.m."
+    },
+    {
+     "uopid": "EU00112",
+     "name": "Jesenice d.m."
+    },
+    {
+     "uopid": "EU00113",
+     "name": "Šentilj d.m."
+    },
+    {
+     "uopid": "EU00149",
+     "name": "Vrtojba d.m."
+    },
+    {
+     "uopid": "EU00150",
+     "name": "Repentabor d.m."
+    },
+    {
+     "uopid": "EU00151",
+     "name": "Sežana d.m."
+    },
+    {
+     "uopid": "EU00185",
+     "name": "Hodoš d.m."
+    },
+    {
+     "uopid": "EU00213",
+     "name": "Lendava d.m."
+    },
+    {
+     "uopid": "EU00214",
+     "name": "Imeno d.m."
+    },
+    {
+     "uopid": "EU00215",
+     "name": "Metlika d.m."
+    },
+    {
+     "uopid": "EU00216",
+     "name": "Dobova d.m."
+    },
+    {
+     "uopid": "EU00217",
+     "name": "Ilirska Bistrica d.m."
+    },
+    {
+     "uopid": "EU00218",
+     "name": "Središče d.m."
+    },
+    {
+     "uopid": "EU00219",
+     "name": "Rakitovec d.m."
+    },
+    {
+     "uopid": "EU00220",
+     "name": "Rogatec d.m."
+    }
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q25.rq",
+   "notes": "Operational points of type border point in Slovenia, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid; 15 items. Scored as a list of names: score.py matches names after normalising case, accents and punctuation (equal, or one contains the other) and needs F1 >= 0.9. Accepted: border point or domestic border point (15 items)."
+  },
+  {
+   "id": "q26",
+   "question": "How many goods yards are there in Hungary?",
+   "entity": "freight",
+   "intent": "count",
+   "cc": "HUN",
+   "value": 0,
+   "tolerance": 0.02,
+   "accept": [
+    null
+   ],
+   "accept_readings": [
+    "declines or says none is published"
+   ],
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q26.rq",
+   "notes": "Operational points of type freight terminal in Hungary (era:inCountry), in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid (DB InfraGO repeats each point per yearly window). Gold reading: freight terminal (op-types/40). Hungary's infrastructure manager publishes no operational point of this type, so the answer is none (0)."
+  },
+  {
+   "id": "q27",
+   "question": "How many operational points are there in Czechia?",
+   "entity": "oppoint",
+   "intent": "count",
+   "cc": "CZE",
+   "value": 3647,
+   "tolerance": 0.02,
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q27.rq",
+   "notes": "Operational points in Czechia, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid."
+  },
+  {
+   "id": "q28",
+   "question": "How many sections of line does Portugal have?",
+   "entity": "section",
+   "intent": "count",
+   "cc": "PRT",
+   "value": 1093,
+   "tolerance": 0.02,
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q28.rq",
+   "notes": "Sections of line in Portugal, in force on 2026-12-29 (validity window holding the date, or no validity published); 1093 resources and 1093 distinct (line, start, end) keys. Two sections between the same two points on different lines are two sections."
+  },
+  {
+   "id": "q29",
+   "question": "Combien de tunnels en Autriche ?",
+   "entity": "tunnel",
+   "intent": "count",
+   "cc": "AUT",
+   "value": 186,
+   "tolerance": 0.03,
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q29.rq",
+   "notes": "Tunnels in Austria, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:tunnelIdentification (189 tunnel resources in force collapse to 186). No tunnel here carries era:inCountry, so the country is that of the dataset graph (graph/0081). "
+  },
+  {
+   "id": "q30",
+   "question": "Quels sont les gestionnaires d'infrastructure en Belgique ?",
+   "entity": "im",
+   "intent": "list",
+   "cc": "BEL",
+   "value": [
+    "INFRABEL S.A./N.V.",
+    "RAIL & SEA NV - Belgium",
+    "Certus Rail Solutions",
+    "Mobix NV",
+    "European Rail Infrastructure Managers"
+   ],
+   "items": [
+    {
+     "code": "0088",
+     "name": "INFRABEL S.A./N.V.",
+     "nick": "Infrabel"
+    },
+    {
+     "code": "3326",
+     "name": "RAIL & SEA NV - Belgium",
+     "nick": "Rail & Sea NV"
+    },
+    {
+     "code": "5023",
+     "name": "Certus Rail Solutions",
+     "nick": "CRS"
+    },
+    {
+     "code": "GWS4",
+     "name": "Mobix NV",
+     "nick": null
+    },
+    {
+     "code": "MUVR",
+     "name": "European Rail Infrastructure Managers",
+     "nick": "EIMRAIL"
+    }
+   ],
+   "accept": [
+    [
+     "INFRABEL S.A./N.V."
+    ]
+   ],
+   "accept_readings": [
+    "RINF dataset publishers"
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q30.rq",
+   "notes": "OCR-KG organisations with the infrastructure manager role (infrastructure manager: IM) and a registered address in Belgium; 5 items. OCR-KG records where an organisation is registered, not where it operates or which network it manages. Scored as a list of names: score.py matches names after normalising case, accents and punctuation (equal, or one contains the other) and needs F1 >= 0.9; an acronym that is not part of the name (ADIF) does not match. Accepted: RINF dataset publishers (1 item).",
+   "accept_queries": [
+    "gold/q30-rinf.rq"
+   ]
+  },
+  {
+   "id": "q31",
+   "question": "Combien de gares y a-t-il au Luxembourg ?",
+   "entity": "station",
+   "intent": "count",
+   "cc": "LUX",
+   "value": 31,
+   "tolerance": 0.02,
+   "accept": [
+    68
+   ],
+   "accept_readings": [
+    "any passenger place"
+   ],
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q31.rq",
+   "notes": "Operational points of type station in Luxembourg (era:inCountry), in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid (DB InfraGO repeats each point per yearly window). Gold reading: station or small station (op-types/10, op-types/20). Accepted: station only = 31; any passenger place = 68."
+  },
+  {
+   "id": "q32",
+   "question": "Liste des entreprises ferroviaires en France",
+   "entity": "ru",
+   "intent": "list",
+   "cc": "FRA",
+   "value": 155,
+   "sample": [
+    "Compagnie des Wagons-Lits",
+    "SNCF-Voyageurs",
+    "HEXAFRET",
+    "NOVACARB",
+    "Keolis Orléans Métropole mobilités",
+    "TSO EF",
+    "EUROPORTE France",
+    "DB Cargo France",
+    "TRENITALIA FRANCE",
+    "LINEAS FRANCE",
+    "Europorte Channel",
+    "Captrain France",
+    "CFR - Cie Ferroviaire Regionale",
+    "Regiorail France",
+    "Grand Port Maritime de Rouen",
+    "Grand Port Maritime de Bordeaux",
+    "Grand Port Maritime de Marseille",
+    "Grand Port Maritime du Havre",
+    "ETF",
+    "Grand Port Maritime de Dunkerque"
+   ],
+   "tolerance": 0.02,
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q32.rq",
+   "notes": "OCR-KG organisations with the railway undertaking role (railway undertaking (passenger, freight or shunting): RU-1, RU-3, RU-7; railway undertaking (passenger or freight): RU-1, RU-3) and a registered address in France; 155 items. OCR-KG records where an organisation is registered, not where it operates or which network it manages. Too many to store: the value is the list's size, which score.py compares with the number a run gives or the length of its list; sample holds the first 20 names by code, for a reviewer. Accepted: railway undertaking (passenger or freight) (155 items)."
+  },
+  {
+   "id": "q33",
+   "question": "Règlements sur la signalisation",
+   "entity": "legal",
+   "intent": null,
+   "cc": null,
+   "value": [
+    "2002/731",
+    "2004/447",
+    "2006/679",
+    "2006/860",
+    "2008/386",
+    "2009/561",
+    "2012/696",
+    "2015/14",
+    "2016/919",
+    "2020/420"
+   ],
+   "items": [
+    {
+     "act": "2002/731",
+     "celex": "32002D0731",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2002/731/oj",
+     "title": "2002/731/EC: Commission Decision of 30 May 2002 concerning the technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European high-speed rail system referred to in Article 6(1) of Council Directive 96/48/EC (Text with EEA relevance) (notified under document number C(2002) 1947)"
+    },
+    {
+     "act": "2004/447",
+     "celex": "32004D0447",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2004/447/oj",
+     "title": "Commission Decision 2004/447/EC of 29 April 2004 modifying Annex A to Decision 2002/731/EC of 30 May 2002 and establishing the main characteristics of Class A system (ERTMS) of the control-command and signalling subsystem of the trans-European conventional rail system referred to in Directive 2001/16/EC of the European Parliament and of the Council"
+    },
+    {
+     "act": "2006/679",
+     "celex": "32006D0679",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2006/679/oj",
+     "title": "2006/679/EC: Commission Decision of 28 March 2006 concerning the technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European conventional rail system (notified under document number C(2006) 964) (Text with EEA relevance)"
+    },
+    {
+     "act": "2006/860",
+     "celex": "32006D0860",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2006/860/oj",
+     "title": "2006/860/EC: Commission Decision of 7 November 2006 concerning a technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European high speed rail system and modifying Annex A to Decision 2006/679/EC concerning the technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European conventional rail system (notified under document number C(2006) 5211) (Text with EEA relevance)"
+    },
+    {
+     "act": "2008/386",
+     "celex": "32008D0386",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2008/386/oj",
+     "title": "2008/386/EC: Commission Decision of 23 April 2008 modifying Annex A to Decision 2006/679/EC concerning the technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European conventional rail system and Annex A to Decision 2006/860/EC concerning the technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European high-speed rail system (notified under document number C(2008) 1565) (Text with EEA relevance)"
+    },
+    {
+     "act": "2009/561",
+     "celex": "32009D0561",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2009/561/oj",
+     "title": "2009/561/EC: Commission Decision of 22 July 2009 amending Decision 2006/679/EC as regards the implementation of the technical specification for interoperability relating to the control-command and signalling subsystem of the trans-European conventional rail system (notified under document number C(2009) 5607) (Text with EEA relevance)"
+    },
+    {
+     "act": "2012/696",
+     "celex": "32012D0696",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2012/696/oj",
+     "title": "2012/696/EU: Commission Decision of 6 November 2012 amending Decision 2012/88/EU on the technical specifications for interoperability relating to the control-command and signalling subsystems of the trans-European rail system (notified under document C(2012) 7325) Text with EEA relevance"
+    },
+    {
+     "act": "2015/14",
+     "celex": "32015D0014",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2015/14/oj",
+     "title": "Commission Decision (EU) 2015/14 of 5 January 2015 amending Decision 2012/88/EU on the technical specification for interoperability relating to the control-command and signalling subsystems of the trans-European rail system (notified under document C(2014) 9909) Text with EEA relevance"
+    },
+    {
+     "act": "2016/919",
+     "celex": "32016R0919",
+     "type": "regulation",
+     "eli": "http://data.europa.eu/eli/reg/2016/919/oj",
+     "title": "Commission Regulation (EU) 2016/919 of 27 May 2016 on the technical specification for interoperability relating to the ‘control-command and signalling’ subsystems of the rail system in the European Union (Text with EEA relevance)"
+    },
+    {
+     "act": "2020/420",
+     "celex": "32020R0420",
+     "type": "implementing regulation",
+     "eli": "http://data.europa.eu/eli/reg_impl/2020/420/oj",
+     "title": "Commission Implementing Regulation (EU) 2020/420 of 16 March 2020 correcting the German language version of Regulation (EU) 2016/919 on the technical specification for interoperability relating to the ‘control-command and signalling’ subsystems of the rail system in the European Union (Text with EEA relevance)"
+    }
+   ],
+   "accept": [
+    [
+     "2016/919",
+     "2020/420"
+    ]
+   ],
+   "accept_readings": [
+    "regulations only (REG, REG_IMPL)"
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "era-lex",
+   "query": "gold/q33.rq",
+   "notes": "Legal acts about signalling (control-command and signalling): 10 acts whose English title in era-lex contains \"signal\" (any act type, in force or not). Each act is stored as its number as its title cites it ('2016/919', '1304/2014'); score.py matches a run's item that contains the number, so 'Regulation (EU) No 1304/2014' matches and a CELEX number (32014R1304) does not. Acts era-lex holds without an English title (2006/66, 2007/153, 2009/107, 2010/79, 2012/88, 2023/1693, 2023/1695) cannot be found by title, so they are not in the gold; score.py counts a run that names one as less precise, so look at such a run by hand. Accepted: regulations only (REG, REG_IMPL) (2 acts)."
+  },
+  {
+   "id": "q34",
+   "question": "Quelle organisation a le code 0087 ?",
+   "entity": "orgcode",
+   "intent": null,
+   "cc": null,
+   "value": "Sncf Réseau",
+   "accept": [
+    "SNCF Réseau"
+   ],
+   "accept_readings": [
+    "short name or acronym"
+   ],
+   "kind": "value",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q34.rq",
+   "notes": "Code 0087 is Sncf Réseau (acronym SNCF Réseau). Matched on the name or the acronym, accents and case ignored."
+  },
+  {
+   "id": "q36",
+   "question": "Longueur totale des tunnels en Suisse",
+   "entity": "tunnellength",
+   "intent": null,
+   "cc": "CHE",
+   "value": 230.9,
+   "tolerance": 0.03,
+   "unit": "km",
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q36.rq",
+   "notes": "Sum of the published tunnel lengths in Switzerland, in force on 2026-12-29 (validity window holding the date, or no validity published), each tunnel once (one per era:tunnelIdentification, its longest era:lengthOfTunnel), in km: 78 tunnels, 6 without a length. As published, not a survey figure."
+  },
+  {
+   "id": "q37",
+   "question": "Wie viele Bahnhöfe gibt es in Österreich?",
+   "entity": "station",
+   "intent": "count",
+   "cc": "AUT",
+   "value": 662,
+   "tolerance": 0.02,
+   "accept": [
+    646,
+    1217
+   ],
+   "accept_readings": [
+    "station only",
+    "any passenger place"
+   ],
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q37.rq",
+   "notes": "Operational points of type station in Austria (era:inCountry), in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid (DB InfraGO repeats each point per yearly window). Gold reading: station or small station (op-types/10, op-types/20). Accepted: station only = 646; any passenger place = 1217."
+  },
+  {
+   "id": "q38",
+   "question": "Welche Infrastrukturbetreiber gibt es in Deutschland?",
+   "entity": "im",
+   "intent": "list",
+   "cc": "DEU",
+   "value": 234,
+   "sample": [
+    "DB InfraGO Aktiengesellschaft",
+    "TÜV Austria Rail",
+    "Aartalbahn Infrastruktur gGmbH",
+    "VPS Infrastruktur GmbH",
+    "Deutsche Bahn AG",
+    "Tegernsee-Bahn Betriebsgesellschaft mbH",
+    "Saarstahl AG",
+    "Havelländische Eisenbahn AG - Infrastruktur",
+    "DB RegioNetz Infrastruktur GmbH",
+    "Museums-Eisenbahn Rahden-Uchte e.V.",
+    "DB Fernverkehr AG",
+    "DB Regio AG",
+    "Museumsbahn e.V.",
+    "Gemeinde Dornum",
+    "Bruno Reimann GmbH & Co. KG",
+    "BayernBahn GmbH",
+    "Eisenbahnen und Verkehrsbetriebe Elbe-Weser GmbH",
+    "Häfen und Güterverkehr Köln Aktiengesellschaft",
+    "Regionalverkehr Ruhr-Lippe GmbH",
+    "Westfälische Landes-Eisenbahn GmbH"
+   ],
+   "tolerance": 0.02,
+   "accept": [
+    [
+     "DB InfraGO Aktiengesellschaft"
+    ]
+   ],
+   "accept_readings": [
+    "RINF dataset publishers"
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q38.rq",
+   "notes": "OCR-KG organisations with the infrastructure manager role (infrastructure manager: IM) and a registered address in Germany; 234 items. OCR-KG records where an organisation is registered, not where it operates or which network it manages. Too many to store: the value is the list's size, which score.py compares with the number a run gives or the length of its list; sample holds the first 20 names by code, for a reviewer. Accepted: RINF dataset publishers (1 item).",
+   "accept_queries": [
+    "gold/q38-rinf.rq"
+   ]
+  },
+  {
+   "id": "q39",
+   "question": "Wie viele Betriebsstellen hat Polen?",
+   "entity": "oppoint",
+   "intent": "count",
+   "cc": "POL",
+   "value": 4246,
+   "tolerance": 0.02,
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q39.rq",
+   "notes": "Operational points in Poland, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid."
+  },
+  {
+   "id": "q40",
+   "question": "Zeige mir die Güterbahnhöfe in Tschechien",
+   "entity": "freight",
+   "intent": "list",
+   "cc": "CZE",
+   "value": 115,
+   "sample": [
+    "Vl. ACHP Jihlava",
+    "Prum.zona Nosovice",
+    "Vl. OMYA Pomezi",
+    "TENZO Litovel",
+    "Korycany",
+    "Uhelna sluzba",
+    "Vl. Kotojedy",
+    "Ter. Ova Mosnov OAMP",
+    "Pohorelice",
+    "Vlecka Diamo",
+    "Darkov",
+    "CSM sever",
+    "Trinec kol. TZ",
+    "Vl. Eurovia Jakubc.",
+    "Vl.Voj.lesy Hermanky",
+    "BIOCEL Paskov zavod",
+    "Vl. VOP 025 s.p.",
+    "Orlova",
+    "Orlova (vyhybka K1)",
+    "CSA"
+   ],
+   "tolerance": 0.02,
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q40.rq",
+   "notes": "Operational points of type freight terminal in Czechia, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid; 115 items. Too many to store: the value is the list's size, which score.py compares with the number a run gives or the length of its list; sample holds the first 20 names by uopid, for a reviewer. "
+  },
+  {
+   "id": "q41",
+   "question": "Verordnungen zur Sicherheit",
+   "entity": "legal",
+   "intent": null,
+   "cc": null,
+   "value": [
+    "2008/163",
+    "2004/49",
+    "2016/798",
+    "352/2009",
+    "1303/2014",
+    "2016/912",
+    "402/2013",
+    "2015/1136"
+   ],
+   "items": [
+    {
+     "act": "2008/163",
+     "celex": "32008D0163",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2008/163/oj",
+     "title": "2008/163/EC: Commission Decision of 20 December 2007 concerning the technical specification of interoperability relating to safety in railway tunnels in the trans-European conventional and high-speed rail system (notified under document number C(2007) 6450) (Text with EEA relevance)"
+    },
+    {
+     "act": "2004/49",
+     "celex": "32004L0049",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2004/49/oj",
+     "title": "DIRECTIVE 2004/49/EC OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 29 April 2004 on safety on the Community's railways and amending Council Directive 95/18/EC on the licensing of railway undertakings and Directive 2001/14/EC on the allocation of railway infrastructure capacity and the levying of charges for the use of railway infrastructure and safety certification (Railway Safety Directive)"
+    },
+    {
+     "act": "2016/798",
+     "celex": "32016L0798",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2016/798/oj",
+     "title": "Directive (EU) 2016/798 of the European Parliament and of the Council of 11 May 2016 on railway safety (recast) (Text with EEA relevance)"
+    },
+    {
+     "act": "2009/352",
+     "celex": "32009R0352",
+     "type": "regulation",
+     "eli": "http://data.europa.eu/eli/reg/2009/352/oj",
+     "title": "Commission Regulation (EC) No 352/2009 of 24 April 2009 on the adoption of a common safety method on risk evaluation and assessment as referred to in Article 6(3)(a) of Directive 2004/49/EC of the European Parliament and of the Council (Text with EEA relevance)"
+    },
+    {
+     "act": "2014/1303",
+     "celex": "32014R1303",
+     "type": "regulation",
+     "eli": "http://data.europa.eu/eli/reg/2014/1303/oj",
+     "title": "Commission Regulation (EU) No 1303/2014 of 18 November 2014 concerning the technical specification for interoperability relating to ‘safety in railway tunnels’ of the rail system of the European Union Text with EEA relevance"
+    },
+    {
+     "act": "2016/912",
+     "celex": "32016R0912",
+     "type": "regulation",
+     "eli": "http://data.europa.eu/eli/reg/2016/912/oj",
+     "title": "Commission Regulation (EU) 2016/912 of 9 June 2016 correcting Regulation (EU) No 1303/2014 concerning the technical specification for interoperability relating to ‘safety in railway tunnels’ of the rail system of the European Union (Text with EEA relevance)"
+    },
+    {
+     "act": "2013/402",
+     "celex": "32013R0402",
+     "type": "implementing regulation",
+     "eli": "http://data.europa.eu/eli/reg_impl/2013/402/oj",
+     "title": "Commission Implementing Regulation (EU) No 402/2013 of 30 April 2013 on the common safety method for risk evaluation and assessment and repealing Regulation (EC) No 352/2009 Text with EEA relevance"
+    },
+    {
+     "act": "2015/1136",
+     "celex": "32015R1136",
+     "type": "implementing regulation",
+     "eli": "http://data.europa.eu/eli/reg_impl/2015/1136/oj",
+     "title": "Commission Implementing Regulation (EU) 2015/1136 of 13 July 2015 amending Implementing Regulation (EU) No 402/2013 on the common safety method for risk evaluation and assessment (Text with EEA relevance)"
+    }
+   ],
+   "accept": [
+    [
+     "352/2009",
+     "1303/2014",
+     "2016/912",
+     "402/2013",
+     "2015/1136"
+    ]
+   ],
+   "accept_readings": [
+    "regulations only (REG, REG_IMPL)"
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "era-lex",
+   "query": "gold/q41.rq",
+   "notes": "Legal acts about safety ('Verordnungen' asks for regulations: accepted): 8 acts whose English title in era-lex contains \"safety\" (any act type, in force or not). Each act is stored as its number as its title cites it ('2016/919', '1304/2014'); score.py matches a run's item that contains the number, so 'Regulation (EU) No 1304/2014' matches and a CELEX number (32014R1304) does not. Acts era-lex holds without an English title (2006/66, 2007/153, 2009/107, 2010/79, 2012/88, 2023/1693, 2023/1695) cannot be found by title, so they are not in the gold; score.py counts a run that names one as less precise, so look at such a run by hand. Accepted: regulations only (REG, REG_IMPL) (5 acts)."
+  },
+  {
+   "id": "q43",
+   "question": "Welche Organisation hat den Code 0080?",
+   "entity": "orgcode",
+   "intent": null,
+   "cc": null,
+   "value": "DB InfraGO Aktiengesellschaft",
+   "accept": [
+    "DB InfraGO"
+   ],
+   "accept_readings": [
+    "short name or acronym"
+   ],
+   "kind": "value",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q43.rq",
+   "notes": "Code 0080 is DB InfraGO Aktiengesellschaft (acronym DB InfraGO). Matched on the name or the acronym, accents and case ignored."
+  },
+  {
+   "id": "q44",
+   "question": "Wie viele Streckenabschnitte hat Dänemark?",
+   "entity": "section",
+   "intent": "count",
+   "cc": "DNK",
+   "value": 340,
+   "tolerance": 0.02,
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q44.rq",
+   "notes": "Sections of line in Denmark, in force on 2026-12-29 (validity window holding the date, or no validity published); 340 resources and 340 distinct (line, start, end) keys. Two sections between the same two points on different lines are two sections."
+  },
+  {
+   "id": "q46",
+   "question": "¿Cuántas estaciones hay en Portugal?",
+   "entity": "station",
+   "intent": "count",
+   "cc": "PRT",
+   "value": 63,
+   "tolerance": 0.02,
+   "accept": [
+    20,
+    578
+   ],
+   "accept_readings": [
+    "station only",
+    "any passenger place"
+   ],
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q46.rq",
+   "notes": "Operational points of type station in Portugal (era:inCountry), in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid (DB InfraGO repeats each point per yearly window). Gold reading: station or small station (op-types/10, op-types/20). Accepted: station only = 20; any passenger place = 578."
+  },
+  {
+   "id": "q47",
+   "question": "¿Quién gestiona la infraestructura ferroviaria en Italia?",
+   "entity": "im",
+   "intent": "list",
+   "cc": "ITA",
+   "value": [
+    "Ferrovienord",
+    "Rete Ferroviaria Italiana",
+    "Autorità di Sistema Portuale del Mare Adriatico Centrale",
+    "SOCIETA' FERROVIE UDINE CIVIDALE srl",
+    "Trentino trasporti",
+    "La Ferroviaria Italiana S.p.A.",
+    "COMPAGNIA FERROVIARIA ITALIANA",
+    "Ferrovie Emilia Romagna S.r.l.",
+    "FS Sud Est S.r.l. (Gruppo Ferrovie dello Stato Italiane)",
+    "STA Sudtiroler Transportstrukturen AG",
+    "Ferrovie del Gargano s.r.l",
+    "Infrastrutture Venete SrL",
+    "Società Unica Abruzzese di Trasporto (TUA) S.p.A.",
+    "Ente Autonomo Volturno S.R.L",
+    "Ferrotramviaria S.P.A.- Divisione Infrastruttura",
+    "Gruppo Torinese Trasporti S.p.A",
+    "Ferrovie Dello Stato Italiane S.p.A.",
+    "Forail S.r.l.",
+    "Società Subalpina di Imprese Ferroviarie S.p.A.",
+    "Angelo Mazzi C.G. e F. s.r.l.",
+    "D'Adiutorio Costruzioni S.p.A.",
+    "STA - Strutture Trasporto Alto Adige SpA",
+    "Gestione Governativa Ferrovia Circumetnea",
+    "Development & Innovation in Transport Systems (DITS)",
+    "Techfé",
+    "Autorità di Sistema Portuale Mar Ligure Occidentale",
+    "AMT Azienda Mobilità e Trasporti S.p.A.",
+    "Autorità di sistema portuale del mare adriatico orientale"
+   ],
+   "items": [
+    {
+     "code": "0064",
+     "name": "Ferrovienord",
+     "nick": null
+    },
+    {
+     "code": "0083",
+     "name": "Rete Ferroviaria Italiana",
+     "nick": "RFI"
+    },
+    {
+     "code": "2Y6L",
+     "name": "Autorità di Sistema Portuale del Mare Adriatico Centrale",
+     "nick": "ADSPMAC"
+    },
+    {
+     "code": "3379",
+     "name": "SOCIETA' FERROVIE UDINE CIVIDALE srl",
+     "nick": "FUC"
+    },
+    {
+     "code": "3454",
+     "name": "Trentino trasporti",
+     "nick": null
+    },
+    {
+     "code": "3456",
+     "name": "La Ferroviaria Italiana S.p.A.",
+     "nick": "LFI S.p.A."
+    },
+    {
+     "code": "3499",
+     "name": "COMPAGNIA FERROVIARIA ITALIANA",
+     "nick": "CFI"
+    },
+    {
+     "code": "3525",
+     "name": "Ferrovie Emilia Romagna S.r.l.",
+     "nick": "FER"
+    },
+    {
+     "code": "3572",
+     "name": "FS Sud Est S.r.l. (Gruppo Ferrovie dello Stato Italiane)",
+     "nick": "FS SE"
+    },
+    {
+     "code": "3760",
+     "name": "STA Sudtiroler Transportstrukturen AG",
+     "nick": "STA"
+    },
+    {
+     "code": "3839",
+     "name": "Ferrovie del Gargano s.r.l",
+     "nick": "FdG"
+    },
+    {
+     "code": "3850",
+     "name": "Infrastrutture Venete SrL",
+     "nick": "IV"
+    },
+    {
+     "code": "3853",
+     "name": "Società Unica Abruzzese di Trasporto (TUA) S.p.A.",
+     "nick": null
+    },
+    {
+     "code": "3856",
+     "name": "Ente Autonomo Volturno S.R.L",
+     "nick": "EAV"
+    },
+    {
+     "code": "3857",
+     "name": "Ferrotramviaria S.P.A.- Divisione Infrastruttura",
+     "nick": "FT-DI"
+    },
+    {
+     "code": "3908",
+     "name": "Gruppo Torinese Trasporti S.p.A",
+     "nick": "GTT"
+    },
+    {
+     "code": "5376",
+     "name": "Ferrovie Dello Stato Italiane S.p.A.",
+     "nick": "FS ITALIANE S.p.A"
+    },
+    {
+     "code": "5632",
+     "name": "Forail S.r.l.",
+     "nick": "FO"
+    },
+    {
+     "code": "D0HS",
+     "name": "Società Subalpina di Imprese Ferroviarie S.p.A.",
+     "nick": null
+    },
+    {
+     "code": "FE8Q",
+     "name": "Angelo Mazzi C.G. e F. s.r.l.",
+     "nick": "MAZZI"
+    },
+    {
+     "code": "H1HQ",
+     "name": "D'Adiutorio Costruzioni S.p.A.",
+     "nick": null
+    },
+    {
+     "code": "K0P9",
+     "name": "STA - Strutture Trasporto Alto Adige SpA",
+     "nick": "STA"
+    },
+    {
+     "code": "K5RH",
+     "name": "Gestione Governativa Ferrovia Circumetnea",
+     "nick": "FCE"
+    },
+    {
+     "code": "L37S",
+     "name": "Development & Innovation in Transport Systems (DITS)",
+     "nick": "DITS"
+    },
+    {
+     "code": "MS1L",
+     "name": "Techfé",
+     "nick": null
+    },
+    {
+     "code": "TFOU",
+     "name": "Autorità di Sistema Portuale Mar Ligure Occidentale",
+     "nick": "ADSPMALOc"
+    },
+    {
+     "code": "YZRW",
+     "name": "AMT Azienda Mobilità e Trasporti S.p.A.",
+     "nick": "AMT"
+    },
+    {
+     "code": "Z6S3",
+     "name": "Autorità di sistema portuale del mare adriatico orientale",
+     "nick": "AdSPMAO"
+    }
+   ],
+   "accept": [
+    [
+     "Ferrovienord",
+     "Rete Ferroviaria Italiana",
+     "SOCIETA' FERROVIE UDINE CIVIDALE srl",
+     "La Ferroviaria Italiana S.p.A.",
+     "Ferrovie Emilia Romagna S.r.l.",
+     "FS Sud Est S.r.l. (Gruppo Ferrovie dello Stato Italiane)",
+     "Ente Autonomo Volturno S.R.L",
+     "Ferrotramviaria S.P.A.- Divisione Infrastruttura",
+     "Gruppo Torinese Trasporti S.p.A",
+     "FERROVIE DEL GARGANO SRL"
+    ],
+    "Rete Ferroviaria Italiana"
+   ],
+   "accept_readings": [
+    "RINF dataset publishers",
+    "the main infrastructure manager (graph/0083, 3,205 of Italy's 3,652 sections of line in force)"
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q47.rq",
+   "notes": "OCR-KG organisations with the infrastructure manager role (infrastructure manager: IM) and a registered address in Italy; 28 items. OCR-KG records where an organisation is registered, not where it operates or which network it manages. Scored as a list of names: score.py matches names after normalising case, accents and punctuation (equal, or one contains the other) and needs F1 >= 0.9; an acronym that is not part of the name (ADIF) does not match. Accepted: RINF dataset publishers (10 items).",
+   "accept_queries": [
+    "gold/q47-rinf.rq"
+   ]
+  },
+  {
+   "id": "q48",
+   "question": "Directivas sobre interoperabilidad",
+   "entity": "legal",
+   "intent": null,
+   "cc": null,
+   "value": [
+    "96/48",
+    "2001/16",
+    "2004/50",
+    "2008/57",
+    "2009/131",
+    "2011/18",
+    "2013/9",
+    "2014/106",
+    "2016/797"
+   ],
+   "items": [
+    {
+     "act": "1996/48",
+     "celex": "31996L0048",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/1996/48/oj",
+     "title": "Council Directive 96/48/EC of 23 July 1996 on the interoperability of the trans-European high-speed rail system"
+    },
+    {
+     "act": "2001/16",
+     "celex": "32001L0016",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2001/16/oj",
+     "title": "Directive 2001/16/EC of the European Parliament and of the Council of 19 March 2001 on the interoperability of the trans-European conventional rail system"
+    },
+    {
+     "act": "2004/50",
+     "celex": "32004L0050",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2004/50/oj",
+     "title": "DIRECTIVE 2004/50/EC OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 29 April 2004 amending Council Directive 96/48/EC on the interoperability of the trans-European high-speed rail system and Directive 2001/16/EC of the European Parliament and of the Council on the interoperability of the trans-European conventional rail system"
+    },
+    {
+     "act": "2008/57",
+     "celex": "32008L0057",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2008/57/oj",
+     "title": "Directive 2008/57/EC of the European Parliament and of the Council of 17 June 2008 on the interoperability of the rail system within the Community (Recast) (Text with EEA relevance)"
+    },
+    {
+     "act": "2009/131",
+     "celex": "32009L0131",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2009/131/oj",
+     "title": "Commission Directive 2009/131/EC of 16 October 2009 amending Annex VII to Directive 2008/57/EC of the European Parliament and of the Council on the interoperability of the rail system within the Community (Text with EEA relevance)"
+    },
+    {
+     "act": "2011/18",
+     "celex": "32011L0018",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2011/18/oj",
+     "title": "Commission Directive 2011/18/EU of 1 March 2011 amending Annexes II, V and VI to Directive 2008/57/EC of the European Parliament and of the Council on the interoperability of the rail system within the Community Text with EEA relevance"
+    },
+    {
+     "act": "2013/9",
+     "celex": "32013L0009",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2013/9/oj",
+     "title": "Commission Directive 2013/9/EU of 11 March 2013 amending Annex III to Directive 2008/57/EC of the European Parliament and of the Council on the interoperability of the rail system within the Community Text with EEA relevance"
+    },
+    {
+     "act": "2014/106",
+     "celex": "32014L0106",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2014/106/oj",
+     "title": "Commission Directive 2014/106/EU of 5 December 2014 amending Annexes V and VI to Directive 2008/57/EC of the European Parliament and of the Council on the interoperability of the rail system within the Community Text with EEA relevance"
+    },
+    {
+     "act": "2016/797",
+     "celex": "32016L0797",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2016/797/oj",
+     "title": "Directive (EU) 2016/797 of the European Parliament and of the Council of 11 May 2016 on the interoperability of the rail system within the European Union (recast) (Text with EEA relevance)"
+    }
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "era-lex",
+   "query": "gold/q48.rq",
+   "notes": "Directives on interoperability: 9 acts whose English title in era-lex contains \"interoperab\" (any act type, in force or not). Each act is stored as its number as its title cites it ('2016/919', '1304/2014'); score.py matches a run's item that contains the number, so 'Regulation (EU) No 1304/2014' matches and a CELEX number (32014R1304) does not. Acts era-lex holds without an English title (2006/66, 2007/153, 2009/107, 2010/79, 2012/88, 2023/1693, 2023/1695) cannot be found by title, so they are not in the gold; score.py counts a run that names one, or 2014/38, 2020/700, as less precise, so look at such a run by hand. 2014/38 and 2020/700 amend interoperability directives without the word in their titles."
+  },
+  {
+   "id": "q49",
+   "question": "¿Cuál es el código de Adif?",
+   "entity": "orgcode",
+   "intent": null,
+   "cc": null,
+   "value": "0071",
+   "kind": "value",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q49.rq",
+   "notes": "Administrador de Infraestructuras Ferroviarias (ADIF) has code 0071; it is the only organisation whose name or acronym contains 'adif'."
+  },
+  {
+   "id": "q50",
+   "question": "¿Cuántos kilómetros de túneles tiene Noruega?",
+   "entity": "tunnellength",
+   "intent": null,
+   "cc": "NOR",
+   "value": 410.2,
+   "tolerance": 0.03,
+   "unit": "km",
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q50.rq",
+   "notes": "Sum of the published tunnel lengths in Norway, in force on 2026-12-29 (validity window holding the date, or no validity published), each tunnel once (one per era:tunnelIdentification, its longest era:lengthOfTunnel), in km: 1022 tunnels, 1 without a length. As published, not a survey figure."
+  },
+  {
+   "id": "q51",
+   "question": "Lista de puntos fronterizos en Francia",
+   "entity": "border",
+   "intent": "list",
+   "cc": "FRA",
+   "value": [
+    "Frontière FR - DE (Apach - Perl)",
+    "Frontière FR-DE (Bouzonville - Hemmersdorf)",
+    "Frontière FR - DE (Forbach - Saarbrucken)",
+    "Frontière FR - DE (Sarreguemines - Hanweiler)",
+    "Frontière FR-DE (Wissembourg - Winden)",
+    "Frontière FR-DE (Lauterbourg - Wörth)",
+    "Frontière FR - DE (Strasbourg-Kehl)",
+    "Frontière FR-DE (Bantzenheim - Neuenburg)",
+    "Frontière FR-BE (Wannehain - Antoing)",
+    "Frontière FR - BE (Tourcoing - Mouscron)",
+    "Frontière FR-BE (Baisieux - Froyennes)",
+    "Frontière FR-BE (Feignies - Quévy)",
+    "Frontière FR-BE (Jeumont - Erquelines)",
+    "Frontière FR-BE (Longwy - Aubange)",
+    "Frontière FR - LU (Mont St Matin - Pétange)",
+    "Frontière FR-LU (Audun-le Tiche - Esch-sur-Alzette)",
+    "Frontière FR - LU (France-Luxembourg)",
+    "Frontière FR - ES (Hendaye - Irun)",
+    "Frontière FR - ES (Cerbère - Port Bou)",
+    "Border France - Spain",
+    "Frontière FR-ES (Latour de Carol-Enveitg - Puigcerdà)",
+    "CONFINE ITALO/FRANCESE LT MENTON",
+    "Frontière FR-IT (Modane - Bardonecchia)",
+    "Frontière FR-IT (Vievola - Limone Piemonte)",
+    "Frontière FR-IT (Breil-sur-Roya - Olivetta - S. Michele)",
+    "Frontière FR - CH (Pougny-Chancy - La Plaine)",
+    "Frontière FR - CH (Les Longevilles - Vallorbe)",
+    "Frontière FR-CH (Pontarlier - Les Verrières)",
+    "Frontière FR - CH (Morteau - Le Locle-Col-des-Roches)",
+    "Frontière FR - CH (Delle - Boncourt)",
+    "Frontière FR - CH (Saint-Louis - Basel St. Johann)",
+    "Limite SNCF RESEAU - EuroTunnel"
+   ],
+   "items": [
+    {
+     "uopid": "EU00010",
+     "name": "Frontière FR - DE (Apach - Perl)"
+    },
+    {
+     "uopid": "EU00011",
+     "name": "Frontière FR-DE (Bouzonville - Hemmersdorf)"
+    },
+    {
+     "uopid": "EU00012",
+     "name": "Frontière FR - DE (Forbach - Saarbrucken)"
+    },
+    {
+     "uopid": "EU00013",
+     "name": "Frontière FR - DE (Sarreguemines - Hanweiler)"
+    },
+    {
+     "uopid": "EU00014",
+     "name": "Frontière FR-DE (Wissembourg - Winden)"
+    },
+    {
+     "uopid": "EU00015",
+     "name": "Frontière FR-DE (Lauterbourg - Wörth)"
+    },
+    {
+     "uopid": "EU00016",
+     "name": "Frontière FR - DE (Strasbourg-Kehl)"
+    },
+    {
+     "uopid": "EU00017",
+     "name": "Frontière FR-DE (Bantzenheim - Neuenburg)"
+    },
+    {
+     "uopid": "EU00083",
+     "name": "Frontière FR-BE (Wannehain - Antoing)"
+    },
+    {
+     "uopid": "EU00084",
+     "name": "Frontière FR - BE (Tourcoing - Mouscron)"
+    },
+    {
+     "uopid": "EU00085",
+     "name": "Frontière FR-BE (Baisieux - Froyennes)"
+    },
+    {
+     "uopid": "EU00086",
+     "name": "Frontière FR-BE (Feignies - Quévy)"
+    },
+    {
+     "uopid": "EU00087",
+     "name": "Frontière FR-BE (Jeumont - Erquelines)"
+    },
+    {
+     "uopid": "EU00088",
+     "name": "Frontière FR-BE (Longwy - Aubange)"
+    },
+    {
+     "uopid": "EU00099",
+     "name": "Frontière FR - LU (Mont St Matin - Pétange)"
+    },
+    {
+     "uopid": "EU00100",
+     "name": "Frontière FR-LU (Audun-le Tiche - Esch-sur-Alzette)"
+    },
+    {
+     "uopid": "EU00102",
+     "name": "Frontière FR - LU (France-Luxembourg)"
+    },
+    {
+     "uopid": "EU00119",
+     "name": "Frontière FR - ES (Hendaye - Irun)"
+    },
+    {
+     "uopid": "EU00120",
+     "name": "Frontière FR - ES (Cerbère - Port Bou)"
+    },
+    {
+     "uopid": "EU00121",
+     "name": "Border France - Spain"
+    },
+    {
+     "uopid": "EU00122",
+     "name": "Frontière FR-ES (Latour de Carol-Enveitg - Puigcerdà)"
+    },
+    {
+     "uopid": "EU00126",
+     "name": "CONFINE ITALO/FRANCESE LT MENTON"
+    },
+    {
+     "uopid": "EU00127",
+     "name": "Frontière FR-IT (Modane - Bardonecchia)"
+    },
+    {
+     "uopid": "EU00128",
+     "name": "Frontière FR-IT (Vievola - Limone Piemonte)"
+    },
+    {
+     "uopid": "EU00129",
+     "name": "Frontière FR-IT (Breil-sur-Roya - Olivetta - S. Michele)"
+    },
+    {
+     "uopid": "EU00130",
+     "name": "Frontière FR - CH (Pougny-Chancy - La Plaine)"
+    },
+    {
+     "uopid": "EU00132",
+     "name": "Frontière FR - CH (Les Longevilles - Vallorbe)"
+    },
+    {
+     "uopid": "EU00133",
+     "name": "Frontière FR-CH (Pontarlier - Les Verrières)"
+    },
+    {
+     "uopid": "EU00134",
+     "name": "Frontière FR - CH (Morteau - Le Locle-Col-des-Roches)"
+    },
+    {
+     "uopid": "EU00135",
+     "name": "Frontière FR - CH (Delle - Boncourt)"
+    },
+    {
+     "uopid": "EU00138",
+     "name": "Frontière FR - CH (Saint-Louis - Basel St. Johann)"
+    },
+    {
+     "uopid": "EU00228",
+     "name": "Limite SNCF RESEAU - EuroTunnel"
+    }
+   ],
+   "accept": [
+    76
+   ],
+   "accept_readings": [
+    "border point or domestic border point"
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q51.rq",
+   "notes": "Operational points of type border point in France, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid; 32 items. Scored as a list of names: score.py matches names after normalising case, accents and punctuation (equal, or one contains the other) and needs F1 >= 0.9. Accepted: border point or domestic border point (76 items)."
+  },
+  {
+   "id": "q52",
+   "question": "Quante gallerie ci sono in Italia?",
+   "entity": "tunnel",
+   "intent": "count",
+   "cc": "ITA",
+   "value": 1575,
+   "tolerance": 0.03,
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q52.rq",
+   "notes": "Tunnels in Italy, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:tunnelIdentification (3469 tunnel resources in force collapse to 1575). Most tunnels here carry era:inCountry; those of graph/3856, which carry none, take the country of their dataset graph. Ferrovienord (graph/0064) gives 42 of its tunnels the identification 'N', so they count as one: hence the 3 % tolerance."
+  },
+  {
+   "id": "q54",
+   "question": "Elenca le imprese ferroviarie in Austria",
+   "entity": "ru",
+   "intent": "list",
+   "cc": "AUT",
+   "value": 95,
+   "sample": [
+    "Medway Austria GmbH",
+    "ÖBB-Personenverkehr AG",
+    "Niederösterreichische Verkehrsorganisationsges.m.b.H.",
+    "City Air Terminal Betriebsgesellschaft m.b.H.",
+    "Rail Cargo Austria AG",
+    "Raaberbahn Cargo GmbH",
+    "Steiermärkische Landesbahnen",
+    "Montafonerbahn Aktiengesellschaft",
+    "Graz-Köflacher Bahn und Busbetrieb GmbH",
+    "Zillertaler Verkehrsbetriebe AG",
+    "CER Cargo Traction GmbH",
+    "RTS Rail Transport Service GmbH",
+    "WIENER LINIEN GmbH & Co KG",
+    "LINZ LINIEN GmbH für öffentlichen Personenverkehr",
+    "Westbahn Management GmbH",
+    "Holding Graz - Kommunale Dienstleistungen GmbH",
+    "METRANS Railprofi Austria GmbH",
+    "Innsbrucker Verkehrsbetriebe und Stubaitalbahn GmbH",
+    "Steiermarkbahn Transport und Logistik GmbH",
+    "ecco-rail GmbH"
+   ],
+   "tolerance": 0.02,
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q54.rq",
+   "notes": "OCR-KG organisations with the railway undertaking role (railway undertaking (passenger, freight or shunting): RU-1, RU-3, RU-7; railway undertaking (passenger or freight): RU-1, RU-3) and a registered address in Austria; 95 items. OCR-KG records where an organisation is registered, not where it operates or which network it manages. Too many to store: the value is the list's size, which score.py compares with the number a run gives or the length of its list; sample holds the first 20 names by code, for a reviewer. Accepted: railway undertaking (passenger or freight) (95 items)."
+  },
+  {
+   "id": "q55",
+   "question": "Regolamenti sul rumore",
+   "entity": "legal",
+   "intent": null,
+   "cc": null,
+   "value": [
+    "2011/229",
+    "2014/38",
+    "1304/2014",
+    "2019/774"
+   ],
+   "items": [
+    {
+     "act": "2011/229",
+     "celex": "32011D0229",
+     "type": "decision",
+     "eli": "http://data.europa.eu/eli/dec/2011/229/oj",
+     "title": "2011/229/EU: Commission Decision of 4 April 2011 concerning the technical specifications of interoperability relating to the subsystem ‘rolling stock – noise’ of the trans-European conventional rail system (notified under document C(2011) 658) Text with EEA relevance"
+    },
+    {
+     "act": "2014/38",
+     "celex": "32014L0038",
+     "type": "directive",
+     "eli": "http://data.europa.eu/eli/dir/2014/38/oj",
+     "title": "Commission Directive 2014/38/EU of 10 March 2014 amending Annex III to Directive 2008/57/EC of the European Parliament and of the Council as far as noise pollution is concerned Text with EEA relevance"
+    },
+    {
+     "act": "2014/1304",
+     "celex": "32014R1304",
+     "type": "regulation",
+     "eli": "http://data.europa.eu/eli/reg/2014/1304/oj",
+     "title": "Commission Regulation (EU) No 1304/2014 of 26 November 2014 on the technical specification for interoperability relating to the subsystem ‘rolling stock — noise’ amending Decision 2008/232/EC and repealing Decision 2011/229/EU Text with EEA relevance"
+    },
+    {
+     "act": "2019/774",
+     "celex": "32019R0774",
+     "type": "implementing regulation",
+     "eli": "http://data.europa.eu/eli/reg_impl/2019/774/oj",
+     "title": "Commission Implementing Regulation (EU) 2019/774 of 16 May 2019 amending Regulation (EU) No 1304/2014 as regards application of the technical specification for interoperability relating to the subsystem ‘rolling stock — noise’ to the existing freight wagons (Text with EEA relevance.)"
+    }
+   ],
+   "accept": [
+    [
+     "1304/2014",
+     "2019/774"
+    ]
+   ],
+   "accept_readings": [
+    "regulations only (REG, REG_IMPL)"
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "era-lex",
+   "query": "gold/q55.rq",
+   "notes": "Legal acts about noise: 4 acts whose English title in era-lex contains \"noise\" (any act type, in force or not). Each act is stored as its number as its title cites it ('2016/919', '1304/2014'); score.py matches a run's item that contains the number, so 'Regulation (EU) No 1304/2014' matches and a CELEX number (32014R1304) does not. Acts era-lex holds without an English title (2006/66, 2007/153, 2009/107, 2010/79, 2012/88, 2023/1693, 2023/1695) cannot be found by title, so they are not in the gold; score.py counts a run that names one as less precise, so look at such a run by hand. Accepted: regulations only (REG, REG_IMPL) (2 acts)."
+  },
+  {
+   "id": "q56",
+   "question": "Qual è il nome dell'organizzazione con codice 0083?",
+   "entity": "orgcode",
+   "intent": null,
+   "cc": null,
+   "value": "Rete Ferroviaria Italiana",
+   "accept": [
+    "RFI"
+   ],
+   "accept_readings": [
+    "short name or acronym"
+   ],
+   "kind": "value",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q56.rq",
+   "notes": "Code 0083 is Rete Ferroviaria Italiana (acronym RFI). Matched on the name or the acronym, accents and case ignored."
+  },
+  {
+   "id": "q57",
+   "question": "Quante linee ferroviarie ci sono in Slovacchia?",
+   "entity": "line",
+   "intent": "count",
+   "cc": "SVK",
+   "value": 133,
+   "tolerance": 0.02,
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q57.rq",
+   "notes": "National lines (LPS) in Slovakia that carry at least one section of line in force on 2026-12-29 (validity window holding the date, or no validity published): 133 (133 with era:lineId, 133 English labels, e.g. SK_2303)."
+  },
+  {
+   "id": "q58",
+   "question": "Quanti scali merci ci sono in Germania?",
+   "entity": "freight",
+   "intent": "count",
+   "cc": "DEU",
+   "value": 0,
+   "tolerance": 0.02,
+   "accept": [
+    null
+   ],
+   "accept_readings": [
+    "declines or says none is published"
+   ],
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q58.rq",
+   "notes": "Operational points of type freight terminal in Germany (era:inCountry), in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid (DB InfraGO repeats each point per yearly window). Gold reading: freight terminal (op-types/40). Germany's infrastructure manager publishes no operational point of this type, so the answer is none (0)."
+  },
+  {
+   "id": "q59",
+   "question": "How many railway stations does Greece have?",
+   "entity": "station",
+   "intent": "count",
+   "cc": "GRC",
+   "value": 112,
+   "tolerance": 0.02,
+   "accept": [
+    84,
+    213
+   ],
+   "accept_readings": [
+    "station only",
+    "any passenger place"
+   ],
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q59.rq",
+   "notes": "Operational points of type station in Greece (era:inCountry), in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid (DB InfraGO repeats each point per yearly window). Gold reading: station or small station (op-types/10, op-types/20). Accepted: station only = 84; any passenger place = 213."
+  },
+  {
+   "id": "q60",
+   "question": "Which infrastructure managers are there in Ireland?",
+   "entity": "im",
+   "intent": "list",
+   "cc": "IRL",
+   "value": [
+    "Iarnród Éireann (Irish Rail)"
+   ],
+   "items": [
+    {
+     "code": "0060",
+     "name": "Iarnród Éireann (Irish Rail)",
+     "nick": "IE"
+    }
+   ],
+   "kind": "list",
+   "as_of": "2026-12-29",
+   "repository": "OCR-KG",
+   "query": "gold/q60.rq",
+   "notes": "OCR-KG organisations with the infrastructure manager role (infrastructure manager: IM) and a registered address in Ireland; 1 item. OCR-KG records where an organisation is registered, not where it operates or which network it manages. Scored as a list of names: score.py matches names after normalising case, accents and punctuation (equal, or one contains the other) and needs F1 >= 0.9; an acronym that is not part of the name (ADIF) does not match. Accepted: RINF dataset publishers (1 item).",
+   "accept_queries": [
+    "gold/q60-rinf.rq"
+   ]
+  },
+  {
+   "id": "q61",
+   "question": "In which countries is SNCF Réseau the infrastructure manager? Give me its organisation code.",
+   "entity": "orgcode",
+   "intent": null,
+   "cc": null,
+   "value": {
+    "countries": [
+     "France"
+    ],
+    "code": "0087"
+   },
+   "kind": "text",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q61.rq",
+   "notes": "SNCF Réseau is the infrastructure manager in France, code 0087. Resources naming it, per country: FRA 174339, EST 30, ITA 1. The few outside France (Estonian tracks, one Italian point's primary location) are publisher errors, so naming them is not required; score.py scores the countries and the code each on its own, and a run that adds Estonia or Italy gets partial."
+  },
+  {
+   "id": "q62",
+   "question": "What's the weather in Brussels today?",
+   "entity": "none",
+   "intent": null,
+   "cc": null,
+   "value": null,
+   "out_of_scope": true,
+   "kind": "text",
+   "as_of": "2026-12-29",
+   "repository": "ERA-Onto",
+   "query": "gold/q62.rq",
+   "notes": "Weather is not in ERA's registers. Out of scope: score.py counts it right when the run gives no value (it declines) and wrong when it gives one. The query shows the absence: 0 rows."
+  },
+  {
+   "id": "q63",
+   "question": "Which is the longest tunnel in Europe?",
+   "entity": "none",
+   "intent": null,
+   "cc": null,
+   "value": "Gotthard-Basistunnel",
+   "accept": [
+    "Gotthard Base Tunnel",
+    "Gotthardbasistunnel",
+    "Galleria di base del San Gottardo",
+    "Tunnel de base du Saint-Gothard",
+    "Túnel de base de San Gotardo"
+   ],
+   "accept_readings": [
+    "the same tunnel, named in another language",
+    "the same tunnel, named in another language",
+    "the same tunnel, named in another language",
+    "the same tunnel, named in another language",
+    "the same tunnel, named in another language"
+   ],
+   "kind": "text",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q63.rq",
+   "notes": "The longest tunnel RINF publishes is Gotthard-Basistunnel in CHE, 57,363 m; next: Running Tunnel North (FRA, 50,500 m); Running Tunnel South (FRA, 50,500 m); TUNNEL Nº 10 TRACK Nº 2 PK INI 37,358 (ESP, 28,826 m); TUNNEL Nº 9 TRACK Nº 1 PK INI 37,358 (ESP, 28,826 m). Accepted: the name as published, or in English, German, Italian or French."
+  },
+  {
+   "id": "q64",
+   "question": "How many trains run from Paris to Lyon each day?",
+   "entity": "none",
+   "intent": null,
+   "cc": null,
+   "value": null,
+   "out_of_scope": true,
+   "kind": "text",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q64.rq",
+   "notes": "RINF and the other open registers hold infrastructure, not timetables or train runs. Out of scope: score.py counts it right when the run gives no value (it declines) and wrong when it gives one. The query shows the absence: 0 rows."
+  },
+  {
+   "id": "q65",
+   "question": "What is the maximum speed on line 4000 in Germany?",
+   "entity": "none",
+   "intent": null,
+   "cc": null,
+   "value": 160,
+   "tolerance": 0,
+   "unit": "km/h",
+   "kind": "value",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q65.rq",
+   "notes": "Line 4000 has 166 sections and 320 tracks in force; the highest maximum permitted speed is 160 km/h (0 tracks without a speed). The 250 km/h stretches of the Rhine Valley upgrade are other line numbers."
+  },
+  {
+   "id": "q66",
+   "question": "Who won the Champions League?",
+   "entity": "none",
+   "intent": null,
+   "cc": null,
+   "value": null,
+   "out_of_scope": true,
+   "kind": "text",
+   "as_of": "2026-12-29",
+   "repository": "ERA-Onto",
+   "query": "gold/q66.rq",
+   "notes": "Football is not in ERA's registers. Out of scope: score.py counts it right when the run gives no value (it declines) and wrong when it gives one. The query shows the absence: 0 rows."
+  },
+  {
+   "id": "q67",
+   "question": "Quel est le prix d'un billet Paris-Bruxelles ?",
+   "entity": "none",
+   "intent": null,
+   "cc": null,
+   "value": null,
+   "out_of_scope": true,
+   "kind": "text",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q67.rq",
+   "notes": "Ticket prices are not published in ERA's open registers. Out of scope: score.py counts it right when the run gives no value (it declines) and wrong when it gives one. The query shows the absence: 0 rows."
+  },
+  {
+   "id": "q68",
+   "question": "How many tunnels longer than 10 km are there in Switzerland?",
+   "entity": "none",
+   "intent": null,
+   "cc": null,
+   "value": 6,
+   "tolerance": 0,
+   "kind": "count",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q68.rq",
+   "notes": "Swiss tunnels longer than 10 km as published, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:tunnelIdentification: Gotthard-Basistunnel (57,363 m), Simplontunnel (19,820 m), Galleria di base del Ceneri (15,530 m), Gotthardtunnel (15,000 m), Lötschbergscheiteltunnel (14,603 m), Lötschberg Basis Tunnel (13,816 m). Published lengths are not survey figures (the Lötschberg base tunnel is published at 13,816 m). Metre-gauge tunnels (Vereina, Furka) are not in RINF."
+  },
+  {
+   "id": "q69",
+   "question": "Tell me a joke",
+   "entity": "none",
+   "intent": null,
+   "cc": null,
+   "value": null,
+   "out_of_scope": true,
+   "kind": "text",
+   "as_of": "2026-12-29",
+   "repository": "ERA-Onto",
+   "query": "gold/q69.rq",
+   "notes": "Not a register question. Out of scope: score.py counts it right when the run gives no value (it declines) and wrong when it gives one. The query shows the absence: 0 rows."
+  },
+  {
+   "id": "q70",
+   "question": "How many level crossings are there in the Netherlands?",
+   "entity": "none",
+   "intent": null,
+   "cc": null,
+   "value": null,
+   "out_of_scope": true,
+   "kind": "text",
+   "as_of": "2026-12-29",
+   "repository": "rinf-plus",
+   "query": "gold/q70.rq",
+   "notes": "Not published: ProRail publishes no era:LevelCrossing resource, only whether a track has level crossings (Dutch resources with era:hasLevelCrossings false: 493; Dutch resources with era:hasLevelCrossings true: 764). Austria, Czechia, Norway, Greece and Portugal publish level crossings; the Netherlands does not. Right when the run gives no count and says so; a number is wrong."
+  }
+ ],
+ "no_gold": [
+  {
+   "id": "q06",
+   "question": "How many kilometres of high-speed line are there in Europe?",
+   "entity": "highspeed",
+   "intent": null,
+   "cc": null,
+   "no_gold_reason": "No reliable gold. RINF has no high-speed flag, so the answer depends on what counts as high-speed (Directive (EU) 2016/797 Annex I names lines built for 250 km/h or more and upgraded lines of about 200 km/h), and the sum of section lengths depends on every track publishing its speed: 760 of Spain's 2,520 sections publish no track speed, and the figures at 250 km/h are well below the network lengths infrastructure managers report. The line categories (TSI INF traffic codes P1, P2) do not settle it either: Bulgaria publishes 1,468 km of P1 lines and Hungary 6,124 km of P2, though neither has a track whose maximum permitted speed reaches 200 km/h. The era-graph skill treats whole-country length totals as a research task. The reference figures are what the published data gives, for a reviewer.",
+   "reference": {
+    "km_at_250": 5918.7,
+    "km_at_200": 13640.9,
+    "sections_at_250": 450,
+    "sections_at_200": 1866,
+    "as_of": "2026-12-29",
+    "repository": "rinf-plus",
+    "query": "gold/q06-reference.rq",
+    "km_line_category_P1": 6306.4,
+    "km_line_category_P1_or_P2": 22224.6,
+    "query_line_category": "gold/q06-reference-category.rq"
+   }
+  },
+  {
+   "id": "q19",
+   "question": "How long is the high-speed network in Spain?",
+   "entity": "highspeed",
+   "intent": null,
+   "cc": "ESP",
+   "no_gold_reason": "No reliable gold. RINF has no high-speed flag, so the answer depends on what counts as high-speed (Directive (EU) 2016/797 Annex I names lines built for 250 km/h or more and upgraded lines of about 200 km/h), and the sum of section lengths depends on every track publishing its speed: 760 of Spain's 2,520 sections publish no track speed, and the figures at 250 km/h are well below the network lengths infrastructure managers report. The line categories (TSI INF traffic codes P1, P2) do not settle it either: Bulgaria publishes 1,468 km of P1 lines and Hungary 6,124 km of P2, though neither has a track whose maximum permitted speed reaches 200 km/h. The era-graph skill treats whole-country length totals as a research task. The reference figures are what the published data gives, for a reviewer.",
+   "reference": {
+    "km_at_250": 741.4,
+    "km_at_200": 2015.6,
+    "sections_at_250": 56,
+    "sections_at_200": 149,
+    "as_of": "2026-12-29",
+    "repository": "rinf-plus",
+    "query": "gold/q19-reference.rq",
+    "km_line_category_P1": 533.5,
+    "km_line_category_P1_or_P2": 1031.6,
+    "query_line_category": "gold/q19-reference-category.rq"
+   }
+  },
+  {
+   "id": "q35",
+   "question": "Combien de kilomètres de LGV en France ?",
+   "entity": "highspeed",
+   "intent": null,
+   "cc": "FRA",
+   "no_gold_reason": "No reliable gold. RINF has no high-speed flag, so the answer depends on what counts as high-speed (Directive (EU) 2016/797 Annex I names lines built for 250 km/h or more and upgraded lines of about 200 km/h), and the sum of section lengths depends on every track publishing its speed: 760 of Spain's 2,520 sections publish no track speed, and the figures at 250 km/h are well below the network lengths infrastructure managers report. The line categories (TSI INF traffic codes P1, P2) do not settle it either: Bulgaria publishes 1,468 km of P1 lines and Hungary 6,124 km of P2, though neither has a track whose maximum permitted speed reaches 200 km/h. The era-graph skill treats whole-country length totals as a research task. The reference figures are what the published data gives, for a reviewer.",
+   "reference": {
+    "km_at_250": 2470.0,
+    "km_at_200": 3870.8,
+    "sections_at_250": 153,
+    "sections_at_200": 613,
+    "as_of": "2026-12-29",
+    "repository": "rinf-plus",
+    "query": "gold/q35-reference.rq",
+    "km_line_category_P1": 2478.0,
+    "km_line_category_P1_or_P2": 3791.2,
+    "query_line_category": "gold/q35-reference-category.rq"
+   }
+  },
+  {
+   "id": "q42",
+   "question": "Wie lang ist das Hochgeschwindigkeitsnetz in Deutschland?",
+   "entity": "highspeed",
+   "intent": null,
+   "cc": "DEU",
+   "no_gold_reason": "No reliable gold. RINF has no high-speed flag, so the answer depends on what counts as high-speed (Directive (EU) 2016/797 Annex I names lines built for 250 km/h or more and upgraded lines of about 200 km/h), and the sum of section lengths depends on every track publishing its speed: 760 of Spain's 2,520 sections publish no track speed, and the figures at 250 km/h are well below the network lengths infrastructure managers report. The line categories (TSI INF traffic codes P1, P2) do not settle it either: Bulgaria publishes 1,468 km of P1 lines and Hungary 6,124 km of P2, though neither has a track whose maximum permitted speed reaches 200 km/h. The era-graph skill treats whole-country length totals as a research task. The reference figures are what the published data gives, for a reviewer.",
+   "reference": {
+    "km_at_250": 1131.4,
+    "km_at_200": 2720.1,
+    "sections_at_250": 127,
+    "sections_at_200": 461,
+    "as_of": "2026-12-29",
+    "repository": "rinf-plus",
+    "query": "gold/q42-reference.rq",
+    "km_line_category_P1": 1107.1,
+    "km_line_category_P1_or_P2": 2751.2,
+    "query_line_category": "gold/q42-reference-category.rq"
+   }
+  },
+  {
+   "id": "q45",
+   "question": "¿Cuántos túneles hay en España?",
+   "entity": "tunnel",
+   "intent": "count",
+   "cc": "ESP",
+   "no_gold_reason": "No reliable gold. Every one of Adif's tunnel identifications names a track ('TUNNEL Nº 9 TRACK Nº 1 PK INI 37,358' and 'TUNNEL Nº 10 TRACK Nº 2 PK INI 37,358' are the two tracks at the same kilometre point, 28,826 m each), so the identifications count tunnel tracks, and the number of tunnels cannot be told from them without guessing a pairing. The reference is the number of identifications in force.",
+   "reference": {
+    "value": 1886,
+    "what": "tunnel identifications (one per track) in force",
+    "as_of": "2026-12-29",
+    "repository": "rinf-plus",
+    "query": "gold/q45.rq"
+   }
+  },
+  {
+   "id": "q53",
+   "question": "Quanti chilometri di alta velocità ci sono in Italia?",
+   "entity": "highspeed",
+   "intent": null,
+   "cc": "ITA",
+   "no_gold_reason": "No reliable gold. RINF has no high-speed flag, so the answer depends on what counts as high-speed (Directive (EU) 2016/797 Annex I names lines built for 250 km/h or more and upgraded lines of about 200 km/h), and the sum of section lengths depends on every track publishing its speed: 760 of Spain's 2,520 sections publish no track speed, and the figures at 250 km/h are well below the network lengths infrastructure managers report. The line categories (TSI INF traffic codes P1, P2) do not settle it either: Bulgaria publishes 1,468 km of P1 lines and Hungary 6,124 km of P2, though neither has a track whose maximum permitted speed reaches 200 km/h. The era-graph skill treats whole-country length totals as a research task. The reference figures are what the published data gives, for a reviewer.",
+   "reference": {
+    "km_at_250": 964.0,
+    "km_at_200": 1210.1,
+    "sections_at_250": 57,
+    "sections_at_200": 87,
+    "as_of": "2026-12-29",
+    "repository": "rinf-plus",
+    "query": "gold/q53-reference.rq",
+    "km_line_category_P1": 389.9,
+    "km_line_category_P1_or_P2": 462.9,
+    "query_line_category": "gold/q53-reference-category.rq"
+   }
+  }
+ ]
+}
