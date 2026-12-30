@@ -43,8 +43,10 @@ class EndpointError(RuntimeError):
 
 
 def notice(env: str) -> str:
-    """The first line of every answer from a test environment (design rule 9)."""
-    return f"Answer from the {env.upper()} test environment, not production."
+    """The first line of every answer from a test environment (design rule 9). UAT, TST and dev hold test data:
+    none of it is official, whatever a register's title."""
+    return (f"Answer from the {env.upper()} test environment: not official data. Ask production (env=prod) for "
+            f"official answers.")
 
 
 @dataclass

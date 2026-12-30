@@ -16,14 +16,14 @@ Nothing in this folder is published or run by ERA. The package name, tool names 
 | Why it is not enough | [The traps a generic SPARQL tool walks into](#why-a-generic-sparql-tool-is-not-enough) |
 | The proposal | [Two layers](#the-proposal-two-layers), [features](#features), [design rules](#design-rules) |
 | Setup | [Stack, layout, configuration, clients, hosting](#setup) |
-| Plan | [Testing and evaluation](#testing-and-evaluation), [phases](#phases), [next tasks](#next-tasks), [what ERA IT would change](#what-era-it-would-change-on-graphdbs-mcp-server), [risks](#risks), [open decisions](#open-decisions) |
+| Plan | [Testing and evaluation](#testing-and-evaluation), [phases](#phases), [next tasks](#next-tasks), [what ERA IT would change](#what-era-it-would-change-on-graphdbs-mcp-server), [risks](#risks), [decisions](#decisions), [open decisions](#open-decisions) |
 | Evidence | [evidence/probe_native_mcp.py](evidence/probe_native_mcp.py) writes [evidence/native_mcp.json](evidence/native_mcp.json), and [evidence/probe_search_indexes.py](evidence/probe_search_indexes.py) writes [evidence/search_indexes.json](evidence/search_indexes.json) (standard library only, anonymous reads, contact addresses never written) |
 | The server | [Running it](#running-it): phase 1 started on 22 December 2026, in [src/era_mcp/](src/era_mcp/) |
 
 ## Running it
 
 **Status, 29 December 2026:** phase 1 is mostly built ([what is done and what is next](#phases)). The server runs
-locally over stdio, or as a container over Streamable HTTP, with 13 tools, 4 resources and 3 resource templates,
+locally over stdio, or as a container over Streamable HTTP, with 12 tools, 4 resources and 3 resource templates,
 and 2 prompts. It calls ERA's SPARQL endpoints directly, on PROD, UAT, TST and dev. 201 unit tests and the 8
 checks of the evaluation files pass. On 29 December 2026, 30 of the 31 live contract tests passed; the one that
 calls EVR-KG was not run by hand. A
@@ -37,18 +37,18 @@ nightly workflow runs all of them once this is on `main`.
 | `shapes` | `graph/shacl` | the shapes on a class, property or shape, one row per property shape, SPARQL constraints rebuilt runnable, and the property shapes SHACL never applies (422 of 6,316, PROD and UAT) |
 | `concepts` | `graph/skos` | the codes of a scheme, or of a property's scheme; no label, or two, flagged |
 | `organisation` | OCR-KG | by code, name or acronym (`foaf:nick` too: "ADIF" is only an acronym); address, VAT, roles with one label picked per role |
-| `operational_points` | rinf-plus, OCR-KG | by OP id or name (a name shaped like an id, such as "PARIS", is searched as a name when no id matches); in force on a date, one row per OP id, IM name from OCR (also through the primary location, which is where France has it), a `POINT` preferred, unpublished fields listed |
 | `find_places` | rinf-plus, OCR-KG | operational points, sections, tunnels, primary locations and lines by name (accents ignored: "KOLN" finds Köln) or identifier; in force on a date, one row per identity key, with what was left out as ended or not yet valid; country from `era:inCountry`, else the identifier's prefix, else the dataset graph, and which one |
 | `describe_place` | rinf-plus, ERA-Onto, OCR-KG | one place by IRI or identifier: validity, position, parameters with labels and RINF indices (the Rule 2b sub-objects included, retired codes flagged, deprecated properties left out), parts each by its own window, what it is part of, dataset; `ambiguous` when two places share the identifier |
-| `vehicle_types` | UAT ERATV-KG | by name or type number, per Member State, on the model of the December 2026 reload |
-| `registers` | all | every register per environment, its access, whether credentials are configured (never their values); `probe` asks each one |
-| `sparql` | any register | read-only SPARQL after `lint_sparql`: the query is parsed, and `SERVICE` is allowed only to `<repository:…>` on the same host. A query with no LIMIT gets one (before a trailing `VALUES`), and no answer reads more than `ERA_MAX_BYTES`. A SELECT with no LIMIT or OFFSET of its own pages with `cursor`=`next_cursor`. Rows or Turtle, cut flag, notes and provenance |
+| `vehicle_types` | UAT ERATV-KG | by name or type number, per Member State, on the model of the December 2026 reload. UAT ERATV-KG is used for testing: answers are not official |
+| `registers` | all | every register per environment, its access, whether credentials are configured (never their values), whether a call must name its environment (`env_required`: EVR-KG); `probe` asks each one |
+| `sparql` | any register | read-only SPARQL after `lint_sparql`: the query is parsed, and `SERVICE` is allowed only to `<repository:…>` on the same host. A query with no LIMIT gets one (before a trailing `VALUES`), and no answer reads more than `ERA_MAX_BYTES`. A SELECT with no LIMIT or OFFSET of its own pages with `cursor`=`next_cursor`. A call to EVR-KG must give `env`. Rows or Turtle, cut flag, notes and provenance |
 | `lint_sparql` | none | 11 rules that give wrong answers without an error, or time out (`era://rules` lists them with the date each was measured) |
 
 Every answer carries its provenance: environment, repository, the queries run (with only the prefixes they use), time
 taken, when, the ontology version of the environment, and a workbench link when it fits. An empty answer says which gap it is (`no_match`, `not_published`,
-`not_reachable`, `bad_request`, `ambiguous`). A query that GraphDB refuses (HTTP 400) is a `bad_request`. Answers from UAT and
-TST say so first.
+`not_reachable`, `bad_request`, `ambiguous`). A query that GraphDB refuses (HTTP 400) is a `bad_request`. Answers from UAT, TST
+and dev are not official data, and say so first: "Answer from the TST test environment: not official data. Ask
+production (env=prod) for official answers." `registers` marks only PROD's registers `official`.
 
 **Install and run** (Python 3.11 or later: where `python3` is older, use e.g. `python3.13 -m venv`; the MCP SDK is
 2.x, where FastMCP is now `MCPServer`):
@@ -67,6 +67,11 @@ claude mcp add era -- "$PWD/.venv/bin/era-mcp"
 | PROD | rinf-plus, OCR-KG, ERA-Onto, era-lex | EVR-KG, ERADIS-KG |
 | UAT | rinf-plus, OCR-KG, ERA-Onto, era-lex, ERATV-KG, ERADIS-KG, VKM-KG, iss-onto | EVR-KG |
 | TST | rinf-plus, OCR-KG, ERA-Onto, era-lex, ERATV-KG, ERADIS-KG, VKM-KG | EVR-KG |
+| dev | rinf-plus, OCR-KG, ERA-Onto, era-lex, ERADIS-KG, VKM-KG | EVR-KG, ERATV-KG |
+
+**EVR-KG needs credentials and an explicit environment** ([decision 4](#decisions)). A `sparql` call to it without
+`env` is refused as a `bad_request` before anything is sent, to any host: it never falls back to `ERA_ENV`.
+`registers` marks its four registers `env_required`.
 
 **Credentials for EVR-KG** (and PROD ERADIS-KG). The server reads them where it starts, never from a client:
 
@@ -320,8 +325,8 @@ the others hold in part ([phase 1, item by item](#phase-1-item-by-item)).
      back within 10 s. A query that timed out is not sent again: GraphDB would run it a second time.
 8. **Read-only.** Every query is parsed. Updates are refused, and so is `SERVICE` to anything other than
    `repository:` on the same host.
-9. **Environments are explicit.** PROD is the default, and UAT, TST and dev are chosen per call. An answer from a
-   test environment says so in its first line.
+9. **Environments are explicit.** PROD is the default, and UAT, TST and dev are chosen per call. Only PROD's data
+   is official: an answer from a test environment says in its first line that its data is not official.
 
 ## Setup
 
@@ -341,8 +346,8 @@ Why Python:
   `crd-kg/scripts/validate.py`, `scripts/tests/*_check.py`);
 - pyshacl runs ERA's SHACL-SPARQL constraints with the workarounds in `validate.py`.
 
-The HTML tools' query builders are JavaScript: port their queries as `.rq` templates, not their code. TypeScript
-is the alternative if reusing that JavaScript matters more (see [open decisions](#open-decisions)).
+The HTML tools' query builders are JavaScript: port their queries as `.rq` templates, not their code. The
+language is Python ([decision 2](#decisions)).
 
 ### Layout
 
@@ -528,7 +533,7 @@ What follows is the target.
 | `concepts` | Built | Concepts retired from their scheme are not flagged |
 | `organisation` | Built, OCR-KG only | Sites and revocation dates; where the code appears in RINF, ERADIS-KG and VKM-KG |
 | `sparql`, `lint_sparql` | Built | R2, R2b and R4 are heuristics that warn only on patterns readable from the query; "several multi-valued `OPTIONAL`s" and "`ORDER BY` on a variable not projected" are not checks yet |
-| `find_places` | Built | Kilometre positions of sections; accents folded for Latin script only (Greek and Cyrillic matched as written); listing every point or primary location of a country takes 6 to 10 s; `operational_points` is kept beside it |
+| `find_places` | Built | Kilometre positions of sections; accents folded for Latin script only (Greek and Cyrillic matched as written); listing every point or primary location of a country takes 6 to 10 s |
 | `class_profile` | Built | Inherited properties of the one-hop classes |
 | `shapes` | Built, PROD and UAT | Rebuilt queries are not compared with a SHACL validator's results |
 | `describe_place` | Built | A line is described by its LPS only (its sections through `find_places`); parts are tracks, sidings, tunnels and platform edges |
@@ -546,14 +551,14 @@ In order of priority, as of 29 December 2026. Done that day: the byte cap and LI
 deadline and retry rule, the nightly contract tests, `class_profile` and `shapes`, the resources and the
 ontology version in the provenance, lint rules R2, R2b and R4, dev in `config.py`, the container with
 rate limits and OAuth, typed output schemas, cursors for `sparql`, `find_places` and `describe_place`, and the
-gold answers with a scored baseline.
+gold answers with a scored baseline. Then `operational_points` was folded into `find_places`, which does
+what it did and also ignores accents.
 
 | # | Task | Why | Done when |
 |---|---|---|---|
 | 1 | The evaluation runs with era-mcp only, and with both servers | Phase 1 is done only when era-mcp beats the baseline on accuracy and on wrong answers stated with confidence | Two runs in `tests/eval/runs/`, each question in a fresh conversation and without this project's notes, scored with and without the accepted readings; tokens counted. Rerun the baseline the same way, since it had neither condition |
-| 2 | Fold `operational_points` into `find_places` | Thirteen tools, and two that find operational points; only `find_places` ignores accents | `operational_points` calls `find_places(type="operational_point")`, or is removed, and the unit test that mocks its query is rewritten |
-| 3 | What hosting still needs: metrics, the proxy's address in `FORWARDED_ALLOW_IPS`, a test with ERA's identity provider | Phase 3 | Calls per tool, latency, rows, cut answers, timeouts and errors are counted, without query text or identity; a token from ERA's provider opens EVR-KG on a test host |
-| 4 | The first nightly run on GitHub | The workflow has not run yet | One scheduled run is green, or its issue names the change in the data |
+| 2 | What hosting still needs: metrics, the proxy's address in `FORWARDED_ALLOW_IPS`, a test with ERA's identity provider | Phase 3 | Calls per tool, latency, rows, cut answers, timeouts and errors are counted, without query text or identity; a token from ERA's provider opens EVR-KG on a test host |
+| 3 | The first nightly run on GitHub | The workflow has not run yet | One scheduled run is green, or its issue names the change in the data |
 
 ## What ERA IT would change on GraphDB's MCP server
 
@@ -587,16 +592,28 @@ anonymously through SPARQL and REST, so era-mcp can use it as it is.
 | The server loads ERA's GraphDB | Row caps, caching, two-phase queries, metrics; hosting next to GraphDB |
 | Users trust a fluent wrong answer | Provenance, the queries shown, gaps stated; the evaluation counts wrong-but-confident answers |
 | Two sources of truth, the skill and the server | `rules/` becomes the source; the skill points to it, and `era://rules` serves it |
-| Test-environment data read as official | UAT and TST answers say so in their first line |
-| No owner | Open decision 1 |
+| Test-environment data read as official | UAT, TST and dev answers say in their first line that their data is not official; `registers` marks only PROD official |
+| No owner after the hand-over | ERA takes it over (decision 1): the container, the contract tests and the nightly workflow go with it |
+
+## Decisions
+
+Decided on 29 December 2026:
+
+1. **Ownership.** The server is built in this repository and handed over to ERA, which hosts it (phase 3).
+2. **Language.** Python.
+3. **Back end.** era-mcp calls the SPARQL endpoints directly, not through GraphDB's MCP server: it sets its own
+   timeouts, limits and formats, and does not inherit the 256,000-character cut.
+4. **EVR-KG.** It needs credentials, and every call names its environment (prod, uat, tst or dev). The register
+   exists on all four hosts with different credentials and data, so a call that doesn't say which one is refused
+   rather than sent to the default.
 
 ## Open decisions
 
-1. **Ownership.** Who builds and hosts the server: start in this repository and hand over, or ERA from the start?
-2. **Language.** Python (recommended) or TypeScript. The first version is Python.
-3. **Back end.** era-mcp calls the SPARQL endpoints directly (recommended: its own timeouts and formats, and no
-   256,000-character cut) or wraps GraphDB's MCP server. The first version calls them directly.
-4. **UAT registers.** Which ones to serve before they reach PROD: ERATV, ERADIS, VKM. The first version serves
-   UAT ERATV-KG through `vehicle_types`, and every UAT register through `sparql`.
-5. **Closed registers.** The access model for EVR-KG. The first version reads credentials where the server
-   starts, sends them only to the register they are for, and turns them off over HTTP. Hosting needs OAuth.
+1. **UAT registers.** Which ones to serve before they reach PROD. Decided for ERATV: UAT ERATV-KG is used for
+   testing, through `vehicle_types`, and its answers say they are not official. Still open: ERADIS and VKM, which
+   the first version serves only through `sparql`.
+2. **Closed registers.** Decided for EVR-KG: credentials and an explicit environment (decision 4). Still open:
+   who gets credentials for which environment once ERA hosts the server. The first version reads credentials
+   where the server starts, sends them only to the register they are for, and turns them off over HTTP. Hosting
+   puts OAuth in front of them: a closed register answers only a bearer token with `ERA_AUTH_SCOPE`. The other
+   closed registers (PROD ERADIS-KG, dev ERATV-KG) still use `ERA_ENV` when a call gives no `env`.
