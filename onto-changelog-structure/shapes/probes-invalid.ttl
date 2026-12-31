@@ -107,3 +107,8 @@ probe:r5 a chg:TermReplacement ; chg:replacedTerm <http://data.europa.eu/949/A> 
 probe:c10 a chg:Change ; dct:isPartOf probe:set2 ; dct:description "Renamed a class."@en ; chg:changeType chgct:renamed ;
     chg:component chgcp:ontology ; chg:area chgar:rinf ; chg:affectedClass <http://data.europa.eu/949/A> ;
     chg:replacement probe:r6 .
+
+# probe:c11  Violation: an operation written as text
+probe:c11 a chg:Change ; dct:isPartOf probe:set2 ; dct:description "Changed a range."@en ; chg:changeType chgct:changed ;
+    chg:component chgcp:ontology ; chg:area chgar:rinf ; chg:affectedClass <http://data.europa.eu/949/A> ;
+    chg:operation "AddRange" .

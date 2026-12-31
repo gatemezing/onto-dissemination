@@ -2,7 +2,7 @@
 """Validate the structured change log and answer the competency questions.
 
   1. Turtle syntax of every file of the folder (rdflib)
-  2. SHACL (pyshacl): shapes/changelog-shapes.ttl on data/changelog.ttl, and on shapes/probes-invalid.ttl,
+  2. SHACL (pyshacl): shapes/changelog-shapes.ttl on data/changelog.ttl, alone and with data/och-operations.ttl, and on shapes/probes-invalid.ttl,
      where every probe must be reported with the severity its comment states
   2b. the affected terms: chg:affectedClass names an owl:Class, chg:affectedProperty an object or datatype property,
      chg:affectedAnnotation an annotation property, chg:affectedTerm anything else, as ontology.ttl declares them in the release read (.sources/, the tag in era-release.txt) or, for a term it no longer
@@ -28,6 +28,7 @@ RESULTS, README = HERE / "results", HERE / "README.md"
 ROBOT = os.environ.get("ROBOT_JAR", str(pathlib.Path.home() / "robot" / "robot.jar"))
 SH = Namespace("http://www.w3.org/ns/shacl#")
 VOCAB, CONCEPTS = HERE / "vocabulary/chg.ttl", HERE / "vocabulary/chg-concepts.ttl"
+OPERATIONS = HERE / "data/och-operations.ttl"
 DATA, SHAPES, PROBES = HERE / "data/changelog.ttl", HERE / "shapes/changelog-shapes.ttl", HERE / "shapes/probes-invalid.ttl"
 HEADER, ONTOLOGY = HERE / "examples/ontology-header.ttl", HERE / ".sources/ontology.ttl"
 OPENLLET_POM, OPENLLET_CP = HERE / "scripts/openllet/pom.xml", HERE / ".sources/openllet.classpath"
@@ -176,6 +177,8 @@ def main():
     viol = [r for r in res if rg.value(r, SH.resultSeverity) == SH.Violation]
     warn = [(str(rg.value(r, SH.focusNode)), str(rg.value(r, SH.resultMessage))) for r in res if rg.value(r, SH.resultSeverity) == SH.Warning]
     ok("SHACL: the change log has no violation", not viol, f"{len(viol)} violations" if viol else "")
+    lconf, _, _ = pyshacl.validate(Graph().parse(DATA).parse(OPERATIONS), shacl_graph=shapes, advanced=True, allow_warnings=True)
+    ok("SHACL: the change log with its OCH operations has no violation", lconf)
     (RESULTS / "shacl-warnings.txt").write_text("".join(f"{f}\n    {m}\n" for f, m in sorted(warn)))
     print(f"      {len(warn)} warnings -> results/shacl-warnings.txt")
     expected = {}

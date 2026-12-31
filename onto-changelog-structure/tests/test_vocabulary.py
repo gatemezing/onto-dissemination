@@ -20,7 +20,7 @@ def terms(g):
 def test_every_term_is_defined_by_the_vocabulary_and_dated():
     g = Graph().parse(VOCAB)
     found = terms(g)
-    assert len(found) == 19
+    assert len(found) == 20
     created = g.value(ONTOLOGY, DCTERMS.created)
     for t in found:
         assert list(g.objects(t, RDFS.isDefinedBy)) == [ONTOLOGY], t

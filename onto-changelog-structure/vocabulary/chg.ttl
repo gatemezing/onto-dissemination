@@ -1,6 +1,6 @@
 # ERA ontology change log vocabulary - PROPOSAL. Publisher: European Union Agency for Railways (ERA).
 #
-# Nineteen terms that PROV-O, DCAT 3, ADMS and DCTERMS do not already provide, and the
+# Twenty terms that PROV-O, DCAT 3, ADMS and DCTERMS do not already provide, and the
 # alignment of each to those standards. Each term states the vocabulary that defines it (rdfs:isDefinedBy)
 # and the day it was added (dct:created). A change log record uses them together with:
 #   prov:Activity, prov:Entity, prov:generatedAtTime      (what happened, when it was generated)
@@ -25,6 +25,7 @@
 @prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix och:  <https://w3id.org/def/och#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -39,14 +40,14 @@
     dct:creator <https://orcid.org/0000-0003-1562-6922> ;
     dct:publisher <http://publications.europa.eu/resource/authority/corporate-body/ERA> ;
     dct:license <http://publications.europa.eu/resource/authority/licence/EUPL_1_2> ;
-    owl:versionIRI <http://data.europa.eu/dy6/def/chg/0.2.0> ;
-    owl:versionInfo "0.2.0" ;
+    owl:versionIRI <http://data.europa.eu/dy6/def/chg/0.3.0> ;
+    owl:versionInfo "0.3.0" ;
     dct:created "2026-12-05"^^xsd:date ;
     dct:modified "2026-12-31"^^xsd:date ;
     vann:preferredNamespacePrefix "chg" ;
     vann:preferredNamespaceUri "http://data.europa.eu/dy6/def/chg/" ;
     rdfs:comment "Proposal. The IRIs are in dy6, ERA's namespace for non-regulated extensions."@en ;
-    rdfs:seeAlso <https://www.w3.org/TR/prov-o/> , <https://www.w3.org/TR/vocab-dcat-3/> , <https://www.w3.org/TR/vocab-adms/> .
+    rdfs:seeAlso <https://www.w3.org/TR/prov-o/> , <https://www.w3.org/TR/vocab-dcat-3/> , <https://www.w3.org/TR/vocab-adms/> , <https://w3id.org/def/och> .
 
 <https://orcid.org/0000-0003-1562-6922> a foaf:Person ;
     foaf:name "Ghislain Atemezing" .
@@ -159,7 +160,8 @@ chg:affectedClass a owl:AnnotationProperty ;
     rdfs:subPropertyOf chg:affectedTerm ;
     rdfs:label "affected class"@en ;
     skos:definition "An ERA class (owl:Class) that the change creates, modifies, renames, moves, deprecates or removes."@en ;
-    skos:scopeNote "Typed by the ontology of the release that published the change. A class that release no longer defines (removed or renamed) is typed by the release before, where it last existed."@en ;
+    skos:scopeNote "Typed by the ontology of the release that published the change. A class that release no longer defines (removed or renamed) is typed by the release before, where it last existed."@en ,
+        "Not era:affectedClass, an annotation of the ERA ontology on SHACL shapes: that one names the class whose properties a shape validates, and says nothing of a change."@en ;
     skos:example "The v4.0.0-rc.5 entry that added era:InteroperabilityConstituent and renamed era:TechnicalSpecForInteroperability to era:TSI: chg:affectedClass era:InteroperabilityConstituent , era:TSI , era:TechnicalSpecForInteroperability (the last typed by v3.3.4, where it last existed)."@en ;
     rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/> ;
     dct:created "2026-12-05"^^xsd:date ;
@@ -169,7 +171,8 @@ chg:affectedProperty a owl:AnnotationProperty ;
     rdfs:subPropertyOf chg:affectedTerm ;
     rdfs:label "affected property"@en ;
     skos:definition "An ERA object property or datatype property (owl:ObjectProperty, owl:DatatypeProperty) that the change creates, modifies, renames, moves, deprecates or removes."@en ;
-    skos:scopeNote "Typed as chg:affectedClass is. An annotation property such as era:rinfIndex is neither: a change about one states chg:affectedAnnotation."@en ;
+    skos:scopeNote "Typed as chg:affectedClass is. An annotation property such as era:rinfIndex is neither: a change about one states chg:affectedAnnotation."@en ,
+        "Not era:affectedProperty, an annotation of the ERA ontology on SHACL shapes: that one names the property that a shape validates, and says nothing of a change."@en ;
     rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/> ;
     dct:created "2026-12-05"^^xsd:date ;
     vs:term_status "unstable" .
@@ -200,6 +203,24 @@ chg:issue a owl:AnnotationProperty ;
     dct:created "2026-12-05"^^xsd:date ;
     vs:term_status "unstable" .
 
+# ---------------------------------------------------------------- the exact edits
+# An entry says in words what changed and why. The OWL Change Ontology (OCH) says which axiom was added or removed.
+
+chg:operation a owl:ObjectProperty ;
+    rdfs:domain chg:Change ;
+    rdfs:range och:OntologicalChange ;
+    rdfs:label "operation"@en ;
+    skos:definition "An edit to an OWL term, described with the OWL Change Ontology (OCH), that carries out the change or part of it."@en ;
+    skos:scopeNote "Optional, and usually computed from the diff of two releases. OCH covers classes, properties and individuals: a change to a SHACL shape, a code list or a tool has none. No value means \"none recorded\"."@en ,
+        "Keep the operations in a file or graph of their own (data/och-operations.ttl). OCH's properties are object properties, so its data makes the classes and properties it points to individuals, which the change log avoids."@en ;
+    skos:example """The v4.0.0-rc.1 entry that changed the range of era:rbcID:
+<change> chg:operation <op1> , <op2> .
+<op1> a och:RemoveRangeDataProperty ; och:removedDataRange xsd:string ; och:removedRangeFromProperty era:rbcID .
+<op2> a och:AddRangeDataProperty ; och:addedDataRange xsd:integer ; och:addedRangeToProperty era:rbcID ."""@en ;
+    rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/> ;
+    dct:created "2026-12-31"^^xsd:date ;
+    vs:term_status "unstable" .
+
 # ---------------------------------------------------------------- which term replaces which
 # A node per replacement, not two properties on the change: one entry can rename several terms, and then
 # only the node says which new name goes with which old one.
@@ -207,7 +228,9 @@ chg:issue a owl:AnnotationProperty ;
 chg:TermReplacement a owl:Class ;
     rdfs:label "term replacement"@en ;
     skos:definition "The replacement of one ERA term by one or more others, as a change makes it: a rename (one by one) or a split (one by several)."@en ;
-    skos:scopeNote "It states chg:replacedTerm once, and chg:replacingTerm once for a rename or several times for a split. The change still states each of these terms as an affected term. A new label for the same IRI is not a replacement."@en ;
+    skos:scopeNote "It states chg:replacedTerm once, and chg:replacingTerm once for a rename or several times for a split. The change still states each of these terms as an affected term. A new label for the same IRI is not a replacement."@en ,
+        "With one replacing term it is close to och:RenameEntity, but it also covers splits, and shapes and concepts, which OCH does not."@en ;
+    rdfs:seeAlso och:RenameEntity ;
     skos:example """The v4.0.0-rc.5 entry that renamed era:TechnicalSpecForInteroperability to era:TSI:
 <change> chg:replacement [ a chg:TermReplacement ;
     chg:replacedTerm era:TechnicalSpecForInteroperability ;
@@ -232,6 +255,7 @@ chg:replacedTerm a owl:AnnotationProperty ;
     rdfs:label "replaced term"@en ;
     skos:definition "The ERA term that the replacement retires: the old IRI."@en ;
     skos:scopeNote "Stated on a chg:TermReplacement. An annotation property, as chg:affectedTerm is, so that the term is not used as an individual. The ontology itself can state dct:isReplacedBy on a deprecated term it keeps; this property also covers a term it no longer declares, and ties the replacement to its change."@en ;
+    rdfs:seeAlso och:outdatedEntityName ;
     rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/> ;
     dct:created "2026-12-31"^^xsd:date ;
     vs:term_status "unstable" .
@@ -240,6 +264,7 @@ chg:replacingTerm a owl:AnnotationProperty ;
     rdfs:label "replacing term"@en ;
     skos:definition "An ERA term to use instead of the replaced one: the new IRI."@en ;
     skos:scopeNote "Stated on a chg:TermReplacement; several values when the replaced term is split."@en ;
+    rdfs:seeAlso och:renamedEntityName ;
     rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/> ;
     dct:created "2026-12-31"^^xsd:date ;
     vs:term_status "unstable" .
@@ -255,6 +280,7 @@ adms:Asset a owl:Class ; rdfs:label "Asset"@en .
 skos:Concept a owl:Class ; rdfs:label "Concept"@en .
 skos:ConceptScheme a owl:Class ; rdfs:label "Concept Scheme"@en .
 prov:SoftwareAgent a owl:Class ; rdfs:label "SoftwareAgent"@en .
+och:OntologicalChange a owl:Class ; rdfs:label "Ontological Change"@en .
 foaf:Person a owl:Class ; rdfs:label "Person"@en .
 foaf:Organization a owl:Class ; rdfs:label "Organization"@en .
 foaf:name a owl:DatatypeProperty ; rdfs:label "name"@en .               # as the ERA ontology declares it

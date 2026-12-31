@@ -196,7 +196,7 @@ def test_the_viewer_follows_the_vocabulary_the_concepts_and_the_shapes(tmp_path,
 
 def test_the_viewer_model_is_complete():
     m = b.model_of()
-    assert len(m["terms"]) == 19 and all(x["label"] and x["definition"] for x in m["terms"])
+    assert len(m["terms"]) == 20 and all(x["label"] and x["definition"] for x in m["terms"])
     schema = json.loads(cr.SCHEMA.read_text(encoding="utf-8"))["$defs"]["change"]["properties"]
     for key, field in (("types", "type"), ("areas", "areas"), ("components", "components")):
         assert [x["id"] for x in m[key]] == schema[field]["items"]["enum"]

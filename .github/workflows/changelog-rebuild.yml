@@ -23,6 +23,7 @@ on:
       - 'onto-changelog-structure/era-release.txt'
       - 'onto-changelog-structure/scripts/build_changelog.py'
       - 'onto-changelog-structure/scripts/changelog_records.py'
+      - 'onto-changelog-structure/scripts/och_operations.py'
       - 'onto-changelog-structure/ontology-changes.html'
 
 permissions:
@@ -80,7 +81,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/changelog.ttl data/CHANGELOG.md examples/ontology-header.ttl ontology-changes.html
+          git add data/changelog.ttl data/och-operations.ttl data/CHANGELOG.md examples/ontology-header.ttl ontology-changes.html
           git commit -q -m "Change log: rebuild the outputs"
           git push -q origin "HEAD:refs/heads/$BRANCH"      # refused if the branch moved: that push has its own run
           gh workflow run changelog-records.yml --ref "$BRANCH"
