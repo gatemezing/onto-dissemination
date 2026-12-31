@@ -1,0 +1,86 @@
+name: Change log - rebuild the outputs
+
+# The viewer (ontology-changes.html), changelog.ttl, CHANGELOG.md and the header example of onto-changelog-structure/
+# are built from the records, the mapping, the vocabulary, the concept schemes and the shapes. When one of those changes
+# on a branch, this workflow rebuilds the outputs that are stale and commits them to the same branch, so nobody has to
+# run `changelog_records.py build` by hand.
+#
+# It never runs on main: there, changelog-records.yml fails on a stale output. Merging the branch publishes the page
+# (pages.yml, on ontology-changes.html). A record, vocabulary or shapes file that does not parse or does not validate
+# fails here, and nothing is pushed.
+#
+# A commit pushed with GITHUB_TOKEN starts no workflow, so there is no loop, and this one runs changelog-records.yml on
+# the branch: its checks show on the pull request.
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'onto-changelog-structure/vocabulary/**'
+      - 'onto-changelog-structure/shapes/changelog-shapes.ttl'
+      - 'onto-changelog-structure/records/**'
+      - 'onto-changelog-structure/mapping/**'
+      - 'onto-changelog-structure/era-release.txt'
+      - 'onto-changelog-structure/scripts/build_changelog.py'
+      - 'onto-changelog-structure/scripts/changelog_records.py'
+      - 'onto-changelog-structure/ontology-changes.html'
+
+permissions:
+  contents: write          # push the rebuilt outputs to the branch
+  actions: write           # run changelog-records.yml on it
+
+concurrency:
+  group: changelog-rebuild-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rebuild:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: onto-changelog-structure
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+          cache-dependency-path: onto-changelog-structure/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: The ERA files the build reads (the same cache as changelog-records.yml)
+        uses: actions/cache@v4
+        with:
+          path: onto-changelog-structure/.sources
+          key: era-sources-${{ hashFiles('onto-changelog-structure/era-release.txt', 'onto-changelog-structure/scripts/build_changelog.py') }}
+      - name: Fetch them when the cache is empty or holds another release
+        run: test "$(cat .sources/ref.txt 2>/dev/null)" = "$(cat era-release.txt)" || python3 -I scripts/changelog_records.py fetch
+      - name: Rebuild what is stale
+        id: build
+        run: |
+          if python3 -I scripts/changelog_records.py check; then
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+          else
+            python3 -I scripts/changelog_records.py build
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: No change set or change published on main loses its IRI
+        if: steps.build.outputs.stale == 'true'
+        run: |
+          git fetch -q --depth=1 origin main
+          git show FETCH_HEAD:onto-changelog-structure/data/changelog.ttl > "$RUNNER_TEMP/main-changelog.ttl"
+          python3 -I scripts/changelog_records.py check --since "$RUNNER_TEMP/main-changelog.ttl"
+      - name: Commit the outputs to the branch, and check it
+        if: steps.build.outputs.stale == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/changelog.ttl data/CHANGELOG.md examples/ontology-header.ttl ontology-changes.html
+          git commit -q -m "Change log: rebuild the outputs"
+          git push -q origin "HEAD:refs/heads/$BRANCH"      # refused if the branch moved: that push has its own run
+          gh workflow run changelog-records.yml --ref "$BRANCH"

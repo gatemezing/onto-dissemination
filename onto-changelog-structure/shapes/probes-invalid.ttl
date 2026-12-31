@@ -75,3 +75,35 @@ probe:c5 a chg:Change ; dct:isPartOf probe:set2 ; dct:description "Changed an an
 probe:c2 a chg:Change ; dct:isPartOf probe:set2 ; dct:description "Ajouté une propriété"@fr ;
     chg:changeType <https://example.org/kind/new> ; chg:component chgcp:ontology ; chg:area chgar:rinf ;
     chg:issue <urn:issue:42> .
+
+# probe:r1  Violation: two replaced terms, and no replacing term
+probe:c6 a chg:Change ; dct:isPartOf probe:set2 ; dct:description "Renamed a class."@en ; chg:changeType chgct:renamed ;
+    chg:component chgcp:ontology ; chg:area chgar:rinf ; chg:affectedClass <http://data.europa.eu/949/A> , <http://data.europa.eu/949/B> ;
+    chg:replacement probe:r1 .
+probe:r1 a chg:TermReplacement ; chg:replacedTerm <http://data.europa.eu/949/A> , <http://data.europa.eu/949/B> .
+
+# probe:r2  Violation: a term that replaces itself
+probe:c7 a chg:Change ; dct:isPartOf probe:set2 ; dct:description "Renamed a class."@en ; chg:changeType chgct:renamed ;
+    chg:component chgcp:ontology ; chg:area chgar:rinf ; chg:affectedClass <http://data.europa.eu/949/A> ;
+    chg:replacement probe:r2 .
+probe:r2 a chg:TermReplacement ; chg:replacedTerm <http://data.europa.eu/949/A> ; chg:replacingTerm <http://data.europa.eu/949/A> .
+
+# probe:r3  Violation: a replacing term that the change does not state as an affected term
+probe:c8 a chg:Change ; dct:isPartOf probe:set2 ; dct:description "Renamed a class."@en ; chg:changeType chgct:renamed ;
+    chg:component chgcp:ontology ; chg:area chgar:rinf ; chg:affectedClass <http://data.europa.eu/949/A> ;
+    chg:replacement probe:r3 .
+probe:r3 a chg:TermReplacement ; chg:replacedTerm <http://data.europa.eu/949/A> ; chg:replacingTerm <http://data.europa.eu/949/B> .
+
+# probe:r4  Violation: a replacement of no change
+probe:r4 a chg:TermReplacement ; chg:replacedTerm <http://data.europa.eu/949/A> ; chg:replacingTerm <http://data.europa.eu/949/B> .
+
+# probe:r5  Violation: a replacing term outside ERA
+probe:c9 a chg:Change ; dct:isPartOf probe:set2 ; dct:description "Renamed a class."@en ; chg:changeType chgct:renamed ;
+    chg:component chgcp:ontology ; chg:area chgar:rinf ; chg:affectedClass <http://data.europa.eu/949/A> ;
+    chg:replacement probe:r5 .
+probe:r5 a chg:TermReplacement ; chg:replacedTerm <http://data.europa.eu/949/A> ; chg:replacingTerm <http://www.w3.org/ns/prov#Activity> .
+
+# probe:c10  Violation: a replacement that is not a chg:TermReplacement
+probe:c10 a chg:Change ; dct:isPartOf probe:set2 ; dct:description "Renamed a class."@en ; chg:changeType chgct:renamed ;
+    chg:component chgcp:ontology ; chg:area chgar:rinf ; chg:affectedClass <http://data.europa.eu/949/A> ;
+    chg:replacement probe:r6 .

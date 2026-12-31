@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """The ERA ontology change log as YAML records, one file per release: the one source of changelog.ttl,
-CHANGELOG.md, the ontology header annotations that link them, and the viewer.
+CHANGELOG.md, the ontology header annotations that link them, and the viewer. The viewer also shows the model: its
+labels, terms and rules come from vocabulary/ and shapes/, so a change there needs a build too
+(.github/workflows/changelog-rebuild.yml runs it on every branch).
 
     python3 -I scripts/changelog_records.py validate   the records: their structure (mapping/release.schema.json)
                                                         and the rules a schema cannot state
@@ -217,6 +219,7 @@ def validate(records, ctx):
                             errors.append(f"{cat}.{key}: {t}: the prefix {pfx} is not declared in mapping/context.jsonld")
                         elif key == "terms" and not (known[pfx] + t.split(":", 1)[1]).startswith(b.ERA):
                             errors.append(f"{cat}.terms: {t} is not an ERA term: put it in mentions")
+                errors += [f"{cat}.replacements: {m}" for m in _replacement_problems(c)]
         errors += [f"{where}: {m}" for m in _order_problems(order)]
     unreleased = [r["version"] for _, r in ok if not r.get("issued")]
     if len(unreleased) > 1:
@@ -234,6 +237,18 @@ def validate(records, ctx):
         if broken and not r.get("incompatible_with"):
             warnings.append(f"{f.name}: {len(broken)} changes are not backward compatible, and incompatible_with is empty")
     return errors, warnings, ok
+
+def _replacement_problems(c):
+    """What the schema cannot state about which term replaces which."""
+    out, terms, olds = [], c.get("terms", []), [r["replaced"] for r in c.get("replacements", [])]
+    for r in c.get("replacements", []):
+        if r["replaced"] in r["by"]:
+            out.append(f"{r['replaced']} replaces itself")
+        out += [f"{t} is not in terms: a replaced or replacing term is one the change is about"
+                for t in [r["replaced"], *r["by"]] if t not in terms]
+    out += [f"{t} is replaced twice: give one item with every term in by" for t in sorted({t for t in olds if olds.count(t) > 1})]
+    return out
+
 
 # The order of the change sets must be one that CHANGELOG.md can show and read back. Within a release: the change
 # sets that no release candidate published first, then each release candidate, newest first; within each, the
@@ -295,6 +310,7 @@ class Resolver:
         self.prefixes = prefixes(ctx)
         self.versions, self.stable = versions_of(records)
         self.warnings, self.used_terms = [], set()
+        self.still_declared = []            # replaced terms that the release read still declares
         self.nodes, self.sets, self.changes = [], [], []
         self.newest = self.stable[-1]
         self._resolve()
@@ -363,6 +379,13 @@ class Resolver:
                 if not p:
                     self.warnings.append(f"{r['version']}: {t}: not in the ERA files read, nor a class or property of {prev_release}")
             node.setdefault(self.AFFECTED_KEY[p or "affectedTerm"], []).append(t)
+        for x in c.get("replacements", []):
+            # an IRI, not a blank node, so that two builds and two releases can be compared triple by triple
+            node.setdefault("replacements", []).append({"id": f"{path}/replacement/{x['replaced'].replace(':', '/', 1)}",
+                                                        "kind": "TermReplacement", "replaced": x["replaced"], "by": list(x["by"])})
+            info = self.terms.info.get(self.expand(x["replaced"]))
+            if info and not info.get("deprecated"):
+                self.still_declared.append(f"{r['version']}: {x['replaced']}, replaced by {', '.join(x['by'])}")
         for key in ("mentions", "issues"):
             if c.get(key):
                 node[key] = list(c[key])
@@ -370,7 +393,8 @@ class Resolver:
         self.changes.append({"iri": self.expand_relative(path), "set": set_index, "text": c["text"], "types": c["type"],
                              "components": c["components"], "areas": c["areas"], "breaking": bool(c.get("breaking")),
                              "terms": list(c.get("terms", [])), "mentions": list(c.get("mentions", [])),
-                             "issues": list(c.get("issues", [])), "line": None})
+                             "issues": list(c.get("issues", [])), "line": None,
+                             **({"replacements": c["replacements"]} if c.get("replacements") else {})})
         return node
 
     def _provenance(self):
@@ -517,7 +541,7 @@ def payload_of(resolver, ref):
         "versions": sorted(({"tag": t, "iri": resolver.version_iri(t), "date": v["issued"], "releasedAt": v["released_at"],
                              "type": v["type"], "prev": v["prev"], "final": v["final"], "notes": v["notes"]}
                             for t, v in vs.items()), key=lambda v: b.semver_key(v["tag"]), reverse=True),
-        "sets": resolver.sets, "changes": resolver.changes, "terms": out_terms,
+        "sets": resolver.sets, "changes": resolver.changes, "terms": out_terms, "model": b.model_of(),
     }
 
 
@@ -602,6 +626,11 @@ def _report_typing(resolver):
         print(f"warning: {len(resolver.warnings)} terms named in the records are not in the release (removed, renamed or misspelt):",
               file=sys.stderr)
         for w in sorted(set(resolver.warnings)):
+            print(f"  {w}", file=sys.stderr)
+    if resolver.still_declared:
+        print("warning: replaced terms that the release still declares, not deprecated: a rename of one use of a term, or a term "
+              "that came back, is not a replacement", file=sys.stderr)
+        for w in resolver.still_declared:
             print(f"  {w}", file=sys.stderr)
 
 
@@ -974,6 +1003,12 @@ def update_to(a, prod, records):
     if named:
         L.append(f"- **{len(named)} terms named in the new entries are not in the {tag} files** (removed, renamed or misspelt):")
         L += [f"  - {w}" for w in named]
+    renames = [(v, c["text"]) for v, rec in added for s in rec.get("change_sets", []) for c in s["changes"]
+               if "renamed" in c["type"] and not c.get("replacements")]
+    if renames:
+        L.append(f"- **{len(renames)} new entries are typed as renamed, without `replacements`.** The words of an entry do not say safely "
+                 "which term replaces which: add it to the record by hand, where a term was retired:")
+        L += [f"  - {v}: {text[:120]}" for v, text in renames]
     diffs = entry_differences(have, migrated)
     if diffs:
         L.append("- **Releases already recorded differ in `CHANGELOG.md` at the new tag.** The records were not changed:")

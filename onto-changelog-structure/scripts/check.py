@@ -228,6 +228,12 @@ def main():
         ("cq7-documentation-gaps", None, "changes made 1 Sep to 30 Nov 2026"),
         ("cq8-release-that-introduced", None, "era:CaseApplicability"),
         ("cq9-classes-and-properties-changed", None, "since v3.3.4"),
+        ("cq10-term-replacements", None, "since v3.3.4"),
+        ("cq11-my-terms-to-migrate", None, "7 terms, since v3.3.4"),
+        ("cq12-shapes-changed", None, "since v4.0.0"),
+        ("cq13-code-lists-changed", None, "since v4.0.0"),
+        ("cq14-issues-resolved", None, "since v4.0.0"),
+        ("cq15-new-in-release-candidate", None, "v4.0.0-rc.5"),
     ]
     cq = []
     for name, swap, label in runs:
@@ -240,7 +246,8 @@ def main():
         def cell(var, x):
             # GROUP_CONCAT has no order in SPARQL 1.1: sort the list cells, so that the answer does not change with
             # the order in which the triples were loaded
-            return "" if x is None else " ".join(sorted(str(x).split(" "))) if var == "names" else str(x)
+            sep = {"names": " ", "useInstead": " ", "changedIn": " ", "areas": ", ", "types": ", "}.get(var)
+            return "" if x is None else sep.join(sorted(str(x).split(sep))) if sep else str(x)
         with out.open("w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(names)

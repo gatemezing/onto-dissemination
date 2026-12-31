@@ -47,7 +47,7 @@ def main():
         pg.wait_for_selector(".card")
         head = pg.inner_text("#headline")
         check(f"default period is the latest release ({latest['tag']})",
-              f"and {latest['tag']}" in head and f": {len(in_latest)} changes" in head, head[:120])
+              f"and {latest['tag']}" in head and f": {len(in_latest)} change{'' if len(in_latest) == 1 else 's'}" in head, head[:120])
         check("one card per change of the latest release", pg.locator("#results .card").count() == len(in_latest),
               f"{pg.locator('#results .card').count()} cards, {len(in_latest)} expected")
         check("breaking tile counts the declared breaking changes",
@@ -94,6 +94,29 @@ def main():
             pg.screenshot(path=str(a.screenshots / "viewer-term.png"))
         pg.keyboard.press("Escape")
 
+        pairs = [(r["replaced"], n) for c in data["changes"] for r in c.get("replacements", []) for n in r["by"]]
+        check("each replacement is shown on its change", pairs and pg.locator("#results .repl").count() == sum(
+            len(c.get("replacements", [])) for c in data["changes"]), f"{pg.locator('#results .repl').count()} shown")
+        old, new = pairs[0]
+        pg.evaluate("t => openTerm(t)", old)
+        check(f"the drawer of {old} says what replaces it", pg.locator(f"#drawer dl [data-term='{new}']").count() == 1
+              and "Replaced by" in pg.inner_text("#drawer dl"))
+        pg.click(f"#drawer dl [data-term='{new}']")
+        check(f"and leads to {new}, which says what it replaces", "Replaces" in pg.inner_text("#drawer dl"))
+        pg.keyboard.press("Escape")
+
+        model = data["model"]
+        pg.click("#model summary")
+        rows = pg.locator("#model tbody tr").count()
+        expected = sum(len(model[k]) for k in ("terms", "types", "areas", "components", "release_types", "rules"))
+        check("the model panel lists every term, controlled value and rule", rows == expected and pg.locator("#model table").first.is_visible(),
+              f"{rows} vs {expected}")
+        chips = pg.locator("#components .chip").all_inner_texts()
+        check("the filters use the labels of the concept schemes", len(chips) == len(model["components"]) and all(
+            t.startswith(x["label"]) for t, x in zip(chips, model["components"])), "; ".join(chips))
+        if a.screenshots:
+            pg.locator("#model").screenshot(path=str(a.screenshots / "viewer-model.png"))
+
         # the newest release that had release candidates: a patch release, such as v4.0.1, usually has none
         stable = sorted((v for v in data["versions"] if v["type"] != "release-candidate"), key=lambda v: v["date"])
         rc_rel = [v for v in stable if any(s["version"] == v["tag"] and s["rc"] for s in data["sets"])][-1]
@@ -133,6 +156,7 @@ def main():
 
         pg.set_viewport_size({"width": 390, "height": 844})
         pg.goto(url); pg.wait_for_selector(".card")
+        pg.evaluate("document.getElementById('model').open = true")
         overflow = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
         check("no horizontal scroll on a phone-sized screen", overflow <= 1, f"{overflow}px")
         b.close()

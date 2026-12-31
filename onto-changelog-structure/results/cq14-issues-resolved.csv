@@ -1,0 +1,23 @@
+issue,tracker,release,changes,names
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/504,public,v4.0.1,1,shapes/HasPartSoL solNature
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/514,public,v4.0.1,1,concepts/subsidiary-location-types/SubsidiaryLocationTypes
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/533,public,v4.0.1,1,concepts/rolling-stock-fire/20
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/539,public,v4.0.1,1,concepts/profile-num-semi-trailers/ProfileNumbersSemiTrailers concepts/profile-num-swap-bodies/ProfileNumbersSwapBodies
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/540,public,v4.0.1,1,etcsBaseline etcsBaselineCompatibility
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/541,public,v4.0.1,1,ETCS Track etcsNationalPacket44Function etcsRestrictionsConditionsDoc
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/543,public,v4.0.1,1,ETCS Track etcsNationalPacket44Function etcsRestrictionsConditionsDoc
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/544,public,v4.0.1,1,LinearPositioningSystem inCountry shapes/LinearPositioningSystemShape
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/550,public,v4.0.1,1,
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/551,public,v4.0.1,1,concepts/vehicle-types/SubCategories vehicleSubCategory
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/555,public,v4.0.1,1,ETCS Track etcsNationalPacket44Function etcsRestrictionsConditionsDoc
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/556,public,v4.0.1,2,concepts/maintenance-functions/MaintenanceFunctions concepts/organisation-roles/OrgRoles
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/557,public,v4.0.1,1,concepts/independence-categories/IndependenceCategories shapes/AsBoIndependenceCategory
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/558,public,v4.0.1,1,
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/559,public,v4.0.1,1,concepts/dangerous-goods-coverage/DangerousGoodsCoverage coversDangerousGoods
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/560,public,v4.0.1,1,Certificate CertificationLevelDocument VehicleRegistrationApplication
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/561,public,v4.0.1,1,concepts/etcs-baselines/ETCSBaselines etcsBaselineCompatibility
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/566,public,v4.0.1,1,VehicleType eratv/shapes/WheelSetGauge eratv/shapes/WheelSetGaugeRestriction wheelSetGauge
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/567,public,v4.0.1,1,concepts/compliant-pantograph-heads/CompliantPantographHeads concepts/other-pantograph-heads/OtherPantographHeads shapes/InSkosConceptScheme vehiclePantographHead
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/574,public,v4.0.1,1,VehicleType alternativeTypeName shapes/AlternativeTypeName shapes/TypeName
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/575,public,v4.0.1,1,concepts/vehicle-types/SubCategories
+https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/579,public,v4.0.2,1,OperationalPoint PrimaryLocation shapes/IsPrimaryLocationOfExactlyOneOP shapes/IsPrimaryLocationOfMaxOneOP

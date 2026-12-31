@@ -1,0 +1,19 @@
+list,release,type,changes,names
+compliant-pantograph-heads,v4.0.1,changed,1,CompliantPantographHeads
+dangerous-goods-coverage,v4.0.1,changed,1,DangerousGoodsCoverage
+edp-activity-types,v4.0.1,changed,1,Amend
+etcs-baselines,v4.0.1,added,1,ETCSBaselines
+etcs-baselines,v4.0.1,changed,1,ETCSBaselines
+evidence-document-states,v4.0.1,changed,1,amended corrected
+independence-categories,v4.0.1,added,1,IndependenceCategories
+maintenance-functions,v4.0.1,changed,1,MaintenanceFunctions
+organisation-roles,v4.0.1,added,1,OrgRoles
+organisation-roles,v4.0.1,changed,1,OrgRoles
+other-pantograph-heads,v4.0.1,changed,1,OtherPantographHeads
+profile-num-semi-trailers,v4.0.1,added,1,ProfileNumbersSemiTrailers
+profile-num-swap-bodies,v4.0.1,added,1,ProfileNumbersSwapBodies
+pub-activity-types,v4.0.1,changed,1,EDPAmend EDPCorrect Undo
+rolling-stock-fire,v4.0.1,changed,1,20
+subsidiary-location-types,v4.0.1,changed,1,SubsidiaryLocationTypes
+vehicle-types,v4.0.1,added,1,SubCategories
+vehicle-types,v4.0.1,changed,1,SubCategories

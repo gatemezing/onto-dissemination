@@ -700,7 +700,7 @@ def build(src, conversion_date):
         "versions": sorted(({"tag": t, "iri": str(version_iri(t)), "date": v["date"], "releasedAt": v["released_at"],
                              "type": v["type"], "prev": v["prev"], "final": v["final"], "notes": v["notes"]}
                             for t, v in versions.items()), key=lambda v: semver_key(v["tag"]), reverse=True),
-        "sets": out_sets, "changes": out_changes, "terms": out_terms,
+        "sets": out_sets, "changes": out_changes, "terms": out_terms, "model": model_of(),
     }
     return g, payload, findings, stats, header
 
@@ -714,6 +714,47 @@ def ontology_header_facts(onto):
             "versionInfo": [str(x) for x in onto.objects(o, OWL.versionInfo)],
             "modified": sorted(str(x)[:10] for x in onto.objects(o, DCT.modified)),
             "changeNoteChars": [len(n) for n in notes]}
+
+# ------------------------------------------------------------------------------------------- the model, for the viewer
+
+MODEL_FILES = {"vocabulary": HERE / "vocabulary" / "chg.ttl", "concepts": HERE / "vocabulary" / "chg-concepts.ttl",
+               "shapes": HERE / "shapes" / "changelog-shapes.ttl", "schema": HERE / "mapping" / "release.schema.json"}
+
+
+def model_of(files=MODEL_FILES):
+    """What the viewer shows of the model itself: the terms of the vocabulary, the controlled values with their labels,
+    and the rules of the shapes. Read from the files, so that a change to one of them changes the viewer."""
+    sh = Namespace("http://www.w3.org/ns/shacl#")
+    voc, con, shp = (Graph().parse(files[k], format="turtle") for k in ("vocabulary", "concepts", "shapes"))
+    schema = json.loads(files["schema"].read_text(encoding="utf-8"))["$defs"]["change"]["properties"]
+
+    def text(g, s, p):
+        return next(iter(sorted(str(o) for o in g.objects(s, p))), "")
+
+    kinds = ((OWL.Class, "class"), (OWL.ObjectProperty, "object property"), (OWL.DatatypeProperty, "datatype property"),
+             (OWL.AnnotationProperty, "annotation property"))
+    terms = [{"name": "chg:" + str(s)[len(str(CHG)):], "iri": str(s), "kind": kind, "label": text(voc, s, RDFS.label),
+              "definition": text(voc, s, SKOS.definition)}
+             for t, kind in kinds for s in sorted(voc.subjects(RDF.type, t)) if str(s).startswith(str(CHG))]
+
+    def values(ns, order=()):
+        found = {str(s)[len(str(ns)):]: s for s in con.subjects(RDF.type, SKOS.Concept) if str(s).startswith(str(ns))}
+        ids = [i for i in order if i in found] + sorted(set(found) - set(order))      # the order of the records' schema
+        return [{"id": i, "label": text(con, found[i], SKOS.prefLabel), "notation": text(con, found[i], SKOS.notation),
+                 "definition": text(con, found[i], SKOS.definition)} for i in ids]
+
+    rules = []
+    for shape in sorted(shp.subjects(RDF.type, sh.NodeShape)):
+        level = shp.value(shape, sh.severity) or sh.Violation
+        for node in [shape, *shp.objects(shape, sh.property), *shp.objects(shape, sh.sparql)]:
+            for m in shp.objects(node, sh.message):
+                rules.append({"shape": text(shp, shape, RDFS.label), "message": re.sub(r"\{[?$](\w+)\}", r"[\1]", str(m)),
+                              "severity": str(shp.value(node, sh.severity) or level).split("#")[-1]})
+    onto = URIRef(str(CHG))
+    return {"iri": str(onto), "version": text(voc, onto, OWL.versionInfo), "terms": terms,
+            "types": values(CT, schema["type"]["items"]["enum"]), "areas": values(AR, schema["areas"]["items"]["enum"]),
+            "components": values(CP, schema["components"]["items"]["enum"]), "release_types": values(RT),
+            "rules": sorted(rules, key=lambda r: (r["shape"], r["severity"], r["message"]))}
 
 # ------------------------------------------------------------------------------------------- outputs
 

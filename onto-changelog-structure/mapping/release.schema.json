@@ -67,6 +67,8 @@
         "breaking": {"type": "boolean", "description": "Not backward compatible. CHANGELOG.md says so in front of the text."},
         "terms": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/curie"},
                   "description": "The ERA terms the change is about. The build states each with chg:affectedClass, chg:affectedProperty, chg:affectedAnnotation or chg:affectedTerm, from what the ontology declares."},
+        "replacements": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/replacement"},
+                         "description": "Which term replaces which, one item for each term the change retires: a rename (by: one term) or a split (by: several). Each term is also in terms. Not for a new label of the same IRI, nor for a term that stays in use."},
         "mentions": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/curie"},
                      "description": "Terms the entry only refers to, of other vocabularies or ERA annotation properties."},
         "issues": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^https://\\S+$"},
@@ -75,6 +77,16 @@
         "fixed_in": {"type": "string", "pattern": "^[^|\\n]+$", "description": "For the change tables of the tooling sections."}
       },
       "dependentRequired": {"reported_by": ["fixed_in"], "fixed_in": ["reported_by"]}
+    },
+    "replacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["replaced", "by"],
+      "properties": {
+        "replaced": {"$ref": "#/$defs/curie", "description": "The old term (chg:replacedTerm)."},
+        "by": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/curie"},
+               "description": "The term or terms to use instead (chg:replacingTerm)."}
+      }
     },
     "version": {"type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"},
     "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},

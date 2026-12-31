@@ -93,6 +93,7 @@ chgsh:ChangeSet a sh:NodeShape ;
         }""" ] .
 
 chgsh:VersionReference a sh:NodeShape ;
+    rdfs:label "Reference to a version"@en ;
     sh:nodeKind sh:IRI ;
     sh:property [ sh:path dcat:version ; sh:minCount 1 ;
         sh:message "Released in a resource that is not a recorded version (no dcat:version)."@en ] .
@@ -152,5 +153,29 @@ chgsh:Change a sh:NodeShape ;
     sh:property [ sh:path chg:affectedAnnotation ; sh:nodeKind sh:IRI ; sh:pattern "^http://data\\.europa\\.eu/949/" ;
         sh:disjoint chg:affectedTerm ;
         sh:message "An affected annotation property is an ERA annotation property (http://data.europa.eu/949/...), stated once: not also as an affected term."@en ] ;
+    sh:property [ sh:path chg:replacement ; sh:class chg:TermReplacement ;
+        sh:message "A replacement is a chg:TermReplacement."@en ] ;
     sh:property [ sh:path chg:mentions ; sh:nodeKind sh:IRI ] ;
     sh:property [ sh:path chg:issue ; sh:nodeKind sh:IRI ; sh:pattern "^https://" ] .
+
+# ---------------------------------------------------------------- which term replaces which
+
+chgsh:TermReplacement a sh:NodeShape ;
+    rdfs:label "Term replacement"@en ;
+    sh:targetClass chg:TermReplacement ;
+    sh:property [ sh:path [ sh:inversePath chg:replacement ] ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A replacement belongs to exactly one change."@en ] ;
+    sh:property [ sh:path chg:replacedTerm ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+        sh:pattern "^http://data\\.europa\\.eu/949/" ;
+        sh:message "A replacement has one replaced term, an ERA term (http://data.europa.eu/949/...)."@en ] ;
+    sh:property [ sh:path chg:replacingTerm ; sh:minCount 1 ; sh:nodeKind sh:IRI ;
+        sh:pattern "^http://data\\.europa\\.eu/949/" ; sh:disjoint chg:replacedTerm ;
+        sh:message "A replacement has one or more replacing terms, ERA terms (http://data.europa.eu/949/...) other than the replaced one."@en ] ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "{?term} is replaced or replacing here, but its change does not state it as an affected term."@en ;
+        sh:prefixes chgsh: ;
+        sh:select """SELECT $this ?term WHERE {
+            $this chg:replacedTerm|chg:replacingTerm ?term .
+            ?change chg:replacement $this .
+            FILTER NOT EXISTS { ?change chg:affectedTerm|chg:affectedClass|chg:affectedProperty|chg:affectedAnnotation ?term }
+        }""" ] .

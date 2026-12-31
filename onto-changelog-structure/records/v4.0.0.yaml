@@ -111,6 +111,10 @@ change_sets:
           - era:InteroperabilityConstituent
           - era:TechnicalSpecForInteroperability
           - era:TSI
+        replacements:
+          - replaced: era:TechnicalSpecForInteroperability
+            by:
+              - era:TSI
         mentions:
           - eli:LegalResourceSubdivision
         issues:
@@ -193,6 +197,10 @@ change_sets:
           - era-edp-act:EDPRevoke
           - era-edp-act:Revoke
           - era-edp-act:EDPActivityTypes
+        replacements:
+          - replaced: era-edp-act:EDPRevoke
+            by:
+              - era-edp-act:Revoke
         issues:
           - https://gitlab.com/era-europa-eu/private/OPDU/SOT/era-ontology/support-and-maintenance/-/work_items/945
       - text: >-
@@ -249,6 +257,13 @@ change_sets:
           - era:registeredManufacturingYear
           - era:registeredManufacturingSerialNumber
           - era:vehicleDependentCondition
+        replacements:
+          - replaced: era:additionalVehicleConditions
+            by:
+              - era:additionalVehicleCondition
+          - replaced: era:additionalOtherVehicleConditions
+            by:
+              - era:additionalOtherVehicleCondition
         mentions:
           - vpa:supportsCase
           - vpa:Evidence
