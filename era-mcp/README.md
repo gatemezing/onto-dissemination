@@ -24,7 +24,7 @@ Nothing in this folder is published or run by ERA. The package name, tool names 
 
 **Status, 29 December 2026:** phase 1 is mostly built ([what is done and what is next](#phases)). The server runs
 locally over stdio, or as a container over Streamable HTTP, with 12 tools, 4 resources and 3 resource templates,
-and 2 prompts. It calls ERA's SPARQL endpoints directly, on PROD, UAT, TST and dev. 201 unit tests and the 8
+and 2 prompts. It calls ERA's SPARQL endpoints directly, on PROD, UAT, TST and dev. 204 unit tests and the 9
 checks of the evaluation files pass. On 29 December 2026, 30 of the 31 live contract tests passed; the one that
 calls EVR-KG was not run by hand. A
 nightly workflow runs all of them once this is on `main`.
@@ -515,12 +515,58 @@ What follows is the target.
   - PROD changed during the run (France's tracks at 250 km/h or more went from 612 to 2,470 km), and tokens were
     not counted.
 
+  **Fresh runs, 30 December 2026.** The 70 questions were run again with each question in its own conversation
+  and without this project's notes, made with [`tests/eval/run_fresh.py`](tests/eval/run_fresh.py). Each is
+  `claude -p` (Claude Code 2.1.358, Opus 5.5) started in an empty folder, with only the run's MCP servers on
+  PROD, no settings, memory, skills or built-in tools, and the same answer protocol. A run counts only if every
+  server was connected at its start.
+
+  | Run | Answered | Correct, accepted readings | Correct, main gold only | Wrong with confidence | Stated with confidence | Tool calls | Cost |
+  |---|---|---|---|---|---|---|---|
+  | [Both servers](tests/eval/runs/2026-12-30-both-fresh.json) | 70 | 54 of 64 (57 corrected) | 48 (51 corrected) | 0 | 21 | 347 | $15.27 |
+  | [GraphDB's MCP server only](tests/eval/runs/2026-12-30-graphdb-fresh.json) | 55 | 34 of 50 (35 corrected) | 28 (29 corrected) | 5 (7 on the main gold only) | 22 | 333 | $6.82 |
+  | [Baseline, one session](tests/eval/runs/2026-12-29-graphdb-mcp.json) (29 December) | 70 | 61 of 64 | 54 | 1 (4) | 43 | 100 | not counted |
+
+  On the 50 scored questions that all three runs answered:
+
+  | Run | Correct, accepted readings | Correct, main gold only | Wrong with confidence |
+  |---|---|---|---|
+  | Both servers | 43 (corrected) | 38 (corrected) | 0 |
+  | GraphDB's MCP server only | 35 (corrected) | 29 (corrected) | 5 (7) |
+  | Baseline, one session | 47 | 41 | 1 (3) |
+
+  Scores without "corrected" are `score.py`'s, and `--main-only` gives the main-gold column. Read them with these
+  points:
+  - **Offered both servers, the model called only era-mcp** (347 calls, none to GraphDB's server), so the
+    both-servers run measures era-mcp in practice. No separate era-mcp-only run was made.
+  - **In the same setup, era-mcp did better than GraphDB's server**: 43 of the 50 right against 35, and no wrong
+    answer stated with confidence against 5. With GraphDB's server alone, the model counted tunnel records
+    instead of tunnels (q03, q52) and border-point records instead of border points (q08), listed the reference
+    border points by their cross-border names (q25, q51), and gave only the RINF publisher's code, without the
+    name OCR-KG holds, for the infrastructure managers (q04, q30, q38).
+  - **The one-session baseline is still ahead** on accuracy, 47 against 43. It had the project's notes and what it
+    learnt on earlier questions. Without them, the fresh run hedged far more: 21 answers stated with confidence
+    against 43, and 20 of those 21 were right.
+  - **Corrected by hand:** three answers are right but recorded in a way the scorer can't match. q14 and q36 give
+    metres where the gold is in kilometres (q36 in both fresh runs), and q61 names its key `organisation_code`
+    instead of `code`. The same rules were applied to both runs.
+  - **Where era-mcp lost against the baseline:** q26 read "goods yards" as shunting yards (2) rather than freight
+    terminals (0); the legal-act lists of q33, q41 and q55 came out only partly right; q02 was close (823 against
+    841).
+  - **The GraphDB-only run is incomplete.** 15 questions have no answer: both attempts stalled until the
+    20-minute limit, mostly on a GraphDB `sparql_query` that never returned, which Claude Code's 100 s tool limit
+    did not end. 24 attempts failed in that run and 19 in the both-servers run (API retries, or a call that never
+    returned); all were run again.
+  - **Cost** is what Claude Code reports at API prices, for the answered runs only. The both-servers run used
+    167,000 output tokens, 7.45 million read from cache and 1.30 million written to it, and 40 minutes of model
+    time (35 s per question at the median).
+
 ## Phases
 
 | Phase | Scope | Done when | Status, 29 December 2026 |
 |---|---|---|---|
 | 0: use what exists | The `claude mcp add` line above; the changes asked of ERA IT; a baseline evaluation with GraphDB's MCP server | The baseline score is recorded | Done on 29 December 2026: GraphDB's MCP server measured ([evidence](evidence/native_mcp.json)), the changes written below, the baseline run scored (61 of 64, 54 without accepted readings) |
-| 1: minimum viable server, PROD, local | `find_terms`, `describe_term`, `class_profile`, `concepts`, `shapes`, `find_places`, `describe_place`, `organisation`, `sparql`, `lint_sparql`; the resources `registers`, `rules`, `catalogue` and `queries`; stdio | Unit and contract tests pass, and the evaluation beats the baseline on accuracy and on wrong-but-confident answers | The 10 tools, the 4 resources plus `ontology` and `shapes`, stdio. Unit and contract tests pass. Not done: the evaluation run with era-mcp |
+| 1: minimum viable server, PROD, local | `find_terms`, `describe_term`, `class_profile`, `concepts`, `shapes`, `find_places`, `describe_place`, `organisation`, `sparql`, `lint_sparql`; the resources `registers`, `rules`, `catalogue` and `queries`; stdio | Unit and contract tests pass, and the evaluation beats the baseline on accuracy and on wrong-but-confident answers | The 10 tools, the 4 resources plus `ontology` and `shapes`, stdio. Unit and contract tests pass. Evaluation, 30 December: in the same fresh setup era-mcp beats GraphDB's server alone (43 against 35 of the 50 questions both answered, 0 against 5 wrong with confidence), but not yet the one-session baseline (47) |
 | 2: registers and checks | `line`, `parameter_values`, `route_check`, `legal_act`, `vehicle_type`, `ec_documents`, `validate`, `ontology_changes`; UAT and TST; the prompts | Contract tests pass on UAT, and the per-point validity window is fixed in the RCC and route-book tools and in the server | Started early: `vehicle_types` on UAT ERATV-KG, UAT and TST chosen per call, 2 of the 5 prompts (`explain_parameter`, `organisation_profile`) |
 | 3: hosted at ERA | Streamable HTTP, container, rate limits, metrics, OAuth for closed registers; listed with ERA's linked-data documentation | ERA runs it, and contract tests stay green through one release cycle | In part: the container, a bind address, rate limits and an OAuth resource server for closed registers. Not done: metrics, a test with ERA's identity provider, running behind ERA's proxy |
 
@@ -543,7 +589,7 @@ What follows is the target.
 | Bounded answers (rule 6) | In part | Rows and bytes are capped and say so; typed output schemas; cursors for `sparql`. Missing: cursors for the other tools (`shapes` pages with `offset`), a CSV resource past `max_rows` |
 | Gentle on the endpoint (rule 7) | In part | A total deadline per call and no retry after a timeout are built. Missing: `VALUES` chunks; no tool reads the release-file cache yet (only the `ontology` and `shapes` resources) |
 | Environments (rule 9) | Built | PROD, UAT, TST and dev, with the registers each host opens, measured |
-| Evaluation | In part | The gold answers and the scored baseline are in; the runs with era-mcp only and with both are not |
+| Evaluation | In part | The gold answers, the scored baseline and two fresh runs (both servers; GraphDB's only, 55 of 70 answered) are in |
 
 ### Next tasks
 
@@ -556,7 +602,7 @@ what it did and also ignores accents.
 
 | # | Task | Why | Done when |
 |---|---|---|---|
-| 1 | The evaluation runs with era-mcp only, and with both servers | Phase 1 is done only when era-mcp beats the baseline on accuracy and on wrong answers stated with confidence | Two runs in `tests/eval/runs/`, each question in a fresh conversation and without this project's notes, scored with and without the accepted readings; tokens counted. Rerun the baseline the same way, since it had neither condition |
+| 1 | Finish the evaluation: the 15 questions GraphDB's server left unanswered, and era-mcp's losses | Phase 1 is done only when era-mcp beats the baseline on accuracy and on wrong answers stated with confidence. In the same setup it does on 50 questions; the comparison misses 14 scored ones | The GraphDB-only run answers all 70, with a client that ends a stalled call; the gold refreshed after DB InfraGO's 2027 data comes into force on 1 January; q26, q33, q41 and q55 looked at |
 | 2 | What hosting still needs: metrics, the proxy's address in `FORWARDED_ALLOW_IPS`, a test with ERA's identity provider | Phase 3 | Calls per tool, latency, rows, cut answers, timeouts and errors are counted, without query text or identity; a token from ERA's provider opens EVR-KG on a test host |
 | 3 | The first nightly run on GitHub | The workflow has not run yet | One scheduled run is green, or its issue names the change in the data |
 

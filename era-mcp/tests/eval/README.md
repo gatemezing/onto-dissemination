@@ -11,13 +11,22 @@ The questions are the 70 in [scripts/tests/ask-questions.json](../../../scripts/
 | `gold/qNN-rinf.rq` | The accepted RINF reading of the infrastructure manager questions (q04, q17, q30, q38, q47, q60). |
 | `gold/qNN-reference*.rq` | The reference figures of the high-speed questions, which have no gold. |
 | `score.py` | The scorer. |
-| `runs/` | The scored runs. |
+| `run_fresh.py` | Runs each question in a fresh, isolated Claude Code conversation with chosen MCP servers, and builds the run file. |
+| `runs/` | The scored runs: the one-session baseline (`2026-12-29-graphdb-mcp.json`) and the fresh runs of 30 December with both servers and with GraphDB's server only. |
 | [test_eval_files.py](test_eval_files.py) | Offline checks of these files. |
 
 ## Scoring a run
 
 ```sh
 python3 score.py --gold gold/2026-12-29.json runs/<run>.json --out runs/<run>.score.json
+python3 score.py --gold gold/2026-12-29.json runs/<run>.json --main-only   # without the accepted readings
+```
+
+A fresh run, from `era-mcp/` (Claude Code 2.1.280 or later, signed in; `CLAUDE_BIN` names the binary):
+
+```sh
+python3 -I tests/eval/run_fresh.py --arm both --work <folder>             # or --arm era-mcp, --arm graphdb
+python3 -I tests/eval/run_fresh.py --arm both --work <folder> --build-run tests/eval/runs/<run>.json --date <day>
 ```
 
 The scorer uses only the standard library. It reads the `gold` list, so the 6 questions in `no_gold` are not
