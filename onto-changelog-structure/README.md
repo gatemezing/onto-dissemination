@@ -562,6 +562,8 @@ original text is always kept, and the target is that authors state these values 
 
 ### Alternatives considered
 
+- **A vocabulary already in LOV.** [lov-review.md](lov-review.md) compares `chg:` with the five closest. The nearest, the OWL Change
+  Ontology, describes edits to OWL terms: 231 of the 402 entries here concern shapes, code lists or tooling only.
 - **Keep `skos:changeNote` and `skos:historyNote` on the header and the terms** (today's practice). They are
   readable, but not queryable by date, version, type or term, and a 49,005-character note is not read.
 - **Import the change log into the ontology.** Rejected: see "Linked, not imported".
