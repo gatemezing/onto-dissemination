@@ -27,7 +27,9 @@ locally over stdio, or as a container over Streamable HTTP, with 12 tools, 4 res
 and 2 prompts. It calls ERA's SPARQL endpoints directly, on PROD, UAT, TST and dev. 204 unit tests and the 9
 checks of the evaluation files pass. On 29 December 2026, 30 of the 31 live contract tests passed; the one that
 calls EVR-KG was not run by hand. A
-nightly workflow runs all of them once this is on `main`.
+nightly workflow runs all of them once this is on `main`. On every pull request and push to `main` that touches
+`era-mcp/`, CI ([`.github/workflows/era-mcp-ci.yml`](../.github/workflows/era-mcp-ci.yml)) runs the unit tests and
+the evaluation-file checks on Python 3.11 and 3.13, and builds and starts the container.
 
 | Tool | Reads | Does |
 |---|---|---|
@@ -373,7 +375,8 @@ era-mcp/
     rules/, tools/        planned: one module per rule and per register, when tools.py grows
     queries/              planned: .rq templates, from scripts/assets/rcc, scripts/assets/routebook and the explorers
   tests/
-    unit/                 lint rules, read-only checks, credentials, tools on mocked answers (no network)
+    unit/                 lint rules, read-only checks, credentials, tools on mocked answers (no network);
+                          in CI on every pull request, .github/workflows/era-mcp-ci.yml
     contract/             live (ERA_LIVE=1), nightly in .github/workflows/era-mcp-contract.yml: known answers
                           that break when a reload changes the model
     eval/                 planned: questions with gold answers (see Testing and evaluation)
@@ -464,10 +467,12 @@ What follows is the target.
 - **Unit tests.** Each rule is tested on recorded answers: the French per-place window, Croatia's line
   identifiers in labels, a retired GSM-R code, the Austrian part-whole direction.
 
-  Today the 201 unit tests check each lint rule on a short query, the read-only check (updates and `SERVICE`
+  Today the 204 unit tests check each lint rule on a short query, the read-only check (updates and `SERVICE`
   refused, `<repository:…>` allowed), the LIMIT, the byte cap, cursors, output schemas, the deadline and the
   retry rule, credentials, bearer tokens and rate limits, `class_profile`, `shapes`, the release-file cache and
-  the place tools on mocked answers. Of the recorded answers above, the French per-place window and Croatia's line
+  the place tools on mocked answers. CI runs them, with the evaluation-file checks, on every pull request and
+  push to `main` that touches `era-mcp/`, on Python 3.11 and 3.13; it also builds the container and waits for its
+  health check. Of the recorded answers above, the French per-place window and Croatia's line
   identifiers in labels are in; the retired GSM-R code and the Austrian part-whole direction are not.
 - **Contract tests, nightly, on PROD and UAT.** A workflow like the nightly catalogue refresh checks known
   answers:
@@ -636,7 +641,7 @@ anonymously through SPARQL and REST, so era-mcp can use it as it is.
 | Users trust a fluent wrong answer | Provenance, the queries shown, gaps stated; the evaluation counts wrong-but-confident answers |
 | Two sources of truth, the skill and the server | `rules/` becomes the source; the skill points to it, and `era://rules` serves it |
 | Test-environment data read as official | UAT, TST and dev answers say in their first line that their data is not official; `registers` marks only PROD official |
-| No owner after the hand-over | ERA takes it over (decision 1): the container, the contract tests and the nightly workflow go with it |
+| No owner after the hand-over | ERA takes it over (decision 1): the container, the contract tests, the CI and the nightly workflow go with it |
 
 ## Decisions
 

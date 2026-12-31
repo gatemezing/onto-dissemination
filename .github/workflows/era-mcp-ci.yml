@@ -1,0 +1,85 @@
+name: era-mcp tests
+
+# Runs on every pull request and push to main that touches era-mcp:
+# - the unit tests and the offline checks of the evaluation files, on the oldest and the newest Python that
+#   era-mcp supports. They use mocked endpoints and never call ERA's servers; the live contract tests run
+#   nightly in era-mcp-contract.yml.
+# - a build of the container ERA would host, started once to check that it answers its health check.
+
+on:
+  pull_request:
+    paths:
+      - 'era-mcp/**'
+      - 'scripts/tests/ask-questions.json'
+      - '.github/workflows/era-mcp-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'era-mcp/**'
+      - 'scripts/tests/ask-questions.json'
+      - '.github/workflows/era-mcp-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: era-mcp-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: era-mcp/pyproject.toml
+
+      - name: Install era-mcp with its test dependencies
+        run: pip install -e './era-mcp[test]'
+
+      - name: Unit tests and evaluation-file checks
+        working-directory: era-mcp
+        # The evaluation-file checks read scripts/tests/ask-questions.json from the repository root.
+        run: pytest tests/unit tests/eval -q
+
+  container:
+    name: Container build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker build -t era-mcp:ci era-mcp/
+
+      - name: Start it and wait for the health check
+        run: |
+          docker run -d --name era-mcp-ci -p 127.0.0.1:8000:8000 era-mcp:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/healthz > /dev/null; then
+              echo "healthy after ${i} s"
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs era-mcp-ci
+          exit 1
+
+      - name: Stop it
+        if: always()
+        run: docker rm -f era-mcp-ci || true
