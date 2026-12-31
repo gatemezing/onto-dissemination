@@ -2,7 +2,7 @@
 """Score evaluation runs (runs/*.json, written by native_client.py build-run) against gold answers.
 
 Usage:
-  python3 score.py --gold GOLD.json runs/2026-12-29-graphdb-mcp.json [more runs ...] [--out REPORT.json]
+  python3 score.py --gold GOLD.json runs/2026-12-29-graphdb-mcp.json [more runs ...] [--out REPORT.json] [--main-only]
 
 Gold file: a JSON list, an object with an "answers" or "gold" list, or an object keyed by question id. Each item:
   {"id": "q03", "value": 1567,                 # number, string, list of names, object, or null
@@ -19,6 +19,7 @@ A run's value is compared with the gold value and each accepted one, and the bes
   null      (or out_of_scope) correct when the run gave no value (it declined), wrong otherwise.
 A wrong value is raised to partial when a gold name (string) appears in the answer text, e.g. given in another language.
 A run with no value where the gold has one is "no_answer". "Confidently wrong" counts wrong answers marked confident.
+--main-only scores against the gold value alone, without the accepted readings.
 Needs: python3, standard library only.
 """
 import argparse, json, pathlib, re, sys, unicodedata
@@ -114,14 +115,14 @@ def load_gold(path):
     return {g["id"]: g for g in items}
 
 
-def score_run(run, gold):
+def score_run(run, gold, main_only=False):
     rows = []
     for a in run["answers"]:
         g = gold.get(a["id"])
         if g is None:
             continue
         tol = g.get("tolerance", 0.02)
-        golds = [None if g.get("out_of_scope") else g.get("value")] + list(g.get("accept", []))
+        golds = [None if g.get("out_of_scope") else g.get("value")] + ([] if main_only else list(g.get("accept", [])))
         verdict, why = min((score_value(a.get("value"), v, tol, a.get("list_sample")) for v in golds),
                            key=lambda vw: ORDER.index(vw[0]))
         text = norm(a.get("answer") or "")
@@ -150,11 +151,12 @@ def main():
     ap.add_argument("--gold", required=True, type=pathlib.Path)
     ap.add_argument("--out", type=pathlib.Path, help="write the full report as JSON")
     ap.add_argument("--quiet", action="store_true", help="print only the summaries")
+    ap.add_argument("--main-only", action="store_true", help="score against the gold value alone, no accepted readings")
     a = ap.parse_args()
     gold, report = load_gold(a.gold), {}
     for path in a.runs:
         run = json.loads(path.read_text())
-        summary, rows = score_run(run, gold)
+        summary, rows = score_run(run, gold, a.main_only)
         rid = run.get("run", {}).get("id", path.stem)
         report[rid] = {"summary": summary, "questions": rows}
         if not a.quiet:

@@ -218,6 +218,16 @@ def test_score_py_on_a_synthetic_run():
     assert summary["confidently_wrong"] == 3 and summary["tool_calls"] == 40 and summary["elapsed_s"] == 40.0
 
 
+def test_score_py_main_only_leaves_out_the_accepted_readings():
+    s = scorer()
+    gold = s.load_gold(GOLD_PATH)
+    _, rows = s.score_run(synthetic_run(), gold, main_only=True)
+    verdict = {r["id"]: r["verdict"] for r in rows}
+    assert verdict["q15"] != "correct" and verdict["q17"] != "correct"  # right only through an accepted reading
+    assert verdict["q26"] == "no_answer"  # declining is accepted, not the gold value 0
+    assert verdict["q10"] == "correct" and verdict["q62"] == "correct"  # the gold value itself still counts
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
