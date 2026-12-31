@@ -5,7 +5,8 @@
 #   find another the current release does not define it, and no replacement is recorded
 #   deprecated   still defined, marked owl:deprecated; ?useInstead is its dct:isReplacedBy, when it has one
 #   review       still defined, and changed since that release (?changedIn: the releases)
-#   nothing      still defined, and no change log entry since that release is about it
+#   nothing recorded  still defined, and no change log entry since that release is about it. Not a promise that it
+#                is unchanged: an edit can lack an entry, so compare the ontology files when it matters
 # Run on the change log with the current ontology, shapes and concept schemes.
 # Parameters: the version tag and the terms, in VALUES.
 
@@ -39,7 +40,7 @@ WHERE {
   OPTIONAL { ?term dct:isReplacedBy ?replacedBy }
   BIND(IF(?defined, ?replacedBy, COALESCE(?renamed, ?replacedBy)) AS ?instead)
   BIND(IF(!?defined, IF(BOUND(?instead), "replace", "find another"),
-       IF(?deprecated, "deprecated", IF(BOUND(?release), "review", "nothing"))) AS ?action)
+       IF(?deprecated, "deprecated", IF(BOUND(?release), "review", "nothing recorded"))) AS ?action)
 }
 GROUP BY ?term ?action
 ORDER BY ?action ?term
