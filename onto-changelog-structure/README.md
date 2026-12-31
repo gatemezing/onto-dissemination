@@ -8,19 +8,21 @@ SPARQL queries instead of reading Markdown. Write each entry once, as a YAML rec
 `CHANGELOG.md` and the Turtle from the records.
 
 The records were migrated from the real `CHANGELOG.md` of the ERA ontology at `v4.0.0`: 23 versions,
-70 change sets, 378 changes. Everything else here is built from them. Nothing in this folder is published by
-ERA; the new IRIs are proposals.
+70 change sets, 378 changes. With v4.0.1 and v4.0.2, recorded since, they hold 25 versions, 72 change sets and 402
+changes. Everything else here is built from them. This is a proposal: the vocabulary names ERA as its publisher, but
+ERA has not published any of it yet, and the new IRIs do not resolve.
 
 | | |
 |---|---|
-| The model | [vocabulary/chg.ttl](vocabulary/chg.ttl) (15 new terms, everything else reused), [vocabulary/chg-concepts.ttl](vocabulary/chg-concepts.ttl) (4 concept schemes) |
+| The model | [vocabulary/chg.ttl](vocabulary/chg.ttl) (19 new terms, everything else reused), [vocabulary/chg-concepts.ttl](vocabulary/chg-concepts.ttl) (4 concept schemes) |
 | The source | [records/](records/): one YAML file per release. Structure: [mapping/release.schema.json](mapping/release.schema.json) |
 | The data | [data/changelog.ttl](data/changelog.ttl) and [data/CHANGELOG.md](data/CHANGELOG.md), built from the records by [scripts/changelog_records.py](scripts/changelog_records.py) through the mapping [mapping/context.jsonld](mapping/context.jsonld) |
 | The link from `ontology.ttl` | [examples/ontology-header.ttl](examples/ontology-header.ttl): `vann:changes` to the Turtle file of the version, built from the records |
 | On every change | [.github/workflows/changelog-records.yml](../.github/workflows/changelog-records.yml) here, [examples/gitlab-ci.yml](examples/gitlab-ci.yml) for ERA's repository; tests in [tests/](tests/) |
+| On a change of the vocabulary, concepts, shapes, records or mapping | [.github/workflows/changelog-rebuild.yml](../.github/workflows/changelog-rebuild.yml): the outputs, the viewer among them, are rebuilt and committed to the branch ([below](#the-viewer-for-railway-experts)) |
 | On a new release in PROD | [.github/workflows/changelog-prod-release.yml](../.github/workflows/changelog-prod-release.yml): every day, a pull request with the record of a release that PROD serves and the records lack ([below](#when-a-release-reaches-prod)) |
 | Validation | [shapes/changelog-shapes.ttl](shapes/changelog-shapes.ttl), probes in [shapes/probes-invalid.ttl](shapes/probes-invalid.ttl) |
-| Competency questions | [queries/](queries/) (CQ1 to CQ8), answers in [results/](results/) |
+| Competency questions | [queries/](queries/) (CQ1 to CQ15), answers in [results/](results/) |
 | For railway experts | [ontology-changes.html](ontology-changes.html), a viewer for GitHub Pages: [live](https://gatemezing.github.io/onto-dissemination/ontology-changes.html) once merged |
 
 ## What is there today
@@ -45,8 +47,18 @@ None of it can answer, without reading, the questions people ask of a release:
 | CQ7 | Do the term annotations (`dcterms:modified`) agree with the change log? | [cq7](queries/cq7-documentation-gaps.rq) |
 | CQ8 | In which release did a term appear, and what has happened to it since? | [cq8](queries/cq8-release-that-introduced.rq) |
 | CQ9 | Which classes and which properties changed since a release, and how? | [cq9](queries/cq9-classes-and-properties-changed.rq) |
+| CQ10 | Which terms were renamed or split since a release, and what replaces each? | [cq10](queries/cq10-term-replacements.rq) |
+| CQ11 | Of the terms my data and queries use, which must I replace, and which should I review? | [cq11](queries/cq11-my-terms-to-migrate.rq) |
+| CQ12 | Which validation rules (SHACL shapes) changed since a release? | [cq12](queries/cq12-shapes-changed.rq) |
+| CQ13 | Which code lists changed since a release, and which values? | [cq13](queries/cq13-code-lists-changed.rq) |
+| CQ14 | Which issues are behind the changes since a release, and what did each lead to? | [cq14](queries/cq14-issues-resolved.rq) |
+| CQ15 | What is new in a release candidate, compared with the version before it? | [cq15](queries/cq15-new-in-release-candidate.rq) |
 
 ## The model
+
+![The chg: vocabulary on one change log entry: the change, its change set and versions, its type, area and component, the ERA terms it affects, and which name replaces which](illustration/chg-model.svg)
+
+For slides: [SVG](illustration/chg-model.svg), [PNG, 3200 × 1800](illustration/chg-model.png).
 
 ```mermaid
 flowchart LR
@@ -68,6 +80,9 @@ flowchart LR
   C -- chg:affectedProperty --> T
   C -- "chg:changeType, chg:area, chg:component" --> K
   C -- chg:issue --> I
+  C2["another change"] -- chg:replacement --> R["chg:TermReplacement"]
+  R -- chg:replacedTerm --> OLD["era:TechnicalSpecForInteroperability"]
+  R -- chg:replacingTerm --> NEW["era:TSI"]
 ```
 
 One entry of the rc.2 change log, as generated (the version records are shared by all entries):
@@ -113,7 +128,7 @@ release:v4.0.0 a prov:Entity , adms:Asset ;           # release: = the owl:versi
 | Where the change log is, from the ontology | `prov:has_provenance`, `prov:has_query_service` | PROV-AQ, in the PROV namespace (annotation properties in the header) |
 | A release that breaks the one before | `owl:incompatibleWith` | OWL 2 |
 
-### The 15 new terms, and why each is needed
+### The 19 new terms, and why each is needed
 
 | Term | Kind | Why no standard term fits |
 |---|---|---|
@@ -132,9 +147,18 @@ release:v4.0.0 a prov:Entity , adms:Asset ;           # release: = the owl:versi
 | `chg:affectedAnnotation` ⊑ `chg:affectedTerm` | annotation property | The ERA annotation property the change is about (`era:rinfIndex`, `era:usedInTelematics`) |
 | `chg:mentions` ⊑ `dct:references` | annotation property | Terms of other vocabularies (`xsd:decimal`, `sh:maxCount`) and ERA annotation properties (`era:rinfIndex`) the entry only refers to |
 | `chg:issue` ⊑ `rdfs:seeAlso` | annotation property | The issue or work item, public or internal |
+| `chg:TermReplacement` | class | One old term and the term or terms that replace it. `dct:isReplacedBy` needs the old term to be still declared, and does not say which change replaced it |
+| `chg:replacement` | object property | From the change to each replacement: one entry can rename several terms |
+| `chg:replacedTerm` | annotation property | The old term |
+| `chg:replacingTerm` | annotation property | The new term; several for a split |
+
+A replacement is for a term that is retired. The v4.0.0 telematics entry that renames `scope`, `faxNumber` and
+`letterMarking` and splits `direction` has none: `era:scope`, `era:faxNumber` and `era:direction` are still terms of the
+ERA core, and only their use in telematics got a new name.
 
 Each term states the vocabulary that defines it (`rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/>`)
-and the day it was added (`dct:created`): 5 December 2026 for all fifteen. A term added later takes the date
+and the day it was added (`dct:created`): 5 December 2026 for the first fifteen, 31 December 2026 for the four on
+replacements. A term added later takes the date
 of its addition; `tests/test_vocabulary.py` checks that none is missing.
 
 A change states each term it is about once, with the most specific of the four properties: `chg:affectedClass`
@@ -146,13 +170,13 @@ recorded with `prov:used` on the conversion activity). In v4.0.0 that types four
 class `era:TechnicalSpecForInteroperability`; typos and names that were never declared stay on
 `chg:affectedTerm`. An entry that only uses an annotation property to describe another term ("the RINF index
 of X") names X, and the annotation property goes in `chg:mentions`; `chg:affectedAnnotation` is for a change
-to the annotation property itself. Today: 83 uses of `chg:affectedClass`, 221 of `chg:affectedProperty`, 8 of
-`chg:affectedAnnotation` (7 terms, among them `era:rinfIndex` and `era:usedInTelematics`), 115 of
+to the annotation property itself. Today: 95 uses of `chg:affectedClass`, 234 of `chg:affectedProperty`, 8 of
+`chg:affectedAnnotation` (7 terms, among them `era:rinfIndex` and `era:usedInTelematics`), 145 of
 `chg:affectedTerm`.
 
 To ask for every affected term, whatever its kind, query the four:
 `?change chg:affectedTerm|chg:affectedClass|chg:affectedProperty|chg:affectedAnnotation ?term` (CQ3, CQ4, CQ6,
-CQ8), or load the vocabulary and use RDFS entailment (the three are sub-properties of `chg:affectedTerm`). To ask
+CQ8, CQ11, CQ14), or load the vocabulary and use RDFS entailment (the three are sub-properties of `chg:affectedTerm`). To ask
 for classes or properties only, use one of them and skip the join with the ontology (CQ7, CQ9).
 
 The four are annotation properties on purpose. Their values are classes, properties, shapes and
@@ -238,6 +262,9 @@ change_sets:                       # newest first, as CHANGELOG.md lists them
         areas: [rinf]              # rinf, eratv, evr, eradis, telematics, legislation, organisations, ocr, general
         breaking: true             # optional: CHANGELOG.md puts "NOT BACKWARD COMPATIBLE - " in front
         terms: [era:rbcID]         # the ERA terms it changes, as CURIEs
+        # replacements:            # optional: which term replaces which, for a term the change retires
+        #   - replaced: era:oldName        # the old term, and in `by` the new one, or several for a split;
+        #     by: [era:newName]            # each is also in `terms`
         mentions: [xsd:string]     # optional: terms it only refers to
         issues:
           - https://gitlab.com/era-europa-eu/private/OPDU/SOT/era-ontology/support-and-maintenance/-/work_items/912
@@ -252,6 +279,7 @@ The rest is computed, so that the record holds only what an author knows:
 | `rc`, `section`, `revision` | the IRI of the change set (`v4.0.0/rc.2`, `v3.2.0/rinf/2026-03-17`, `v3.3.0/2026-05-18`), and its `dct:date`: the revision, else the date of the release candidate |
 | `text` | the IRI of the change: the first 8 hex digits of the SHA-1 of the text, as before |
 | `terms` | `chg:affectedClass`, `chg:affectedProperty`, `chg:affectedAnnotation` or `chg:affectedTerm`, from what `ontology.ttl` declares (for a removed term, the release before it) |
+| `replacements` | one `chg:TermReplacement` for each, at `{change}/replacement/{prefix}/{old name}` |
 | no `issued` | `adms:status <http://purl.org/adms/status/UnderDevelopment>` on the version. The shapes accept a version with a date or with this status, not both |
 
 The 378 migrated entries need no identifier: the computed ones are the IRIs published so far. A published IRI
@@ -292,17 +320,18 @@ python3 -I scripts/changelog_records.py check      # exit 1 if one of them is no
 - `breaking: true` is set wherever the text says NOT BACKWARD COMPATIBLE;
 - every prefix is declared in the context;
 - `terms` holds ERA terms only, and other vocabularies go in `mentions`;
+- the terms in `replacements` are also in `terms`, no term replaces itself, and none is replaced twice in one entry;
 - only the newest version may have no date.
 
-A term that no release declares is a warning. There are 18 today: removed shapes, and the typos listed under
-"What the conversion found".
+A term that no release declares is a warning. There are 22 today: removed shapes, and the typos listed under
+"What the conversion found". So is a replaced term that the release still declares and does not mark deprecated.
 
 On every change to this folder, [the workflow](../.github/workflows/changelog-records.yml) runs `check`:
 1. the records are valid;
 2. every output is what they build: the graph is compared as triples (so rdflib's formatting does not matter),
    and the other files byte for byte;
 3. on a pull request, `--since` the base branch's `changelog.ttl`: no released change set or change loses its IRI;
-4. the 34 tests in [tests/](tests/) run.
+4. the 56 tests in [tests/](tests/) run.
 
 For a release tag, two more checks:
 - `--release vX.Y.Z`: the record has its date, and it is the newest;
@@ -337,6 +366,7 @@ prepares the update and opens a pull request:
    review:
    - the classification of the new entries, derived by rule;
    - the terms they name that the release does not declare;
+   - the entries typed as renamed, whose `replacements` are to be added by hand;
    - the prefixes added;
    - any entry of an earlier release that ERA changed in its file (reported, not applied).
 
@@ -367,7 +397,7 @@ pull request.
 components, areas and terms are still the ones derived by rule, to be reviewed. The tests show that nothing was
 lost:
 - **The same graph.** The records build the graph the Markdown converter builds: 3,679 triples, the same.
-  Only the provenance of the build differs.
+  Only the provenance of the build differs, and the replacements, which were added to the records by hand.
 - **A drop-in `CHANGELOG.md`.** The generated file reads back with every release, release candidate, section,
   revision and entry, in order, and the converter turns it into the same graph again. Only the form is made
   regular: one revision heading form (`### Revision 2026-05-18`), list items for the six indented v3.1.1
@@ -424,19 +454,19 @@ See [examples/ontology-header.ttl](examples/ontology-header.ttl). In short:
 
 ## Answers and validation
 
-`python3 scripts/check.py` writes this section (run on 2026-12-05, sources at tag `v4.0.0`):
+`python3 scripts/check.py` writes this section (run on 2026-12-31, sources at tag `v4.0.2`):
 
 <!-- results -->
 | Check | Result |
 |---|---|
 | Turtle syntax of 6 files | pass |
 | SHACL: the change log has no violation | pass |
-| SHACL: all 14 invalid probes are reported | pass |
-| Affected terms: chg:affectedClass, chg:affectedProperty, chg:affectedAnnotation by the type the ontology declares | pass (83 affectedClass, 221 affectedProperty, 8 affectedAnnotation, 115 affectedTerm; 4 terms typed from the release before) |
+| SHACL: all 20 invalid probes are reported | pass |
+| Affected terms: chg:affectedClass, chg:affectedProperty, chg:affectedAnnotation by the type the ontology declares | pass (95 affectedClass, 234 affectedProperty, 8 affectedAnnotation, 145 affectedTerm; 4 terms typed from the release before) |
 | OWL 2 DL profile: vocabulary + concepts | pass |
 | OWL 2 DL profile: vocabulary + concepts + change log | pass |
 | OWL 2 DL profile: the proposed ontology header | pass |
-| OWL 2 DL profile: the change log and header add no violation to the ERA ontology v4.0.0 | pass (ERA v4.0.0 alone: 3733 violations; with the change log: 3724) |
+| OWL 2 DL profile: the change log and header add no violation to the ERA ontology v4.0.2 | pass (ERA v4.0.2 alone: 3731 violations; with the change log: 3722) |
 | HermiT: vocabulary + concepts + change log are consistent | pass |
 | Openllet: vocabulary + concepts + change log are consistent | pass |
 
@@ -449,20 +479,26 @@ SHACL warnings on the change log: 3 (in `results/shacl-warnings.txt`):
 | Competency question | Parameters | Rows | CSV |
 |---|---|---|---|
 | CQ1 changes between dates | published 1 Oct to 30 Nov 2026 | 181 | [cq1-changes-between-dates.csv](results/cq1-changes-between-dates.csv) |
-| CQ2 changes since version | since v4.0.0 | 0 | [cq2-changes-since-version.csv](results/cq2-changes-since-version.csv) |
-| CQ2 changes since version | since v3.3.4 | 41 | [cq2-changes-since-version-v3.3.4.csv](results/cq2-changes-since-version-v3.3.4.csv) |
+| CQ2 changes since version | since v4.0.0 | 24 | [cq2-changes-since-version.csv](results/cq2-changes-since-version.csv) |
+| CQ2 changes since version | since v3.3.4 | 65 | [cq2-changes-since-version-v3.3.4.csv](results/cq2-changes-since-version-v3.3.4.csv) |
 | CQ3 term history | era:rbcID | 3 | [cq3-term-history.csv](results/cq3-term-history.csv) |
-| CQ4 breaking changes | since v3.3.4 | 7 | [cq4-breaking-changes.csv](results/cq4-breaking-changes.csv) |
-| CQ5 summary per release | every release | 17 | [cq5-summary-per-release.csv](results/cq5-summary-per-release.csv) |
-| CQ6 rinf parameters changed | since v3.3.4 | 66 | [cq6-rinf-parameters-changed.csv](results/cq6-rinf-parameters-changed.csv) |
+| CQ4 breaking changes | since v3.3.4 | 8 | [cq4-breaking-changes.csv](results/cq4-breaking-changes.csv) |
+| CQ5 summary per release | every release | 19 | [cq5-summary-per-release.csv](results/cq5-summary-per-release.csv) |
+| CQ6 rinf parameters changed | since v3.3.4 | 79 | [cq6-rinf-parameters-changed.csv](results/cq6-rinf-parameters-changed.csv) |
 | CQ7 documentation gaps | changes made 1 Sep to 30 Nov 2026 | 26 | [cq7-documentation-gaps.csv](results/cq7-documentation-gaps.csv) |
 | CQ8 release that introduced | era:CaseApplicability | 1 | [cq8-release-that-introduced.csv](results/cq8-release-that-introduced.csv) |
 | CQ9 classes and properties changed | since v3.3.4 | 14 | [cq9-classes-and-properties-changed.csv](results/cq9-classes-and-properties-changed.csv) |
+| CQ10 term replacements | since v3.3.4 | 5 | [cq10-term-replacements.csv](results/cq10-term-replacements.csv) |
+| CQ11 my terms to migrate | 7 terms, since v3.3.4 | 7 | [cq11-my-terms-to-migrate.csv](results/cq11-my-terms-to-migrate.csv) |
+| CQ12 shapes changed | since v4.0.0 | 11 | [cq12-shapes-changed.csv](results/cq12-shapes-changed.csv) |
+| CQ13 code lists changed | since v4.0.0 | 18 | [cq13-code-lists-changed.csv](results/cq13-code-lists-changed.csv) |
+| CQ14 issues resolved | since v4.0.0 | 22 | [cq14-issues-resolved.csv](results/cq14-issues-resolved.csv) |
+| CQ15 new in release candidate | v4.0.0-rc.5 | 55 | [cq15-new-in-release-candidate.csv](results/cq15-new-in-release-candidate.csv) |
 
-In v4.0.0 (CQ5): 204 changes, 85 of them to the build tooling only; 3 declared not backward compatible; 42 added, 113 changed (with renamed and moved), 4 deprecated, 20 removed, 33 fixed; 204 first published in a release candidate.
-2 of the declared ones are outside the build tooling (CQ4); CQ4 adds 5 renames and removals of terms that v4.0.0 no longer defines.
-Since v4.0.0 (CQ2): 0 rows: no release after v4.0.0 yet. Since v3.3.4: 1 release (v4.0.0), 204 changes (CQ2 counts a change once per area and type, CQ5 once).
-Since v3.3.4, by kind (CQ9; one term can have several change types): classes: 17 added, 13 changed, 5 renamed, 4 fixed, 3 removed, 2 moved; object and datatype properties: 39 changed, 31 added, 15 renamed, 11 removed, 7 moved, 7 fixed; annotation properties: 2 added, 1 changed.
+In v4.0.2 (CQ5): 1 changes, 0 of them to the build tooling only; 0 declared not backward compatible; 0 added, 1 changed (with renamed and moved), 0 deprecated, 0 removed, 0 fixed; 0 first published in a release candidate.
+Since v3.3.4, 2 changes declared not backward compatible are outside the build tooling (CQ4); CQ4 adds 6 renames and removals of terms that v4.0.2 no longer defines.
+Since v4.0.0 (CQ2): 24 rows (v4.0.1, v4.0.2). Since v3.3.4: 3 releases (v4.0.0, v4.0.1, v4.0.2), 228 changes (CQ2 counts a change once per area and type, CQ5 once).
+Since v3.3.4, by kind (CQ9; one term can have several change types): classes: 19 added, 17 changed, 6 removed, 5 renamed, 4 fixed, 2 moved; object and datatype properties: 50 changed, 32 added, 17 renamed, 11 removed, 7 fixed, 7 moved; annotation properties: 2 added, 1 changed.
 <!-- /results -->
 
 ## What the conversion found in `CHANGELOG.md`
@@ -565,9 +601,20 @@ original text is always kept, and the target is that authors state these values 
 - a search by parameter name, RINF, ERATV or EVR index, or term.
 
 Each change keeps its original wording, with its terms shown by label and index. A click on a term opens its
-whole history. Changes that only touch the build tooling (telematics pipeline, xsd2rdf: 85 of the 204 in
+whole history. A renamed or split term shows what replaces it, on the change and in its history. Changes that only touch the build tooling (telematics pipeline, xsd2rdf: 85 of the 204 in
 v4.0.0) are hidden unless asked for. Links carry the state (`#from=v3.3.4&to=v4.0.0&area=rinf`), and the
 changes shown can be downloaded as CSV.
+
+A panel at the end shows the model: the terms of the vocabulary, the controlled values and the validation rules. The
+page has no label of its own for them: the build reads [vocabulary/chg.ttl](vocabulary/chg.ttl),
+[vocabulary/chg-concepts.ttl](vocabulary/chg-concepts.ttl) and
+[shapes/changelog-shapes.ttl](shapes/changelog-shapes.ttl).
+
+**It follows the model by itself.** A push to a branch that changes the vocabulary, the concepts, the shapes, the records
+or the mapping starts [changelog-rebuild.yml](../.github/workflows/changelog-rebuild.yml). It rebuilds the outputs,
+commits them to that branch and runs the checks on the new commit. It never pushes to `main`: there, a stale output
+fails the check. Merging the branch publishes the page. A new release of ERA's own ontology, shapes and code lists comes in
+through the daily workflow (see "When a release reaches PROD").
 
 It is published with the other tools by [.github/workflows/pages.yml](../.github/workflows/pages.yml), as
 `ontology-changes.html`. `python3 scripts/viewer_check.py` tests it in a headless browser.
@@ -580,7 +627,7 @@ python3 -I scripts/changelog_records.py fetch     # the ERA files at the tag in 
 python3 -I scripts/changelog_records.py build     # records/ -> data/changelog.ttl, data/CHANGELOG.md, examples/ontology-header.ttl, the viewer
 python3 -I scripts/changelog_records.py check     # the same, comparing instead of writing (what CI runs)
 python3 -I scripts/changelog_records.py prod      # which release PROD serves; --update records a new one (see above)
-python3 -m pytest -q tests                        # the 34 tests
+python3 -m pytest -q tests                        # the 56 tests
 python3 scripts/check.py                          # syntax, SHACL, OWL 2 DL profile, HermiT, Openllet, the CQs -> results/, this README
 python3 scripts/viewer_check.py                   # the viewer in a headless browser
 ```

@@ -55,6 +55,12 @@ def core(g):
     return {t for t in g if t[0] not in prov}
 
 
+def replacements(g):
+    """The triples that say which term replaces which: in the records only, CHANGELOG.md has no place for them."""
+    nodes = set(g.subjects(RDF.type, b.CHG.TermReplacement))
+    return {t for t in g if t[0] in nodes or t[2] in nodes}
+
+
 def errors_of(records):
     return cr.validate(records, cr.context())[0]
 
@@ -101,6 +107,13 @@ def test_every_controlled_value_maps_to_its_concept():
     (lambda r: r["change_sets"][0]["changes"][0].update(reported_by="internal", fixed_in="xsd2rdf"), "as a list or as a table"),
     (lambda r: r["change_sets"][0]["changes"][0].update(terms=["foo:bar"]), "is not declared in mapping/context.jsonld"),
     (lambda r: r["change_sets"][0]["changes"][0].update(terms=["skos:Concept"]), "is not an ERA term"),
+    (lambda r: r["change_sets"][0]["changes"][0].update(terms=["era:A"], replacements=[{"replaced": "era:A", "by": ["era:B"]}]),
+     "era:B is not in terms"),
+    (lambda r: r["change_sets"][0]["changes"][0].update(terms=["era:A"], replacements=[{"replaced": "era:A", "by": ["era:A"]}]),
+     "replaces itself"),
+    (lambda r: r["change_sets"][0]["changes"][0].update(terms=["era:A", "era:B", "era:C"], replacements=[
+        {"replaced": "era:A", "by": ["era:B"]}, {"replaced": "era:A", "by": ["era:C"]}]), "is replaced twice"),
+    (lambda r: r["change_sets"][0]["changes"][0].update(replacements=[{"replaced": "era:A"}]), "'by' is a required property"),
     (lambda r: r["change_sets"].append({"changes": [{"text": "x", "type": ["added"], "components": ["ontology"],
                                                      "areas": ["rinf"]}]}), "put it first"),
     (lambda r: r["change_sets"][0].update(rc=9), "is not one of the release candidates"),
@@ -126,11 +139,12 @@ def test_only_the_newest_version_can_be_unreleased(records):
 
 
 def test_the_records_build_the_change_log_that_changelog_md_gives(built, from_markdown):
-    """The YAML records lose nothing: the graph is the one the Markdown converter builds, triple for triple."""
+    """The YAML records lose nothing: the graph is the one the Markdown converter builds, triple for triple,
+    plus the replacements, which the records add."""
     _, g = built
     _, g_md = from_markdown
     assert len(core(g)) > 3000
-    assert core(g) == core(g_md)
+    assert core(g) - replacements(g) == core(g_md)
 
 
 def _parsed(text):
@@ -166,6 +180,31 @@ def test_the_outputs_are_what_the_records_build(records, era):
         assert (cr.same_graph(current, text) if kind == "graph" else current == text), f"{path.name}: run `changelog_records.py build`"
 
 
+@pytest.mark.parametrize("name, old, new, seen", [
+    ("vocabulary", '"change set"@en', '"group of entries"@en', "group of entries"),
+    ("concepts", 'skos:prefLabel "Fixed"@en', 'skos:prefLabel "Corrected"@en', "Corrected"),
+    ("shapes", '"A replacement belongs to exactly one change."', '"One change for each replacement."', "One change for each replacement."),
+])
+def test_the_viewer_follows_the_vocabulary_the_concepts_and_the_shapes(tmp_path, name, old, new, seen):
+    text = b.MODEL_FILES[name].read_text(encoding="utf-8")
+    assert text.count(old) == 1
+    changed = tmp_path / "changed.ttl"
+    changed.write_text(text.replace(old, new), encoding="utf-8")
+    before, after = b.model_of(), b.model_of({**b.MODEL_FILES, name: changed})
+    assert seen in json.dumps(after) and seen not in json.dumps(before)
+
+
+def test_the_viewer_model_is_complete():
+    m = b.model_of()
+    assert len(m["terms"]) == 19 and all(x["label"] and x["definition"] for x in m["terms"])
+    schema = json.loads(cr.SCHEMA.read_text(encoding="utf-8"))["$defs"]["change"]["properties"]
+    for key, field in (("types", "type"), ("areas", "areas"), ("components", "components")):
+        assert [x["id"] for x in m[key]] == schema[field]["items"]["enum"]
+        assert all(x["label"] and x["definition"] for x in m[key])
+    assert all(r["shape"] for r in m["rules"])
+    assert {r["severity"] for r in m["rules"]} == {"Violation", "Warning"} and not any("{" in r["message"] for r in m["rules"])
+
+
 def test_the_build_is_deterministic(records, era):
     a, b2 = resolve(records, era), resolve(records, era)
     assert cr.turtle_of(cr.graph_of(a)) == cr.turtle_of(cr.graph_of(b2))
@@ -176,7 +215,7 @@ def test_the_build_is_deterministic(records, era):
 def test_no_key_or_value_falls_outside_the_mapping(built):
     """JSON-LD resolves an unmapped type or value against @base: it would show up as an IRI under id/changelog/."""
     _, g = built
-    assert {o for o in g.objects(None, RDF.type)} == {b.CHG.Change, b.CHG.ChangeSet, b.PROV.Entity, b.ADMS.Asset,
+    assert {o for o in g.objects(None, RDF.type)} == {b.CHG.Change, b.CHG.ChangeSet, b.CHG.TermReplacement, b.PROV.Entity, b.ADMS.Asset,
                                                     b.PROV.Activity, b.PROV.SoftwareAgent}
     typed = set(g.subjects(RDF.type, None))
     stray = {x for t in g for x in (t[0], t[2]) if str(x).startswith(b.RECORDS) and x not in typed}
@@ -191,6 +230,33 @@ def test_the_change_log_conforms_to_its_shapes(built):
     sh = "http://www.w3.org/ns/shacl#"
     violations = list(report.subjects(URIRef(sh + "resultSeverity"), URIRef(sh + "Violation")))
     assert violations == []
+
+
+def test_a_rename_says_which_term_replaces_which(built):
+    resolver, g = built
+    pairs = {(str(g.value(x, b.CHG.replacedTerm)), str(n)) for x in g.subjects(RDF.type, b.CHG.TermReplacement)
+             for n in g.objects(x, b.CHG.replacingTerm)}
+    # one entry renames both: each old name goes with its own new one
+    for old, new in (("additionalVehicleConditions", "additionalVehicleCondition"),
+                     ("additionalOtherVehicleConditions", "additionalOtherVehicleCondition")):
+        assert {n for o, n in pairs if o == b.ERA + old} == {b.ERA + new}
+    assert resolver.still_declared == []
+
+
+def test_a_split_builds_and_a_term_still_in_use_is_reported(records, era):
+    last = cr.newest_released(records)
+    tag = next_patch(last)
+    terms = ["era:direction", "era:travelDirection", "era:tripDirection"]
+    nxt = {"version": tag, "change_sets": [{"changes": [
+        {"text": "Split `era:direction`.", "type": ["renamed"], "components": ["ontology"], "areas": ["telematics"], "terms": terms,
+         "replacements": [{"replaced": terms[0], "by": terms[1:]}]}]}]}
+    recs = records + [(cr.DEFAULTS["records"] / f"{tag}.yaml", nxt)]
+    assert errors_of(recs) == []
+    r = resolve(recs, era)
+    g = cr.graph_of(r)
+    x = g.value(None, b.CHG.replacedTerm, URIRef(b.ERA + "direction"))
+    assert set(g.objects(x, b.CHG.replacingTerm)) == {URIRef(b.ERA + "travelDirection"), URIRef(b.ERA + "tripDirection")}
+    assert r.still_declared == [f"{tag}: era:direction, replaced by era:travelDirection, era:tripDirection"]
 
 # ------------------------------------------------------------------------------------------- the header link
 

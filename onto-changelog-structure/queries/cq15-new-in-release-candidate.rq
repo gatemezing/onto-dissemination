@@ -1,0 +1,36 @@
+# CQ15  What is new in a release candidate, compared with the version before it?
+#
+# For whoever tests a candidate on UAT: only the changes that this candidate published first (chg:preReleasedIn), not
+# those of the earlier candidates. ?after is the version before it (dcat:previousVersion): the previous candidate, or
+# the last stable release for rc.1. ?finalRelease is empty until the stable version is out. Without the changes that only
+# touch the build tooling (telematics pipeline, xsd2rdf). Parameter: the tag of the release candidate in VALUES.
+
+PREFIX chg:   <http://data.europa.eu/dy6/def/chg/>
+PREFIX chgct: <http://data.europa.eu/dy6/id/concepts/change-types/>
+PREFIX chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/>
+PREFIX chgar: <http://data.europa.eu/dy6/id/concepts/application-areas/>
+PREFIX era:   <http://data.europa.eu/949/>
+PREFIX dcat:  <http://www.w3.org/ns/dcat#>
+PREFIX dct:   <http://purl.org/dc/terms/>
+PREFIX prov:  <http://www.w3.org/ns/prov#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+PREFIX owl:   <http://www.w3.org/2002/07/owl#>
+PREFIX chgcp: <http://data.europa.eu/dy6/id/concepts/changelog-components/>
+
+SELECT ?candidate ?after ?finalRelease (GROUP_CONCAT(DISTINCT ?area; separator=", ") AS ?areas)
+       (GROUP_CONCAT(DISTINCT ?type; separator=", ") AS ?types) ?breaking ?text ?change
+WHERE {
+  VALUES ?candidate { "v4.0.0-rc.5" }                                        # PARAM
+  ?rc dcat:version ?candidate .
+  OPTIONAL { ?rc dcat:previousVersion/dcat:version ?after }
+  ?set chg:preReleasedIn ?rc .
+  OPTIONAL { ?set chg:releasedIn ?rel . ?rel dcat:version ?finalRelease ; dct:issued ?issued }
+  ?change dct:isPartOf ?set ; dct:description ?text ; chg:area/skos:notation ?area ; chg:changeType/skos:notation ?type .
+  OPTIONAL { ?change chg:breakingChange ?b }
+  BIND(COALESCE(?b, false) AS ?breaking)
+  FILTER EXISTS { ?change chg:component ?c . FILTER (?c NOT IN (chgcp:telematics-pipeline, chgcp:xsd2rdf)) }
+}
+GROUP BY ?candidate ?after ?finalRelease ?breaking ?text ?change
+ORDER BY DESC(?breaking) ?change

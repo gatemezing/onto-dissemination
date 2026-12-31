@@ -1,7 +1,7 @@
 # CQ4  Which changes since a release can break my data, shapes or queries?
 #
-# The changes declared not backward compatible, plus the renames and removals of a term that the current
-# release no longer defines: whoever used the old term breaks, even when the change log does not say so.
+# The changes declared not backward compatible, plus the renames, removals and replacements of a term that the
+# current release no longer defines: whoever used the old term breaks, even when the change log does not say so.
 # (Removing a constraint is a "removed" change too, but it relaxes validation: it is not listed.)
 # ?declared tells the two apart; each term gone says whether it was a class, a property or an annotation property
 # (typed by the release before, where it last existed) or another term. Run on the change log with the current ontology, shapes and concept schemes.
@@ -34,7 +34,8 @@ WHERE {
   OPTIONAL { VALUES (?affects ?kind) { (chg:affectedClass "class") (chg:affectedProperty "property")
                                         (chg:affectedAnnotation "annotation property") (chg:affectedTerm "term") }
              ?change ?affects ?gone .
-             FILTER (?ct IN (chgct:removed, chgct:renamed) && NOT EXISTS { ?gone a ?anyType }) }
+             FILTER ((?ct IN (chgct:removed, chgct:renamed) || EXISTS { ?change chg:replacement/chg:replacedTerm ?gone })
+                     && NOT EXISTS { ?gone a ?anyType }) }
   FILTER (?declared || BOUND(?gone))
   # not the changes that only touch the build tooling (telematics pipeline, xsd2rdf)
   FILTER EXISTS { ?change chg:component ?c . FILTER (?c NOT IN (chgcp:telematics-pipeline, chgcp:xsd2rdf)) }

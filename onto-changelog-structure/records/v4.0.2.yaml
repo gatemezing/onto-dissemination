@@ -20,5 +20,9 @@ change_sets:
           - era:OperationalPoint
           - era-sh:IsPrimaryLocationOfExactlyOneOP
           - era-sh:IsPrimaryLocationOfMaxOneOP
+        replacements:
+          - replaced: era-sh:IsPrimaryLocationOfExactlyOneOP
+            by:
+              - era-sh:IsPrimaryLocationOfMaxOneOP
         issues:
           - https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/579

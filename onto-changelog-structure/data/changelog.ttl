@@ -2558,6 +2558,8 @@
         <https://w3id.org/vpa#Evidence>,
         <https://w3id.org/vpa#supportsCase>,
         <https://w3id.org/vpa#supportsScope> ;
+    chg:replacement <http://data.europa.eu/949/id/changelog/v4.0.0/rc.5/82f0cfc0/replacement/era/additionalOtherVehicleConditions>,
+        <http://data.europa.eu/949/id/changelog/v4.0.0/rc.5/82f0cfc0/replacement/era/additionalVehicleConditions> ;
     dct:description "Renamed `era:additionalVehicleConditions` and `era:additionalOtherVehicleConditions` (EVR 4.1) to the singular `era:additionalVehicleCondition` and `era:additionalOtherVehicleCondition`; moved `era:additionalVehicleCondition` from `era:VehicleRegistrationCase` to `era:VehicleRegistrationCheck`, next to `era:additionalOtherVehicleCondition`; made `vpa:supportsCase` required on a `vpa:Evidence` stating compliance with a `era:VehicleRegistrationCheck` (`vpa:supportsScope` optional, but required with exactly one vehicle when the check holds `era:registeredManufacturingYear` or `era:registeredManufacturingSerialNumber`) and removed `era:evrIndex \"11.9\"` from `era:vehicleDependentCondition`, as 11.9 is only a heading in Decision 2018/1614. See issue [960](https://gitlab.com/era-europa-eu/private/OPDU/SOT/era-ontology/support-and-maintenance/-/work_items/960)."@en ;
     dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.0/rc.5> .
 
@@ -2587,6 +2589,7 @@
     chg:component chgcp:ontology ;
     chg:issue <https://gitlab.com/era-europa-eu/private/OPDU/SOT/era-ontology/support-and-maintenance/-/work_items/929> ;
     chg:mentions <http://data.europa.eu/eli/ontology#LegalResourceSubdivision> ;
+    chg:replacement <http://data.europa.eu/949/id/changelog/v4.0.0/rc.5/989274ba/replacement/era/TechnicalSpecForInteroperability> ;
     dct:description "Added the class `era:InteroperabilityConstituent` and renamed `era:TechnicalSpecForInteroperability` to `era:TSI`, both as `eli:LegalResourceSubdivision` with their definitions from Directive (EU) 2016/797, Article 2. See issue [929](https://gitlab.com/era-europa-eu/private/OPDU/SOT/era-ontology/support-and-maintenance/-/work_items/929)."@en ;
     dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.0/rc.5> .
 
@@ -2720,6 +2723,7 @@
     chg:component chgcp:concept-schemes,
         chgcp:shapes ;
     chg:issue <https://gitlab.com/era-europa-eu/private/OPDU/SOT/era-ontology/support-and-maintenance/-/work_items/945> ;
+    chg:replacement <http://data.europa.eu/949/id/changelog/v4.0.0/rc.5/debc952a/replacement/era-edp-act/EDPRevoke> ;
     dct:description "Removed the redundant \"EDP\" from the concept names of `EDPActivityTypes` (e.g. `era-edp-act:EDPRevoke` → `era-edp-act:Revoke`) and updated the ERADIS shapes accordingly. See issue [945](https://gitlab.com/era-europa-eu/private/OPDU/SOT/era-ontology/support-and-maintenance/-/work_items/945)."@en ;
     dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.0/rc.5> .
 
@@ -3916,6 +3920,7 @@
     chg:changeType chgct:changed ;
     chg:component chgcp:shapes ;
     chg:issue <https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/579> ;
+    chg:replacement <http://data.europa.eu/949/id/changelog/v4.0.2/notes/993d5ced/replacement/era-sh/IsPrimaryLocationOfExactlyOneOP> ;
     dct:description "Reverted the v4.0.1 change that required a `era:PrimaryLocation` to be the primary location of exactly one `era:OperationalPoint`: it may again be the primary location of at most one. The shape `era-sh:IsPrimaryLocationOfExactlyOneOP` is renamed back to `era-sh:IsPrimaryLocationOfMaxOneOP`. See issue [579](https://gitlab.com/era-europa-eu/public/interoperable-data-programme/era-ontology/era-ontology/-/work_items/579)."@en ;
     dct:isPartOf <http://data.europa.eu/949/id/changelog/v4.0.2/notes> .
 
@@ -4093,9 +4098,29 @@
     chg:releasedIn release:v4.0.0 ;
     dct:date "2026-10-27"^^xsd:date .
 
+<http://data.europa.eu/949/id/changelog/v4.0.0/rc.5/82f0cfc0/replacement/era/additionalOtherVehicleConditions> a chg:TermReplacement ;
+    chg:replacedTerm era:additionalOtherVehicleConditions ;
+    chg:replacingTerm era:additionalOtherVehicleCondition .
+
+<http://data.europa.eu/949/id/changelog/v4.0.0/rc.5/82f0cfc0/replacement/era/additionalVehicleConditions> a chg:TermReplacement ;
+    chg:replacedTerm era:additionalVehicleConditions ;
+    chg:replacingTerm era:additionalVehicleCondition .
+
+<http://data.europa.eu/949/id/changelog/v4.0.0/rc.5/989274ba/replacement/era/TechnicalSpecForInteroperability> a chg:TermReplacement ;
+    chg:replacedTerm era:TechnicalSpecForInteroperability ;
+    chg:replacingTerm era:TSI .
+
+<http://data.europa.eu/949/id/changelog/v4.0.0/rc.5/debc952a/replacement/era-edp-act/EDPRevoke> a chg:TermReplacement ;
+    chg:replacedTerm <http://data.europa.eu/949/concepts/edp-activity-types/EDPRevoke> ;
+    chg:replacingTerm <http://data.europa.eu/949/concepts/edp-activity-types/Revoke> .
+
 <http://data.europa.eu/949/id/changelog/v4.0.2/notes> a chg:ChangeSet ;
     rdfs:label "v4.0.2 release notes"@en ;
     chg:releasedIn release:v4.0.2 .
+
+<http://data.europa.eu/949/id/changelog/v4.0.2/notes/993d5ced/replacement/era-sh/IsPrimaryLocationOfExactlyOneOP> a chg:TermReplacement ;
+    chg:replacedTerm era-sh:IsPrimaryLocationOfExactlyOneOP ;
+    chg:replacingTerm era-sh:IsPrimaryLocationOfMaxOneOP .
 
 <https://github.com/gatemezing/onto-dissemination/blob/main/onto-changelog-structure/scripts/changelog_records.py> a prov:SoftwareAgent .
 

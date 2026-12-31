@@ -1,0 +1,8 @@
+term,action,useInstead,changedIn
+http://data.europa.eu/949/letterMarking,deprecated,,v4.0.0
+http://data.europa.eu/949/passesThroughTunnel,deprecated,http://data.europa.eu/949/hasPart,
+http://data.europa.eu/949/shapes/TractionVehicleShape,find another,,v4.0.0
+http://data.europa.eu/949/gradient,nothing,,
+http://data.europa.eu/949/TechnicalSpecForInteroperability,replace,http://data.europa.eu/949/TSI,v4.0.0
+http://data.europa.eu/949/additionalVehicleConditions,replace,http://data.europa.eu/949/additionalVehicleCondition,v4.0.0
+http://data.europa.eu/949/cantDeficiency,review,,v4.0.0

@@ -14,6 +14,7 @@
     "Asset": "adms:Asset",
     "ChangeSet": "chg:ChangeSet",
     "Change": "chg:Change",
+    "TermReplacement": "chg:TermReplacement",
     "Entity": "prov:Entity",
     "Activity": "prov:Activity",
     "SoftwareAgent": "prov:SoftwareAgent",
@@ -52,6 +53,9 @@
     "affected_property": {"@id": "chg:affectedProperty", "@type": "@id"},
     "affected_annotation": {"@id": "chg:affectedAnnotation", "@type": "@id"},
     "affected_term": {"@id": "chg:affectedTerm", "@type": "@id"},
+    "replacements": {"@id": "chg:replacement", "@type": "@id"},
+    "replaced": {"@id": "chg:replacedTerm", "@type": "@id"},
+    "by": {"@id": "chg:replacingTerm", "@type": "@id"},
     "mentions": {"@id": "chg:mentions", "@type": "@id"},
     "issues": {"@id": "chg:issue", "@type": "@id"},
 

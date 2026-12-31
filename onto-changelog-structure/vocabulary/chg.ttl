@@ -1,6 +1,6 @@
-# ERA ontology change log vocabulary - PROPOSAL, not published by ERA.
+# ERA ontology change log vocabulary - PROPOSAL. Publisher: European Union Agency for Railways (ERA).
 #
-# Fifteen terms that PROV-O, DCAT 3, ADMS and DCTERMS do not already provide, and the
+# Nineteen terms that PROV-O, DCAT 3, ADMS and DCTERMS do not already provide, and the
 # alignment of each to those standards. Each term states the vocabulary that defines it (rdfs:isDefinedBy)
 # and the day it was added (dct:created). A change log record uses them together with:
 #   prov:Activity, prov:Entity, prov:generatedAtTime      (what happened, when it was generated)
@@ -15,7 +15,7 @@
 #
 # OWL 2 DL: the external terms used in axioms are declared below, so a DL tool needs no import.
 # chg:affectedTerm with its sub-properties chg:affectedClass, chg:affectedProperty and chg:affectedAnnotation, chg:mentions and chg:issue
-# are annotation properties on purpose: their values are classes, properties, shapes and concepts, and an
+# (and chg:replacedTerm, chg:replacingTerm) are annotation properties on purpose: their values are classes, properties, shapes and concepts, and an
 # annotation keeps them out of the logic (no punning of era:SectionOfLine as an individual when the change log
 # and the ontology are loaded together). For the same reason "the value is an owl:Class" cannot be an OWL axiom
 # (owl:Class is OWL's own vocabulary, not a range): shapes/changelog-shapes.ttl and scripts/check.py check it.
@@ -24,6 +24,7 @@
 @prefix adms: <http://www.w3.org/ns/adms#> .
 @prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -34,20 +35,29 @@
 
 <http://data.europa.eu/dy6/def/chg/> a owl:Ontology ;
     dct:title "ERA ontology change log vocabulary"@en ;
-    dct:description "Terms to record the change log of the ERA ontology as linked data: releases and release candidates as versions, dated revisions as change sets, and every change log entry as an activity with its type, the terms it affects, the issues behind it and the area of railway data it concerns. Everything else is reused from PROV-O, DCAT 3, ADMS and DCTERMS."@en ;
-    owl:versionInfo "0.1.0" ;
+    dct:description "Terms to record the change log of the ERA ontology as linked data: releases and release candidates as versions, dated revisions as change sets, and every change log entry as an activity with its type, the terms it affects, the terms it replaces by others, the issues behind it and the area of railway data it concerns. Everything else is reused from PROV-O, DCAT 3, ADMS and DCTERMS."@en ;
+    dct:creator <https://orcid.org/0000-0003-1562-6922> ;
+    dct:publisher <http://publications.europa.eu/resource/authority/corporate-body/ERA> ;
+    dct:license <http://publications.europa.eu/resource/authority/licence/EUPL_1_2> ;
+    owl:versionIRI <http://data.europa.eu/dy6/def/chg/0.2.0> ;
+    owl:versionInfo "0.2.0" ;
     dct:created "2026-12-05"^^xsd:date ;
-    dct:modified "2026-12-10"^^xsd:date ;
+    dct:modified "2026-12-31"^^xsd:date ;
     vann:preferredNamespacePrefix "chg" ;
     vann:preferredNamespaceUri "http://data.europa.eu/dy6/def/chg/" ;
-    rdfs:comment "Proposal. The IRIs are not minted by ERA; dy6 is ERA's namespace for non-regulated extensions."@en ;
+    rdfs:comment "Proposal. The IRIs are in dy6, ERA's namespace for non-regulated extensions."@en ;
     rdfs:seeAlso <https://www.w3.org/TR/prov-o/> , <https://www.w3.org/TR/vocab-dcat-3/> , <https://www.w3.org/TR/vocab-adms/> .
+
+<https://orcid.org/0000-0003-1562-6922> a foaf:Person ;
+    foaf:name "Ghislain Atemezing" .
+
+<http://publications.europa.eu/resource/authority/corporate-body/ERA> a foaf:Organization ;
+    foaf:name "European Union Agency for Railways" .
 
 # ---------------------------------------------------------------- classes
 
 chg:ChangeSet a owl:Class ;
     rdfs:subClassOf prov:Activity ;
-    owl:disjointWith chg:Change ;
     rdfs:label "change set"@en ;
     skos:definition "A batch of edits to the ontology that the change log records under one heading: a dated revision, a release candidate, or the notes of a release that has no revisions."@en ;
     skos:scopeNote "Its dct:date is the date of the heading, when the change log gives one: the day the edits were made, not the day they were published. The version that published them is given by chg:releasedIn (stable release) and chg:preReleasedIn (release candidate)."@en ;
@@ -90,7 +100,8 @@ chg:preReleasedIn a owl:ObjectProperty , owl:FunctionalProperty ;
 chg:releaseType a owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:range skos:Concept ;
     rdfs:label "release type"@en ;
-    skos:definition "The kind of version: major, minor or patch release, or release candidate (concept scheme chgc:release-types/ReleaseTypes)."@en ;
+    skos:definition "The kind of version: major, minor or patch release, or release candidate (concept scheme http://data.europa.eu/dy6/id/concepts/release-types/ReleaseTypes)."@en ;
+    skos:scopeNote "Stated on a version of the ontology (a prov:Entity with a dcat:version), not on a change set or a change. No rdfs:domain on purpose: prov:Entity would say little, and the change log has no class of its own for versions; the SHACL shapes require it once on every version."@en ;
     rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/> ;
     dct:created "2026-12-05"^^xsd:date ;
     vs:term_status "unstable" .
@@ -101,7 +112,7 @@ chg:changeType a owl:ObjectProperty ;
     rdfs:domain chg:Change ;
     rdfs:range skos:Concept ;
     rdfs:label "change type"@en ;
-    skos:definition "What the change does: added, changed, renamed, moved, deprecated, removed or fixed (concept scheme chgc:change-types/ChangeTypes, after Keep a Changelog)."@en ;
+    skos:definition "What the change does: added, changed, renamed, moved, deprecated, removed or fixed (concept scheme http://data.europa.eu/dy6/id/concepts/change-types/ChangeTypes, after Keep a Changelog)."@en ;
     skos:scopeNote "One change log entry can do several things (\"Added the class X and renamed Y to Z\"): it then has several values."@en ;
     rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/> ;
     dct:created "2026-12-05"^^xsd:date ;
@@ -111,7 +122,7 @@ chg:component a owl:ObjectProperty ;
     rdfs:domain chg:Change ;
     rdfs:range skos:Concept ;
     rdfs:label "component"@en ;
-    skos:definition "The part of the ERA ontology release that the change touches: the OWL ontology, the SHACL shapes, the concept schemes, the reference data, the application guides, the release metadata, or a tool of its pipelines (concept scheme chgc:changelog-components/Components)."@en ;
+    skos:definition "The part of the ERA ontology release that the change touches: the OWL ontology, the SHACL shapes, the concept schemes, the reference data, the application guides, the release metadata, or a tool of its pipelines (concept scheme http://data.europa.eu/dy6/id/concepts/changelog-components/Components)."@en ;
     rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/> ;
     dct:created "2026-12-05"^^xsd:date ;
     vs:term_status "unstable" .
@@ -120,7 +131,7 @@ chg:area a owl:ObjectProperty ;
     rdfs:domain chg:Change ;
     rdfs:range skos:Concept ;
     rdfs:label "application area"@en ;
-    skos:definition "The area of railway data that the change concerns: a register or data set such as RINF, ERATV, EVR or ERADIS, or a domain such as telematics or legislation (concept scheme chgc:application-areas/ApplicationAreas)."@en ;
+    skos:definition "The area of railway data that the change concerns: a register or data set such as RINF, ERATV, EVR or ERADIS, or a domain such as telematics or legislation (concept scheme http://data.europa.eu/dy6/id/concepts/application-areas/ApplicationAreas)."@en ;
     rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/> ;
     dct:created "2026-12-05"^^xsd:date ;
     vs:term_status "unstable" .
@@ -189,47 +200,98 @@ chg:issue a owl:AnnotationProperty ;
     dct:created "2026-12-05"^^xsd:date ;
     vs:term_status "unstable" .
 
+# ---------------------------------------------------------------- which term replaces which
+# A node per replacement, not two properties on the change: one entry can rename several terms, and then
+# only the node says which new name goes with which old one.
+
+chg:TermReplacement a owl:Class ;
+    rdfs:label "term replacement"@en ;
+    skos:definition "The replacement of one ERA term by one or more others, as a change makes it: a rename (one by one) or a split (one by several)."@en ;
+    skos:scopeNote "It states chg:replacedTerm once, and chg:replacingTerm once for a rename or several times for a split. The change still states each of these terms as an affected term. A new label for the same IRI is not a replacement."@en ;
+    skos:example """The v4.0.0-rc.5 entry that renamed era:TechnicalSpecForInteroperability to era:TSI:
+<change> chg:replacement [ a chg:TermReplacement ;
+    chg:replacedTerm era:TechnicalSpecForInteroperability ;
+    chg:replacingTerm era:TSI ] ."""@en ;
+    rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/> ;
+    dct:created "2026-12-31"^^xsd:date ;
+    vs:term_status "unstable" .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( chg:ChangeSet chg:Change chg:TermReplacement ) .
+
+chg:replacement a owl:ObjectProperty ;
+    rdfs:domain chg:Change ;
+    rdfs:range chg:TermReplacement ;
+    rdfs:label "replacement"@en ;
+    skos:definition "A replacement of a term that the change makes; one value for each term replaced."@en ;
+    rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/> ;
+    dct:created "2026-12-31"^^xsd:date ;
+    vs:term_status "unstable" .
+
+chg:replacedTerm a owl:AnnotationProperty ;
+    rdfs:label "replaced term"@en ;
+    skos:definition "The ERA term that the replacement retires: the old IRI."@en ;
+    skos:scopeNote "Stated on a chg:TermReplacement. An annotation property, as chg:affectedTerm is, so that the term is not used as an individual. The ontology itself can state dct:isReplacedBy on a deprecated term it keeps; this property also covers a term it no longer declares, and ties the replacement to its change."@en ;
+    rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/> ;
+    dct:created "2026-12-31"^^xsd:date ;
+    vs:term_status "unstable" .
+
+chg:replacingTerm a owl:AnnotationProperty ;
+    rdfs:label "replacing term"@en ;
+    skos:definition "An ERA term to use instead of the replaced one: the new IRI."@en ;
+    skos:scopeNote "Stated on a chg:TermReplacement; several values when the replaced term is split."@en ;
+    rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/> ;
+    dct:created "2026-12-31"^^xsd:date ;
+    vs:term_status "unstable" .
+
 # ---------------------------------------------------------------- declarations of the reused terms
 # Declared as the ERA ontology v4.0.0 declares them where it does (dct:description, skos:notation), so that
 # the change log and the ontology can be loaded together without a property declared two ways.
+# The labels are those of the vocabulary that defines each term.
 
-prov:Activity a owl:Class .
-prov:Entity a owl:Class .
-adms:Asset a owl:Class .
-skos:Concept a owl:Class .
-skos:ConceptScheme a owl:Class .
-prov:SoftwareAgent a owl:Class .
-prov:influenced a owl:ObjectProperty .
-prov:wasDerivedFrom a owl:ObjectProperty .
-prov:wasGeneratedBy a owl:ObjectProperty .
-prov:used a owl:ObjectProperty .
-prov:wasAssociatedWith a owl:ObjectProperty .
-prov:generatedAtTime a owl:DatatypeProperty .
-dct:references a owl:AnnotationProperty .
-dct:isPartOf a owl:AnnotationProperty .
-dct:isVersionOf a owl:AnnotationProperty .
-dct:date a owl:AnnotationProperty .
-dct:issued a owl:AnnotationProperty .
-dct:created a owl:AnnotationProperty .
-dct:modified a owl:AnnotationProperty .
-dct:title a owl:AnnotationProperty .
-dct:description a owl:DatatypeProperty .          # as the ERA ontology declares it
-dct:source a owl:AnnotationProperty .
-dcat:version a owl:AnnotationProperty .
-dcat:previousVersion a owl:AnnotationProperty .
-adms:versionNotes a owl:AnnotationProperty .
-adms:status a owl:AnnotationProperty .               # "under development" on a version not yet released
-vann:preferredNamespacePrefix a owl:AnnotationProperty .
-vann:preferredNamespaceUri a owl:AnnotationProperty .
-vs:term_status a owl:AnnotationProperty .
-skos:definition a owl:AnnotationProperty .
-skos:scopeNote a owl:AnnotationProperty .
-skos:example a owl:AnnotationProperty .
-skos:prefLabel a owl:AnnotationProperty .
-skos:notation a owl:DatatypeProperty .            # as the ERA ontology declares it
-skos:inScheme a owl:ObjectProperty .
-skos:topConceptOf a owl:ObjectProperty .
-skos:hasTopConcept a owl:ObjectProperty .
-skos:broader a owl:ObjectProperty .
-skos:narrower a owl:ObjectProperty .
-skos:related a owl:ObjectProperty .
+prov:Activity a owl:Class ; rdfs:label "Activity"@en .
+prov:Entity a owl:Class ; rdfs:label "Entity"@en .
+adms:Asset a owl:Class ; rdfs:label "Asset"@en .
+skos:Concept a owl:Class ; rdfs:label "Concept"@en .
+skos:ConceptScheme a owl:Class ; rdfs:label "Concept Scheme"@en .
+prov:SoftwareAgent a owl:Class ; rdfs:label "SoftwareAgent"@en .
+foaf:Person a owl:Class ; rdfs:label "Person"@en .
+foaf:Organization a owl:Class ; rdfs:label "Organization"@en .
+foaf:name a owl:DatatypeProperty ; rdfs:label "name"@en .               # as the ERA ontology declares it
+prov:influenced a owl:ObjectProperty ; rdfs:label "influenced"@en .
+prov:wasDerivedFrom a owl:ObjectProperty ; rdfs:label "wasDerivedFrom"@en .
+prov:wasGeneratedBy a owl:ObjectProperty ; rdfs:label "wasGeneratedBy"@en .
+prov:used a owl:ObjectProperty ; rdfs:label "used"@en .
+prov:wasAssociatedWith a owl:ObjectProperty ; rdfs:label "wasAssociatedWith"@en .
+prov:generatedAtTime a owl:DatatypeProperty ; rdfs:label "generatedAtTime"@en .
+dct:references a owl:AnnotationProperty ; rdfs:label "References"@en .
+dct:isPartOf a owl:AnnotationProperty ; rdfs:label "Is Part Of"@en .
+dct:isVersionOf a owl:AnnotationProperty ; rdfs:label "Is Version Of"@en .
+dct:date a owl:AnnotationProperty ; rdfs:label "Date"@en .
+dct:issued a owl:AnnotationProperty ; rdfs:label "Date Issued"@en .
+dct:created a owl:AnnotationProperty ; rdfs:label "Date Created"@en .
+dct:modified a owl:AnnotationProperty ; rdfs:label "Date Modified"@en .
+dct:title a owl:AnnotationProperty ; rdfs:label "Title"@en .
+dct:creator a owl:AnnotationProperty ; rdfs:label "Creator"@en .
+dct:publisher a owl:AnnotationProperty ; rdfs:label "Publisher"@en .
+dct:license a owl:AnnotationProperty ; rdfs:label "License"@en .
+dct:description a owl:DatatypeProperty ; rdfs:label "Description"@en .          # as the ERA ontology declares it
+dct:source a owl:AnnotationProperty ; rdfs:label "Source"@en .
+dcat:version a owl:AnnotationProperty ; rdfs:label "version"@en .
+dcat:previousVersion a owl:AnnotationProperty ; rdfs:label "previous version"@en .
+adms:versionNotes a owl:AnnotationProperty ; rdfs:label "version notes"@en .
+adms:status a owl:AnnotationProperty ; rdfs:label "status"@en .               # "under development" on a version not yet released
+vann:preferredNamespacePrefix a owl:AnnotationProperty ; rdfs:label "Preferred Namespace Prefix"@en .
+vann:preferredNamespaceUri a owl:AnnotationProperty ; rdfs:label "Preferred Namespace Uri"@en .
+vs:term_status a owl:AnnotationProperty ; rdfs:label "term status"@en .
+skos:definition a owl:AnnotationProperty ; rdfs:label "definition"@en .
+skos:scopeNote a owl:AnnotationProperty ; rdfs:label "scope note"@en .
+skos:example a owl:AnnotationProperty ; rdfs:label "example"@en .
+skos:prefLabel a owl:AnnotationProperty ; rdfs:label "preferred label"@en .
+skos:notation a owl:DatatypeProperty ; rdfs:label "notation"@en .            # as the ERA ontology declares it
+skos:inScheme a owl:ObjectProperty ; rdfs:label "is in scheme"@en .
+skos:topConceptOf a owl:ObjectProperty ; rdfs:label "is top concept in scheme"@en .
+skos:hasTopConcept a owl:ObjectProperty ; rdfs:label "has top concept"@en .
+skos:broader a owl:ObjectProperty ; rdfs:label "has broader"@en .
+skos:narrower a owl:ObjectProperty ; rdfs:label "has narrower"@en .
+skos:related a owl:ObjectProperty ; rdfs:label "has related"@en .

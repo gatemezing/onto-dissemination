@@ -1,4 +1,6 @@
 release,issued,changes,toolingOnly,breaking,added,changed,deprecated,removed,fixed,inReleaseCandidates
+v4.0.2,2026-12-17,1,0,0,0,1,0,0,0,0
+v4.0.1,2026-12-15,23,0,0,6,18,0,2,0,0
 v4.0.0,2026-11-23,204,85,3,42,113,4,20,33,204
 v3.3.4,2026-08-10,8,0,0,1,1,0,4,2,0
 v3.3.3,2026-07-28,2,0,0,0,1,0,1,0,0

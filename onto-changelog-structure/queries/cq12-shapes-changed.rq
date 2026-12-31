@@ -1,0 +1,34 @@
+# CQ12  Which validation rules (SHACL shapes) changed since a release?
+#
+# For whoever validates RINF, ERATV, EVR or ERADIS data: data that passed before can fail after, and the reverse.
+# One row per shape and change. ?defined is false for a shape the current release no longer has. A shape is known by its
+# IRI (.../shapes/...), so that a removed one is listed too. An entry that changes the shapes without naming one is not
+# here: CQ2 counts it. Run on the change log with the current shapes. Parameter: the version tag in VALUES.
+
+PREFIX chg:   <http://data.europa.eu/dy6/def/chg/>
+PREFIX chgct: <http://data.europa.eu/dy6/id/concepts/change-types/>
+PREFIX chgrt: <http://data.europa.eu/dy6/id/concepts/release-types/>
+PREFIX chgar: <http://data.europa.eu/dy6/id/concepts/application-areas/>
+PREFIX era:   <http://data.europa.eu/949/>
+PREFIX dcat:  <http://www.w3.org/ns/dcat#>
+PREFIX dct:   <http://purl.org/dc/terms/>
+PREFIX prov:  <http://www.w3.org/ns/prov#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+PREFIX owl:   <http://www.w3.org/2002/07/owl#>
+PREFIX chgcp: <http://data.europa.eu/dy6/id/concepts/changelog-components/>
+
+SELECT ?shape ?release ?defined (GROUP_CONCAT(DISTINCT ?type; separator=", ") AS ?types) ?text
+WHERE {
+  VALUES ?sinceTag { "v4.0.0" }                                              # PARAM
+  ?since dcat:version ?sinceTag ; dct:issued ?sinceIssued .
+  ?change chg:affectedTerm ?term ; dct:isPartOf/chg:releasedIn ?rel ; dct:description ?text ; chg:changeType/skos:notation ?type .
+  ?rel dcat:version ?release ; dct:issued ?issued .
+  FILTER (?issued > ?sinceIssued)
+  FILTER (CONTAINS(STR(?term), "/shapes/"))
+  BIND(STRAFTER(STR(?term), "http://data.europa.eu/949/") AS ?shape)
+  BIND(EXISTS { ?term a ?anyType } AS ?defined)
+}
+GROUP BY ?shape ?release ?defined ?text
+ORDER BY ?shape ?release
