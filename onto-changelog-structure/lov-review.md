@@ -45,7 +45,7 @@ on PROV-O and DCMI Terms. No search term about breaking changes returned a relev
 | Affected terms | `affectedTerm` and 3 sub-properties | a property per operation | `subjectOfChange` | `targetResource` (a literal) | `affectedEntity` | – |
 | Old name to new name | `TermReplacement` | `RenameEntity` | – | `MoveEvent` | – | `replacedContent` (text) |
 | One term split into several | yes | – | – | – | – | – |
-| Exact axiom edited (domain, range, hierarchy…) | **– (text only)** | **yes** | **yes, as triples** | link only | – | – |
+| Exact axiom edited (domain, range, hierarchy…) | through `operation`, which links to OCH | **yes** | **yes, as triples** | link only | – | – |
 | SHACL shapes, code lists, tooling | `component` | – | any resource | any resource | – | – |
 | Versions before and after | `releasedIn`, `dcat:previousVersion` | `prevVersion`, `newVersion` | – | source and target data sets | – | – |
 | Release candidates | `preReleasedIn` | – | – | – | – | – |
@@ -61,7 +61,7 @@ on PROV-O and DCMI Terms. No search term about breaking changes returned a relev
 ## OCH in detail
 
 **What it does better.** It states the exact edit: `och:AddDomain`, `och:RemoveSubClass`, `och:RenameEntity`, over 61 classes and 71 properties.
-A program can apply that, and OntoRipple does. `chg:` leaves the edit in the text of the entry.
+A program can apply that, and OntoRipple does. `chg:` has no terms for it, so since version 0.3.0 `chg:operation` links an entry to its OCH operations.
 
 **What it cannot say of ERA's change log.**
 - *Scope.* Its operations cover classes, properties and individuals. Of the 402 entries, 231 (57%) have no OWL part; 63 of them concern
@@ -73,14 +73,16 @@ A program can apply that, and OntoRipple does. `chg:` leaves the edit in the tex
 
 ## What we recommend
 
+Points 2 to 4 are applied in `chg:` 0.3.0.
+
 1. **Keep `chg:`** for the entry, and do not present it as the first vocabulary with a "change log": OCH has one.
-2. **Link the two levels.** Compute OCH operations from the diff of two releases, and let a `chg:Change` point to those that carry it
-   out. This would also close the gap of edits without an entry. It needs one more property, not added yet.
+2. **Link the two levels.** The build computes OCH operations from the diff of two releases, and `chg:operation` points from a `chg:Change` to
+   those that carry it out ([data/och-operations.ttl](data/och-operations.ttl)). Operations without a link show the edits that no entry tells of clearly.
 3. **Document close terms, without equivalence.** A `chg:TermReplacement` with one replacing term is close to `och:RenameEntity`
    (`chg:replacedTerm` ~ `och:outdatedEntityName`, `chg:replacingTerm` ~ `och:renamedEntityName`).
    `chg:ChangeSet`, `och:ChangeSet` and `cs:ChangeSet` share a name only: an activity, a data set and a delta of triples.
 4. **Beware of two ERA names.** `era:affectedClass` and `era:affectedProperty` already exist, as annotations on SHACL shapes that name
-   what the shape validates. `chg:affectedClass` and `chg:affectedProperty` mean something else. A scope note should say so.
+   what the shape validates. `chg:affectedClass` and `chg:affectedProperty` mean something else. Their scope notes say so.
 5. **Submit `chg:` to LOV** once its IRIs resolve.
 
 ## Limits

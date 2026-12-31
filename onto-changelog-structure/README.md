@@ -14,9 +14,10 @@ ERA has not published any of it yet, and the new IRIs do not resolve.
 
 | | |
 |---|---|
-| The model | [vocabulary/chg.ttl](vocabulary/chg.ttl) (19 new terms, everything else reused), [vocabulary/chg-concepts.ttl](vocabulary/chg-concepts.ttl) (4 concept schemes) |
+| The model | [vocabulary/chg.ttl](vocabulary/chg.ttl) (20 new terms, everything else reused), [vocabulary/chg-concepts.ttl](vocabulary/chg-concepts.ttl) (4 concept schemes) |
 | The source | [records/](records/): one YAML file per release. Structure: [mapping/release.schema.json](mapping/release.schema.json) |
 | The data | [data/changelog.ttl](data/changelog.ttl) and [data/CHANGELOG.md](data/CHANGELOG.md), built from the records by [scripts/changelog_records.py](scripts/changelog_records.py) through the mapping [mapping/context.jsonld](mapping/context.jsonld) |
+| The exact edits | [data/och-operations.ttl](data/och-operations.ttl): the edits to OWL terms since v3.3.4, as operations of the OWL Change Ontology, linked from the entries ([below](#the-exact-edits-linked-from-the-entries)) |
 | The link from `ontology.ttl` | [examples/ontology-header.ttl](examples/ontology-header.ttl): `vann:changes` to the Turtle file of the version, built from the records |
 | On every change | [.github/workflows/changelog-records.yml](../.github/workflows/changelog-records.yml) here, [examples/gitlab-ci.yml](examples/gitlab-ci.yml) for ERA's repository; tests in [tests/](tests/) |
 | On a change of the vocabulary, concepts, shapes, records or mapping | [.github/workflows/changelog-rebuild.yml](../.github/workflows/changelog-rebuild.yml): the outputs, the viewer among them, are rebuilt and committed to the branch ([below](#the-viewer-for-railway-experts)) |
@@ -128,7 +129,7 @@ release:v4.0.0 a prov:Entity , adms:Asset ;           # release: = the owl:versi
 | Where the change log is, from the ontology | `prov:has_provenance`, `prov:has_query_service` | PROV-AQ, in the PROV namespace (annotation properties in the header) |
 | A release that breaks the one before | `owl:incompatibleWith` | OWL 2 |
 
-### The 19 new terms, and why each is needed
+### The 20 new terms, and why each is needed
 
 | Term | Kind | Why no standard term fits |
 |---|---|---|
@@ -147,6 +148,7 @@ release:v4.0.0 a prov:Entity , adms:Asset ;           # release: = the owl:versi
 | `chg:affectedAnnotation` ⊑ `chg:affectedTerm` | annotation property | The ERA annotation property the change is about (`era:rinfIndex`, `era:usedInTelematics`) |
 | `chg:mentions` ⊑ `dct:references` | annotation property | Terms of other vocabularies (`xsd:decimal`, `sh:maxCount`) and ERA annotation properties (`era:rinfIndex`) the entry only refers to |
 | `chg:issue` ⊑ `rdfs:seeAlso` | annotation property | The issue or work item, public or internal |
+| `chg:operation` | object property | From the change to an edit that carries it out, an `och:OntologicalChange`. OCH has no property from an entry to its operations |
 | `chg:TermReplacement` | class | One old term and the term or terms that replace it. `dct:isReplacedBy` needs the old term to be still declared, and does not say which change replaced it |
 | `chg:replacement` | object property | From the change to each replacement: one entry can rename several terms |
 | `chg:replacedTerm` | annotation property | The old term |
@@ -158,8 +160,7 @@ ERA core, and only their use in telematics got a new name.
 
 Each term states the vocabulary that defines it (`rdfs:isDefinedBy <http://data.europa.eu/dy6/def/chg/>`)
 and the day it was added (`dct:created`): 5 December 2026 for the first fifteen, 31 December 2026 for the four on
-replacements. A term added later takes the date
-of its addition; `tests/test_vocabulary.py` checks that none is missing.
+replacements and for `chg:operation`. A term added later takes the date of its addition; `tests/test_vocabulary.py` checks that none is missing.
 
 A change states each term it is about once, with the most specific of the four properties: `chg:affectedClass`
 for an `owl:Class`, `chg:affectedProperty` for an `owl:ObjectProperty` or `owl:DatatypeProperty`,
@@ -174,6 +175,9 @@ to the annotation property itself. Today: 95 uses of `chg:affectedClass`, 234 of
 `chg:affectedAnnotation` (7 terms, among them `era:rinfIndex` and `era:usedInTelematics`), 145 of
 `chg:affectedTerm`.
 
+`era:affectedClass` and `era:affectedProperty` are something else: annotations of the ERA ontology on SHACL shapes, which name
+what a shape validates. The scope notes of the two `chg:` properties say so.
+
 To ask for every affected term, whatever its kind, query the four:
 `?change chg:affectedTerm|chg:affectedClass|chg:affectedProperty|chg:affectedAnnotation ?term` (CQ3, CQ4, CQ6,
 CQ8, CQ11, CQ14), or load the vocabulary and use RDFS entailment (the three are sub-properties of `chg:affectedTerm`). To ask
@@ -187,6 +191,33 @@ axiom: SHACL checks that each is an ERA IRI stated on one property only (`sh:dis
 sub-property, because the ERA ontology declares `dct:subject` an object property. The reused DCTERMS and
 SKOS properties are declared as the ERA ontology declares them (`dct:description` and `skos:notation` as
 datatype properties), so the two load together without a property being declared two ways.
+
+### The exact edits, linked from the entries
+
+An entry says what changed and why, in words. The [OWL Change Ontology](https://w3id.org/def/och) (OCH) says which axiom was added
+or removed. `chg:operation` links the two:
+
+```turtle
+<…/changelog/v4.0.0/rc.1/7ca3b2fc> chg:operation <…/v4.0.0/operations/8de6aefb> , <…/v4.0.0/operations/c0ea3a53> .
+<…/v4.0.0/operations/8de6aefb> a och:RemoveRangeDataProperty ; och:removedDataRange xsd:string ; och:removedRangeFromProperty era:rbcID .
+<…/v4.0.0/operations/c0ea3a53> a och:AddRangeDataProperty ; och:addedDataRange xsd:integer ; och:addedRangeToProperty era:rbcID .
+```
+
+The build computes the operations by comparing the ontology files of consecutive releases ([scripts/och_operations.py](scripts/och_operations.py)).
+Nobody writes them by hand. Since v3.3.4 there are 138, and 97 of them are linked from 20 entries:
+
+| Release | Operations | Linked | Entries |
+|---|---|---|---|
+| v4.0.0 | 127 | 87 | 16 |
+| v4.0.1 | 11 | 10 | 4 |
+| v4.0.2 | 0 | 0 | 0 |
+
+- **A link needs evidence.** The entry changes the ontology, is about the term, and says so: its type is added, removed, renamed or
+  moved, or its text names the kind of axiom or the other term. If two entries qualify, neither gets the link.
+- **The 41 operations without a link** are edits that no entry tells of clearly. They are a list to review before a release.
+- **Left out:** the 3,283 terms of the v4.0.0 telematics bundle that no entry names, labels and notes, and axioms with a class expression.
+- **A file and a graph of their own**, for example `949/graph/changelog-operations`. OCH's properties are object properties, so its data
+  makes ERA's classes and properties individuals, and OCH itself is outside the OWL 2 DL profile. `changelog.ttl` avoids both, and does not contain the links.
 
 ### IRIs
 
@@ -308,7 +339,7 @@ and a prefix, so the context redefines it within `components`.
 
 ```bash
 python3 -I scripts/changelog_records.py validate   # the schema, then the rules a schema cannot state
-python3 -I scripts/changelog_records.py build      # data/changelog.ttl, data/CHANGELOG.md, examples/ontology-header.ttl, the viewer
+python3 -I scripts/changelog_records.py build      # data/changelog.ttl, data/CHANGELOG.md, data/och-operations.ttl, examples/ontology-header.ttl, the viewer
 python3 -I scripts/changelog_records.py check      # exit 1 if one of them is not what the records build
 ```
 
@@ -331,7 +362,7 @@ On every change to this folder, [the workflow](../.github/workflows/changelog-re
 2. every output is what they build: the graph is compared as triples (so rdflib's formatting does not matter),
    and the other files byte for byte;
 3. on a pull request, `--since` the base branch's `changelog.ttl`: no released change set or change loses its IRI;
-4. the 56 tests in [tests/](tests/) run.
+4. the 61 tests in [tests/](tests/) run.
 
 For a release tag, two more checks:
 - `--release vX.Y.Z`: the record has its date, and it is the newest;
@@ -459,9 +490,10 @@ See [examples/ontology-header.ttl](examples/ontology-header.ttl). In short:
 <!-- results -->
 | Check | Result |
 |---|---|
-| Turtle syntax of 6 files | pass |
+| Turtle syntax of 7 files | pass |
 | SHACL: the change log has no violation | pass |
-| SHACL: all 20 invalid probes are reported | pass |
+| SHACL: the change log with its OCH operations has no violation | pass |
+| SHACL: all 21 invalid probes are reported | pass |
 | Affected terms: chg:affectedClass, chg:affectedProperty, chg:affectedAnnotation by the type the ontology declares | pass (95 affectedClass, 234 affectedProperty, 8 affectedAnnotation, 145 affectedTerm; 4 terms typed from the release before) |
 | OWL 2 DL profile: vocabulary + concepts | pass |
 | OWL 2 DL profile: vocabulary + concepts + change log | pass |
@@ -563,7 +595,7 @@ original text is always kept, and the target is that authors state these values 
 ### Alternatives considered
 
 - **A vocabulary already in LOV.** [lov-review.md](lov-review.md) compares `chg:` with the five closest. The nearest, the OWL Change
-  Ontology, describes edits to OWL terms: 231 of the 402 entries here concern shapes, code lists or tooling only.
+  Ontology, describes edits to OWL terms, and `chg:operation` links to it: 231 of the 402 entries here concern shapes, code lists or tooling only.
 - **Keep `skos:changeNote` and `skos:historyNote` on the header and the terms** (today's practice). They are
   readable, but not queryable by date, version, type or term, and a 49,005-character note is not read.
 - **Import the change log into the ontology.** Rejected: see "Linked, not imported".
@@ -580,8 +612,8 @@ original text is always kept, and the target is that authors state these values 
   or Morph-KGC). It also needs functions for what a mapping cannot do here: typing a term against the ontology,
   and chaining the versions. A JSON-LD context does the mapping with rdflib, which the tools already use.
 - **Triple-level diffs between releases** (computed by comparing two versions). These are precise and
-  complete, but they carry no intent, issue or breaking flag. They complement this proposal: a diff per
-  release could be linked from its version record.
+  complete, but they carry no intent, issue or breaking flag. They complement this proposal: the edits to OWL terms
+  are computed as OCH operations and linked from the entries.
 
 ### Open questions for ERA
 
@@ -626,10 +658,11 @@ It is published with the other tools by [.github/workflows/pages.yml](../.github
 ```bash
 pip install -r requirements.txt                   # rdflib, pyshacl, PyYAML, jsonschema, Jinja2, pytest (the tested versions)
 python3 -I scripts/changelog_records.py fetch     # the ERA files at the tag in era-release.txt into .sources/: ontology, shapes, code lists
-python3 -I scripts/changelog_records.py build     # records/ -> data/changelog.ttl, data/CHANGELOG.md, examples/ontology-header.ttl, the viewer
+python3 -I scripts/changelog_records.py build     # records/ -> data/changelog.ttl, data/CHANGELOG.md, examples/ontology-header.ttl,
+                                                  # data/och-operations.ttl, the viewer
 python3 -I scripts/changelog_records.py check     # the same, comparing instead of writing (what CI runs)
 python3 -I scripts/changelog_records.py prod      # which release PROD serves; --update records a new one (see above)
-python3 -m pytest -q tests                        # the 56 tests
+python3 -m pytest -q tests                        # the 61 tests
 python3 scripts/check.py                          # syntax, SHACL, OWL 2 DL profile, HermiT, Openllet, the CQs -> results/, this README
 python3 scripts/viewer_check.py                   # the viewer in a headless browser
 ```

@@ -155,6 +155,8 @@ chgsh:Change a sh:NodeShape ;
         sh:message "An affected annotation property is an ERA annotation property (http://data.europa.eu/949/...), stated once: not also as an affected term."@en ] ;
     sh:property [ sh:path chg:replacement ; sh:class chg:TermReplacement ;
         sh:message "A replacement is a chg:TermReplacement."@en ] ;
+    sh:property [ sh:path chg:operation ; sh:nodeKind sh:IRI ;
+        sh:message "An operation is an OCH operation, given by its IRI."@en ] ;
     sh:property [ sh:path chg:mentions ; sh:nodeKind sh:IRI ] ;
     sh:property [ sh:path chg:issue ; sh:nodeKind sh:IRI ; sh:pattern "^https://" ] .
 

@@ -4,7 +4,7 @@
 <defs><marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C23B2A"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2563A8"/></marker></defs>
 <rect width="1600" height="900" fill="#F6F8FB"/>
 <text x="60" y="66" font-size="38" fill="#1B2333" font-weight="700" text-anchor="start" font-family="Segoe UI,Helvetica,Arial,sans-serif">One change log entry, as linked data</text>
-<text x="60" y="104" font-size="21" fill="#5A6478" font-weight="400" text-anchor="start" font-family="Segoe UI,Helvetica,Arial,sans-serif">chg: adds 19 terms. Versions, dates, provenance and code lists reuse DCAT 3, DCTERMS, PROV-O, ADMS and SKOS.</text>
+<text x="60" y="104" font-size="21" fill="#5A6478" font-weight="400" text-anchor="start" font-family="Segoe UI,Helvetica,Arial,sans-serif">chg: adds 20 terms. Versions, dates, provenance and code lists reuse DCAT 3, DCTERMS, PROV-O, ADMS and SKOS.</text>
 <text x="60" y="372" font-size="16" fill="#5A6478" font-weight="700" text-anchor="start" font-family="Segoe UI,Helvetica,Arial,sans-serif">WHAT KIND OF CHANGE</text>
 <text x="1180" y="152" font-size="16" fill="#5A6478" font-weight="700" text-anchor="start" font-family="Segoe UI,Helvetica,Arial,sans-serif">IN WHICH RELEASE</text>
 <text x="1160" y="372" font-size="16" fill="#5A6478" font-weight="700" text-anchor="start" font-family="Segoe UI,Helvetica,Arial,sans-serif">WHICH ERA TERMS</text>

@@ -8,11 +8,11 @@
 #   CHANGELOG.md, changelog.ttl              GENERATED, committed with the records that build them
 #
 # An author edits changelog/vX.Y.Z.yaml (the editor completes and checks it from the schema), runs
-#   python3 changelog/tools/changelog_records.py build --repo . --records changelog --ttl changelog.ttl --md CHANGELOG.md --header none --viewer none
+#   python3 changelog/tools/changelog_records.py build --repo . --records changelog --ttl changelog.ttl --md CHANGELOG.md --header none --operations none --viewer none
 # and commits the record with the two files it rebuilt. CI refuses a merge request whose files do not agree.
 
 variables:
-  CHANGELOG_ARGS: "--repo . --records changelog --ttl changelog.ttl --md CHANGELOG.md --header none --viewer none"
+  CHANGELOG_ARGS: "--repo . --records changelog --ttl changelog.ttl --md CHANGELOG.md --header none --operations none --viewer none"
 
 changelog:
   stage: test
