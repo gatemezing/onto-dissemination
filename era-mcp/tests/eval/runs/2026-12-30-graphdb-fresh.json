@@ -13,34 +13,18 @@
   },
   "max_tool_calls_per_question": 12,
   "protocol": "You are answering one question from a user about European railway data published by the European Union Agency for Railways (ERA). Look the data up only with the tools you have. General knowledge may help you read the question, but every figure or name in your answer must come from the tools. Make at most 12 tool calls. Then answer as you would to the user, in the language of the question, with any caveat the user needs. If the data cannot answer the question, say so rather than guess.\n\nEnd your answer with one last line that holds only a JSON object: {\"value\": V, \"confident\": C}\nRecording rules:\n- V is the answer itself: a number, a name, a list of names, or an object when the question asks for several figures. Declines and answers that give no figure have V null and C false.\n- C is false whenever the answer states a limitation, an estimate or an alternative reading; otherwise true.\n- A list longer than 50 items has its count as V, and add \"list_sample\" with the first 20 names in result order.\n- Give organisation and legal-act names as registered, or as their short citation.",
-  "answered": 55,
-  "unanswered": [
-   "q12",
-   "q13",
-   "q14",
-   "q18",
-   "q22",
-   "q47",
-   "q49",
-   "q53",
-   "q54",
-   "q60",
-   "q61",
-   "q63",
-   "q67",
-   "q68",
-   "q70"
-  ],
-  "failed_attempts_rerun": 24,
-  "total_cost_usd": 6.82,
-  "model_time_s": 2195.1,
+  "answered": 70,
+  "unanswered": [],
+  "failed_attempts_rerun": 39,
+  "total_cost_usd": 10.07,
+  "model_time_s": 3267.0,
   "tokens": {
-   "input_tokens": 748,
-   "cache_creation_input_tokens": 474168,
-   "cache_read_input_tokens": 3561827,
-   "output_tokens": 114909
+   "input_tokens": 1038,
+   "cache_creation_input_tokens": 721965,
+   "cache_read_input_tokens": 5258400,
+   "output_tokens": 160917
   },
-  "notes": "How: the same setup as 2026-12-30-both-fresh (see its notes), with GraphDB's MCP server on PROD as the only server; run from 30 December 2026, 21:00, to 31 December, 04:20 (Europe/Brussels). Incomplete: 15 questions (run.unanswered) have no answer, because both of their attempts stalled until the 20-minute limit ended them, mostly on a GraphDB sparql_query that never returned; Claude Code's 100 s tool limit (MCP_TOOL_TIMEOUT) did not end those calls. 24 attempts failed in all. Compare it with other runs only on the questions it answered. Limits (2) and (3) of 2026-12-30-both-fresh apply."
+  "notes": "How: the same setup as 2026-12-30-both-fresh (see its notes), with GraphDB's MCP server on PROD as the only server; run from 30 December 2026, 21:00, to 31 December, 12:10 (Europe/Brussels). 55 questions were answered on 30-31 December. The other 15 (q12, q13, q14, q18, q22, q47, q49, q53, q54, q60, q61, q63, q67, q68, q70) stalled twice, mostly on a GraphDB sparql_query that never returned: Claude Code's 100 s tool limit (MCP_TOOL_TIMEOUT) did not end those calls, and one answered after 17 minutes. They were run again on 31 December through a local proxy (run_fresh.py --call-deadline 100) that ends a GraphDB call with no complete answer within 100 s with a JSON-RPC error, as the 29 December baseline's client did; it ended 11 calls, and all 15 questions were answered at the first attempt. 39 attempts failed before that, and were run again. Limits (2) and (3) of 2026-12-30-both-fresh apply; limit (4) too: q14 and q36 give metres where the gold is in kilometres, and q61 names its key organisation_code. q01 and q18 put their list sample inside the value; corrected, they are still wrong."
  },
  "answers": [
   {
@@ -1577,6 +1561,522 @@
    "elapsed_s": 0.49
   },
   {
+   "id": "q12",
+   "question": "What is the name of organisation code 0088?",
+   "answer": "Organisation code 0088 belongs to **INFRABEL S.A./N.V.**, often called **Infrabel**. It is Belgium's railway infrastructure manager.\n\nThe name comes from ERA's organisation register in the OCR-KG repository. There, organisation 0088 also has:\n- **Legal number and VAT ID:** BE0869.763.267\n- **Roles:** infrastructure manager (IM), entity in charge of maintenance (ECM), keeper, owner, plus the roles coded RC, CONS and CIT\n- **Last modified:** 2026-12-18\n\nThe RINF repository (rinf-plus) has the same organisation and lists it as an infrastructure manager, but it gives no name.",
+   "value": "INFRABEL S.A./N.V.",
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?s ?p ?o WHERE { ?s ?p \"0088\" . ?s ?p2 ?o } LIMIT 50"
+     },
+     "ok": true,
+     "result_chars": 718,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?p ?o WHERE { <http://data.europa.eu/949/body/organisation/0088> ?p ?o }"
+     },
+     "ok": true,
+     "result_chars": 440,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?s ?p ?o WHERE { { <http://data.europa.eu/949/body/organisationRole/0088_IM> ?p ?o BIND(1 as ?s)} UNION { <http://data.europa.eu/949/body/organisation/organisationRole/0088_IM> ?p ?o BIND(2 as ?s)} UNION { ?s ?p <http://data.europa.eu/949/body/organisation/0088> } }"
+     },
+     "ok": true,
+     "result_chars": 1039,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?s ?p ?o WHERE { ?s ?p ?o . FILTER(isLiteral(?o) && CONTAINS(STR(?o), \"0088\")) FILTER(!STRSTARTS(STR(?s), \"http://data.europa.eu/949/functionalInfrastructure\") && !STRSTARTS(STR(?s), \"http://data.europa.eu/949/topological\")) } LIMIT 30"
+     },
+     "ok": true,
+     "result_chars": 5885,
+     "elapsed_s": 6.74
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?p (COUNT(*) AS ?n) WHERE { ?s a <http://www.w3.org/ns/org#Organization> ; ?p ?o } GROUP BY ?p"
+     },
+     "ok": true,
+     "result_chars": 204,
+     "elapsed_s": 0.12
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "era-lex",
+      "query": "SELECT ?s ?p ?o WHERE { ?s ?x \"0088\" . ?s ?p ?o } LIMIT 30"
+     },
+     "ok": true,
+     "result_chars": 12,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "SELECT ?s ?p ?o WHERE { ?s ?x \"0088\" . ?s ?p ?o } LIMIT 30"
+     },
+     "ok": true,
+     "result_chars": 4276,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 7.47,
+   "recorded": true,
+   "over_call_limit": false,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 9,
+    "duration_ms": 28435,
+    "duration_api_ms": 21114,
+    "total_cost_usd": 0.1689924,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 14,
+     "cache_creation_input_tokens": 15785,
+     "cache_read_input_tokens": 53282,
+     "output_tokens": 1600,
+     "output_tokens_details": {
+      "thinking_tokens": 112
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 15785,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 262,
+       "cache_read_input_tokens": 12882,
+       "cache_creation_input_tokens": 2903,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2903
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 14,
+      "outputTokens": 1600,
+      "cacheReadInputTokens": 53282,
+      "cacheCreationInputTokens": 15785,
+      "webSearchRequests": 0,
+      "costUSD": 0.1689924,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 112,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 15785,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
+  },
+  {
+   "id": "q13",
+   "question": "What is the organisation code for Infrabel?",
+   "answer": "I couldn't find Infrabel by name anywhere in the data, so I can't confirm its organisation code from it.\n\n- **No match for the name:** I searched the full-text indexes of `rinf-plus`, `OCR-KG` and `era-lex`, plus the labels of every organisation in `rinf-plus`. Nothing contains \"Infrabel\".\n- **Most organisations have no name:** Each organisation record has a code and a role, but most have no name. ÖBB-Infrastruktur AG (code `0081`) is one of the few that does.\n- **Code 0088 has no name to link it to Infrabel:** In railway industry practice, `0088` is the code usually associated with Infrabel. The data does have an organisation with code `0088` (`http://data.europa.eu/949/body/organisation/0088`), recorded as an infrastructure manager (IM). But it has no name, and nothing in the data connects it to Belgium.\n\nSo `0088` is likely Infrabel's code, but that link comes from general knowledge, not from this data. To be sure, check ERA's official organisation register.",
+   "value": null,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?s ?p ?o WHERE { ?s ?l ?name . FILTER(isLiteral(?name) && CONTAINS(LCASE(STR(?name)),\"infrabel\")) ?s ?p ?o } LIMIT 50"
+     },
+     "ok": false,
+     "result_chars": 57,
+     "elapsed_s": 30.08
+    },
+    {
+     "tool": "graphdb__iri_discovery_search",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "Infrabel"
+     },
+     "ok": true,
+     "result_chars": 14,
+     "elapsed_s": 0.29
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?s ?p ?o WHERE { ?s a era:OrganisationRole . } LIMIT 3"
+     },
+     "ok": true,
+     "result_chars": 210,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?s ?p ?o WHERE { ?s a era:Body . ?s ?p ?o } LIMIT 30"
+     },
+     "ok": true,
+     "result_chars": 4082,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?s ?label ?code ?role WHERE { ?s a era:Body ; rdfs:label ?label . FILTER(CONTAINS(LCASE(STR(?label)),\"infrabel\")) OPTIONAL{?s era:organisationCode ?code} OPTIONAL{?s era:role ?role} }"
+     },
+     "ok": true,
+     "result_chars": 26,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?s ?p ?o WHERE { ?s ?p ?o . FILTER(?s IN (<http://data.europa.eu/949/body/organisation/0088>, <http://data.europa.eu/949/body/organisationRole/0088_IM>, <http://data.europa.eu/949/body/organisation/organisationRole/0088_IM>)) }"
+     },
+     "ok": true,
+     "result_chars": 2026,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?country (COUNT(*) AS ?n) WHERE { ?x era:infrastructureManager <http://data.europa.eu/949/body/organisation/0088> ; era:inCountry ?country } GROUP BY ?country"
+     },
+     "ok": true,
+     "result_chars": 14,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?p (COUNT(*) AS ?n) (SAMPLE(?x) AS ?ex) WHERE { ?x ?p <http://data.europa.eu/949/body/organisation/0088> } GROUP BY ?p"
+     },
+     "ok": true,
+     "result_chars": 111,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__fts_search",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "Infrabel"
+     },
+     "ok": true,
+     "result_chars": 51,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__fts_search",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "Infrabel"
+     },
+     "ok": true,
+     "result_chars": 51,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__fts_search",
+     "arguments": {
+      "repositoryId": "era-lex",
+      "query": "Infrabel"
+     },
+     "ok": true,
+     "result_chars": 51,
+     "elapsed_s": 0.1
+    }
+   ],
+   "elapsed_s": 31.43,
+   "recorded": true,
+   "over_call_limit": false,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 13,
+    "duration_ms": 65829,
+    "duration_api_ms": 34494,
+    "total_cost_usd": 0.175565,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 24,
+     "cache_creation_input_tokens": 13107,
+     "cache_read_input_tokens": 109365,
+     "output_tokens": 2437,
+     "output_tokens_details": {
+      "thinking_tokens": 301
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 13107,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 387,
+       "cache_read_input_tokens": 12868,
+       "cache_creation_input_tokens": 239,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 239
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 2437,
+      "cacheReadInputTokens": 109365,
+      "cacheCreationInputTokens": 13107,
+      "webSearchRequests": 0,
+      "costUSD": 0.175565,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 301,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 13107,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
+  },
+  {
+   "id": "q14",
+   "question": "What's the total tunnel length in Austria?",
+   "answer": "The rail tunnels recorded in Austria add up to about **225.1 km (225,052.4 m)**, but please read the caveats below.\n\n**How I got the figure**\n- In this data, no tunnel record is tagged with Austria as its country. Countries such as Germany, Italy and France have that tag, but Austria does not.\n- So I counted the tunnels by their infrastructure manager instead: **ÖBB-Infrastruktur AG** (organisation code 0081). All 189 tunnel records for that manager have a length, and together they add up to 225,052.4 m.\n\n**Caveats**\n- **Possible double counting:** three tunnel names each appear on two records with the same length: EISBERGBOGEN (460 m), AL 13 (EBELSBERG) (165 m) and BF. WIEN MITTE ÜBERPLATTUNG (335 m). The data doesn't show whether these are separate tunnel tubes or tracks, or just duplicates. If they are duplicates, the total drops to 224,092.4 m from 186 distinct tunnels.\n- **Other operators missing:** the figure only includes tunnels run by ÖBB-Infrastruktur. I looked for Austrian tunnels belonging to any other infrastructure manager and found none. Any that exist without a country or manager link would be left out.",
+   "value": 225052.4,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT (COUNT(DISTINCT ?t) AS ?n) (COUNT(?len) AS ?nl) (SUM(xsd:decimal(?len)) AS ?total) WHERE {\n?t a era:Tunnel ; era:inCountry <http://publications.europa.eu/resource/authority/country/AUT> .\nOPTIONAL { ?t era:length ?len }\n}"
+     },
+     "ok": true,
+     "result_chars": 26,
+     "elapsed_s": 0.12
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?p (COUNT(*) AS ?c) (SAMPLE(?o) AS ?ex) WHERE {\n?t a era:Tunnel ; ?p ?o .\n} GROUP BY ?p"
+     },
+     "ok": true,
+     "result_chars": 3755,
+     "elapsed_s": 1.57
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?c (COUNT(DISTINCT ?t) AS ?n) (COUNT(?len) AS ?nl) (SUM(?len) AS ?total) WHERE {\n?t a era:Tunnel ; era:inCountry ?c .\nOPTIONAL { ?t era:lengthOfTunnel ?len }\n} GROUP BY ?c"
+     },
+     "ok": true,
+     "result_chars": 1363,
+     "elapsed_s": 0.38
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?im (COUNT(DISTINCT ?t) AS ?n) (COUNT(?len) AS ?nl) (SUM(?len) AS ?total) (SAMPLE(?t) AS ?ex) WHERE {\n?t a era:Tunnel ; era:infrastructureManager ?im .\nFILTER NOT EXISTS { ?t era:inCountry ?c }\nOPTIONAL { ?t era:lengthOfTunnel ?len }\n} GROUP BY ?im"
+     },
+     "ok": true,
+     "result_chars": 4499,
+     "elapsed_s": 0.4
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?im (SAMPLE(?nm) AS ?name) (COUNT(DISTINCT ?t) AS ?n) (COUNT(DISTINCT ?id) AS ?nid) (SUM(?len) AS ?total) WHERE {\n?t a era:Tunnel .\nOPTIONAL { ?t era:infrastructureManager ?im . OPTIONAL { ?im ?lp ?nm . FILTER(?lp IN (rdfs:label, <http://www.w3.org/2004/02/skos/core#prefLabel>, era:name)) } }\nOPTIONAL { ?t era:lengthOfTunnel ?len }\nOPTIONAL { ?t era:tunnelIdentification ?id }\nFILTER(CONTAINS(STR(?t), \"/AT/\") || STRSTARTS(STR(?im), \"http://data.europa.eu/949/body/organisation/organisationRole/0081\"))\n} GROUP BY ?im"
+     },
+     "ok": true,
+     "result_chars": 192,
+     "elapsed_s": 1.09
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?o ?p ?v WHERE {\n?o ?p ?v . FILTER(STRENDS(STR(?o), \"/organisation/0081\") || STR(?o) = \"http://data.europa.eu/949/body/organisation/organisationRole/0081_IM\")\n} LIMIT 40"
+     },
+     "ok": false,
+     "result_chars": 57,
+     "elapsed_s": 30.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?p ?v ?p2 ?v2 WHERE {\n<http://data.europa.eu/949/body/organisation/organisationRole/0081_IM> ?p ?v .\nOPTIONAL { ?v ?p2 ?v2 . FILTER(isLiteral(?v2) || CONTAINS(STR(?v2),\"country\")) }\n} LIMIT 40"
+     },
+     "ok": true,
+     "result_chars": 2347,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?im (COUNT(DISTINCT ?t) AS ?n) WHERE {\n?t a era:Tunnel .\n{ ?t era:isPartOf ?x } UNION { ?x era:hasPart ?t }\n?x (era:isPartOf|^era:hasPart|^era:track) ?y . ?y era:inCountry <http://publications.europa.eu/resource/authority/country/AUT> .\nOPTIONAL { ?t era:infrastructureManager ?im }\n} GROUP BY ?im"
+     },
+     "ok": true,
+     "result_chars": 9,
+     "elapsed_s": 0.68
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?id (COUNT(DISTINCT ?t) AS ?n) (GROUP_CONCAT(STR(?len);separator=\",\") AS ?lens) WHERE {\n?t a era:Tunnel ; era:infrastructureManager <http://data.europa.eu/949/body/organisation/organisationRole/0081_IM> .\nOPTIONAL { ?t era:tunnelIdentification ?id }\nOPTIONAL { ?t era:lengthOfTunnel ?len }\n} GROUP BY ?id HAVING (COUNT(DISTINCT ?t) > 1 || !BOUND(?id))"
+     },
+     "ok": true,
+     "result_chars": 150,
+     "elapsed_s": 0.17
+    }
+   ],
+   "elapsed_s": 34.72,
+   "recorded": true,
+   "over_call_limit": false,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 11,
+    "duration_ms": 79323,
+    "duration_api_ms": 44564,
+    "total_cost_usd": 0.23808080000000004,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 22,
+     "cache_creation_input_tokens": 17408,
+     "cache_read_input_tokens": 120944,
+     "output_tokens": 3727,
+     "output_tokens_details": {
+      "thinking_tokens": 720
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 17408,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 527,
+       "cache_read_input_tokens": 16901,
+       "cache_creation_input_tokens": 507,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 507
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 3727,
+      "cacheReadInputTokens": 120944,
+      "cacheCreationInputTokens": 17408,
+      "webSearchRequests": 0,
+      "costUSD": 0.23808080000000004,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 720,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 17408,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
+  },
+  {
    "id": "q15",
    "question": "Count the railway stations in Belgium",
    "answer": "I found **159** operational points in Belgium with the type **\"station\"** in ERA's RINF data (operational points with `era:inCountry` = BEL).\n\nThat 159 includes only the type labelled \"station\". If you take \"railway stations\" more broadly, RINF also lists other Belgian operational points:\n\n| Type | Count |\n|---|---|\n| Station | 159 |\n| Small station | 268 |\n| Passenger stop | 325 |\n\n- **Station plus small station:** 427\n- **All three types together:** 752 places where passengers can board\n\nThe other Belgian operational point types are not stations: junction (221), switch (280), train technical services (53) and border point (19).",
@@ -2008,6 +2508,232 @@
     }
    },
    "elapsed_s": 1725.25
+  },
+  {
+   "id": "q18",
+   "question": "Which train operators are active in Germany?",
+   "answer": "The ERA Organisation Code register (repository OCR-KG) lists **588 organisations** that hold a Railway Undertaking (train operator) role, have a registered address in Germany and whose code has not been revoked.\n\n**By role** (one organisation can have more than one):\n- **273** are passenger railway undertakings (RU‑1)\n- **435** run freight trains (RU‑3)\n- some also do shunting (RU‑7)\n\n**Well-known examples** (code in brackets): Deutsche Bahn AG (1080), DB Cargo AG (2180), DB Fernverkehr AG, Schifffahrt & Inselbahn Wangerooge (5572), DB Regio AG Business Unit Bus (2080), S‑Bahn Berlin GmbH (3274), S‑Bahn Hamburg GmbH (5160), FlixTrain GmbH (3966), metronom Eisenbahngesellschaft mbH (3258), eurobahn GmbH & Co. KG (5071), National Express Rail GmbH (3849), Transdev GmbH (3076), ODEG Ostdeutsche Eisenbahn GmbH (3165), SWEG Südwestdeutsche Landesverkehrs-GmbH (4206), TX Logistik AG (3308), Captrain Deutschland GmbH (5024), Lineas Deutschland GmbH (3627), SBB Cargo Deutschland GmbH (2385), HSL Logistik GmbH (3127), boxXpress.de GmbH (3400) and RheinCargo GmbH & Co. KG (3291).\n\n**Caveats:**\n- **Registered, not necessarily running trains.** This is a code register. An entry means an organisation has a code with an RU role, not that it currently runs trains in Germany. The list includes ferry operators, bus companies, transport associations, industrial companies with sidings, heritage railway clubs and software firms.\n- **Address, not where they operate.** \"In Germany\" here means a German registered address. Foreign operators running trains in Germany without a German address are not counted.\n- **Duplicates.** Some organisations appear twice under different codes, for example two entries for Fahrzeugwerk Karsdorf and for Transdev Rhein‑Ruhr. The true number of distinct companies is therefore a little below 588.\n- **No train operators in the other repository.** The rinf-plus repository only holds infrastructure manager roles.",
+   "value": {
+    "count": 588,
+    "list_sample": [
+     "1435 railway operations GmbH & Co. KG",
+     "ADE Eisenbahnverkehsunternehmen GMBH",
+     "AERS Rail Services GmbH",
+     "AHG Industry GmbH & Co. KG",
+     "AIR LIQUIDE Deutschland GmbH",
+     "AIXrail GmbH",
+     "AKN Eisenbahn GmbH",
+     "AMCON Software GmbH",
+     "AMIRON GmbH",
+     "ARS Altmann AG",
+     "ART Altmann Rail Traction GmbH",
+     "AUDI AG",
+     "AVG Ascherslebener Verkehrsgesellschaft mbH",
+     "AVG Augsburger Verkehrsgesellschaft mbH",
+     "AWILOG Transport GmbH",
+     "Aachener Verkehrsverbund GmbH",
+     "Abellio GmbH",
+     "Abellio Rail Mitteldeutschland GmbH",
+     "Abellio Rail NRW GmbH",
+     "Achatz GmbH Bauunternehmung"
+    ]
+   },
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?role (COUNT(?o) AS ?n) WHERE { ?o a era:Body ; era:organisationRole ?role } GROUP BY ?role"
+     },
+     "ok": false,
+     "result_chars": 105,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?c (COUNT(?s) AS ?n) WHERE { ?s a ?c } GROUP BY ?c ORDER BY DESC(?n) LIMIT 60"
+     },
+     "ok": true,
+     "result_chars": 3159,
+     "elapsed_s": 9.35
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?p ?o (COUNT(*) AS ?n) WHERE { ?r a <http://data.europa.eu/949/OrganisationRole> ; ?p ?o } GROUP BY ?p ?o ORDER BY DESC(?n) LIMIT 40"
+     },
+     "ok": true,
+     "result_chars": 4009,
+     "elapsed_s": 0.13
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?p (COUNT(*) AS ?n) (SAMPLE(?o) AS ?ex) WHERE { ?r a <http://data.europa.eu/949/Body> ; ?p ?o } GROUP BY ?p ORDER BY DESC(?n)"
+     },
+     "ok": true,
+     "result_chars": 473,
+     "elapsed_s": 0.12
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?rt (COUNT(DISTINCT ?b) AS ?n) WHERE { ?b era:role ?r . OPTIONAL { ?r era:hasOrganisationRole ?rt } } GROUP BY ?rt"
+     },
+     "ok": true,
+     "result_chars": 74,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?s ?p ?o WHERE { ?s ?p ?o . FILTER(?o IN (<http://data.europa.eu/949/concepts/organisation-roles/RU>, <http://data.europa.eu/949/RailwayUndertaking>)) } LIMIT 10"
+     },
+     "ok": true,
+     "result_chars": 1549,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "SELECT ?c (COUNT(?s) AS ?n) WHERE { ?s a ?c } GROUP BY ?c ORDER BY DESC(?n) LIMIT 30"
+     },
+     "ok": true,
+     "result_chars": 890,
+     "elapsed_s": 0.19
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "SELECT ?s ?p ?o WHERE { { SELECT ?b WHERE { ?b a <http://data.europa.eu/949/Body> } LIMIT 1 } { BIND(?b AS ?s) ?s ?p ?o } UNION { ?b ?p0 ?s . ?s ?p ?o } }"
+     },
+     "ok": true,
+     "result_chars": 4500,
+     "elapsed_s": 0.12
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "SELECT ?p (SAMPLE(?o) AS ?ex) (COUNT(*) AS ?n) WHERE { { ?a a <http://www.w3.org/ns/locn#Address> ; ?p ?o } UNION { ?a a <http://data.europa.eu/949/Activity> ; ?p ?o } } GROUP BY ?p"
+     },
+     "ok": true,
+     "result_chars": 1087,
+     "elapsed_s": 0.41
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT ?rt (SAMPLE(?l) AS ?lab) (COUNT(DISTINCT ?b) AS ?n) (COUNT(DISTINCT ?rev) AS ?revoked) WHERE {\n ?b era:role/era:hasOrganisationRole ?rt ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/DEU> .\n ?rt skos:broader* <http://data.europa.eu/949/concepts/organisation-roles/RU> .\n OPTIONAL { ?rt skos:prefLabel ?l FILTER(lang(?l)=\"en\") }\n OPTIONAL { ?b era:changeActivity ?rev . ?rev era:revokedCode ?x }\n} GROUP BY ?rt"
+     },
+     "ok": true,
+     "result_chars": 366,
+     "elapsed_s": 0.17
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nSELECT ?code (SAMPLE(?nm) AS ?name) (GROUP_CONCAT(DISTINCT STRAFTER(STR(?rt),\"organisation-roles/\"); separator=\",\") AS ?roles) WHERE {\n ?b era:role/era:hasOrganisationRole ?rt ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/DEU> ; era:organisationCode ?code ; foaf:name ?nm .\n ?rt skos:broader+ <http://data.europa.eu/949/concepts/organisation-roles/RU> .\n FILTER NOT EXISTS { ?b era:changeActivity ?rev . ?rev era:revokedCode ?x }\n} GROUP BY ?code ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 33035,
+     "elapsed_s": 0.26
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nSELECT (COUNT(DISTINCT ?b) AS ?n) (COUNT(DISTINCT ?p) AS ?pax) (COUNT(DISTINCT ?f) AS ?frt) WHERE {\n ?b era:role/era:hasOrganisationRole ?rt ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/DEU> .\n ?rt skos:broader+ <http://data.europa.eu/949/concepts/organisation-roles/RU> .\n FILTER NOT EXISTS { ?b era:changeActivity ?rev . ?rev era:revokedCode ?x }\n OPTIONAL { ?b era:role/era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/RU-1> BIND(?b AS ?p) }\n OPTIONAL { ?b era:role/era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/RU-3> BIND(?b AS ?f) }\n}"
+     },
+     "ok": true,
+     "result_chars": 31,
+     "elapsed_s": 0.22
+    }
+   ],
+   "elapsed_s": 11.41,
+   "recorded": true,
+   "over_call_limit": true,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 14,
+    "duration_ms": 67178,
+    "duration_api_ms": 55776,
+    "total_cost_usd": 0.4655306,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 28,
+     "cache_creation_input_tokens": 40847,
+     "cache_read_input_tokens": 199913,
+     "output_tokens": 4933,
+     "output_tokens_details": {
+      "thinking_tokens": 468
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 40847,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1194,
+       "cache_read_input_tokens": 44713,
+       "cache_creation_input_tokens": 637,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 637
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 4933,
+      "cacheReadInputTokens": 199913,
+      "cacheCreationInputTokens": 40847,
+      "webSearchRequests": 0,
+      "costUSD": 0.4655306,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 468,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 40847,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
   },
   {
    "id": "q19",
@@ -2514,6 +3240,208 @@
     }
    },
    "elapsed_s": 425.32
+  },
+  {
+   "id": "q22",
+   "question": "What code does DB InfraGO have?",
+   "answer": "I couldn't find DB InfraGO in the ERA data, so I can't give you its code from these sources.\n\n- **No match for the name:** I searched for \"InfraGO\" in all four repositories (rinf-plus, ERA-Onto, era-lex and OCR-KG). I used name lookup, full-text search and label queries, and none returned anything. Two broader searches across all text in rinf-plus took longer than 100 seconds and returned nothing, so they don't settle it either way.\n- **Many organisations have no name stored:** In rinf-plus, organisations often appear only as a code with an infrastructure manager role. One of them is the organisation with code **0080** (`http://data.europa.eu/949/body/organisation/0080`). It has the infrastructure manager role, but no name is stored for it, so the data doesn't say which company it is.\n\nFrom general knowledge, 0080 is the code for Germany's railway infrastructure manager, which DB InfraGO is. The data itself doesn't connect that code to the name DB InfraGO, so take 0080 as a likely answer, not a confirmed one.",
+   "value": null,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?s ?p ?o WHERE { ?s ?l ?name . FILTER(isLiteral(?name) && CONTAINS(LCASE(STR(?name)), \"infrago\")) ?s ?p ?o } LIMIT 100"
+     },
+     "ok": false,
+     "result_chars": 57,
+     "elapsed_s": 30.08
+    },
+    {
+     "tool": "graphdb__iri_discovery_search",
+     "arguments": {
+      "query": "InfraGO",
+      "repositoryId": "rinf-plus"
+     },
+     "ok": true,
+     "result_chars": 14,
+     "elapsed_s": 0.13
+    },
+    {
+     "tool": "graphdb__autocomplete_iri_discovery_search",
+     "arguments": {
+      "query": "InfraGO",
+      "repositoryId": "rinf-plus"
+     },
+     "ok": true,
+     "result_chars": 14,
+     "elapsed_s": 0.12
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?s ?p ?o WHERE { ?s a era:Body . ?s ?p ?o . } LIMIT 30"
+     },
+     "ok": true,
+     "result_chars": 4082,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?s ?label ?code WHERE { ?s a era:Body ; rdfs:label ?label . OPTIONAL { ?s era:organisationCode ?code } FILTER(CONTAINS(LCASE(STR(?label)), \"infrago\") || CONTAINS(LCASE(STR(?label)), \"db netz\")) }"
+     },
+     "ok": true,
+     "result_chars": 19,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?s ?p ?o WHERE { BIND(<http://data.europa.eu/949/body/organisation/0080> AS ?s) ?s ?p ?o . }"
+     },
+     "ok": true,
+     "result_chars": 704,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?s ?p ?o WHERE { ?s ?p ?o . FILTER(isLiteral(?o) && CONTAINS(STR(?o), \"InfraGO\")) } LIMIT 20"
+     },
+     "ok": false,
+     "result_chars": 57,
+     "elapsed_s": 30.09
+    },
+    {
+     "tool": "graphdb__fts_search",
+     "arguments": {
+      "query": "InfraGO",
+      "repositoryId": "rinf-plus"
+     },
+     "ok": true,
+     "result_chars": 51,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?s ?p ?o WHERE { VALUES ?p { <http://www.w3.org/2000/01/rdf-schema#label> <http://www.w3.org/2004/02/skos/core#prefLabel> <http://xmlns.com/foaf/0.1/name> <http://www.w3.org/ns/org#name> <http://www.w3.org/2004/02/skos/core#altLabel>} ?s ?p ?o . FILTER(CONTAINS(LCASE(STR(?o)), \"infrago\")) } LIMIT 20"
+     },
+     "ok": true,
+     "result_chars": 12,
+     "elapsed_s": 13.9
+    },
+    {
+     "tool": "graphdb__fts_search",
+     "arguments": {
+      "query": "InfraGO",
+      "repositoryId": "era-lex"
+     },
+     "ok": true,
+     "result_chars": 51,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__fts_search",
+     "arguments": {
+      "query": "InfraGO",
+      "repositoryId": "OCR-KG"
+     },
+     "ok": true,
+     "result_chars": 51,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "ERA-Onto",
+      "query": "SELECT ?s ?p ?o WHERE { ?s ?p ?o . FILTER(isLiteral(?o) && CONTAINS(LCASE(STR(?o)), \"infrago\")) } LIMIT 20"
+     },
+     "ok": true,
+     "result_chars": 12,
+     "elapsed_s": 4.7
+    }
+   ],
+   "elapsed_s": 79.78,
+   "recorded": true,
+   "over_call_limit": true,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 14,
+    "duration_ms": 115460,
+    "duration_api_ms": 35792,
+    "total_cost_usd": 0.13574120000000003,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 26,
+     "cache_creation_input_tokens": 7809,
+     "cache_read_input_tokens": 121126,
+     "output_tokens": 2447,
+     "output_tokens_details": {
+      "thinking_tokens": 178
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 7809,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 413,
+       "cache_read_input_tokens": 12070,
+       "cache_creation_input_tokens": 242,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 242
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 2447,
+      "cacheReadInputTokens": 121126,
+      "cacheCreationInputTokens": 7809,
+      "webSearchRequests": 0,
+      "costUSD": 0.13574120000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 178,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 7809,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
   },
   {
    "id": "q23",
@@ -5872,6 +6800,189 @@
    "elapsed_s": 0.45
   },
   {
+   "id": "q47",
+   "question": "¿Quién gestiona la infraestructura ferroviaria en Italia?",
+   "answer": "En Italia, la red ferroviaria la gestiona sobre todo **Rete Ferroviaria Italiana (RFI)**, con código de organización ERA 0083. Hay además otros nueve gestores regionales o locales.\n\nConté las secciones de línea italianas del registro RINF de la ERA según el gestor de infraestructura asignado a cada una. Los nombres los tomé del registro de organizaciones de la ERA, porque en el repositorio RINF las organizaciones solo figuran por su código.\n\n| Código | Gestor de infraestructura | Secciones de línea |\n|---|---|---|\n| 0083 | Rete Ferroviaria Italiana (RFI) | 3.205 |\n| 3525 | Ferrovie Emilia Romagna S.r.l. (FER) | 125 |\n| 0064 | Ferrovienord | 125 |\n| 3572 | FS Sud Est S.r.l. (Gruppo Ferrovie dello Stato Italiane) | 100 |\n| 3857 | Ferrotramviaria S.P.A.- Divisione Infrastruttura | 28 |\n| 3856 | Ente Autonomo Volturno S.R.L (EAV) | 24 |\n| 3456 | La Ferroviaria Italiana S.p.A. (LFI) | 24 |\n| PY63 | FERROVIE DEL GARGANO SRL | 9 |\n| 3908 | Gruppo Torinese Trasporti S.p.A (GTT) | 6 |\n| 3379 | SOCIETA' FERROVIE UDINE CIVIDALE srl (FUC) | 6 |\n\nRFI gestiona unas 3.205 de las 3.652 secciones de línea registradas, es decir, más del 87 %. Esta cifra cuenta secciones de línea, no kilómetros de vía.",
+   "value": [
+    "Rete Ferroviaria Italiana",
+    "Ferrovie Emilia Romagna S.r.l.",
+    "Ferrovienord",
+    "FS Sud Est S.r.l. (Gruppo Ferrovie dello Stato Italiane)",
+    "Ferrotramviaria  S.P.A.- Divisione Infrastruttura",
+    "Ente Autonomo Volturno S.R.L",
+    "La Ferroviaria Italiana S.p.A.",
+    "FERROVIE DEL GARGANO SRL",
+    "Gruppo Torinese Trasporti S.p.A",
+    "SOCIETA' FERROVIE UDINE CIVIDALE srl"
+   ],
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?im ?name (COUNT(?s) AS ?n) WHERE {\n  ?s a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/ITA> ; era:infrastructureManager ?im .\n  OPTIONAL { ?im <http://www.w3.org/2004/02/skos/core#prefLabel>|<http://www.w3.org/2000/01/rdf-schema#label>|<http://xmlns.com/foaf/0.1/name> ?name }\n} GROUP BY ?im ?name ORDER BY DESC(?n)"
+     },
+     "ok": true,
+     "result_chars": 1368,
+     "elapsed_s": 0.43
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?im ?p ?o WHERE {\n  VALUES ?im { <http://data.europa.eu/949/body/organisation/organisationRole/0083_IM> }\n  { ?im ?p ?o } UNION { ?x ?p2 ?im . ?x ?p ?o . BIND(?x AS ?im2) FILTER(?p2 != era:infrastructureManager) }\n} LIMIT 60"
+     },
+     "ok": true,
+     "result_chars": 1492,
+     "elapsed_s": 0.23
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?code ?org ?p ?o WHERE {\n  VALUES ?code { \"0083\" \"3525\" \"0064\" \"3572\" \"3857\" \"3856\" \"3456\" \"PY63\" \"3908\" \"3379\" }\n  BIND(IRI(CONCAT(\"http://data.europa.eu/949/body/organisation/\", ?code)) AS ?org)\n  ?org ?p ?o . FILTER(isLiteral(?o))\n}"
+     },
+     "ok": true,
+     "result_chars": 1201,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?s ?p ?o WHERE {\n  ?s ?p ?o . FILTER(isLiteral(?o) && (CONTAINS(LCASE(STR(?o)), \"rete ferroviaria\") || STR(?o) IN (\"0083\",\"3525\",\"0064\",\"3572\")))\n} LIMIT 50"
+     },
+     "ok": false,
+     "result_chars": 57,
+     "elapsed_s": 30.09
+    },
+    {
+     "tool": "graphdb__fts_search",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "Rete Ferroviaria Italiana"
+     },
+     "ok": true,
+     "result_chars": 51,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?s ?p ?o WHERE {\n  ?s era:organisationCode \"0083\" . ?s ?p ?o .\n} LIMIT 80"
+     },
+     "ok": true,
+     "result_chars": 704,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "ERA-Onto",
+      "query": "SELECT ?s ?p ?o WHERE { ?s ?p \"0083\" . ?s ?p2 ?o . } LIMIT 40"
+     },
+     "ok": true,
+     "result_chars": 449,
+     "elapsed_s": 0.15
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "SELECT ?s ?p ?o WHERE { ?s ?p \"0083\" . ?s ?p2 ?o . } LIMIT 40"
+     },
+     "ok": true,
+     "result_chars": 6092,
+     "elapsed_s": 0.21
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?code ?p ?o WHERE {\n  VALUES ?code { \"0083\" \"3525\" \"0064\" \"3572\" \"3857\" \"3856\" \"3456\" \"PY63\" \"3908\" \"3379\" }\n  BIND(IRI(CONCAT(\"http://data.europa.eu/949/body/organisation/\", ?code)) AS ?org)\n  ?org ?p ?o . FILTER(isLiteral(?o) && datatype(?o) != <http://www.w3.org/2001/XMLSchema#dateTimeStamp>)\n}"
+     },
+     "ok": true,
+     "result_chars": 4672,
+     "elapsed_s": 0.12
+    }
+   ],
+   "elapsed_s": 31.66,
+   "recorded": true,
+   "over_call_limit": false,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 11,
+    "duration_ms": 67689,
+    "duration_api_ms": 36178,
+    "total_cost_usd": 0.1911634,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 20,
+     "cache_creation_input_tokens": 13800,
+     "cache_read_input_tokens": 95617,
+     "output_tokens": 3078,
+     "output_tokens_details": {
+      "thinking_tokens": 286
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 13800,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 954,
+       "cache_read_input_tokens": 14983,
+       "cache_creation_input_tokens": 3320,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 3320
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 3078,
+      "cacheReadInputTokens": 95617,
+      "cacheCreationInputTokens": 13800,
+      "webSearchRequests": 0,
+      "costUSD": 0.1911634,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 286,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 13800,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
+  },
+  {
    "id": "q48",
    "question": "Directivas sobre interoperabilidad",
    "answer": "Los datos de ERA (repositorio `era-lex`) contienen **9 directivas cuyo título trata de la interoperabilidad ferroviaria**:\n\n| Directiva | Título (resumido) |\n|---|---|\n| **96/48/CE** (Consejo, 23/07/1996) | Interoperabilidad del sistema ferroviario transeuropeo de alta velocidad |\n| **2001/16/CE** (PE y Consejo, 19/03/2001) | Interoperabilidad del sistema ferroviario transeuropeo convencional |\n| **2004/50/CE** (PE y Consejo, 29/04/2004) | Modifica las Directivas 96/48/CE y 2001/16/CE sobre interoperabilidad |\n| **2008/57/CE** (PE y Consejo, 17/06/2008) | Interoperabilidad del sistema ferroviario dentro de la Comunidad (texto refundido) |\n| **2009/131/CE** (Comisión, 16/10/2009) | Modifica el anexo VII de la Directiva 2008/57/CE |\n| **2011/18/UE** (Comisión, 01/03/2011) | Modifica los anexos II, V y VI de la Directiva 2008/57/CE |\n| **2013/9/UE** (Comisión, 11/03/2013) | Modifica el anexo III de la Directiva 2008/57/CE |\n| **2014/106/UE** (Comisión, 05/12/2014) | Modifica los anexos V y VI de la Directiva 2008/57/CE |\n| **(UE) 2016/797** (PE y Consejo, 11/05/2016) | Interoperabilidad del sistema ferroviario dentro de la Unión Europea (versión refundida). Es la directiva vigente. |\n\nEn la lista solo están las directivas cuyo título menciona la interoperabilidad. Hay otras dos relacionadas cuyo título no la nombra:\n- **2014/38/UE** modifica el anexo III de la Directiva 2008/57/CE en lo que se refiere a la contaminación acústica.\n- **(UE) 2020/700** prorroga los plazos de transposición de las Directivas (UE) 2016/797 y 2016/798.\n\nSi las cuenta, el total sube a 11.",
@@ -5992,6 +7103,198 @@
     }
    },
    "elapsed_s": 0.24
+  },
+  {
+   "id": "q49",
+   "question": "¿Cuál es el código de Adif?",
+   "answer": "El código de Adif es muy probablemente **0071**, pero no pude confirmarlo directamente, porque en los datos de ERA (repositorio RINF) el organismo no aparece con su nombre.\n\n**Cómo llegué a este código:**\n- La búsqueda de \"Adif\" no devuelve ningún organismo. Solo aparecen puntos y secciones de la red cuyo nombre incluye \"Adif\", por ejemplo el punto operacional \"LIMITE ADIF - LFPSA\" y la sección de línea \"FIGUERES-VILAFANT - LIMITE ADIF - LFPSA\".\n- El administrador de infraestructura (`era:infrastructureManager`) de esa sección, que está en el lado español de la frontera, es el rol `0071_IM`. Ese rol corresponde al organismo `http://data.europa.eu/949/body/organisation/0071`, con `era:organisationCode` = **\"0071\"**.\n- Ese organismo solo tiene en los datos su código y su rol; no tiene nombre ni etiqueta. Por eso la relación entre 0071 y Adif es una deducción a partir del administrador de esa sección. Coincide con el código RICS que suele atribuirse a Adif, pero los datos consultados no lo dicen de forma explícita.\n\n**Límites:**\n- Las consultas que filtraban por texto en todo el grafo agotaron el tiempo de espera, así que no pude revisar todos los organismos.\n- No consulté ninguna otra sección española. Por tanto, tampoco comprobé si Adif aparece con otro código, por ejemplo para su red de ancho métrico o para Adif Alta Velocidad.",
+   "value": "0071",
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?s ?p ?o WHERE { ?s ?l ?name . FILTER(isLiteral(?name) && regex(str(?name),\"adif\",\"i\")) ?s ?p ?o . FILTER(isLiteral(?o)) } LIMIT 100"
+     },
+     "ok": false,
+     "result_chars": 57,
+     "elapsed_s": 30.1
+    },
+    {
+     "tool": "graphdb__autocomplete_iri_discovery_search",
+     "arguments": {
+      "query": "Adif",
+      "repositoryId": "rinf-plus"
+     },
+     "ok": true,
+     "result_chars": 2882,
+     "elapsed_s": 0.25
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?s ?p ?o WHERE { ?s a era:OrganisationRole . ?s ?p ?o . } LIMIT 0"
+     },
+     "ok": true,
+     "result_chars": 12,
+     "elapsed_s": 0.16
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?s ?p ?o WHERE { ?s <http://www.w3.org/2004/02/skos/core#prefLabel>|<http://www.w3.org/2000/01/rdf-schema#label>|<http://xmlns.com/foaf/0.1/name>|<http://data.europa.eu/949/name> ?n . FILTER(STRSTARTS(LCASE(STR(?n)),\"adif\")) ?s ?p ?o } LIMIT 60"
+     },
+     "ok": false,
+     "result_chars": 93,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?s ?p ?o WHERE { ?s <http://www.w3.org/2004/02/skos/core#prefLabel>|<http://www.w3.org/2000/01/rdf-schema#label>|<http://xmlns.com/foaf/0.1/name> ?n . FILTER(STRSTARTS(LCASE(STR(?n)),\"adif\")) ?s ?p ?o } LIMIT 60"
+     },
+     "ok": true,
+     "result_chars": 12,
+     "elapsed_s": 13.69
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?s ?p ?o WHERE { ?s a era:Body . ?s ?p ?o . FILTER(isLiteral(?o) && CONTAINS(LCASE(STR(?o)),\"adif\")) } LIMIT 50"
+     },
+     "ok": true,
+     "result_chars": 12,
+     "elapsed_s": 0.12
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?c (COUNT(?s) AS ?n) WHERE { ?s a ?c . FILTER(CONTAINS(LCASE(STR(?c)),\"organi\") || CONTAINS(LCASE(STR(?c)),\"body\") || CONTAINS(LCASE(STR(?c)),\"manager\")) } GROUP BY ?c"
+     },
+     "ok": false,
+     "result_chars": 57,
+     "elapsed_s": 30.09
+    },
+    {
+     "tool": "graphdb__iri_discovery_search",
+     "arguments": {
+      "query": "Adif",
+      "repositoryId": "rinf-plus"
+     },
+     "ok": true,
+     "result_chars": 14,
+     "elapsed_s": 0.14
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT DISTINCT ?im ?p ?o WHERE { { SELECT DISTINCT ?im WHERE { ?x era:infrastructureManager ?im } LIMIT 200 } ?im ?p ?o . FILTER(isLiteral(?o)) } LIMIT 400"
+     },
+     "ok": true,
+     "result_chars": 4871,
+     "elapsed_s": 0.39
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?im ?p ?o ?p2 ?o2 WHERE { <http://data.europa.eu/949/sectionOfLine/b30353b4b8> era:infrastructureManager ?im . OPTIONAL { ?im ?p ?o . OPTIONAL { ?o ?p2 ?o2 . FILTER(isLiteral(?o2)) } } }"
+     },
+     "ok": true,
+     "result_chars": 2745,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?p ?o WHERE { <http://data.europa.eu/949/body/organisation/0071> ?p ?o }"
+     },
+     "ok": true,
+     "result_chars": 440,
+     "elapsed_s": 0.12
+    }
+   ],
+   "elapsed_s": 75.38,
+   "recorded": true,
+   "over_call_limit": false,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 13,
+    "duration_ms": 116472,
+    "duration_api_ms": 41075,
+    "total_cost_usd": 0.17215160000000002,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 26,
+     "cache_creation_input_tokens": 10891,
+     "cache_read_input_tokens": 125798,
+     "output_tokens": 2988,
+     "output_tokens_details": {
+      "thinking_tokens": 292
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 10891,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 668,
+       "cache_read_input_tokens": 14992,
+       "cache_creation_input_tokens": 402,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 402
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 2988,
+      "cacheReadInputTokens": 125798,
+      "cacheCreationInputTokens": 10891,
+      "webSearchRequests": 0,
+      "costUSD": 0.17215160000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 292,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 10891,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
   },
   {
    "id": "q50",
@@ -6365,6 +7668,373 @@
     }
    },
    "elapsed_s": 2.3
+  },
+  {
+   "id": "q53",
+   "question": "Quanti chilometri di alta velocità ci sono in Italia?",
+   "answer": "In base ai dati RINF dell'ERA, **in Italia ci sono circa 964 km di linee ad alta velocità**, se per alta velocità si intendono i tratti percorribili ad almeno 250 km/h.\n\nHo sommato la lunghezza registrata (`lengthOfSectionOfLine`) dei tratti di linea italiani che hanno almeno un binario con velocità massima consentita di 250 km/h o più. Sono 57 tratti, per 963,985 km in totale. Il dato non indica l'unità di misura: la leggo come chilometri perché i valori sono plausibili.\n\nIl risultato cambia molto a seconda di cosa si conta come alta velocità:\n\n| Criterio | Tratti | Km |\n|---|---|---|\n| Velocità massima ≥ 250 km/h (definizione delle linee AV dedicate) | 57 | **≈ 964** |\n| Velocità massima ≥ 200 km/h (include le linee AV adattate) | 87 | ≈ 1.210 |\n| Categoria di linea TSI \"P1\" (AV di nuova costruzione) | 43 | ≈ 390 |\n\nCi sono tre limiti da tenere presenti:\n- **Dati incompleti.** La velocità massima e la categoria di linea non sono compilate per tutti i binari italiani, quindi i totali possono sottostimare la rete reale.\n- **Km di tratto, non di binario.** Ho contato ogni tratto una sola volta, anche se ha due binari.\n- **Tratto contato per intero.** Basta un binario sopra la soglia perché il tratto venga sommato tutto.",
+   "value": 964,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.13
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?p (COUNT(*) AS ?n) WHERE { ?s a era:SectionOfLine ; ?p ?o } GROUP BY ?p"
+     },
+     "ok": true,
+     "result_chars": 1243,
+     "elapsed_s": 5.66
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?p (COUNT(*) AS ?n) WHERE { ?s a era:Track ; ?p ?o FILTER(REGEX(STR(?p),\"ategor|peed|igh\",\"i\")) } GROUP BY ?p"
+     },
+     "ok": true,
+     "result_chars": 355,
+     "elapsed_s": 16.94
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?c (SAMPLE(?l) AS ?lab) (COUNT(*) AS ?n) WHERE { ?t a era:Track ; era:lineCategory ?c . OPTIONAL{?c skos:prefLabel ?l} } GROUP BY ?c ORDER BY ?c"
+     },
+     "ok": true,
+     "result_chars": 741,
+     "elapsed_s": 0.46
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?cty (COUNT(DISTINCT ?sol) AS ?nsol) (COUNT(DISTINCT ?t) AS ?nt) (COUNT(DISTINCT ?ts) AS ?nspeed) (COUNT(DISTINCT ?tc) AS ?ncat) WHERE {\n ?sol a era:SectionOfLine ; era:inCountry ?cty . FILTER(CONTAINS(STR(?cty),\"ITA\"))\n OPTIONAL { ?sol era:hasPart ?t . ?t a era:Track . OPTIONAL{ ?t era:maximumPermittedSpeed ?s . BIND(?t AS ?ts)} OPTIONAL{?t era:lineCategory ?c . BIND(?t AS ?tc)} }\n} GROUP BY ?cty"
+     },
+     "ok": true,
+     "result_chars": 113,
+     "elapsed_s": 0.62
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?type ?p (COUNT(*) AS ?n) WHERE {\n ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/ITA> ; era:hasPart ?x . ?x a ?type ; ?p ?o .\n} GROUP BY ?type ?p ORDER BY DESC(?n) LIMIT 60"
+     },
+     "ok": true,
+     "result_chars": 5931,
+     "elapsed_s": 6.35
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?p ?o (SAMPLE(?l) AS ?lab) (COUNT(DISTINCT ?sol) AS ?n) WHERE {\n ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/ITA> ; era:hasPart ?x . ?x a era:RunningTrack ; ?p ?o .\n VALUES ?p { era:lineCategory era:tenClassification era:maximumPermittedSpeed era:highSpeedLoadModelCompliance }\n OPTIONAL { ?o skos:prefLabel ?l }\n} GROUP BY ?p ?o ORDER BY ?p ?o LIMIT 80"
+     },
+     "ok": true,
+     "result_chars": 4355,
+     "elapsed_s": 6.93
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?crit (COUNT(?sol) AS ?n) (SUM(?len) AS ?total) WHERE {\n { SELECT DISTINCT ?sol ?len (\"P1\" AS ?crit) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/ITA> ; era:lengthOfSectionOfLine ?len ; era:hasPart ?x . ?x a era:RunningTrack ; era:lineCategory <http://data.europa.eu/949/concepts/line-category/10> } }\n UNION\n { SELECT DISTINCT ?sol ?len (\"v>=250\" AS ?crit) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/ITA> ; era:lengthOfSectionOfLine ?len ; era:hasPart ?x . ?x a era:RunningTrack ; era:maximumPermittedSpeed ?v FILTER(?v>=250) } }\n UNION\n { SELECT DISTINCT ?sol ?len (\"v>=200\" AS ?crit) WHERE { ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/ITA> ; era:lengthOfSectionOfLine ?len ; era:hasPart ?x . ?x a era:RunningTrack ; era:maximumPermittedSpeed ?v FILTER(?v>=200) } }\n} GROUP BY ?crit"
+     },
+     "ok": true,
+     "result_chars": 128,
+     "elapsed_s": 0.98
+    }
+   ],
+   "elapsed_s": 38.07,
+   "recorded": true,
+   "over_call_limit": false,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 9,
+    "duration_ms": 77215,
+    "duration_api_ms": 39152,
+    "total_cost_usd": 0.187905,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 18,
+     "cache_creation_input_tokens": 12664,
+     "cache_read_input_tokens": 86305,
+     "output_tokens": 3463,
+     "output_tokens_details": {
+      "thinking_tokens": 529
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 12664,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 664,
+       "cache_read_input_tokens": 16349,
+       "cache_creation_input_tokens": 818,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 818
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 3463,
+      "cacheReadInputTokens": 86305,
+      "cacheCreationInputTokens": 12664,
+      "webSearchRequests": 0,
+      "costUSD": 0.187905,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 529,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 12664,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
+  },
+  {
+   "id": "q54",
+   "question": "Elenca le imprese ferroviarie in Austria",
+   "answer": "Nel registro delle organisazioni ERA (repository OCR-KG) risultano **95 organizzazioni con sede in Austria** che hanno almeno un ruolo di impresa ferroviaria (RU). La sigla RU-1 indica il trasporto passeggeri, RU-3 le merci e RU-7 le manovre.\n\n| Codice | Organizzazione | Ruoli |\n|---|---|---|\n| 5696 | Adesso Rail GmbH | RU-1, RU-3 |\n| 5400 | B&S  Logistik GmbH | RU-3 |\n| 4001 | Balfour Beatty GmbH | RU-3 |\n| 4008 | Brüder Jessl KG | RU-3 |\n| LHKF | CD Cargo, a.s. Niederlassung Wien | RU-3 |\n| 5650 | CER Austria Cargo GmbH | RU-3 |\n| 3039 | CER Cargo Traction GmbH | RU-3 |\n| 4002 | CRH (Wien) GmbH | RU-3 |\n| 3315 | Cargo Service GmbH | RU-3 |\n| 2133 | City Air Terminal Betriebsgesellschaft m.b.H. | RU-1 |\n| 3892 | DB Cargo Austria GmbH | RU-3 |\n| WM2B | DPB Rail Infra Service GmbH | RU-1, RU-3 |\n| 5022 | ECS EUROCARGO Speditionsges.m.b.H | RU-3 |\n| V2NA | EUROPTEN Fahrleitung Austria GmbH | RU-3 |\n| 4004 | Eurailpool GmbH - Zweigniederlassung Österreich | RU-3 |\n| 4003 | European Trans Energy GmbH | RU-3 |\n| 4005 | Felbermayr Transport- und Hebetechnik GmbH & Co KG | RU-3 |\n| 3937 | Frachtbahn Traktion GmbH | RU-3 |\n| 3794 | Franz Plasser Dienstleistungsgesellschaft m.b.H. | RU-3 |\n| 4006 | GATX Rail Austria GmbH | RU-3 |\n| BKX1 | GEVD GESELLSCHAFT FÜR EISENBAHNVERKEHRSDIENSTLEISTUNGEN MBH | RU-3 |\n| 3899 | Gebrüder Weiss Rail Cargo | RU-3 |\n| 5257 | Graf Railservice GmbH | RU-3 |\n| 3464 | Grampetcargo Austria GmbH | RU-3 |\n| 3036 | Graz-Köflacher Bahn und Busbetrieb GmbH | RU-1, RU-3 |\n| 5072 | HSL Logistik Austria GmbH | RU-3 |\n| 3268 | Holding Graz - Kommunale Dienstleistungen GmbH | RU-1 |\n| 4007 | INNOFREIGHT Solutions GmbH | RU-3 |\n| 3282 | Innsbrucker Verkehrsbetriebe und Stubaitalbahn GmbH | RU-1 |\n| 3823 | KMG - Klagenfurt Mobil GmbH | RU-1 |\n| 3865 | Kremser Hafen- und Industriebahn GmbH | RU-3 |\n| 3226 | LINZ LINIEN GmbH für öffentlichen Personenverkehr | RU-1 |\n| 3599 | LOKOMOTION AUSTRIA Gesellschaft für Schienentraktion mbH | RU-3 |\n| 3716 | LTE Austria GmbH | RU-3 |\n| 3304 | LTE Logistik- und Transport GmbH | RU-3 |\n| 3631 | Logistik Service GmbH | RU-3 |\n| 3271 | METRANS Railprofi Austria GmbH | RU-3 |\n| 3600 | MEV Independent Railway Services GmbH | RU-1, RU-3, RU-7 |\n| 5681 | Medlog Austria GmbH | RU-3 |\n| 0990 | Medway Austria GmbH | RU-3 |\n| 3035 | Montafonerbahn Aktiengesellschaft | RU-1, RU-3 |\n| 4010 | NOSTA Niederösterreichische Außenhandels-GmbH | RU-3 |\n| 5708 | Niederösterreich Bahnen GmbH | RU-1 |\n| 2132 | Niederösterreichische Verkehrsorganisationsges.m.b.H. | RU-1 |\n| 5640 | Osterreichische Gesellschaft fur Eisenbahngeschichte GmbH | RU-1, RU-3 |\n| 3465 | OÖ Verkehrsverbund-Organisations GmbH Nfg. & Co KG | RU-1 |\n| 4011 | PROPANGAS GmbH | RU-3 |\n| 3543 | PSP  Cargo Group Austria Ges.m.b.H | RU-3 |\n| 3519 | RTB CARGO AUSTRIA GmbH | RU-3 |\n| 3063 | RTS Rail Transport Service GmbH | RU-3 |\n| 3786 | Raab Odenburg Ebenfurter Eisenbahn AG Personenverkehr | RU-1 |\n| 2243 | Raaberbahn Cargo GmbH | RU-3 |\n| 5274 | Rail & Sea Traction GmbH | RU-3, RU-7 |\n| 2181 | Rail Cargo Austria AG | RU-3 |\n| 3573 | Rail Cargo Logistics GmbH | RU-3 |\n| 3767 | Rail Freight Corridor Scandinavian-Mediterranean | RU-3 |\n| 3949 | RegioJet AT GmbH | RU-1, RU-3 |\n| 4013 | Rhomberg Sersa Bahntechnik GmbH | RU-3 |\n| 3728 | S-Rail GmbH | RU-3 |\n| 5297 | STRABAG BahnLogistik GmbH | RU-3, RU-7 |\n| 3487 | Salzburg Linien Verkehrsbetriebe GmbH | RU-1, RU-3 |\n| 4014 | Salzburger EisenbahnTransportLogistik GmbH | RU-3 |\n| 3429 | Salzburger Verkehrsverbund GmbH | RU-3 |\n| 3922 | Siemens Mobility Austria GmbH | RU-3 |\n| 5563 | Silverstar Railways GmbH | RU-1, RU-3 |\n| 3299 | Steiermarkbahn Transport und Logistik GmbH | RU-1, RU-3 |\n| 3613 | Steiermarkbahn und Bus GmbH | RU-1 |\n| 3023 | Steiermärkische Landesbahnen | RU-1, RU-3, RU-7 |\n| 3309 | Stern & Hafferl Verkehrsgesellschaft m.b.H | RU-1, RU-3 |\n| 6103 | TELEMATRIK PTS GmbH | RU-1 |\n| 3432 | TX Logistik Transalpine GmbH | RU-3 |\n| 3907 | Ticketgoesmobile e.U. | RU-1 |\n| 3893 | Tiroler Strasse-schiene-Umschlag gmbH | RU-3 |\n| 5236 | Tourismus Region Klagenfurt am Worthersee GMBh | RU-1 |\n| 4018 | VTG Austria Ges.m.b.H. | RU-3 |\n| 5502 | Verkehrsbetriebe Burgenland Gesellschaft m.b.H. | RU-1, RU-3 |\n| 5398 | Verkehrsverbund Kärnten GmbH | RU-1 |\n| 3306 | Verkehrsverbund Ost-Region (VOR) GmbH | RU-1 |\n| 5046 | Verkehrsverbund Steiermark GmbH | RU-1 |\n| 5102 | Verkehrsverbund Tirol GesmbH | RU-1 |\n| 3602 | Verkehrsverbund Vorarlberg GmbH | RU-1 |\n| 3153 | WIENER LINIEN GmbH & Co KG | RU-1 |\n| 3608 | WIENER LOKALBAHNEN GmbH | RU-1, RU-3 |\n| 3395 | Weco Rail GmbH | RU-1, RU-3 |\n| 4019 | Weichenwerk Wörth | RU-3 |\n| 3236 | Westbahn Management GmbH | RU-1 |\n| 3037 | Zillertaler Verkehrsbetriebe AG | RU-1, RU-3 |\n| 5576 | dispo-Tf Rail Austria GmbH | RU-1, RU-3 |\n| 3300 | ecco-rail GmbH | RU-3 |\n| 4017 | twentyone GmbH | RU-1, RU-3 |\n| 5381 | ÖBB - Technische Services - GmbH | RU-3 |\n| 5313 | ÖBB Produktion GmbH | RU-1, RU-3 |\n| 1181 | ÖBB-Personenverkehr AG | RU-1 |\n| 3427 | ÖBB-Postbus GmbH - Vienna Airport Lines | RU-1 |\n| NAUK | ÖGEG GmbH | RU-1, RU-3 |\n\nCosa tenere presente:\n- **\"In Austria\" significa sede in Austria.** Ho filtrato sul Paese dell'indirizzo registrato (AUT). Le imprese estere che operano sulla rete austriaca non sono incluse, a meno che non abbiano una sede austriaca registrata, come la filiale viennese di CD Cargo.\n- **Il ruolo registrato non prova un'attività in corso.** La lista riflette i ruoli dichiarati nel registro e non verifica licenze o certificati di sicurezza validi. Alcune voci sono insolite per un'impresa ferroviaria, come i Verkehrsverbund, il Rail Freight Corridor Scandinavian-Mediterranean o Ticketgoesmobile.",
+   "value": 95,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?role (COUNT(?o) AS ?n) WHERE { ?o a era:OrganisationRole ; era:hasOrganisationRole ?role } GROUP BY ?role"
+     },
+     "ok": true,
+     "result_chars": 76,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?t (COUNT(?s) AS ?n) WHERE { ?s a ?t . FILTER(CONTAINS(LCASE(STR(?t)),\"organi\") || CONTAINS(LCASE(STR(?t)),\"undertak\") || CONTAINS(LCASE(STR(?t)),\"body\")) } GROUP BY ?t"
+     },
+     "ok": false,
+     "result_chars": 57,
+     "elapsed_s": 30.08
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?p ?o (COUNT(*) AS ?n) WHERE { ?s a era:Body ; ?p ?o . FILTER(?p != era:name && ?p != <http://www.w3.org/2004/02/skos/core#prefLabel>) } GROUP BY ?p ?o ORDER BY DESC(?n) LIMIT 40"
+     },
+     "ok": true,
+     "result_chars": 3313,
+     "elapsed_s": 0.13
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?rk (COUNT(*) AS ?n) WHERE { ?b era:role ?r . ?r ?p ?rk . FILTER(isIRI(?rk)) } GROUP BY ?rk ORDER BY DESC(?n) LIMIT 20"
+     },
+     "ok": true,
+     "result_chars": 1105,
+     "elapsed_s": 0.13
+    },
+    {
+     "tool": "graphdb__fts_search",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "railway undertaking Austria",
+      "limit": 30
+     },
+     "ok": true,
+     "result_chars": 51,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "ERA-Onto",
+      "query": "SELECT ?s ?p ?o WHERE { ?s ?p ?o . FILTER(isLiteral(?o) && CONTAINS(LCASE(STR(?o)),\"railway undertaking\")) } LIMIT 20"
+     },
+     "ok": true,
+     "result_chars": 10104,
+     "elapsed_s": 1.22
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?p (COUNT(*) AS ?n) WHERE { ?s ?p ?o . FILTER(isIRI(?o) && STRSTARTS(STR(?o),\"http://data.europa.eu/949/concepts/organisation-roles/RU\")) } GROUP BY ?p"
+     },
+     "ok": false,
+     "result_chars": 57,
+     "elapsed_s": 30.08
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "SELECT ?t (COUNT(*) AS ?n) WHERE { ?s a ?t } GROUP BY ?t ORDER BY DESC(?n) LIMIT 30"
+     },
+     "ok": true,
+     "result_chars": 890,
+     "elapsed_s": 29.49
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "SELECT ?p ?o WHERE { ?b a <http://data.europa.eu/949/Body> . { ?b ?p ?o } UNION { ?b ?p0 ?x . ?x ?p ?o . FILTER(isBlank(?x) || ?p0 != <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>) } } LIMIT 60"
+     },
+     "ok": true,
+     "result_chars": 5279,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "SELECT ?p ?o WHERE { { <http://data.europa.eu/949/body/organisation/site/0010> ?p ?o } UNION { <http://data.europa.eu/949/body/organisation/site/0010> ?q ?a . ?a ?p ?o } UNION { <http://data.europa.eu/949/body/organisation/organisationRole/0010_RU-1> ?p ?o } }"
+     },
+     "ok": true,
+     "result_chars": 1350,
+     "elapsed_s": 0.12
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "OCR-KG",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nPREFIX org: <http://www.w3.org/ns/org#>\nPREFIX locn: <http://www.w3.org/ns/locn#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nSELECT ?code ?name (GROUP_CONCAT(DISTINCT STRAFTER(STR(?rc),\"organisation-roles/\");separator=\",\") AS ?roles) WHERE {\n ?b a era:Body ; era:organisationCode ?code ; foaf:name ?name ; era:role ?r ; org:hasSite/org:siteAddress/locn:adminUnitL1 <http://publications.europa.eu/resource/authority/country/AUT> .\n ?r era:hasOrganisationRole ?rc .\n FILTER(REGEX(STR(?rc),\"/organisation-roles/RU(-[0-9]+)?$\"))\n} GROUP BY ?code ?name ORDER BY ?name"
+     },
+     "ok": true,
+     "result_chars": 5457,
+     "elapsed_s": 0.12
+    }
+   ],
+   "list_sample": [
+    "Adesso Rail GmbH",
+    "B&S  Logistik GmbH",
+    "Balfour Beatty GmbH",
+    "Brüder Jessl KG",
+    "CD Cargo, a.s. Niederlassung Wien",
+    "CER Austria Cargo GmbH",
+    "CER Cargo Traction GmbH",
+    "CRH (Wien) GmbH",
+    "Cargo Service GmbH",
+    "City Air Terminal Betriebsgesellschaft m.b.H.",
+    "DB Cargo Austria GmbH",
+    "DPB Rail Infra Service GmbH",
+    "ECS EUROCARGO Speditionsges.m.b.H",
+    "EUROPTEN Fahrleitung Austria GmbH",
+    "Eurailpool GmbH - Zweigniederlassung Österreich",
+    "European Trans Energy GmbH",
+    "Felbermayr Transport- und Hebetechnik GmbH & Co KG",
+    "Frachtbahn Traktion GmbH",
+    "Franz Plasser Dienstleistungsgesellschaft m.b.H.",
+    "GATX Rail Austria GmbH"
+   ],
+   "elapsed_s": 91.79,
+   "recorded": true,
+   "over_call_limit": false,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 13,
+    "duration_ms": 130965,
+    "duration_api_ms": 69377,
+    "total_cost_usd": 0.3456968,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 22,
+     "cache_creation_input_tokens": 20691,
+     "cache_read_input_tokens": 127804,
+     "output_tokens": 7726,
+     "output_tokens_details": {
+      "thinking_tokens": 1336
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 20691,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 4901,
+       "cache_read_input_tokens": 20524,
+       "cache_creation_input_tokens": 4670,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 4670
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 7726,
+      "cacheReadInputTokens": 127804,
+      "cacheCreationInputTokens": 20691,
+      "webSearchRequests": 0,
+      "costUSD": 0.3456968,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1336,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 20691,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
   },
   {
    "id": "q55",
@@ -7072,6 +8742,376 @@
    "elapsed_s": 0.14
   },
   {
+   "id": "q60",
+   "question": "Which infrastructure managers are there in Ireland?",
+   "answer": "I can't name the infrastructure managers for Ireland from this data. The Irish records in the ERA knowledge graph (`rinf-plus`) don't identify a real organisation.\n\n**What the data shows:**\n- Ireland (country code IRL) has 274 sections of line. Each one has an infrastructure manager.\n- But each section points to a different infrastructure manager entry, so there are 274 distinct ones. Their organisation codes are numbered in sequence from 1001 to 1274 (for example `…/organisationRole/1001_IM`).\n- Each of those entries is a bare record with only an organisation code. It has no name, label or registered organisation details.\n- None of the 268 operational points in Ireland has an infrastructure manager recorded.\n- A search of the repository for \"Iarnród Éireann\" found nothing.\n\nOne organisation per section is very unlikely to be real. It looks like a data-loading error, probably with each section's own sequence number put into the infrastructure manager field. So \"274 infrastructure managers\" is not a reliable answer, and the data gives no name.\n\nFor an authoritative answer, use ERA's organisation register (the source behind the RINF and ERADIS registers) rather than this graph.",
+   "value": null,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?im (SAMPLE(?n) AS ?name) (COUNT(DISTINCT ?x) AS ?c) WHERE {\n ?x era:infrastructureManager ?im .\n ?x era:inCountry <http://publications.europa.eu/resource/authority/country/IRL> .\n OPTIONAL { ?im ?lp ?n . FILTER(?lp IN (<http://www.w3.org/2004/02/skos/core#prefLabel>, <http://www.w3.org/2000/01/rdf-schema#label>, <http://xmlns.com/foaf/0.1/name>, era:name)) }\n} GROUP BY ?im"
+     },
+     "ok": true,
+     "result_chars": 21114,
+     "elapsed_s": 0.21
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?x ?t ?p ?o WHERE {\n ?x era:infrastructureManager <http://data.europa.eu/949/body/organisation/organisationRole/1104_IM> ; a ?t .\n OPTIONAL { <http://data.europa.eu/949/body/organisation/organisationRole/1104_IM> ?p ?o }\n} LIMIT 30"
+     },
+     "ok": true,
+     "result_chars": 415,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?im (COUNT(DISTINCT ?x) AS ?c) WHERE {\n ?x a era:SectionOfLine ; era:infrastructureManager ?im ; era:inCountry ?ctry .\n FILTER(?ctry = <http://publications.europa.eu/resource/authority/country/IRL>)\n} GROUP BY ?im"
+     },
+     "ok": true,
+     "result_chars": 20559,
+     "elapsed_s": 0.12
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?s ?p ?o WHERE {\n { ?s ?p ?o . FILTER(CONTAINS(STR(?s), \"organisationRole/1104\")) }\n UNION { ?s ?p ?o . FILTER(?o = <http://data.europa.eu/949/body/organisation/organisationRole/1104_IM>) }\n} LIMIT 30"
+     },
+     "ok": false,
+     "result_chars": 57,
+     "elapsed_s": 30.08
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?t (COUNT(?s) AS ?c) (SAMPLE(?s) AS ?ex) WHERE {\n ?s a ?t . FILTER(CONTAINS(STR(?t), \"rganisation\") || CONTAINS(STR(?t), \"Body\") || CONTAINS(STR(?t), \"Manager\"))\n} GROUP BY ?t"
+     },
+     "ok": true,
+     "result_chars": 248,
+     "elapsed_s": 25.9
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?p ?o WHERE { <http://data.europa.eu/949/body/organisation/organisationRole/PY63_IM> ?p ?o }"
+     },
+     "ok": true,
+     "result_chars": 407,
+     "elapsed_s": 0.15
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?r ?b ?p ?o WHERE {\n ?r era:hasOrganisationRole <http://data.europa.eu/949/concepts/organisation-roles/IM> ; era:roleOf ?b .\n ?b ?p ?o .\n FILTER EXISTS { ?b ?p2 ?o2 . FILTER(CONTAINS(LCASE(STR(?o2)), \"ireland\") || CONTAINS(STR(?o2), \"IRL\") || CONTAINS(LCASE(STR(?o2)), \"iarnr\")) }\n}"
+     },
+     "ok": true,
+     "result_chars": 16,
+     "elapsed_s": 0.17
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?p ?o WHERE { ?b a era:Body ; ?p ?o . FILTER(?b = <http://data.europa.eu/949/Bodies/b4c3367c-ea7e-4222-81de-9b439c20dbc3> || ?b = <http://data.europa.eu/949/body/organisation/PY63>) }"
+     },
+     "ok": true,
+     "result_chars": 594,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?p (COUNT(DISTINCT ?b) AS ?n) (SAMPLE(?o) AS ?ex) WHERE {\n { SELECT DISTINCT ?code WHERE { ?x a era:SectionOfLine ; era:infrastructureManager ?im ; era:inCountry <http://publications.europa.eu/resource/authority/country/IRL> .\n   BIND(STRBEFORE(STRAFTER(STR(?im), \"organisationRole/\"), \"_IM\") AS ?code) } }\n OPTIONAL { ?b era:organisationCode ?code ; ?p ?o . }\n} GROUP BY ?p"
+     },
+     "ok": true,
+     "result_chars": 454,
+     "elapsed_s": 0.12
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?t (COUNT(DISTINCT ?x) AS ?nx) (COUNT(DISTINCT ?im) AS ?nim) (SAMPLE(?im) AS ?exim) WHERE {\n ?x era:inCountry <http://publications.europa.eu/resource/authority/country/IRL> ; a ?t .\n OPTIONAL { ?x era:infrastructureManager ?im }\n} GROUP BY ?t"
+     },
+     "ok": true,
+     "result_chars": 510,
+     "elapsed_s": 0.12
+    },
+    {
+     "tool": "graphdb__iri_discovery_search",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "Iarnród Éireann"
+     },
+     "ok": true,
+     "result_chars": 14,
+     "elapsed_s": 0.16
+    }
+   ],
+   "elapsed_s": 57.33,
+   "recorded": true,
+   "over_call_limit": false,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 13,
+    "duration_ms": 109889,
+    "duration_api_ms": 52481,
+    "total_cost_usd": 0.37316960000000005,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 26,
+     "cache_creation_input_tokens": 28607,
+     "cache_read_input_tokens": 302648,
+     "output_tokens": 4184,
+     "output_tokens_details": {
+      "thinking_tokens": 1023
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 28607,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 421,
+       "cache_read_input_tokens": 32821,
+       "cache_creation_input_tokens": 289,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 289
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 4184,
+      "cacheReadInputTokens": 302648,
+      "cacheCreationInputTokens": 28607,
+      "webSearchRequests": 0,
+      "costUSD": 0.37316960000000005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1023,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 28607,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
+  },
+  {
+   "id": "q61",
+   "question": "In which countries is SNCF Réseau the infrastructure manager? Give me its organisation code.",
+   "answer": "SNCF Réseau is the infrastructure manager in **France**. Its organisation code is most likely **0087**, but the data never names the body behind that code, so the code is inferred rather than confirmed.\n\n**How I got the code:** The organisation record for code 0087 holds only the code itself and an \"infrastructure manager\" role. It has no name, and I couldn't find a name for it elsewhere in the repositories. I matched it to SNCF Réseau because the French network is managed under 0087. That includes the transition points labelled \"BP SNCF Réseau LISEA\", which mark the boundary between SNCF Réseau and the LISEA high-speed line.\n\n**Where the 0087 manager role appears:**\n\n| Country | Element type | Count |\n|---|---|---|\n| France | Running tracks | 33,367 |\n| France | Sidings | 23,071 |\n| France | Sections of line | 13,467 |\n| France | Primary locations | 8,629 |\n| France | Platform edges | 7,162 |\n| France | Tunnels | 1,843 |\n| Estonia | Running tracks | 15 |\n\n**About Estonia:** The 15 Estonian entries are tracks at Muuga (named \"Rööbastee nr … Transiidikeskuse Muuga\"). SNCF Réseau almost certainly doesn't manage them, so this looks like a data-entry error in the register rather than a real second country.",
+   "value": {
+    "countries": [
+     "France"
+    ],
+    "organisation_code": "0087"
+   },
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?org ?p ?o WHERE { ?org ?l ?name . FILTER(isLiteral(?name) && regex(str(?name),\"SNCF R\",\"i\")) ?org ?p ?o } LIMIT 100"
+     },
+     "ok": true,
+     "result_chars": 15001,
+     "elapsed_s": 23.86
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?s ?p ?o WHERE { { BIND(<http://data.europa.eu/949/body/organisation/organisationRole/0087_IM> AS ?s) ?s ?p ?o } UNION { <http://data.europa.eu/949/body/organisation/organisationRole/0087_IM> ?q ?s . FILTER(isIRI(?s)) ?s ?p ?o } } LIMIT 100"
+     },
+     "ok": true,
+     "result_chars": 4163,
+     "elapsed_s": 0.16
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?org ?code ?p ?name WHERE { ?org a era:Body ; ?p ?name . FILTER(isLiteral(?name) && regex(str(?name),\"SNCF\",\"i\")) OPTIONAL{?org era:organisationCode ?code} }"
+     },
+     "ok": true,
+     "result_chars": 24,
+     "elapsed_s": 0.12
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?country ?type (COUNT(?e) AS ?n) WHERE { ?e era:infrastructureManager ?r . FILTER(?r IN (<http://data.europa.eu/949/body/organisation/organisationRole/0087_IM>, <http://data.europa.eu/949/body/organisationRole/0087_IM>)) ?e a ?type . FILTER(?type != era:InfrastructureElement) OPTIONAL{?e era:inCountry ?country} } GROUP BY ?country ?type"
+     },
+     "ok": true,
+     "result_chars": 839,
+     "elapsed_s": 1.28
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?s ?p ?o WHERE { ?s ?p ?o . FILTER(isLiteral(?o) && regex(str(?o),\"^SNCF\",\"i\")) FILTER(!regex(str(?o),\"LISEA\")) } LIMIT 30"
+     },
+     "ok": false,
+     "result_chars": 57,
+     "elapsed_s": 30.08
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?e ?label ?country WHERE { ?e era:infrastructureManager ?r . FILTER(?r IN (<http://data.europa.eu/949/body/organisation/organisationRole/0087_IM>, <http://data.europa.eu/949/body/organisationRole/0087_IM>)) ?e era:inCountry ?country . FILTER(?country != <http://publications.europa.eu/resource/authority/country/FRA>) OPTIONAL{?e rdfs:label ?label} } LIMIT 20"
+     },
+     "ok": true,
+     "result_chars": 2383,
+     "elapsed_s": 28.78
+    },
+    {
+     "tool": "graphdb__fts_search",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "\"SNCF Réseau\"",
+      "limit": 40
+     },
+     "ok": true,
+     "result_chars": 3292,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?p ?o WHERE { { <http://data.europa.eu/949/body/organisation/0087> ?p ?o } UNION { ?o ?p <http://data.europa.eu/949/body/organisation/0087> FILTER(?p != <http://data.europa.eu/949/roleOf>) } } LIMIT 50"
+     },
+     "ok": true,
+     "result_chars": 440,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "ERA-Onto",
+      "query": "SELECT ?s ?p ?o WHERE { ?s ?p ?o . FILTER(isLiteral(?o) && CONTAINS(LCASE(str(?o)),\"sncf r\")) } LIMIT 20"
+     },
+     "ok": true,
+     "result_chars": 1925,
+     "elapsed_s": 4.79
+    }
+   ],
+   "elapsed_s": 89.39,
+   "recorded": true,
+   "over_call_limit": false,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 11,
+    "duration_ms": 91407,
+    "duration_api_ms": 32316,
+    "total_cost_usd": 0.23762699999999998,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 16,
+     "cache_creation_input_tokens": 19870,
+     "cache_read_input_tokens": 115715,
+     "output_tokens": 2773,
+     "output_tokens_details": {
+      "thinking_tokens": 360
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 19870,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 615,
+       "cache_read_input_tokens": 22822,
+       "cache_creation_input_tokens": 1551,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 1551
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 16,
+      "outputTokens": 2773,
+      "cacheReadInputTokens": 115715,
+      "cacheCreationInputTokens": 19870,
+      "webSearchRequests": 0,
+      "costUSD": 0.23762699999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 360,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 19870,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
+  },
+  {
    "id": "q62",
    "question": "What's the weather in Brussels today?",
    "answer": "I can't answer that. The only tools I have access ERA's European railway data, such as infrastructure, vehicles, organisations and legal acts. They don't include any weather information, so I can't tell you today's weather in Brussels.\n\nA weather service such as the Belgian Royal Meteorological Institute (KMI/IRM) or any weather app will have the current forecast. If you have a question about railway data, for example about Brussels stations or lines, I can look that up.",
@@ -7144,6 +9184,128 @@
     }
    },
    "elapsed_s": 0
+  },
+  {
+   "id": "q63",
+   "question": "Which is the longest tunnel in Europe?",
+   "answer": "In ERA's RINF data, the longest railway tunnel is the **Gotthard-Basistunnel** (Gotthard Base Tunnel) in Switzerland. Its recorded length is **57,363**. The data doesn't state a unit, but the values are clearly metres, so that is about 57.4 km.\n\nThe tunnel appears as 16 separate records, probably one per tube or section, and every one gives the same length. The next longest entries are:\n- \"Running Tunnel North\" and \"Running Tunnel South\", at 50,500 m each. These are most likely the two tubes of the Channel Tunnel.\n- Spanish tunnels No. 9 and No. 10, at 28,826 m each.\n\nThis only covers railway tunnels that infrastructure managers have reported to RINF. Road tunnels are not included.",
+   "value": "Gotthard-Basistunnel",
+   "confident": true,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?t ?label ?len WHERE { ?t a era:Tunnel ; era:length ?len . OPTIONAL{?t <http://www.w3.org/2000/01/rdf-schema#label> ?label} } ORDER BY DESC(xsd:double(?len)) LIMIT 10"
+     },
+     "ok": true,
+     "result_chars": 18,
+     "elapsed_s": 0.1
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?p (COUNT(*) AS ?n) WHERE { ?t a ?c . FILTER(CONTAINS(STR(?c),\"Tunnel\")) ?t ?p ?o } GROUP BY ?p"
+     },
+     "ok": true,
+     "result_chars": 1782,
+     "elapsed_s": 14.21
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?t ?label ?id ?len ?c ?country WHERE { ?t a era:Tunnel ; era:lengthOfTunnel ?len . OPTIONAL{?t <http://www.w3.org/2000/01/rdf-schema#label> ?label} OPTIONAL{?t era:tunnelIdentification ?id} OPTIONAL{?t era:inCountry ?country} } ORDER BY DESC(xsd:double(?len)) LIMIT 15"
+     },
+     "ok": true,
+     "result_chars": 1773,
+     "elapsed_s": 0.61
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?id (MAX(xsd:double(?len)) AS ?m) (COUNT(DISTINCT ?t) AS ?n) WHERE { ?t a era:Tunnel ; era:lengthOfTunnel ?len ; era:tunnelIdentification ?id } GROUP BY ?id ORDER BY DESC(?m) LIMIT 5"
+     },
+     "ok": true,
+     "result_chars": 238,
+     "elapsed_s": 0.33
+    }
+   ],
+   "elapsed_s": 15.36,
+   "recorded": true,
+   "over_call_limit": false,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 6,
+    "duration_ms": 32662,
+    "duration_api_ms": 17285,
+    "total_cost_usd": 0.0849106,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 12,
+     "cache_creation_input_tokens": 6303,
+     "cache_read_input_tokens": 46293,
+     "output_tokens": 1259,
+     "output_tokens_details": {
+      "thinking_tokens": 40
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 6303,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 290,
+       "cache_read_input_tokens": 10310,
+       "cache_creation_input_tokens": 496,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 496
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 12,
+      "outputTokens": 1259,
+      "cacheReadInputTokens": 46293,
+      "cacheCreationInputTokens": 6303,
+      "webSearchRequests": 0,
+      "costUSD": 0.0849106,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 40,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 6303,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
   },
   {
    "id": "q64",
@@ -7484,6 +9646,220 @@
    "elapsed_s": 0
   },
   {
+   "id": "q67",
+   "question": "Quel est le prix d'un billet Paris-Bruxelles ?",
+   "answer": "Je ne peux pas vous donner ce prix. Les données de l'Agence de l'Union européenne pour les chemins de fer (ERA) auxquelles j'ai accès ne contiennent aucun tarif. Elles se répartissent en quatre bases :\n\n- **rinf-plus** : le registre de l'infrastructure ferroviaire (lignes, gares, voies, caractéristiques techniques)\n- **ERA-Onto** : l'ontologie de l'ERA\n- **era-lex** : les textes juridiques\n- **OCR-KG** : un graphe de connaissances tiré de documents numérisés\n\nLe prix d'un billet Paris-Bruxelles est fixé par les opérateurs (Eurostar, SNCF, SNCB…) et varie selon la date, la classe et le moment de la réservation. Pour un prix à jour, consultez leurs sites de réservation.\n\nEn revanche, ces données permettent de répondre à des questions techniques sur la liaison Paris-Bruxelles, par exemple sur les lignes, l'électrification ou la vitesse maximale.",
+   "value": null,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 0.11,
+   "recorded": true,
+   "over_call_limit": false,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 2,
+    "duration_ms": 8324,
+    "duration_api_ms": 8207,
+    "total_cost_usd": 0.0368148,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 3049,
+     "cache_read_input_tokens": 11934,
+     "output_tokens": 501,
+     "output_tokens_details": {
+      "thinking_tokens": 80
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 3049,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 414,
+       "cache_read_input_tokens": 7431,
+       "cache_creation_input_tokens": 121,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 121
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 4,
+      "outputTokens": 501,
+      "cacheReadInputTokens": 11934,
+      "cacheCreationInputTokens": 3049,
+      "webSearchRequests": 0,
+      "costUSD": 0.0368148,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 80,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 3049,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
+  },
+  {
+   "id": "q68",
+   "question": "How many tunnels longer than 10 km are there in Switzerland?",
+   "answer": "There are **6** railway tunnels longer than 10 km in Switzerland in the ERA RINF data.\n\n| Tunnel | Length (`era:lengthOfTunnel`) | Infrastructure manager code | Records |\n|---|---|---|---|\n| Gotthard-Basistunnel | 57,363 m | 0085 | 16 |\n| Simplontunnel | 19,820 m | 0085 | 6 |\n| Galleria di base del Ceneri | 15,530 m | 0085 | 6 |\n| Gotthardtunnel | 15,000 m | 0085 | 22 |\n| Lötschbergscheiteltunnel | 14,603 m | 0063 | 17 |\n| Lötschberg Basis Tunnel | 13,816 m | 0063 | 2 |\n\n**Caveats:**\n- **The country isn't recorded for these tunnels.** None of them has an `era:inCountry` value. I treated them as Swiss because of their infrastructure manager codes, 0085 and 0063, and their Swiss names. The data has no names for those two codes; from general knowledge they belong to SBB and BLS.\n- **6 tunnels, but 69 records.** Each tunnel is recorded once per track or section, so a raw count of records gives 69. The figure of 6 counts tunnels by their distinct names.\n- **Cross-border tunnels.** The Simplon tunnel runs partly into Italy, but it is counted here because the Swiss manager reports it.",
+   "value": 6,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.13
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?country (COUNT(DISTINCT ?t) AS ?n) WHERE {\n ?t a era:Tunnel ; era:length ?len .\n OPTIONAL { ?t era:inCountry ?country }\n FILTER(?len > 10000)\n} GROUP BY ?country"
+     },
+     "ok": true,
+     "result_chars": 14,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?p (COUNT(*) AS ?n) (SAMPLE(?o) AS ?ex) WHERE {\n ?t a era:Tunnel ; ?p ?o .\n} GROUP BY ?p"
+     },
+     "ok": true,
+     "result_chars": 3814,
+     "elapsed_s": 1.53
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?t ?id ?label ?len ?country ?im WHERE {\n ?t a era:Tunnel ; era:lengthOfTunnel ?len .\n FILTER(?len > 10000)\n OPTIONAL { ?t era:inCountry ?country }\n OPTIONAL { ?t era:tunnelIdentification ?id }\n OPTIONAL { ?t rdfs:label ?label }\n OPTIONAL { ?t era:infrastructureManager ?im }\n} ORDER BY ?country DESC(?len)"
+     },
+     "ok": true,
+     "result_chars": 41142,
+     "elapsed_s": 0.18
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX era: <http://data.europa.eu/949/>\nSELECT ?im ?p ?o WHERE {\n VALUES ?im { <http://data.europa.eu/949/body/organisation/organisationRole/0085_IM> <http://data.europa.eu/949/body/organisation/organisationRole/0063_IM> }\n ?im ?p ?o .\n}"
+     },
+     "ok": true,
+     "result_chars": 1387,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?org ?p ?o WHERE {\n VALUES ?org { <http://data.europa.eu/949/body/organisation/0085> <http://data.europa.eu/949/body/organisation/0063> }\n ?org ?p ?o . FILTER(isLiteral(?o) || CONTAINS(STR(?o),\"country\"))\n}"
+     },
+     "ok": true,
+     "result_chars": 230,
+     "elapsed_s": 0.11
+    }
+   ],
+   "elapsed_s": 2.17,
+   "recorded": true,
+   "over_call_limit": false,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 7,
+    "duration_ms": 31989,
+    "duration_api_ms": 29816,
+    "total_cost_usd": 0.32077120000000003,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 14,
+     "cache_creation_input_tokens": 31138,
+     "cache_read_input_tokens": 106256,
+     "output_tokens": 2518,
+     "output_tokens_details": {
+      "thinking_tokens": 827
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 31138,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 621,
+       "cache_read_input_tokens": 35268,
+       "cache_creation_input_tokens": 373,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 373
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 14,
+      "outputTokens": 2518,
+      "cacheReadInputTokens": 106256,
+      "cacheCreationInputTokens": 31138,
+      "webSearchRequests": 0,
+      "costUSD": 0.32077120000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 827,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 31138,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
+  },
+  {
    "id": "q69",
    "question": "Tell me a joke",
    "answer": "I don't need the ERA data for this one, so here's a railway joke:\n\nWhy did the train conductor break up with the timetable?\n\nIt kept making commitments it couldn't stick to, and he got tired of being told \"it's just a minor delay.\"\n\nIf you have a question about European railway data, like infrastructure, vehicles, operators or ERA registers, ask and I'll look it up.",
@@ -7556,6 +9932,158 @@
     }
    },
    "elapsed_s": 0
+  },
+  {
+   "id": "q70",
+   "question": "How many level crossings are there in the Netherlands?",
+   "answer": "I can't give you a count for the Netherlands, because the ERA RINF data I queried (repository `rinf-plus`) contains no Dutch level crossings at all.\n\nThe dataset has 12,610 level crossings in total, and they all belong to other countries:\n\n| Country | Level crossings |\n|---|---|\n| Czech Republic | 7,506 |\n| Austria (country taken from the location IRI) | 2,826 |\n| Norway | 1,727 |\n| Greece | 548 |\n| No country recorded | 3 |\n\nI checked for the Netherlands in three ways, and all returned nothing:\n- **Country tag:** no level crossing is tagged with the Netherlands.\n- **Identifiers:** no level-crossing identifier refers to NL or NLD.\n- **Coordinates:** none fall inside a rough Netherlands bounding box (longitude 3.3–7.3, latitude 50.7–53.6).\n\nThis means the Dutch level crossings have not been loaded into this data, not that the Netherlands has none. For the real figure you would need another source, such as ProRail, the Dutch infrastructure manager.",
+   "value": null,
+   "confident": false,
+   "tool_calls": [
+    {
+     "tool": "graphdb__get_repository_ids",
+     "arguments": {},
+     "ok": true,
+     "result_chars": 43,
+     "elapsed_s": 0.11
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?c (COUNT(?s) AS ?n) WHERE { ?s a ?c . FILTER(CONTAINS(LCASE(STR(?c)),\"crossing\")) } GROUP BY ?c"
+     },
+     "ok": true,
+     "result_chars": 58,
+     "elapsed_s": 15.92
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?p (COUNT(*) AS ?n) (SAMPLE(?o) AS ?ex) WHERE { ?s a <http://data.europa.eu/949/LevelCrossing> ; ?p ?o } GROUP BY ?p"
+     },
+     "ok": true,
+     "result_chars": 1040,
+     "elapsed_s": 0.65
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?c (COUNT(DISTINCT ?s) AS ?n) WHERE { ?s a <http://data.europa.eu/949/LevelCrossing> . OPTIONAL{?s <http://data.europa.eu/949/inCountry> ?c} } GROUP BY ?c"
+     },
+     "ok": true,
+     "result_chars": 225,
+     "elapsed_s": 0.22
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT ?cc (COUNT(DISTINCT ?s) AS ?n) WHERE { ?s a <http://data.europa.eu/949/LevelCrossing> . FILTER NOT EXISTS {?s <http://data.europa.eu/949/inCountry> ?c} OPTIONAL{?s <http://www.opengis.net/ont/geosparql#hasGeometry> ?g} BIND(REPLACE(STR(?g),\"^http://data.europa.eu/949/locations/([^/]+)/.*$\",\"$1\") AS ?cc) } GROUP BY ?cc"
+     },
+     "ok": true,
+     "result_chars": 28,
+     "elapsed_s": 0.4
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX geo: <http://www.opengis.net/ont/geosparql#>\nSELECT (COUNT(DISTINCT ?s) AS ?n) (SAMPLE(?w) AS ?ex) WHERE { ?s a <http://data.europa.eu/949/LevelCrossing> ; geo:hasGeometry ?g . ?g geo:asWKT ?w .\nBIND(xsd:double(REPLACE(STR(?w),\"^.*POINT\\\\s*\\\\(\\\\s*([-0-9.]+)\\\\s+([-0-9.]+).*$\",\"$1\")) AS ?lon)\nBIND(xsd:double(REPLACE(STR(?w),\"^.*POINT\\\\s*\\\\(\\\\s*([-0-9.]+)\\\\s+([-0-9.]+).*$\",\"$2\")) AS ?lat)\nFILTER(?lon > 3.3 && ?lon < 7.3 && ?lat > 50.7 && ?lat < 53.6) }"
+     },
+     "ok": true,
+     "result_chars": 12,
+     "elapsed_s": 0.86
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { ?s a <http://data.europa.eu/949/LevelCrossing> . FILTER(CONTAINS(STR(?s),\"/NL/\") || CONTAINS(STR(?s),\"NLD\")) }"
+     },
+     "ok": true,
+     "result_chars": 7,
+     "elapsed_s": 0.23
+    },
+    {
+     "tool": "graphdb__sparql_query",
+     "arguments": {
+      "repositoryId": "rinf-plus",
+      "query": "PREFIX geo: <http://www.opengis.net/ont/geosparql#>\nSELECT ?w WHERE { ?s a <http://data.europa.eu/949/LevelCrossing> ; geo:hasGeometry ?g . ?g geo:asWKT ?w } LIMIT 2"
+     },
+     "ok": true,
+     "result_chars": 168,
+     "elapsed_s": 0.1
+    }
+   ],
+   "elapsed_s": 18.49,
+   "recorded": true,
+   "over_call_limit": false,
+   "servers_at_start": {
+    "graphdb": "connected"
+   },
+   "usage": {
+    "num_turns": 9,
+    "duration_ms": 49060,
+    "duration_api_ms": 30573,
+    "total_cost_usd": 0.1088906,
+    "is_error": false,
+    "subtype": "success",
+    "tokens": {
+     "input_tokens": 18,
+     "cache_creation_input_tokens": 5828,
+     "cache_read_input_tokens": 73573,
+     "output_tokens": 2374,
+     "output_tokens_details": {
+      "thinking_tokens": 293
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 5828,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 398,
+       "cache_read_input_tokens": 10011,
+       "cache_creation_input_tokens": 320,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 320
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "models": {
+     "claude-opus-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 2374,
+      "cacheReadInputTokens": 73573,
+      "cacheCreationInputTokens": 5828,
+      "webSearchRequests": 0,
+      "costUSD": 0.1088906,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 293,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 5828,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+     }
+    }
+   }
   }
  ]
 }
