@@ -95,7 +95,7 @@ def test_cq11_says_what_to_do_with_each_term(graph):
     assert got["letterMarking"][0] == "deprecated"
     assert got["passesThroughTunnel"][0] == "deprecated" and got["passesThroughTunnel"][1]    # dct:isReplacedBy
     assert got["cantDeficiency"] == ("review", "", "v4.0.0")
-    assert got["gradient"] == ("nothing", "", "")
+    assert got["gradient"] == ("nothing recorded", "", "")
 
 
 @needs_sources
