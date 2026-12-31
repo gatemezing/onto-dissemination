@@ -1,7 +1,7 @@
 # q42 reference-category: Wie lang ist das Hochgeschwindigkeitsnetz in Deutschland?
-# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-31.
 # Reference only, not a gold answer: sections of line with a track whose era:lineCategory (RINF 1.1.1.1.2.2, TSI INF traffic code) is
-# P1 (line-category/10) or P2 (/20), in force on 2026-12-29 (validity window holding the date, or no validity published); each section's era:lengthOfSectionOfLine (km) summed once.
+# P1 (line-category/10) or P2 (/20), in force on 2027-01-01 (validity window holding the date, or no validity published); each section's era:lengthOfSectionOfLine (km) summed once.
 PREFIX era: <http://data.europa.eu/949/>
 PREFIX time: <http://www.w3.org/2006/time#>
 SELECT (SUM(IF(?p1, ?km, 0)) AS ?kmP1) (SUM(?km) AS ?kmP1P2) (SUM(IF(?p1, 1, 0)) AS ?sectionsP1) (COUNT(*) AS ?sectionsP1P2) WHERE {
@@ -12,6 +12,6 @@ SELECT (SUM(IF(?p1, ?km, 0)) AS ?kmP1) (SUM(?km) AS ?kmP1P2) (SUM(IF(?p1, 1, 0))
     ?sol a era:SectionOfLine ; era:inCountry <http://publications.europa.eu/resource/authority/country/DEU> ; era:lengthOfSectionOfLine ?l .
     OPTIONAL { ?sol era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }
     OPTIONAL { ?sol era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }
-    FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2026-12-29") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2026-12-29"))
+    FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2027-01-01") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2027-01-01"))
   } GROUP BY ?sol }
 }

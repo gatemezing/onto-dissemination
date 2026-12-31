@@ -6,8 +6,9 @@ The questions are the 70 in [scripts/tests/ask-questions.json](../../../scripts/
 
 | File | What it holds |
 |---|---|
-| [gold/2026-12-29.json](gold/2026-12-29.json) | The gold answers, measured on 29 December 2026. `gold` has 64 questions and `no_gold` has 6, each with the reason and reference figures. |
-| `gold/qNN.rq` | The SPARQL behind each answer, runnable as is. Each file starts with the question, the repository and the reading. |
+| [gold/2027-01-01.json](gold/2027-01-01.json) | The current gold answers, in force on 1 January 2027 and measured on 31 December 2026. `gold` has 64 questions and `no_gold` has 6, each with the reason and reference figures. |
+| [gold/2026-12-29.json](gold/2026-12-29.json) | The first gold answers, measured and in force on 29 December 2026: the gold of the runs of 29 to 31 December. Its queries are those in `gold/` with 2026-12-29 in place of their dates. |
+| `gold/qNN.rq` | The SPARQL behind each answer, runnable as is. Each file starts with the question, the repository and the reading, and carries the current gold's dates. |
 | `gold/qNN-rinf.rq` | The accepted RINF reading of the infrastructure manager questions (q04, q17, q30, q38, q47, q60). |
 | `gold/qNN-reference*.rq` | The reference figures of the high-speed questions, which have no gold. |
 | `score.py` | The scorer. |
@@ -18,9 +19,12 @@ The questions are the 70 in [scripts/tests/ask-questions.json](../../../scripts/
 ## Scoring a run
 
 ```sh
-python3 score.py --gold gold/2026-12-29.json runs/<run>.json --out runs/<run>.score.json
-python3 score.py --gold gold/2026-12-29.json runs/<run>.json --main-only   # without the accepted readings
+python3 score.py --gold gold/2027-01-01.json runs/<run>.json --out runs/<run>.score.json
+python3 score.py --gold gold/2027-01-01.json runs/<run>.json --main-only   # without the accepted readings
 ```
+
+Score a run against the gold in force on the day it ran: the runs of 29 to 31 December 2026 against
+`gold/2026-12-29.json`, whose answers still held on 31 December.
 
 A fresh run, from `era-mcp/` (Claude Code 2.1.280 or later, signed in; `CLAUDE_BIN` names the binary):
 
@@ -51,12 +55,13 @@ test, or its path in `ERA_EVAL_SCORER`.
 ## How the gold was built
 
 Every query was run on PROD (`https://graph.data.era.europa.eu/repositories/<repository>`, with `infer=false`) on
-29 December 2026, and run again the same day with the same results. The repositories used are `rinf-plus`, `OCR-KG`,
-`ERA-Onto` and `era-lex`, all of them open. The queries follow the measured rules of the
+29 December 2026, and run again the same day with the same results. For the gold of 1 January 2027, every query was
+run on 31 December 2026 twice: for 29 December, which gave every stored value again, and for 1 January. The
+repositories used are `rinf-plus`, `OCR-KG`, `ERA-Onto` and `era-lex`, all of them open. The queries follow the measured rules of the
 [era-graph skill](../../../.claude/skills/era-graph/SKILL.md):
 
-- **In force on the date.** A resource counts when its own validity window holds 29 December 2026, or when it
-  publishes no window. DB InfraGO publishes windows for 2026 and for 2027, so a German point can appear twice.
+- **In force on the date.** A resource counts when its own validity window holds the gold's date (`as_of`), or when
+  it publishes no window. DB InfraGO publishes windows for 2026 and for 2027, so a German point can appear twice.
 - **One row per real-world thing:**
   - an operational point is one `era:uopid`;
   - a tunnel is one `era:tunnelIdentification` per country, with its longest `era:lengthOfTunnel`;
@@ -106,8 +111,13 @@ has level crossings, with no level crossing resources, so a count is wrong.
 ## Caveats
 
 - **The gold is dated.** RINF changes with each publication. To update it, run the queries again and write a new
-  dated file; do not edit this one. On 1 January 2027 DB InfraGO's 2027 windows come into force. That can change the
-  answers that read German RINF data: q01, q02, q08, q58, q65 and the RINF reading of q38.
+  dated file; do not edit an earlier one. From 29 December 2026 to 1 January 2027, two answers change:
+  - q01, from 7,765 to 7,758 tunnels: DB InfraGO's 2027 data has 663 German tunnels against 670;
+  - q57, from 133 to 129 Slovak lines: every section of four ŽSR lines (SK_2681, SK_2682, SK_2684, SK_2684L7764)
+    has a validity window ending on 31 December 2026, and no later one is published.
+
+  The high-speed reference figures of q06 and q42 change too. q02, q08, q58, q65 and the RINF reading of q38, which
+  read German data, do not. A reload of the data can change more, so run the queries again before a new run.
 - **Values are as published, not survey figures.** The Lötschberg base tunnel is published at 13,816 m. Ferrovienord
   gives 42 tunnels the identification "N", which is why q03 and q52 allow 3 %. q01 allows 5 %.
 - **OCR-KG records registration, not operation.** Its IM role also covers ports and other bodies registered as

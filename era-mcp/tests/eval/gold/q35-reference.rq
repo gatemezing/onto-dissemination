@@ -1,7 +1,7 @@
 # q35 reference: Combien de kilomètres de LGV en France ?
-# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-31.
 # Reference only, not a gold answer: sections of line with a track (era:isPartOf|^era:hasPart) whose era:maximumPermittedSpeed is at least
-# 250 km/h (and, separately, 200 km/h), in force on 2026-12-29 (validity window holding the date, or no validity published); each section's era:lengthOfSectionOfLine (km) summed once.
+# 250 km/h (and, separately, 200 km/h), in force on 2027-01-01 (validity window holding the date, or no validity published); each section's era:lengthOfSectionOfLine (km) summed once.
 PREFIX era: <http://data.europa.eu/949/>
 PREFIX time: <http://www.w3.org/2006/time#>
 SELECT (SUM(IF(?speed >= 250, ?km, 0)) AS ?km250) (SUM(?km) AS ?km200) (SUM(IF(?speed >= 250, 1, 0)) AS ?sections250) (COUNT(*) AS ?sections200) WHERE {
@@ -11,6 +11,6 @@ SELECT (SUM(IF(?speed >= 250, ?km, 0)) AS ?km250) (SUM(?km) AS ?km200) (SUM(IF(?
     ?trk era:maximumPermittedSpeed ?v . FILTER(?v >= 200)
     OPTIONAL { ?sol era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }
   OPTIONAL { ?sol era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }
-  FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2026-12-29") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2026-12-29"))
+  FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2027-01-01") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2027-01-01"))
   } GROUP BY ?sol }
 }

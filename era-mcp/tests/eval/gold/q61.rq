@@ -1,5 +1,5 @@
 # q61: In which countries is SNCF Réseau the infrastructure manager? Give me its organisation code.
-# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-31.
 # Countries where RINF names organisation 0087 (SNCF Réseau) as era:infrastructureManager, on any resource or through an
 # operational point's era:primaryLocation; the code itself is from OCR-KG (see q21).
 PREFIX era: <http://data.europa.eu/949/>

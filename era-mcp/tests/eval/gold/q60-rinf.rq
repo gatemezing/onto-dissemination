@@ -1,7 +1,7 @@
 # q60 rinf: Which infrastructure managers are there in Ireland?
-# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-31.
 # Accepted reading: the infrastructure managers that publish RINF data for Ireland, i.e. the dataset graphs (graph/<organisation code>)
-# holding sections of line or operational points in Ireland in force on 2026-12-29 (validity window holding the date, or no validity published); names from OCR-KG through SERVICE <repository:OCR-KG>.
+# holding sections of line or operational points in Ireland in force on 2027-01-01 (validity window holding the date, or no validity published); names from OCR-KG through SERVICE <repository:OCR-KG>.
 PREFIX era: <http://data.europa.eu/949/>
 PREFIX time: <http://www.w3.org/2006/time#>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
@@ -14,7 +14,7 @@ SELECT ?code (MIN(STR(?nm)) AS ?name) (MIN(STR(?nk)) AS ?nick) WHERE {
     GRAPH ?g { ?x a ?cls ; era:inCountry <http://publications.europa.eu/resource/authority/country/IRL> .
       OPTIONAL { ?x era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }
       OPTIONAL { ?x era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }
-      FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2026-12-29") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2026-12-29")) } }
+      FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2027-01-01") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2027-01-01")) } }
   BIND(STRAFTER(STR(?g), "/graph/") AS ?code)
   OPTIONAL { SERVICE <repository:OCR-KG> { ?org era:organisationCode ?code ; foaf:name ?nm . OPTIONAL { ?org foaf:nick ?nk } } }
 } GROUP BY ?code ORDER BY ?code

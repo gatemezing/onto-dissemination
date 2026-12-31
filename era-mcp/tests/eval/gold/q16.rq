@@ -1,6 +1,6 @@
 # q16: List the stations in Luxembourg
-# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
-# Operational points in Luxembourg whose era:opType is station, in force on 2026-12-29 (validity window holding the date, or no validity published), one row per era:uopid with its era:opName.
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-31.
+# Operational points in Luxembourg whose era:opType is station, in force on 2027-01-01 (validity window holding the date, or no validity published), one row per era:uopid with its era:opName.
 # Readings (station or small station: op-types 10, 20; station only: op-types 10; any passenger place: op-types 10, 20, 30, 70); the first is the gold, the others are accepted.
 PREFIX era: <http://data.europa.eu/949/>
 PREFIX time: <http://www.w3.org/2006/time#>
@@ -18,5 +18,5 @@ SELECT ?reading ?uopid (MIN(STR(?nm)) AS ?name) WHERE {
   OPTIONAL { ?op era:opName ?nm }
   OPTIONAL { ?op era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }
   OPTIONAL { ?op era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }
-  FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2026-12-29") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2026-12-29"))
+  FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2027-01-01") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2027-01-01"))
 } GROUP BY ?reading ?uopid ORDER BY ?reading ?uopid

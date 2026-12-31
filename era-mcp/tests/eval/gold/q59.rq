@@ -1,6 +1,6 @@
 # q59: How many railway stations does Greece have?
-# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
-# Operational points in Greece (era:inCountry) whose era:opType is station, in force on 2026-12-29 (validity window holding the date, or no validity published), one per era:uopid.
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-31.
+# Operational points in Greece (era:inCountry) whose era:opType is station, in force on 2027-01-01 (validity window holding the date, or no validity published), one per era:uopid.
 # Readings (station or small station: op-types 10, 20; station only: op-types 10; any passenger place: op-types 10, 20, 30, 70); the first is the gold, the others are accepted.
 PREFIX era: <http://data.europa.eu/949/>
 PREFIX time: <http://www.w3.org/2006/time#>
@@ -18,5 +18,5 @@ SELECT ?reading (COUNT(DISTINCT ?uopid) AS ?n) WHERE {
       era:inCountry <http://publications.europa.eu/resource/authority/country/GRC> .
   OPTIONAL { ?op era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }
   OPTIONAL { ?op era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }
-  FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2026-12-29") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2026-12-29"))
+  FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2027-01-01") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2027-01-01"))
 } GROUP BY ?reading ORDER BY ?reading

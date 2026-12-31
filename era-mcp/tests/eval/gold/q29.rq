@@ -1,7 +1,7 @@
 # q29: Combien de tunnels en Autriche ?
-# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-31.
 # Tunnels in Austria: era:Tunnel with era:inCountry, or, where tunnels carry no country, the country of their dataset graph's
-# operational points (graph/0081). In force on 2026-12-29 (validity window holding the date, or no validity published).
+# operational points (graph/0081). In force on 2027-01-01 (validity window holding the date, or no validity published).
 # One tunnel per era:tunnelIdentification (else rdfs:label, else IRI): publishers repeat a tunnel per track and per window;
 # its length is the longest era:lengthOfTunnel (metres) published for it.
 PREFIX era: <http://data.europa.eu/949/>
@@ -19,7 +19,7 @@ SELECT (COUNT(*) AS ?tunnels) (SUM(COALESCE(?length, 0)) / 1000 AS ?km) (SUM(IF(
       OPTIONAL { ?t era:lengthOfTunnel ?len }
       OPTIONAL { ?t era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }
       OPTIONAL { ?t era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }
-      FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2026-12-29") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2026-12-29")) }
+      FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2027-01-01") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2027-01-01")) }
     BIND(COALESCE(STR(?id), STR(?lbl), STR(?t)) AS ?key)
   } GROUP BY ?cc ?key }
 }

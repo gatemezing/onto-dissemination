@@ -1,5 +1,5 @@
 # q33: Règlements sur la signalisation
-# PROD era-lex (https://graph.data.era.europa.eu/repositories/era-lex), send infer=false. Measured 2026-12-29.
+# PROD era-lex (https://graph.data.era.europa.eu/repositories/era-lex), send infer=false. Measured 2026-12-31.
 # Legal acts in era-lex (eli:LegalResource) whose English title (eli:is_realized_by, language ENG, eli:title) contains "signal".
 # One row per act; in force or not (the question does not ask).
 PREFIX eli: <http://data.europa.eu/eli/ontology#>

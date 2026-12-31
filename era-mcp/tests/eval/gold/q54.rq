@@ -1,5 +1,5 @@
 # q54: Elenca le imprese ferroviarie in Austria
-# PROD OCR-KG (https://graph.data.era.europa.eu/repositories/OCR-KG), send infer=false. Measured 2026-12-29.
+# PROD OCR-KG (https://graph.data.era.europa.eu/repositories/OCR-KG), send infer=false. Measured 2026-12-31.
 # Organisations in OCR-KG holding the railway undertaking role (railway undertaking (passenger, freight or shunting): RU-1, RU-3, RU-7; railway undertaking (passenger or freight): RU-1, RU-3) whose registered address (org:hasSite/org:siteAddress/locn:adminUnitL1) is in Austria,
 # one row per era:organisationCode (name and acronym picked with MIN, so the answer is stable); organisations whose own code is revoked are left out.
 PREFIX era: <http://data.europa.eu/949/>
