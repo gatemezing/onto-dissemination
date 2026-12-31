@@ -1,5 +1,5 @@
 # q49: ¿Cuál es el código de Adif?
-# PROD OCR-KG (https://graph.data.era.europa.eu/repositories/OCR-KG), send infer=false. Measured 2026-12-29.
+# PROD OCR-KG (https://graph.data.era.europa.eu/repositories/OCR-KG), send infer=false. Measured 2026-12-31.
 # Organisations whose foaf:name or foaf:nick contains "adif" (case ignored): their era:organisationCode.
 PREFIX era: <http://data.europa.eu/949/>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>

@@ -1,7 +1,7 @@
 # q57: Quante linee ferroviarie ci sono in Slovacchia?
-# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-29.
+# PROD rinf-plus (https://graph.data.era.europa.eu/repositories/rinf-plus), send infer=false. Measured 2026-12-31.
 # National railway lines in Slovakia: the era:LinearPositioningSystem resources named by era:nationalLine on its sections of line
-# in force on 2026-12-29 (validity window holding the date, or no validity published). Croatia publishes no era:lineId (the identifier is only in the English rdfs:label), so lines are counted as resources.
+# in force on 2027-01-01 (validity window holding the date, or no validity published). Croatia publishes no era:lineId (the identifier is only in the English rdfs:label), so lines are counted as resources.
 PREFIX era: <http://data.europa.eu/949/>
 PREFIX time: <http://www.w3.org/2006/time#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
@@ -11,5 +11,5 @@ SELECT (COUNT(DISTINCT ?lps) AS ?lines) (COUNT(DISTINCT ?lineId) AS ?withLineId)
   OPTIONAL { ?lps rdfs:label ?label FILTER(LANG(?label) = "en") }
   OPTIONAL { ?sol era:validity/time:hasBeginning/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?vb }
   OPTIONAL { ?sol era:validity/time:hasEnd/(time:inXSDDate|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ve }
-  FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2026-12-29") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2026-12-29"))
+  FILTER((!BOUND(?vb) || SUBSTR(STR(?vb), 1, 10) <= "2027-01-01") && (!BOUND(?ve) || SUBSTR(STR(?ve), 1, 10) >= "2027-01-01"))
 }

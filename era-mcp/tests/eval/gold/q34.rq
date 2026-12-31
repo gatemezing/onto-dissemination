@@ -1,5 +1,5 @@
 # q34: Quelle organisation a le code 0087 ?
-# PROD OCR-KG (https://graph.data.era.europa.eu/repositories/OCR-KG), send infer=false. Measured 2026-12-29.
+# PROD OCR-KG (https://graph.data.era.europa.eu/repositories/OCR-KG), send infer=false. Measured 2026-12-31.
 # The organisation whose era:organisationCode is 0087: its foaf:name and foaf:nick.
 PREFIX era: <http://data.europa.eu/949/>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>

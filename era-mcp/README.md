@@ -494,12 +494,14 @@ What follows is the target.
   "KOLN hbf", the two Gotthardtunnels, and that EVR-KG refuses anonymous reads.
 - **Evaluation.**
   - **Questions.** The 70 questions in `scripts/tests/ask-questions.json`, the set `era-ask.html` is tested on.
-    Their gold answers are in [`tests/eval/gold/2026-12-29.json`](tests/eval/gold/2026-12-29.json), measured on
-    PROD on 29 December 2026, with the SPARQL behind each one beside it (`tests/eval/gold/*.rq`). 64 questions
-    have a gold answer, and for 6 of them the right answer is to decline. 6 have none: the five high-speed totals,
-    since RINF has no high-speed flag and the definition changes the total by a factor of up to 2.7, and Spain's
-    tunnels, which Adif identifies per track. Other defensible readings are accepted, such as stations with or
-    without stops. [`tests/eval/README.md`](tests/eval/README.md) says how the gold was built and how to score.
+    Their gold answers are in [`tests/eval/gold/2027-01-01.json`](tests/eval/gold/2027-01-01.json), in force on
+    1 January 2027 and measured on PROD on 31 December 2026, with the SPARQL behind each one beside it
+    (`tests/eval/gold/*.rq`). The runs below, made in December 2026, are scored against the first gold,
+    [`tests/eval/gold/2026-12-29.json`](tests/eval/gold/2026-12-29.json); two of its answers change on 1 January
+    (q01 and q57). 64 questions have a gold answer, and for 6 of them the right answer is to decline. 6 have none:
+    the five high-speed totals, since RINF has no high-speed flag and the definition changes the total by a factor
+    of up to 2.7, and Spain's tunnels, which Adif identifies per track. Other defensible readings are accepted,
+    such as stations with or without stops. [`tests/eval/README.md`](tests/eval/README.md) says how the gold was built and how to score.
   - **Runs.** Run one model three ways: GraphDB's MCP server only, era-mcp only, and both.
   - **Scores.** Record accuracy, answers that are wrong but stated with confidence, tool calls, tokens and time.
   - **Result.** The run is the evidence for ERA's decision.
@@ -600,11 +602,12 @@ deadline and retry rule, the nightly contract tests, `class_profile` and `shapes
 ontology version in the provenance, lint rules R2, R2b and R4, dev in `config.py`, the container with
 rate limits and OAuth, typed output schemas, cursors for `sparql`, `find_places` and `describe_place`, and the
 gold answers with a scored baseline. Then `operational_points` was folded into `find_places`, which does
-what it did and also ignores accents.
+what it did and also ignores accents. On 31 December the gold was refreshed for 1 January 2027: two answers
+change, q01 and q57.
 
 | # | Task | Why | Done when |
 |---|---|---|---|
-| 1 | Repeat the evaluation runs, and look at era-mcp's losses | Phase 1 is done only when era-mcp beats the baseline on accuracy and on wrong answers stated with confidence. In the same setup it beats GraphDB's server (57 against 45 of 64, 0 against 5 wrong with confidence), not yet the one-session baseline's accuracy (61), and each figure rests on one run per question | The gold refreshed after DB InfraGO's 2027 data comes into force on 1 January; three runs per question for each server, with the spread reported; q02, q26, q33, q41 and q55 looked at |
+| 1 | Repeat the evaluation runs, and look at era-mcp's losses | Phase 1 is done only when era-mcp beats the baseline on accuracy and on wrong answers stated with confidence. In the same setup it beats GraphDB's server (57 against 45 of 64, 0 against 5 wrong with confidence), not yet the one-session baseline's accuracy (61), and each figure rests on one run per question | Three runs per question for each server against the gold of 1 January 2027, with the spread reported; q02, q26, q33, q41 and q55 looked at |
 | 2 | What hosting still needs: metrics, the proxy's address in `FORWARDED_ALLOW_IPS`, a test with ERA's identity provider | Phase 3 | Calls per tool, latency, rows, cut answers, timeouts and errors are counted, without query text or identity; a token from ERA's provider opens EVR-KG on a test host |
 | 3 | The first nightly run on GitHub | The workflow has not run yet | One scheduled run is green, or its issue names the change in the data |
 

@@ -11,7 +11,7 @@ import re
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-GOLD_PATH = HERE / "gold" / "2026-12-29.json"
+GOLD_PATH = max((HERE / "gold").glob("*.json"))  # the newest gold; older files stay as the record of their runs
 GOLD = json.loads(GOLD_PATH.read_text())
 SOURCE = json.loads((REPO / "scripts" / "tests" / "ask-questions.json").read_text())
 REPOS = {"rinf-plus", "OCR-KG", "ERA-Onto", "era-lex"}
@@ -124,7 +124,9 @@ def test_queries_are_dated_sparql():
         text = p.read_text()
         qid, _, what = p.stem.partition("-")
         assert text.startswith(f"# {' '.join(filter(None, (qid, what)))}: {questions[qid]}\n"), p.name
-        assert f"Measured {GOLD['as_of']}" in text and "infer=false" in text, p.name
+        measured = GOLD.get("measured", GOLD["as_of"])  # the day the queries ran, which can precede as_of
+        assert f"Measured {measured}" in text and "infer=false" in text, p.name
+        assert set(re.findall(r"\b\d{4}-\d{2}-\d{2}\b", text)) <= {measured, GOLD["as_of"]}, p.name  # no stale date
         body = sparql_body(text)
         assert re.search(r"^(SELECT|ASK)\b", body, re.M), p.name
         assert body.count("{") == body.count("}") and body.count("(") == body.count(")"), p.name
