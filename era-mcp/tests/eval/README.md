@@ -26,6 +26,7 @@ A fresh run, from `era-mcp/` (Claude Code 2.1.280 or later, signed in; `CLAUDE_B
 
 ```sh
 python3 -I tests/eval/run_fresh.py --arm both --work <folder>             # or --arm era-mcp, --arm graphdb
+python3 -I tests/eval/run_fresh.py --arm graphdb --work <folder> --call-deadline 100   # end a stalled GraphDB call
 python3 -I tests/eval/run_fresh.py --arm both --work <folder> --build-run tests/eval/runs/<run>.json --date <day>
 ```
 

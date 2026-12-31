@@ -19,7 +19,8 @@ mailto: and tel: values redacted first. DIR keeps each question's stream; the ru
 calls (arguments, sizes, times) and the usage the CLI reports, never a tool's result text.
 Needs: python3 (standard library), Claude Code signed in, network access.
 """
-import argparse, concurrent.futures as cf, json, os, pathlib, re, shutil, subprocess, sys, threading, time
+import argparse, concurrent.futures as cf, http.server, json, os, pathlib, re, shutil, subprocess, sys, threading, time
+import urllib.error, urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 ERA_MCP_DIR = HERE.parent.parent  # era-mcp/
@@ -29,9 +30,85 @@ CLAUDE = os.environ.get("CLAUDE_BIN") or "claude"
 GRAPHDB_MCP = "https://graph.data.era.europa.eu/mcp"
 
 
-def servers(era_command: str) -> dict:
+def servers(era_command: str, graphdb_url: str = GRAPHDB_MCP) -> dict:
     return {"era": {"type": "stdio", "command": era_command, "args": [], "env": {"ERA_ENV": "prod"}},
-            "graphdb": {"type": "http", "url": GRAPHDB_MCP}}
+            "graphdb": {"type": "http", "url": graphdb_url}}
+
+
+class DeadlineProxy:
+    """A local proxy in front of GraphDB's MCP server that ends a call with no complete answer within the deadline.
+
+    Claude Code's MCP_TOOL_TIMEOUT did not end such calls (one answered after 17 minutes), so a run stalled until
+    its 20-minute limit. The 29 December baseline's client gave up after 100 s and told the model; this does the
+    same: a JSON-RPC request without a complete answer in time gets a JSON-RPC error, and the model goes on.
+    GET (a server-initiated stream) is answered 405, which the transport allows.
+    """
+    HEADERS = ("Content-Type", "Accept", "Mcp-Session-Id", "MCP-Protocol-Version", "Last-Event-ID")
+
+    def __init__(self, upstream: str = GRAPHDB_MCP, deadline: float = 100):
+        proxy = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def _forward(self, method, body, deadline):
+                headers = {h: self.headers[h] for h in proxy.HEADERS if self.headers.get(h)}
+                headers["User-Agent"] = "era-mcp-eval/1.0"
+                req = urllib.request.Request(upstream, data=body, headers=headers, method=method)
+                end = time.time() + deadline
+                try:
+                    with urllib.request.urlopen(req, timeout=min(deadline, 30)) as r:
+                        chunks = []
+                        while True:
+                            if time.time() > end:
+                                return None
+                            chunk = r.read1(65536)
+                            if not chunk:
+                                break
+                            chunks.append(chunk)
+                        return r.status, dict(r.headers), b"".join(chunks)
+                except urllib.error.HTTPError as e:
+                    return e.code, dict(e.headers), e.read()
+                except (TimeoutError, OSError):
+                    return None
+
+            def _send(self, status, headers, body):
+                self.send_response(status)
+                for h in ("Content-Type", "Mcp-Session-Id"):
+                    if headers.get(h):
+                        self.send_header(h, headers[h])
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_POST(self):
+                body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                got = self._forward("POST", body, proxy.deadline)
+                if got:
+                    return self._send(*got)
+                try:
+                    rid = json.loads(body).get("id")
+                except (ValueError, AttributeError):
+                    rid = None
+                proxy.cut += 1
+                if rid is None:  # a notification or a batch: nothing to answer
+                    return self._send(202, {}, b"")
+                err = {"jsonrpc": "2.0", "id": rid, "error": {"code": -32001, "message":
+                       f"no complete answer from GraphDB's MCP server within {proxy.deadline:.0f} s"}}
+                self._send(200, {"Content-Type": "application/json"}, json.dumps(err).encode())
+
+            def do_DELETE(self):
+                got = self._forward("DELETE", None, 10)
+                self._send(*(got or (200, {}, b"")))
+
+            def do_GET(self):
+                self._send(405, {}, b"")
+
+        self.deadline, self.cut = deadline, 0
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}/mcp"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
 
 ARMS = {"both": ["era", "graphdb"], "era-mcp": ["era"], "graphdb": ["graphdb"]}
@@ -201,6 +278,7 @@ def main():
     ap.add_argument("--model", default="claude-opus-5-5")
     ap.add_argument("--build-run", type=pathlib.Path, help="assemble the run file from the finished answers")
     ap.add_argument("--notes", default="")
+    ap.add_argument("--call-deadline", type=float, help="end a GraphDB call after this many seconds (local proxy)")
     ap.add_argument("--date", default=time.strftime("%Y-%m-%d"), help="the day the run was made (default: today)")
     a = ap.parse_args()
     root = a.work.resolve()
@@ -210,7 +288,9 @@ def main():
     ids = a.ids.split(",") if a.ids else list(qs)
     cfg = root / a.arm / "mcp.json"
     cfg.parent.mkdir(parents=True, exist_ok=True)
-    cfg.write_text(json.dumps({"mcpServers": {s: v for s, v in servers(ERA_MCP).items() if s in ARMS[a.arm]}}))
+    proxy = DeadlineProxy(deadline=a.call_deadline) if a.call_deadline and "graphdb" in ARMS[a.arm] else None
+    url = proxy.url if proxy else GRAPHDB_MCP
+    cfg.write_text(json.dumps({"mcpServers": {s: v for s, v in servers(ERA_MCP, url).items() if s in ARMS[a.arm]}}))
 
     def once_more(q):
         r = run_one(root, a.arm, q, qs[q], a.model, cfg)
@@ -231,6 +311,8 @@ def main():
                       f"${u.get('total_cost_usd') or 0:.2f} {((u.get('duration_ms') or 0) / 1000):.0f}s", flush=True)
             except Exception as e:  # one question's failure never stops the others
                 print(f"{a.arm} {q}: FAILED {type(e).__name__}: {e}", flush=True)
+    if proxy:
+        print(f"calls ended by the {a.call_deadline:.0f} s deadline: {proxy.cut}", flush=True)
 
 
 if __name__ == "__main__":
